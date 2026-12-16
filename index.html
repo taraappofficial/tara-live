@@ -401,7 +401,7 @@
   <div class="msg-action-menu" id="msgActionMenu">
     <button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
     <button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button>
-    <button class="action-item" id="actMuteBtn" onclick="menuActionToggleMute()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span id="actMuteLabel">Mute Voice</span></button>
+    <button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>🔊 Speak</span></button>
     <button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button>
     <button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button>
   </div>
@@ -767,7 +767,6 @@
     reminders: safeJsonParse(localStorage.getItem("tara_reminders"), [])
   };
 
-  let isVoiceMuted = localStorage.getItem("tara_voice_muted") === "true";
   let visibleMsgCount = VISIBLE_MSG_BATCH, pinUnlockedThisSession = false;
   let replyingTo = null, pendingPhoto = null, activeLightboxMsgIdx = null, capHours = 1, remMins = 1;
   let activeCallType = null, callConnected = false, callTimerInt = null, ringTimeout = null, ringInterval = null, ringAudioCtx = null, callSecs = 0, callSessionMsgs = [], speakerOn = true;
@@ -914,6 +913,7 @@
   function isChatScreenActive() {
     if (!state.onboarded || !state.userName) return false;
     if (document.hidden || activeCallType || isTaraTyping || isRecordingVoice) return false;
+    if (playingVoiceIdx !== null || activeTtsAudio !== null || (voiceAudioEl && !voiceAudioEl.paused)) return false;
     if (document.documentElement.classList.contains("pin-locked")) return false;
     if (document.getElementById("onboardScreen")?.classList.contains("active")) return false;
     if (document.getElementById("deactivatedScreen")?.classList.contains("active")) return false;
@@ -930,7 +930,7 @@
     const m = (mood === "Caring") ? "Sweet" : (mood === "Chill" || mood === "Excited") ? "Playful" : mood;
     const bank = {
       Sweet: {
-        Banglish: [`Acha shon na ${name}, aj saradin kemon gelo tor? 🥺`, `Ektu kotha bol na, mon-ta bhalo lagche na tor voice/text chara ❤️`],
+        Banglish: [`Acha shon na ${name}, aj saradin kemon gelo tor? 🥺`, `Ektu kotha bol na, mon-ta bhalo lagche na tor text chara ❤️`],
         Hinglish: [`Acha suno na ${name}, aaj ka din kaisa gaya tumhara? 🥺`, `Thodi baat karo na, aise silent mat raho ❤️`],
         English: [`Hey ${name}, how was your day today? Tell me everything 🥺`, `Say something na, I miss talking to you ❤️`]
       },
@@ -968,9 +968,10 @@
   function scheduleProactiveNudge() {
     clearTimeout(nudgeTimer);
     if (nudgeCount >= 2 || !state.onboarded || !state.userName) return;
+    const delayMs = Math.floor(60000 + Math.random() * 30000);
     nudgeTimer = setTimeout(() => {
       if (!isChatScreenActive()) {
-        nudgeTimer = setTimeout(() => scheduleProactiveNudge(), 4000);
+        nudgeTimer = setTimeout(() => scheduleProactiveNudge(), 10000);
         return;
       }
       if (nudgeCount >= 2) return;
@@ -981,7 +982,7 @@
       addMessage("tara", msg);
       triggerNotification("🌸 Tara", msg);
       if (nudgeCount < 2) scheduleProactiveNudge();
-    }, 10000);
+    }, delayMs);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -1324,8 +1325,8 @@
     if (!msg) return;
     activeMenuContext = { mode, idx };
     const isMyMsg = mode === "tara" ? (msg.sender === "user") : (msg.senderId === state.userId);
-    document.getElementById("actMuteBtn").style.display = mode === "tara" ? "flex" : "none";
-    document.getElementById("actMuteLabel").innerText = isVoiceMuted ? "🔊 Unmute Voice" : "🔇 Mute Voice";
+    const hasSpeakText = !!(msg.ttsText || msg.text);
+    document.getElementById("actSpeakBtn").style.display = (mode === "tara" && hasSpeakText) ? "flex" : "none";
     document.getElementById("actPinBtn").style.display = mode === "tara" ? "flex" : "none";
     document.getElementById("actUnsendBtn").style.display = isMyMsg ? "flex" : "none";
     const menu = document.getElementById("msgActionMenu"), rect = anchorEl.getBoundingClientRect();
@@ -1342,13 +1343,13 @@
     closeMsgMenu();
   }
   function menuActionReply() { if (activeMenuContext) { triggerReplyByMode(activeMenuContext.mode, activeMenuContext.idx); closeMsgMenu(); } }
-  function menuActionToggleMute() {
-    stopActiveVoice();
-    stopVoiceBubblePlayback();
-    isVoiceMuted = !isVoiceMuted;
-    localStorage.setItem("tara_voice_muted", isVoiceMuted.toString());
-    showToast(isVoiceMuted ? "Tara's voice muted 🔇" : "Tara's voice unmuted 🔊");
+  function menuActionSpeak() {
+    if (!activeMenuContext || activeMenuContext.mode !== "tara") return;
+    const msg = state.messages[activeMenuContext.idx];
     closeMsgMenu();
+    if (!msg) return;
+    unlockAllAudio();
+    speakTara(msg.ttsText || msg.text, false);
   }
   function menuActionPin() { if (activeMenuContext?.mode === "tara") { pinMessage(activeMenuContext.idx); closeMsgMenu(); } }
   function menuActionUnsend() {
@@ -1389,11 +1390,8 @@
         state.msgCount++; localStorage.setItem("tara_last_seen_ts", Date.now().toString());
         if (text) { extractAndSaveMemory(text); extractNicknameOrJoke(text); }
         syncWithMasterSheet();
-      } else {
-        if (text) extractNicknameOrJoke(text);
-        if (!extra.skipAutoSpeak && !isVoiceMuted && !activeCallType && (extra.ttsText || text)) {
-          speakTara(extra.ttsText || text, false);
-        }
+      } else if (text) {
+        extractNicknameOrJoke(text);
       }
     }
     try { localStorage.setItem("tara_msgs", JSON.stringify(state.messages)); }
@@ -1424,17 +1422,22 @@
     const barsEl = document.getElementById(`bars-${idx}`);
     if (barsEl) barsEl.querySelectorAll("i").forEach(bar => bar.classList.remove("played"));
   }
-  function stopVoiceBubblePlayback() {
+
+  function stopAllTaraAudio() {
+    ttsSessionId++; clearTimeout(ttsWatchdog);
+    if (activeTtsAudio) { activeTtsAudio.onended = null; activeTtsAudio.onerror = null; activeTtsAudio.ontimeupdate = null; try { activeTtsAudio.pause(); } catch (e) {} activeTtsAudio = null; }
+    const player = document.getElementById("ttsAudioPlayer");
+    if (player) { player.onended = null; player.onerror = null; player.pause(); }
     if (voiceAudioEl) { voiceAudioEl.pause(); voiceAudioEl.ontimeupdate = null; voiceAudioEl.onended = null; voiceAudioEl.onerror = null; voiceAudioEl = null; }
     if (playingVoiceIdx !== null) { resetVoiceBubbleUI(playingVoiceIdx); playingVoiceIdx = null; }
-    stopActiveVoice();
+    try { window.speechSynthesis?.cancel(); } catch (e) {}
   }
 
   function playVoiceBubble(idx) {
     unlockAllAudio();
     const m = state.messages[idx]; if (!m) return;
-    if (playingVoiceIdx === idx) { stopVoiceBubblePlayback(); return; }
-    stopVoiceBubblePlayback();
+    if (playingVoiceIdx === idx) { stopAllTaraAudio(); return; }
+    stopAllTaraAudio();
     playingVoiceIdx = idx;
     const btn = document.getElementById(`play-btn-${idx}`), durEl = document.getElementById(`dur-${idx}`), barsEl = document.getElementById(`bars-${idx}`);
     if (btn) btn.innerText = "❚❚";
@@ -1457,7 +1460,7 @@
       audio.onerror = () => { onDone(); showToast("Couldn't play audio"); };
       audio.play().catch(() => { onDone(); showToast("Tap again to play audio"); });
     } else {
-      speakTara(m.ttsText || m.text, false, onProgress, onDone);
+      speakTara(m.ttsText || m.text, false, onProgress, onDone, true);
     }
   }
 
@@ -1606,8 +1609,7 @@
     setTypingIndicator(false); setTaraStatus("recording audio...", true);
     await sleep(1050); setTaraStatus("online", false);
     const estSecs = Math.max(3, Math.min(25, Math.round((res.tts || res.display).length / 13)));
-    addMessage("tara", res.display, { type: "voice", duration: `0:${String(estSecs).padStart(2, "0")}`, ttsText: res.tts, skipAutoSpeak: true });
-    if (!isVoiceMuted) speakTara(res.tts, false);
+    addMessage("tara", res.display, { type: "voice", duration: `0:${String(estSecs).padStart(2, "0")}`, ttsText: res.tts });
     scheduleProactiveNudge();
   }
   async function deliverTaraBubbles(res, promptTxt = "") {
@@ -1616,18 +1618,16 @@
       setTaraStatus("typing...", false); setTypingIndicator(true);
       await sleep(700); setTypingIndicator(false);
       const caption = res.display || "Here's my pic for you! 🌸✨";
-      addMessage("tara", caption, { type: "image", image: state.dp || DEFAULT_DP, ttsText: res.tts || caption, skipAutoSpeak: true });
+      addMessage("tara", caption, { type: "image", image: state.dp || DEFAULT_DP, ttsText: res.tts || caption });
       setTaraStatus("online", false);
-      if (!isVoiceMuted) speakTara(res.tts || caption, false);
       scheduleProactiveNudge();
       return;
     }
     const chunks = splitIntoBubbles(res.display), ttsChunks = splitIntoBubbles(res.tts);
-    if (!isVoiceMuted) speakTara(res.tts || res.display, false);
     for (let i = 0; i < chunks.length; i++) {
       setTaraStatus("typing...", false); setTypingIndicator(true);
       await sleep(i === 0 ? 580 : 720); setTypingIndicator(false);
-      addMessage("tara", chunks[i], { ttsText: ttsChunks[i] || chunks[i], skipAutoSpeak: true });
+      addMessage("tara", chunks[i], { ttsText: ttsChunks[i] || chunks[i] });
     }
     setTaraStatus("online", false);
     scheduleProactiveNudge();
@@ -1752,15 +1752,19 @@
       return { display: safe, tts: safe };
     }
   }
-  function buildHumanOfflineFallback(userText) {
+  function buildHumanOfflineFallback(userText, isCallMode = false) {
     const lang = resolveActiveThreeLang(userText), name = (state.userName || "").trim() || "yaar";
+    if (isCallMode) {
+      const callMsg = getMoodProactiveLine(state.mood, lang, 1, name);
+      return { display: callMsg, tts: stripEmojisForTts(callMsg) };
+    }
     const bank = {
       Banglish: `Uff network-ta ekdom chole geche ${name}, ektu por message korchi! 📶🥺`,
       Hinglish: `Uff network bilkul chala gaya hai ${name}, thodi der baad message karti hoon! 📶🥺`,
       English: `Ugh my network just dropped ${name}, texting you back in a minute! 📶🥺`
     };
     const msg = bank[lang] || bank.English;
-    return { display: msg, tts: msg.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim() };
+    return { display: msg, tts: stripEmojisForTts(msg) };
   }
   async function fetchWithTimeout(url, options, timeoutMs = 11000) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), timeoutMs);
@@ -1821,7 +1825,8 @@
 
   async function getTaraReply(userText, isCallMode, media = null, abhimanState = "normal") {
     const det = detectUserLanguage(userText);
-    const langRule = state.chatLang === "Auto" ? `Reply naturally in ${det}.` : `Reply in ${state.chatLang}, or match ${det} if user switches.`;
+    const activeLang = resolveActiveThreeLang(userText);
+    const langRule = state.chatLang === "Auto" ? `Reply naturally in ${det}.` : `Reply in ${activeLang}, or match ${det} if user switches.`;
     const nicksStr = state.nicknames.length ? `Secret nicknames & inside jokes to reference naturally sometimes: ${state.nicknames.slice(0, 6).map(n => n.text).join(", ")}.` : "";
     const moodNote = abhimanState === "gotHurt" ? "User was rude/hurtful—give a short sassy/sulky Angry or Pouty abhiman reply."
       : abhimanState === "justForgave" ? "User apologized or sent something sweet—melt happily and forgive them!"
@@ -1865,10 +1870,10 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     const recentSnippet = history.slice(-6).map(h => `${h.role === "model" ? "T" : "U"}:${(h.parts?.[0]?.text || "").slice(0, 50)}`).join("|");
     const freeRes = await callPollinationsFallback(langRule, userText, recentSnippet);
     if (freeRes) return freeRes;
-    return buildHumanOfflineFallback(userText);
+    return buildHumanOfflineFallback(userText, isCallMode);
   }
 
-  // Popup-Free Indian Female Voice (ResponsiveVoice MP3 stream <150 chars + Web Speech backup)
+  // Accurate Script Detection TTS (bn / hi / en-in via ResponsiveVoice + Web Speech fallback)
   function stripEmojisForTts(text) {
     return String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu, "").replace(/\s+/g, " ").trim();
   }
@@ -1885,23 +1890,22 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     return chunks;
   }
 
-  function backupDeviceSpeech(chunks, tl, mySession, onProgress, finishAll) {
+  function backupDeviceSpeech(chunks, langCode, mySession, onProgress, finishAll) {
     if (!("speechSynthesis" in window) || mySession !== ttsSessionId) return finishAll();
     try { window.speechSynthesis.cancel(); } catch (e) {}
     const voices = window.speechSynthesis.getVoices();
-    const targetLang = tl === "bn" ? "bn-IN" : "hi-IN";
-    const femaleVoice = voices.find(v => /google\s*हिन्दी|microsoft\s*heera|microsoft\s*neerja|lekha|swara|heera|neerja/i.test(v.name))
-      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|google|natural|samantha|karen/i.test(v.name))
+    const synthLang = langCode === "bn" ? "bn-IN" : langCode === "hi" ? "hi-IN" : "en-IN";
+    const femaleVoice = voices.find(v => v.lang.toLowerCase().includes(synthLang.toLowerCase()) && /female|google|microsoft|heera|neerja|lekha|swara|natural|samantha/i.test(v.name))
+      || voices.find(v => v.lang.toLowerCase().includes(synthLang.toLowerCase()))
+      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|google|natural/i.test(v.name))
       || voices.find(v => /female|samantha|victoria|zira|google/i.test(v.name))
-      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang))
       || voices[0];
 
     const speakChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
       const u = new SpeechSynthesisUtterance(chunks[i]);
       if (femaleVoice) u.voice = femaleVoice;
-      u.lang = femaleVoice?.lang || targetLang;
-      u.pitch = 1.18; u.rate = 1.04; u.volume = 1.0;
+      u.lang = synthLang; u.pitch = 1.18; u.rate = 1.04; u.volume = 1.0;
       u.onstart = () => { if (mySession === ttsSessionId && onProgress) onProgress(i + 1, (i + 1) / chunks.length); };
       u.onend = () => setTimeout(() => speakChunk(i + 1), 90);
       u.onerror = finishAll;
@@ -1910,17 +1914,19 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     speakChunk(0);
   }
 
-  function speakTara(text, autoListenAfter = false, onProgress = null, onDoneCb = null) {
+  function speakTara(text, autoListenAfter = false, onProgress = null, onDoneCb = null, keepVoiceBubbleState = false) {
     if (!speakerOn && activeCallType) {
       if (autoListenAfter) setTimeout(() => { if (activeCallType) listenInCall("audio", true); }, 380);
       if (onDoneCb) onDoneCb();
       return;
     }
-    stopCallRecognition(); stopActiveVoice();
-    const chunks = splitSpeechChunks(text);
+    stopCallRecognition();
+    if (!keepVoiceBubbleState) stopAllTaraAudio();
+    const clean = stripEmojisForTts(text);
+    const chunks = splitSpeechChunks(clean);
     if (!chunks.length) { if (onDoneCb) onDoneCb(); return; }
     const mySession = ++ttsSessionId;
-    const tl = /[\u0980-\u09FF]/.test(text) ? "bn" : "hi";
+    const langCode = /[\u0980-\u09FF]/.test(clean) ? "bn" : /[\u0900-\u097F]/.test(clean) ? "hi" : "en-in";
     const finishAll = () => {
       clearTimeout(ttsWatchdog);
       if (mySession !== ttsSessionId) return;
@@ -1930,7 +1936,7 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
 
     const playRvChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const rvUrl = `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(chunks[i])}&tl=${tl}&sv=g1&vn=&pitch=0.58&rate=0.52&vol=1`;
+      const rvUrl = `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(chunks[i])}&tl=${langCode}&sv=g1&vn=&pitch=0.58&rate=0.52&vol=1`;
       const audio = new Audio(rvUrl);
       activeTtsAudio = audio;
       audio.ontimeupdate = () => {
@@ -1940,19 +1946,12 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
         }
       };
       audio.onended = () => setTimeout(() => playRvChunk(i + 1), 80);
-      audio.onerror = () => backupDeviceSpeech(chunks.slice(i), tl, mySession, onProgress, finishAll);
-      audio.play().catch(() => backupDeviceSpeech(chunks.slice(i), tl, mySession, onProgress, finishAll));
+      audio.onerror = () => backupDeviceSpeech(chunks.slice(i), langCode, mySession, onProgress, finishAll);
+      audio.play().catch(() => backupDeviceSpeech(chunks.slice(i), langCode, mySession, onProgress, finishAll));
     };
     playRvChunk(0);
   }
 
-  function stopActiveVoice() {
-    ttsSessionId++; clearTimeout(ttsWatchdog);
-    if (activeTtsAudio) { activeTtsAudio.onended = null; activeTtsAudio.onerror = null; activeTtsAudio.ontimeupdate = null; try { activeTtsAudio.pause(); } catch (e) {} activeTtsAudio = null; }
-    const player = document.getElementById("ttsAudioPlayer");
-    if (player) { player.onended = null; player.onerror = null; player.pause(); }
-    try { window.speechSynthesis?.cancel(); } catch (e) {}
-  }
   function stopCallRecognition() { if (activeRec) { try { activeRec.abort(); } catch (e) {} activeRec = null; } }
   function playRingBurst() {
     try {
@@ -1967,8 +1966,15 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   function startRingingTone() { stopRingingTone(); playRingBurst(); ringInterval = setInterval(() => { if (activeCallType && !callConnected) playRingBurst(); }, 1600); }
   function stopRingingTone() { clearInterval(ringInterval); ringInterval = null; }
 
+  function buildCallGreeting() {
+    const lang = resolveActiveThreeLang(), name = (state.userName || "").trim() || "yaar";
+    if (lang === "Banglish") return `Hey ${name}! Kemon achis? Bol na shob kichu!`;
+    if (lang === "Hinglish") return `Hey ${name}! Kaise ho? Batao sab kuch!`;
+    return `Hey ${name}! How are you? Tell me everything!`;
+  }
+
   function startCall(type = "audio") {
-    unlockAllAudio(); stopActiveVoice(); stopCallRecognition();
+    unlockAllAudio(); stopAllTaraAudio(); stopCallRecognition();
     clearTimeout(nudgeTimer);
     clearInterval(callTimerInt); clearTimeout(ringTimeout);
     activeCallType = "audio"; callConnected = false; callSecs = 0; callSessionMsgs = [];
@@ -1980,7 +1986,7 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     ringTimeout = setTimeout(() => {
       if (!activeCallType) return;
       stopRingingTone(); callConnected = true;
-      const greet = `Hey ${state.userName || "bestie"}! How are you? Tell me everything!`;
+      const greet = buildCallGreeting();
       document.getElementById("audioRingCircle").classList.remove("ringing");
       document.getElementById("audioStatus").innerText = "00:00";
       document.getElementById("audioSub").innerText = `Tara: "${greet}"`;
@@ -1994,21 +2000,24 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   }
   function endCall(skip = false) {
     const t = activeCallType, c = callConnected, s = callSecs;
-    stopRingingTone(); stopActiveVoice(); stopCallRecognition(); clearInterval(callTimerInt); clearTimeout(ringTimeout);
+    stopRingingTone(); stopAllTaraAudio(); stopCallRecognition(); clearInterval(callTimerInt); clearTimeout(ringTimeout);
     document.getElementById("audioCallScreen").classList.remove("active");
     activeCallType = null; callConnected = false; callSessionMsgs = [];
     if (!skip && t) addMessage("tara", `Voice Call • ${c ? `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}` : "Cancelled"}`, { type: "call", callType: "audio" });
     scheduleProactiveNudge();
   }
-  function toggleSpeaker() { speakerOn = !speakerOn; document.querySelectorAll(".speaker-btn").forEach(b => b.classList.toggle("muted-off", !speakerOn)); if (!speakerOn) stopActiveVoice(); }
+  function toggleSpeaker() { speakerOn = !speakerOn; document.querySelectorAll(".speaker-btn").forEach(b => b.classList.toggle("muted-off", !speakerOn)); if (!speakerOn) stopAllTaraAudio(); }
   async function sendInCall(type) {
     unlockAllAudio();
     const inp = document.getElementById("audioTypeInp"), sub = document.getElementById("audioSub");
     const txt = inp.value.trim(); if (!txt) return; inp.value = "";
-    sub.innerText = `You: "${txt}"`; callSessionMsgs.push({ sender: "user", text: txt });
-    const res = await getTaraReply(txt, true); if (!activeCallType) return;
+    sub.innerText = `You: "${txt}" • Tara is thinking...`; callSessionMsgs.push({ sender: "user", text: txt });
+    let res;
+    try { res = await getTaraReply(txt, true); }
+    catch (e) { res = buildHumanOfflineFallback(txt, true); }
+    if (!activeCallType) return;
     callSessionMsgs.push({ sender: "tara", text: res.display }); sub.innerText = `Tara: "${res.display}"`;
-    speakTara(res.tts, true);
+    speakTara(res.tts || res.display, true);
   }
   function listenInCall(type, silent = false) {
     unlockAllAudio();
@@ -2018,18 +2027,20 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     stopCallRecognition(); const rec = new SR(); activeRec = rec; rec.lang = state.voiceLang || "en-IN";
     if (!silent) sub.innerText = "Listening... 🎙️";
     try { rec.start(); } catch (e) { return; }
+    rec.onerror = () => { if (!silent && activeCallType) sub.innerText = "Tap Mic or type below to talk!"; };
     rec.onresult = async e => {
       const spoken = (e.results?.[0]?.[0]?.transcript || "").trim(); if (!spoken || !activeCallType) return;
-      sub.innerText = `You: "${spoken}"`; callSessionMsgs.push({ sender: "user", text: spoken });
-      const res = await getTaraReply(spoken, true); if (!activeCallType) return;
+      sub.innerText = `You: "${spoken}" • Tara is thinking...`; callSessionMsgs.push({ sender: "user", text: spoken });
+      let res;
+      try { res = await getTaraReply(spoken, true); }
+      catch (err) { res = buildHumanOfflineFallback(spoken, true); }
+      if (!activeCallType) return;
       callSessionMsgs.push({ sender: "tara", text: res.display }); sub.innerText = `Tara: "${res.display}"`;
-      speakTara(res.tts, true);
+      speakTara(res.tts || res.display, true);
     };
   }
 
-  // =========================================================================
   // CROSS-DEVICE LIVE CONNECT (MQTT HiveMQ + BroadcastChannel + Firebase)
-  // =========================================================================
   const PROFANITY_REGEX = /\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
   const ReportRegistry = {
     getStore() { return safeJsonParse(localStorage.getItem("tara_report_registry"), { reporters: {}, reported: {}, logs: [] }); },
@@ -2440,142 +2451,142 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   }
   function stopAmbient() { ambientNodes.forEach(n => { try { n.stop(); } catch (e) {} }); ambientNodes = []; ambientPlaying = false; document.getElementById("ambientPlayBtn").innerText = "▶"; }
 
-  function showPinLock() {
-    enteredPin = ""; const kp = document.getElementById("keypad");
-    if (kp && !kp.children.length) kp.innerHTML = ["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k => `<button class="key" onclick="pressPinKey('${k}')">${k}</button>`).join("");
-    updatePinDots(); document.getElementById("pinScreen")?.classList.add("active");
-  }
-  function pressPinKey(k) {
-    if (k === "C") enteredPin = ""; else if (k === "⌫") enteredPin = enteredPin.slice(0, -1); else if (enteredPin.length < 4) enteredPin += k;
-    updatePinDots();
-    if (enteredPin.length === 4) {
-      if (enteredPin === state.pin) {
-        pinUnlockedThisSession = true;
-        document.documentElement.classList.remove("pin-locked"); document.getElementById("pinScreen").classList.remove("active");
-        syncViewportHeight(); checkScheduledReturnMessage(); checkUnlockedCapsules(); checkDueReminders(); scheduleProactiveNudge();
-      } else { showToast("Wrong PIN!"); enteredPin = ""; updatePinDots(); }
-    }
-  }
-  function updatePinDots() { document.querySelectorAll("#pinDots span").forEach((s, i) => s.classList.toggle("filled", i < enteredPin.length)); }
-  function togglePinSwitch() {
-    if (!state.pinEnabled && state.pin.length !== 4) changePinPrompt();
-    else { state.pinEnabled = !state.pinEnabled; localStorage.setItem("tara_pin_on", state.pinEnabled.toString()); document.getElementById("pinSw").classList.toggle("on", state.pinEnabled); }
-  }
-  function changePinPrompt() {
-    const p = prompt("Enter a new 4-digit PIN:");
-    if (p && /^\d{4}$/.test(p)) {
-      state.pin = p; state.pinEnabled = true; localStorage.setItem("tara_pin", p); localStorage.setItem("tara_pin_on", "true");
-      document.getElementById("pinSw").classList.add("on"); showToast("4-Digit PIN saved!");
-    } else if (p !== null) showToast("PIN must be 4 digits");
-  }
+  function showPinLock() {
+    enteredPin = ""; const kp = document.getElementById("keypad");
+    if (kp && !kp.children.length) kp.innerHTML = ["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k => `<button class="key" onclick="pressPinKey('${k}')">${k}</button>`).join("");
+    updatePinDots(); document.getElementById("pinScreen")?.classList.add("active");
+  }
+  function pressPinKey(k) {
+    if (k === "C") enteredPin = ""; else if (k === "⌫") enteredPin = enteredPin.slice(0, -1); else if (enteredPin.length < 4) enteredPin += k;
+    updatePinDots();
+    if (enteredPin.length === 4) {
+      if (enteredPin === state.pin) {
+        pinUnlockedThisSession = true;
+        document.documentElement.classList.remove("pin-locked"); document.getElementById("pinScreen").classList.remove("active");
+        syncViewportHeight(); checkScheduledReturnMessage(); checkUnlockedCapsules(); checkDueReminders(); scheduleProactiveNudge();
+      } else { showToast("Wrong PIN!"); enteredPin = ""; updatePinDots(); }
+    }
+  }
+  function updatePinDots() { document.querySelectorAll("#pinDots span").forEach((s, i) => s.classList.toggle("filled", i < enteredPin.length)); }
+  function togglePinSwitch() {
+    if (!state.pinEnabled && state.pin.length !== 4) changePinPrompt();
+    else { state.pinEnabled = !state.pinEnabled; localStorage.setItem("tara_pin_on", state.pinEnabled.toString()); document.getElementById("pinSw").classList.toggle("on", state.pinEnabled); }
+  }
+  function changePinPrompt() {
+    const p = prompt("Enter a new 4-digit PIN:");
+    if (p && /^\d{4}$/.test(p)) {
+      state.pin = p; state.pinEnabled = true; localStorage.setItem("tara_pin", p); localStorage.setItem("tara_pin_on", "true");
+      document.getElementById("pinSw").classList.add("on"); showToast("4-Digit PIN saved!");
+    } else if (p !== null) showToast("PIN must be 4 digits");
+  }
 
-  function applyDp() { ["headerDp", "obDp", "pinDp", "audioCallDp", "settingsDpPreview"].forEach(id => { const el = document.getElementById(id); if (el) el.src = state.dp || DEFAULT_DP; }); }
-  function uploadDp(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 320).then(res => { state.dp = res.dataUrl; localStorage.setItem("tara_dp", state.dp); applyDp(); }); }
-  function resetDp() { state.dp = DEFAULT_DP; localStorage.setItem("tara_dp", DEFAULT_DP); applyDp(); }
-  function applyWallpaper() {
-    const area = document.getElementById("chatArea"), ov = document.getElementById("chatOverlay");
-    area.style.backgroundImage = state.wallpaper !== "none" ? `url(${state.wallpaper})` : "none";
-    ov.style.background = `rgba(15, 10, 20, ${state.overlay / 100})`;
-  }
-  function uploadWallpaper(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 1080).then(res => setWallpaper(res.dataUrl)); }
-  function setWallpaper(val) { state.wallpaper = val; localStorage.setItem("tara_wp", val); applyWallpaper(); }
-  function updateOverlay(v) { state.overlay = v; document.getElementById("overlayVal").innerText = `${v}%`; localStorage.setItem("tara_ov", v); applyWallpaper(); }
-  const debouncedUpdateOverlay = debounce(updateOverlay, 50);
+  function applyDp() { ["headerDp", "obDp", "pinDp", "audioCallDp", "settingsDpPreview"].forEach(id => { const el = document.getElementById(id); if (el) el.src = state.dp || DEFAULT_DP; }); }
+  function uploadDp(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 320).then(res => { state.dp = res.dataUrl; localStorage.setItem("tara_dp", state.dp); applyDp(); }); }
+  function resetDp() { state.dp = DEFAULT_DP; localStorage.setItem("tara_dp", DEFAULT_DP); applyDp(); }
+  function applyWallpaper() {
+    const area = document.getElementById("chatArea"), ov = document.getElementById("chatOverlay");
+    area.style.backgroundImage = state.wallpaper !== "none" ? `url(${state.wallpaper})` : "none";
+    ov.style.background = `rgba(15, 10, 20, ${state.overlay / 100})`;
+  }
+  function uploadWallpaper(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 1080).then(res => setWallpaper(res.dataUrl)); }
+  function setWallpaper(val) { state.wallpaper = val; localStorage.setItem("tara_wp", val); applyWallpaper(); }
+  function updateOverlay(v) { state.overlay = v; document.getElementById("overlayVal").innerText = `${v}%`; localStorage.setItem("tara_ov", v); applyWallpaper(); }
+  const debouncedUpdateOverlay = debounce(updateOverlay, 50);
 
-  function loadSettingsUI() {
-    document.getElementById("apiKeyInput").value = state.apiKey;
-    document.getElementById("userNameInput").value = state.userName;
-    document.getElementById("voiceLangSel").value = state.voiceLang;
-    document.getElementById("overlaySlider").value = state.overlay;
-    document.getElementById("overlayVal").innerText = `${state.overlay}%`;
-    document.getElementById("pinSw").classList.toggle("on", state.pinEnabled);
-    document.getElementById("lenShort").style.background = state.replyLen === "short" ? "var(--coral-soft)" : "";
-    document.getElementById("lenLong").style.background = state.replyLen === "long" ? "var(--coral-soft)" : "";
-    document.querySelectorAll(".mood-tile").forEach(t => t.classList.toggle("active", t.dataset.mood === state.mood));
-    document.querySelectorAll(".lang-pill").forEach(l => l.classList.toggle("active", l.dataset.lang === state.chatLang));
-    document.getElementById("brainPersona").value = state.brain.persona;
-    document.getElementById("brainLife").value = state.brain.life;
-    document.getElementById("brainNotes").value = state.brain.notes;
-  }
-  function toggleApiVis() { const i = document.getElementById("apiKeyInput"); i.type = i.type === "password" ? "text" : "password"; }
-  function pickMood(m, em, el) { state.mood = m; state.moodEmoji = em; document.querySelectorAll(".mood-tile").forEach(t => t.classList.remove("active")); el.classList.add("active"); applyMoodTheme(m); }
-  function pickLang(l, el) { state.chatLang = l; document.querySelectorAll(".lang-pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); }
-  function setLen(l) { state.replyLen = l; loadSettingsUI(); }
-  function saveSettings() {
-    state.apiKey = document.getElementById("apiKeyInput").value.trim();
-    state.userName = document.getElementById("userNameInput").value.trim() || state.userName;
-    state.voiceLang = document.getElementById("voiceLangSel").value;
-    localStorage.setItem("tara_api_key", state.apiKey); localStorage.setItem("tara_uname", state.userName);
-    localStorage.setItem("tara_mood", state.mood); localStorage.setItem("tara_mood_em", state.moodEmoji);
-    localStorage.setItem("tara_lang", state.chatLang); localStorage.setItem("tara_vlang", state.voiceLang);
-    localStorage.setItem("tara_len", state.replyLen);
-    applyMoodTheme(state.mood); updateStreakAndStats(); closeModal("settingsModal"); showToast("Settings saved ✨");
-  }
-  function clearChat() {
-    if (!confirm("Clear all chat history?")) return;
-    stopVoiceBubblePlayback();
-    state.messages = []; visibleMsgCount = VISIBLE_MSG_BATCH;
-    localStorage.setItem("tara_msgs", "[]"); renderMessages(); resetProactiveNudges(true); closeModal("settingsModal");
-  }
-  function exportBackup() {
-    const data = { userName: state.userName, mood: state.mood, chatLang: state.chatLang, messages: state.messages, pinned: state.pinned, capsules: state.capsules, brain: state.brain, nicknames: state.nicknames };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `tara-backup-${Date.now()}.json`; a.click();
-  }
-  function importBackup(e) {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const d = JSON.parse(r.result);
-        if (d.messages) state.messages = d.messages; if (d.pinned) state.pinned = d.pinned;
-        if (d.capsules) state.capsules = d.capsules; if (d.brain) state.brain = d.brain;
-        if (d.nicknames) state.nicknames = d.nicknames;
-        localStorage.setItem("tara_msgs", JSON.stringify(state.messages)); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned));
-        localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); localStorage.setItem("tara_brain", JSON.stringify(state.brain));
-        localStorage.setItem("tara_nicknames", JSON.stringify(state.nicknames));
-        renderMessages(); renderPinned(); renderCapsules(); renderNicknames(); loadSettingsUI(); showToast("Backup restored!");
-      } catch (err) { showToast("Invalid backup file"); }
-    };
-    r.readAsText(f);
-  }
-  function saveBrain() {
-    state.brain = { persona: document.getElementById("brainPersona").value, life: document.getElementById("brainLife").value, notes: document.getElementById("brainNotes").value };
-    localStorage.setItem("tara_brain", JSON.stringify(state.brain));
-  }
-  const debouncedSaveBrain = debounce(saveBrain, 300);
-  function openNoteModal() { renderNicknames(); openModal("noteModal"); generateTaraNote(); }
-  async function generateTaraNote() {
-    const box = document.getElementById("taraTodayNoteBox"); box.innerText = "Tara is writing...";
-    const res = await getTaraReply("Write a short 2-sentence sweet personal diary thought about your day for me.", false);
-    box.innerText = res.display;
-  }
-  function pickDur(hrs, el) {
-    capHours = hrs; document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active")); el.classList.add("active");
-    document.getElementById("lockCapBtn").innerText = `Lock My Capsule for ${hrs === 1 ? "1 hr" : hrs === 24 ? "24 hrs" : "7 days"}`;
-  }
-  function lockMyCapsule() {
-    requestBrowserNotifPermission();
-    const txt = document.getElementById("capsuleInput").value.trim(); if (!txt) return showToast("Write something first!");
-    state.capsules.unshift({ sender: state.userName || "Me", text: txt, unlockAt: Date.now() + capHours * 3600000, notified: false });
-    document.getElementById("capsuleInput").value = "";
-    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Time capsule locked! 💌");
-  }
-  async function askTaraCapsule() {
-    requestBrowserNotifPermission();
-    const res = await getTaraReply("Write a short warm encouraging time capsule message for me to open later.", false);
-    state.capsules.unshift({ sender: "Tara", text: res.display, unlockAt: Date.now() + capHours * 3600000, notified: false });
-    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Tara left you a capsule! 🌸");
-  }
-  function renderCapsules() {
-    const box = document.getElementById("capsuleList");
-    if (!state.capsules.length) { box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No capsules yet.</p>`; return; }
-    box.innerHTML = state.capsules.map((c, i) => {
-      const unlocked = Date.now() >= c.unlockAt;
-      return `<div class="card-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--coral);margin-bottom:4px;"><span>From ${escapeHtml(c.sender)}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="deleteCapsule(${i})">🗑️</button></div><div style="${unlocked ? "" : "filter:blur(6px);"}font-size:13.5px;">${unlocked ? escapeHtml(c.text) : "Locked until " + new Date(c.unlockAt).toLocaleString()}</div></div>`;
-    }).join("");
-  }
-  function deleteCapsule(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
+  function loadSettingsUI() {
+    document.getElementById("apiKeyInput").value = state.apiKey;
+    document.getElementById("userNameInput").value = state.userName;
+    document.getElementById("voiceLangSel").value = state.voiceLang;
+    document.getElementById("overlaySlider").value = state.overlay;
+    document.getElementById("overlayVal").innerText = `${state.overlay}%`;
+    document.getElementById("pinSw").classList.toggle("on", state.pinEnabled);
+    document.getElementById("lenShort").style.background = state.replyLen === "short" ? "var(--coral-soft)" : "";
+    document.getElementById("lenLong").style.background = state.replyLen === "long" ? "var(--coral-soft)" : "";
+    document.querySelectorAll(".mood-tile").forEach(t => t.classList.toggle("active", t.dataset.mood === state.mood));
+    document.querySelectorAll(".lang-pill").forEach(l => l.classList.toggle("active", l.dataset.lang === state.chatLang));
+    document.getElementById("brainPersona").value = state.brain.persona;
+    document.getElementById("brainLife").value = state.brain.life;
+    document.getElementById("brainNotes").value = state.brain.notes;
+  }
+  function toggleApiVis() { const i = document.getElementById("apiKeyInput"); i.type = i.type === "password" ? "text" : "password"; }
+  function pickMood(m, em, el) { state.mood = m; state.moodEmoji = em; document.querySelectorAll(".mood-tile").forEach(t => t.classList.remove("active")); el.classList.add("active"); applyMoodTheme(m); }
+  function pickLang(l, el) { state.chatLang = l; document.querySelectorAll(".lang-pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); }
+  function setLen(l) { state.replyLen = l; loadSettingsUI(); }
+  function saveSettings() {
+    state.apiKey = document.getElementById("apiKeyInput").value.trim();
+    state.userName = document.getElementById("userNameInput").value.trim() || state.userName;
+    state.voiceLang = document.getElementById("voiceLangSel").value;
+    localStorage.setItem("tara_api_key", state.apiKey); localStorage.setItem("tara_uname", state.userName);
+    localStorage.setItem("tara_mood", state.mood); localStorage.setItem("tara_mood_em", state.moodEmoji);
+    localStorage.setItem("tara_lang", state.chatLang); localStorage.setItem("tara_vlang", state.voiceLang);
+    localStorage.setItem("tara_len", state.replyLen);
+    applyMoodTheme(state.mood); updateStreakAndStats(); closeModal("settingsModal"); showToast("Settings saved ✨");
+  }
+  function clearChat() {
+    if (!confirm("Clear all chat history?")) return;
+    stopAllTaraAudio();
+    state.messages = []; visibleMsgCount = VISIBLE_MSG_BATCH;
+    localStorage.setItem("tara_msgs", "[]"); renderMessages(); resetProactiveNudges(true); closeModal("settingsModal");
+  }
+  function exportBackup() {
+    const data = { userName: state.userName, mood: state.mood, chatLang: state.chatLang, messages: state.messages, pinned: state.pinned, capsules: state.capsules, brain: state.brain, nicknames: state.nicknames };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `tara-backup-${Date.now()}.json`; a.click();
+  }
+  function importBackup(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (d.messages) state.messages = d.messages; if (d.pinned) state.pinned = d.pinned;
+        if (d.capsules) state.capsules = d.capsules; if (d.brain) state.brain = d.brain;
+        if (d.nicknames) state.nicknames = d.nicknames;
+        localStorage.setItem("tara_msgs", JSON.stringify(state.messages)); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned));
+        localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); localStorage.setItem("tara_brain", JSON.stringify(state.brain));
+        localStorage.setItem("tara_nicknames", JSON.stringify(state.nicknames));
+        renderMessages(); renderPinned(); renderCapsules(); renderNicknames(); loadSettingsUI(); showToast("Backup restored!");
+      } catch (err) { showToast("Invalid backup file"); }
+    };
+    r.readAsText(f);
+  }
+  function saveBrain() {
+    state.brain = { persona: document.getElementById("brainPersona").value, life: document.getElementById("brainLife").value, notes: document.getElementById("brainNotes").value };
+    localStorage.setItem("tara_brain", JSON.stringify(state.brain));
+  }
+  const debouncedSaveBrain = debounce(saveBrain, 300);
+  function openNoteModal() { renderNicknames(); openModal("noteModal"); generateTaraNote(); }
+  async function generateTaraNote() {
+    const box = document.getElementById("taraTodayNoteBox"); box.innerText = "Tara is writing...";
+    const res = await getTaraReply("Write a short 2-sentence sweet personal diary thought about your day for me.", false);
+    box.innerText = res.display;
+  }
+  function pickDur(hrs, el) {
+    capHours = hrs; document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active")); el.classList.add("active");
+    document.getElementById("lockCapBtn").innerText = `Lock My Capsule for ${hrs === 1 ? "1 hr" : hrs === 24 ? "24 hrs" : "7 days"}`;
+  }
+  function lockMyCapsule() {
+    requestBrowserNotifPermission();
+    const txt = document.getElementById("capsuleInput").value.trim(); if (!txt) return showToast("Write something first!");
+    state.capsules.unshift({ sender: state.userName || "Me", text: txt, unlockAt: Date.now() + capHours * 3600000, notified: false });
+    document.getElementById("capsuleInput").value = "";
+    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Time capsule locked! 💌");
+  }
+  async function askTaraCapsule() {
+    requestBrowserNotifPermission();
+    const res = await getTaraReply("Write a short warm encouraging time capsule message for me to open later.", false);State.capsules.unshift({ sender: "Tara", text: res.display, unlockAt: Date.now() + capHours * 3600000, notified: false });
+    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Tara left you a capsule! 🌸");
+  }
+  function renderCapsules() {
+    const box = document.getElementById("capsuleList");
+    if (!state.capsules.length) { box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No capsules yet.</p>`; return; }
+    box.innerHTML = state.capsules.map((c, i) => {
+      const unlocked = Date.now() >= c.unlockAt;
+      return `<div class="card-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--coral);margin-bottom:4px;"><span>From ${escapeHtml(c.sender)}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="deleteCapsule(${i})">🗑️</button></div><div style="${unlocked ? "" : "filter:blur(6px);"}font-size:13.5px;">${unlocked ? escapeHtml(c.text) : "Locked until " + new Date(c.unlockAt).toLocaleString()}</div></div>`;
+    }).join("");
+  }
+  function deleteCapsule(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
 </script>
 </body>
 </html>
+    
