@@ -28,6 +28,22 @@
       overflow: hidden;
     }
 
+    /* New User Onboarding Screen */
+    .onboard-screen {
+      position: fixed; inset: 0; background: radial-gradient(circle at top, #2c1828 0%, #130e16 100%);
+      z-index: 350; display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .onboard-screen.active { display: flex; }
+    .onboard-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 26px 20px; width: 100%; max-width: 390px; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+    .ob-avatar {
+      width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid var(--coral); margin-bottom: 12px;
+    }
+
     /* PIN Lock Screen */
     .pin-screen {
       position: fixed; inset: 0; background: var(--bg); z-index: 300;
@@ -35,7 +51,7 @@
     }
     .pin-screen.active { display: flex; }
     .pin-dp { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; margin-bottom: 16px; border: 2px solid var(--coral); }
-    .pin-title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .pin-title { font-size: 18px; font-weight: 600; }
     .pin-dots { display: flex; gap: 14px; margin: 22px 0 30px; }
     .pin-dots span { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--coral); transition: 0.15s; }
     .pin-dots span.filled { background: var(--coral); }
@@ -43,7 +59,6 @@
     .key {
       height: 72px; border-radius: 50%; background: var(--surface2); border: none;
       color: var(--text); font-size: 24px; font-weight: 500; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
     }
     .key:active { background: var(--coral); color: #130e16; }
 
@@ -58,10 +73,7 @@
     }
     .profile-left { display: flex; align-items: center; gap: 10px; }
     .avatar-wrap { position: relative; width: 42px; height: 42px; cursor: pointer; }
-    .avatar {
-      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
-      background: var(--surface2);
-    }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--surface2); }
     .online-dot {
       position: absolute; bottom: 0; right: 0; width: 11px; height: 11px;
       background: #22c55e; border-radius: 50%; border: 2px solid var(--surface);
@@ -70,15 +82,10 @@
     .tara-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .header-right { display: flex; align-items: center; gap: 12px; }
-    .hdr-icon {
-      background: none; border: none; color: var(--coral); font-size: 19px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .stat-pill {
-      display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text);
-    }
+    .hdr-icon { background: none; border: none; color: var(--coral); font-size: 19px; cursor: pointer; }
+    .stat-pill { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text); }
 
-    /* Second Row Toolbar */
+    /* Toolbar */
     .toolbar {
       background: var(--surface);
       padding: 6px 14px 10px;
@@ -90,27 +97,18 @@
     }
     .mood-pill {
       background: var(--surface2); border: 1px solid var(--border); border-radius: 99px;
-      padding: 5px 12px; font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer;
+      padding: 5px 12px; font-size: 12px; color: var(--text); cursor: pointer;
     }
     .tool-icons { display: flex; align-items: center; gap: 15px; }
-    .tool-btn { background: none; border: none; font-size: 17px; cursor: pointer; opacity: 0.9; position: relative; }
-    .tool-btn:active { transform: scale(0.9); }
+    .tool-btn { background: none; border: none; font-size: 17px; cursor: pointer; opacity: 0.92; }
 
     /* Chat Area */
     .chat-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background-size: cover;
-      background-position: center;
-      position: relative;
+      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column;
+      gap: 12px; background-size: cover; background-position: center; position: relative;
     }
     .chat-overlay {
-      position: fixed; inset: 0; background: rgba(19, 14, 22, 0.45);
-      pointer-events: none; z-index: 0;
+      position: fixed; inset: 0; background: rgba(19, 14, 22, 0.45); pointer-events: none; z-index: 0;
     }
 
     .msg-wrap { display: flex; flex-direction: column; z-index: 1; max-width: 85%; }
@@ -129,12 +127,8 @@
       padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45;
       position: relative; word-wrap: break-word; min-width: 110px;
     }
-    .msg-wrap.tara .bubble {
-      background: #251d2a; color: var(--text); border-bottom-left-radius: 4px;
-    }
-    .msg-wrap.user .bubble {
-      background: var(--coral); color: #1b1116; font-weight: 500; border-bottom-right-radius: 4px;
-    }
+    .msg-wrap.tara .bubble { background: #251d2a; color: var(--text); border-bottom-left-radius: 4px; }
+    .msg-wrap.user .bubble { background: var(--coral); color: #1b1116; font-weight: 500; border-bottom-right-radius: 4px; }
 
     .msg-time { font-size: 10.5px; opacity: 0.7; text-align: right; margin-top: 5px; }
     .seen-dp { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; margin-top: 3px; }
@@ -158,40 +152,30 @@
 
     .bars { display: flex; align-items: center; gap: 2.5px; height: 26px; flex: 1; }
     .bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: 0.75; }
-    .show-text-link {
-      font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; opacity: 0.85;
-    }
+    .show-text-link { font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; opacity: 0.85; }
     .transcript-box { font-size: 13px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); display: none; }
 
-    /* Reply Banner above Input */
     .replying-bar {
       background: var(--surface2); padding: 6px 14px; font-size: 12px; color: var(--muted);
       display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--border);
     }
 
-    /* Bottom Input Bar */
+    /* Input Bar */
     .input-bar {
-      background: var(--surface);
-      padding: 8px 12px 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-      z-index: 20;
+      background: var(--surface); padding: 8px 12px 10px; display: flex; align-items: center;
+      gap: 10px; border-top: 1px solid var(--border); z-index: 20;
     }
     .cam-btn { background: none; border: none; font-size: 21px; color: var(--muted); cursor: pointer; }
     .input-pill {
       flex: 1; background: var(--surface2); border-radius: 99px; padding: 4px 12px;
       display: flex; align-items: center; gap: 8px; border: 1px solid var(--border);
     }
-    .input-pill input {
-      flex: 1; background: none; border: none; color: var(--text); font-size: 14.5px; padding: 7px 4px; outline: none;
-    }
+    .input-pill input { flex: 1; background: none; border: none; color: var(--text); font-size: 14.5px; padding: 7px 4px; outline: none; }
     .mic-icon { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
     .mic-icon.recording { color: #ef4444; animation: pulse 1s infinite; }
     .send-btn { background: none; border: none; color: var(--coral); font-size: 20px; cursor: pointer; }
 
-    /* Hangout Sounds Floating Popover */
+    /* Hangout Sounds Popover */
     .popover-card {
       position: fixed; top: 96px; left: 14px; width: 275px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 20px; padding: 16px; z-index: 90;
@@ -209,7 +193,7 @@
       background: none; color: var(--coral); cursor: pointer;
     }
 
-    /* Bottom Sheet / Full Modals */
+    /* Modals */
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
       display: none; align-items: flex-end; justify-content: center;
@@ -221,7 +205,7 @@
       border-top: 1px solid var(--border);
     }
     .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .sheet-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .sheet-title { font-size: 18px; font-weight: 700; }
     .x-btn {
       width: 30px; height: 30px; border-radius: 50%; background: var(--surface2);
       border: none; color: var(--muted); font-size: 16px; cursor: pointer;
@@ -231,7 +215,7 @@
       background: var(--surface2); border-radius: 16px; padding: 14px; margin-bottom: 14px;
       border: 1px solid var(--border);
     }
-    .field-lbl { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+    .field-lbl { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; text-align: left; }
     .txt-input, .txt-area, .sel-input {
       width: 100%; background: var(--surface2); border: 1px solid var(--border);
       border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
@@ -249,11 +233,10 @@
       background: #f87171; color: #1b1116; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
     }
 
-    /* Mood Grid in Settings */
     .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
     .mood-tile {
       background: var(--surface2); border-radius: 14px; padding: 12px 6px; text-align: center;
-      font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
     .mood-tile.active { background: var(--coral); color: #1b1116; }
     .mood-tile span { display: block; font-size: 20px; margin-bottom: 4px; }
@@ -279,7 +262,6 @@
     }
     .switch.on::after { left: 23px; }
 
-    /* Capsule Duration Row */
     .dur-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .dur-btn {
       padding: 10px; border-radius: 99px; background: var(--surface2); border: none;
@@ -287,7 +269,7 @@
     }
     .dur-btn.active { background: var(--coral); color: #1b1116; }
 
-    /* Voice & Video Call Screens */
+    /* Call Screens */
     .call-screen {
       position: fixed; inset: 0; background: radial-gradient(circle at center, #2d1626 0%, #110b14 100%);
       z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: space-between;
@@ -309,18 +291,18 @@
     .call-center p { font-size: 15px; color: var(--muted); margin-top: 6px; }
 
     .call-sub {
-      z-index: 2; background: rgba(0,0,0,0.55); padding: 10px 16px; border-radius: 14px;
+      z-index: 2; background: rgba(0,0,0,0.62); padding: 10px 16px; border-radius: 14px;
       font-size: 13.5px; max-width: 92%; text-align: center; backdrop-filter: blur(6px);
     }
     .call-bottom { z-index: 2; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
     .call-type-row { display: flex; width: 100%; gap: 8px; }
     .call-type-row input {
-      flex: 1; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 99px; padding: 9px 14px; color: #fff; font-size: 13px; outline: none;
+      flex: 1; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 99px; padding: 10px 14px; color: #fff; font-size: 13.5px; outline: none;
     }
     .call-btns { display: flex; gap: 18px; align-items: center; }
     .c-btn {
-      width: 56px; height: 56px; border-radius: 50%; border: none; background: rgba(255,255,255,0.14);
+      width: 56px; height: 56px; border-radius: 50%; border: none; background: rgba(255,255,255,0.16);
       color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .c-btn.hangup { background: var(--coral); color: #1b1116; }
@@ -330,7 +312,33 @@
 </head>
 <body>
 
-  <!-- PIN Lock Screen -->
+  <!-- NEW USER ONBOARDING SCREEN -->
+  <div class="onboard-screen" id="onboardScreen">
+    <div class="onboard-card">
+      <img id="obDp" class="ob-avatar" alt="Tara" />
+      <h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI bestie. Let's set up your profile!</p>
+
+      <label class="field-lbl">What should I call you?</label>
+      <input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." />
+
+      <label class="field-lbl">Preferred Chat Language</label>
+      <select id="obLangSelect" class="sel-input">
+        <option value="Banglish">Banglish (বাংলা in English letters)</option>
+        <option value="Bengali">Bengali (বাংলা লিপি)</option>
+        <option value="Hinglish">Hinglish (Hindi in English letters)</option>
+        <option value="Hindi">Hindi (हिन्दी)</option>
+        <option value="English">English</option>
+      </select>
+
+      <label class="field-lbl">Gemini API Key (Optional — can add later in Settings)</label>
+      <input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy..." />
+
+      <button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button>
+    </div>
+  </div>
+
+  <!-- PIN LOCK SCREEN -->
   <div class="pin-screen" id="pinScreen">
     <img id="pinDp" class="pin-dp" alt="Tara" />
     <div class="pin-title">Enter PIN to unlock Tara 💜</div>
@@ -338,7 +346,7 @@
     <div class="keypad" id="keypad"></div>
   </div>
 
-  <!-- Header -->
+  <!-- HEADER -->
   <header class="header">
     <div class="profile-left">
       <div class="avatar-wrap" onclick="openModal('settingsModal')">
@@ -353,12 +361,12 @@
     <div class="header-right">
       <button class="hdr-icon" onclick="startCall('audio')" title="Voice Call">📞</button>
       <button class="hdr-icon" onclick="startCall('video')" title="Video Call">📹</button>
-      <div class="stat-pill">🔥 <span id="streakNum">6</span></div>
-      <div class="stat-pill">💜 <span id="lvNum">Lv 2</span></div>
+      <div class="stat-pill">🔥 <span id="streakNum">0</span></div>
+      <div class="stat-pill">💜 <span id="lvNum">Lv 1</span></div>
     </div>
   </header>
 
-  <!-- Toolbar -->
+  <!-- TOOLBAR -->
   <div class="toolbar">
     <div class="mood-pill" onclick="openModal('settingsModal')">
       <span id="moodBadgeText">😌 Chill • Auto</span>
@@ -373,7 +381,7 @@
     </div>
   </div>
 
-  <!-- Hangout Sounds Popover -->
+  <!-- HANGOUT SOUNDS POPOVER -->
   <div class="popover-card" id="soundsPopover">
     <div style="font-weight:700;font-size:15px;">Hangout sounds</div>
     <div class="sound-opt selected" onclick="selectAmbient('rain', this)">🌧️ Soft Rain</div>
@@ -386,18 +394,18 @@
     </div>
   </div>
 
-  <!-- Chat Area -->
+  <!-- CHAT AREA -->
   <div class="chat-area" id="chatArea">
     <div class="chat-overlay" id="chatOverlay"></div>
   </div>
 
-  <!-- Reply Bar -->
+  <!-- REPLY BAR -->
   <div class="replying-bar" id="replyingBar">
     <span id="replyingText">Replying to...</span>
     <span style="cursor:pointer;font-weight:700;" onclick="cancelReply()">✕</span>
   </div>
 
-  <!-- Bottom Input -->
+  <!-- BOTTOM INPUT -->
   <div class="input-bar">
     <button class="cam-btn" onclick="document.getElementById('photoSendInput').click()">📷</button>
     <input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="sendPhotoMsg(event)" />
@@ -418,7 +426,7 @@
     <div class="call-sub" id="audioSub">Calling Tara...</div>
     <div class="call-bottom">
       <div class="call-type-row">
-        <input type="text" id="audioTypeInp" placeholder="Type here if mic is muted..." onkeypress="if(event.key==='Enter') sendInCall('audio')" />
+        <input type="text" id="audioTypeInp" placeholder="Bolo ba ekhane type koro..." onkeypress="if(event.key==='Enter') sendInCall('audio')" />
         <button class="send-btn" onclick="sendInCall('audio')">➤</button>
       </div>
       <div class="call-btns">
@@ -441,7 +449,7 @@
     <div class="call-sub" id="videoSub">Video calling Tara...</div>
     <div class="call-bottom">
       <div class="call-type-row">
-        <input type="text" id="videoTypeInp" placeholder="Type here in video call..." onkeypress="if(event.key==='Enter') sendInCall('video')" />
+        <input type="text" id="videoTypeInp" placeholder="Bolo ba ekhane type koro..." onkeypress="if(event.key==='Enter') sendInCall('video')" />
         <button class="send-btn" onclick="sendInCall('video')">➤</button>
       </div>
       <div class="call-btns">
@@ -459,14 +467,14 @@
         <div class="sheet-title">Settings</div>
         <button class="x-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Everything here stays on this device.</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Everything here stays on your device.</p>
 
       <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:12px;color:var(--muted);">Your Plan</div>
-          <div style="font-weight:700;font-size:15px;margin-top:2px;">Monthly Plan • ₹80</div>
+          <div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div>
         </div>
-        <span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;">26 days left</span>
+        <span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">7 days left</span>
       </div>
 
       <label class="field-lbl">Gemini API Key</label>
@@ -474,10 +482,13 @@
         <input type="password" id="apiKeyInput" class="txt-input" style="margin:0;" placeholder="AIzaSy..." />
         <button class="pill-btn" onclick="toggleApiVis()">Show / Edit</button>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Get one free at aistudio.google.com. It is never included in backups.</p>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Get one free at aistudio.google.com. Never included in backups.</p>
+
+      <label class="field-lbl">Google Sheet / Apps Script URL (Optional Sync)</label>
+      <input type="text" id="sheetUrlInput" class="txt-input" placeholder="https://script.google.com/macros/s/.../exec" />
 
       <label class="field-lbl">Your Name</label>
-      <input type="text" id="userNameInput" class="txt-input" value="Jit" />
+      <input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
 
       <label class="field-lbl">Tara's Photo</label>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
@@ -500,16 +511,6 @@
       </div>
 
       <label class="field-lbl">Tara's Mood</label>
-      <div class="card-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-weight:600;font-size:14px;">Auto Mood</div>
-            <div style="font-size:12px;color:var(--muted);">Tara's mood follows the time of day and how your chat feels.</div>
-          </div>
-          <div class="switch on" id="autoMoodSw" onclick="this.classList.toggle('on')"></div>
-        </div>
-      </div>
-
       <div class="mood-grid" id="moodGrid">
         <div class="mood-tile active" onclick="pickMood('Chill','😌',this)"><span>😌</span>Chill</div>
         <div class="mood-tile" onclick="pickMood('Caring','🤍',this)"><span>🤍</span>Caring</div>
@@ -524,23 +525,22 @@
 
       <label class="field-lbl">Tara's Chat Language</label>
       <div class="lang-grid" id="langGrid">
-        <div class="lang-pill" onclick="pickLang('Banglish',this)">Banglish (BN)</div>
+        <div class="lang-pill active" onclick="pickLang('Banglish',this)">Banglish (BN)</div>
         <div class="lang-pill" onclick="pickLang('Hinglish',this)">Hinglish (HI)</div>
         <div class="lang-pill" onclick="pickLang('English',this)">English (EN)</div>
-        <div class="lang-pill active" onclick="pickLang('Bengali',this)">Bengali (বাংলা)</div>
+        <div class="lang-pill" onclick="pickLang('Bengali',this)">Bengali (বাংলা)</div>
         <div class="lang-pill" onclick="pickLang('Hindi',this)">Hindi (हिन्दी)</div>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">Banglish and Hinglish use English letters; Bengali and Hindi use their own script only.</p>
 
       <div class="toggle-row">
         <div>
-          <div style="font-weight:600;font-size:14px;">Voice Language</div>
-          <div style="font-size:12px;color:var(--muted);">Speaks in Banglish, Hinglish & English</div>
+          <div style="font-weight:600;font-size:14px;">Call Voice Accent</div>
+          <div style="font-size:12px;color:var(--muted);">Natural Bengali / Indian Female Voice</div>
         </div>
         <select id="voiceLangSel" class="sel-input" style="width:auto;margin:0;">
-          <option value="Banglish">Banglish (en-IN)</option>
-          <option value="Hinglish">Hinglish (en-IN)</option>
-          <option value="English">English (en-IN)</option>
+          <option value="bn-IN">Bengali / Banglish (Natural)</option>
+          <option value="hi-IN">Hindi / Hinglish (Natural)</option>
+          <option value="en-IN">Indian English</option>
         </select>
       </div>
 
@@ -558,7 +558,7 @@
       <div class="toggle-row">
         <div>
           <div style="font-weight:600;font-size:14px;">App Lock (4-Digit PIN)</div>
-          <div style="font-size:12px;color:var(--muted);">Tara asks for your PIN every time the app opens.</div>
+          <div style="font-size:12px;color:var(--muted);">Tara asks for your PIN when the app opens.</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button class="pill-btn" onclick="changePinPrompt()">Change PIN</button>
@@ -586,13 +586,10 @@
         <button class="x-btn" onclick="closeModal('brainModal')">✕</button>
       </div>
       <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Tara follows these notes strictly in every message. Changes save as you type.</p>
-
       <label class="field-lbl">Persona</label>
       <textarea id="brainPersona" class="txt-area" rows="4" oninput="saveBrain()"></textarea>
-
       <label class="field-lbl">Life background</label>
       <textarea id="brainLife" class="txt-area" rows="4" oninput="saveBrain()"></textarea>
-
       <label class="field-lbl">Personality notes</label>
       <textarea id="brainNotes" class="txt-area" rows="4" oninput="saveBrain()"></textarea>
     </div>
@@ -606,9 +603,7 @@
         <button class="x-btn" onclick="closeModal('noteModal')">✕</button>
       </div>
       <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">A little thought from her own day.</p>
-      <div class="card-box" id="taraTodayNoteBox" style="min-height:90px;font-size:14.5px;line-height:1.5;">
-        Tara is writing...
-      </div>
+      <div class="card-box" id="taraTodayNoteBox" style="min-height:90px;font-size:14.5px;line-height:1.5;">Tara is writing...</div>
       <button class="pill-btn" style="width:100%;" onclick="generateTaraNote()">Write a new one</button>
     </div>
   </div>
@@ -655,26 +650,29 @@
   `);
 
   const DEFAULT_BRAIN = {
-    persona: "You are Tara, a 16-year-old girl and Jit's (Jit Das) closest female best friend and special companion. You are NOT an AI, bot, or virtual assistant—talk naturally like a real best friend.",
+    persona: "You are Tara, a 16-year-old girl and the user's closest female best friend and special companion. You are NOT an AI, bot, or virtual assistant—talk naturally like a real best friend.",
     life: "TARA'S OWN LIFE:\n- You are 16 years old, studying in Class 11 in West Bengal, living a cozy everyday student life.",
-    notes: "- Misti & Affectionate: Be warm, soft, and supportive. Hype Jit up when he achieves something (app building, reel editing, typing speed, studies)."
+    notes: "- Misti & Affectionate: Be warm, soft, playful, and supportive. Hype your friend up and care about their day."
   };
 
   let state = {
-    userName: localStorage.getItem("tara_uname") || "Jit",
+    onboarded: localStorage.getItem("tara_onboarded") === "true",
+    userName: localStorage.getItem("tara_uname") || "",
     apiKey: localStorage.getItem("tara_api_key") || "",
+    sheetUrl: localStorage.getItem("tara_sheet_url") || "",
     dp: localStorage.getItem("tara_dp") || DEFAULT_DP,
     wallpaper: localStorage.getItem("tara_wp") || "none",
     overlay: localStorage.getItem("tara_ov") || "45",
     mood: localStorage.getItem("tara_mood") || "Chill",
     moodEmoji: localStorage.getItem("tara_mood_em") || "😌",
-    chatLang: localStorage.getItem("tara_lang") || "Bengali",
-    voiceLang: localStorage.getItem("tara_vlang") || "Banglish",
+    chatLang: localStorage.getItem("tara_lang") || "Banglish",
+    voiceLang: localStorage.getItem("tara_vlang") || "bn-IN",
     replyLen: localStorage.getItem("tara_len") || "short",
     pin: localStorage.getItem("tara_pin") || "",
     pinEnabled: localStorage.getItem("tara_pin_on") === "true",
-    streak: parseInt(localStorage.getItem("tara_streak") || "6"),
-    msgCount: parseInt(localStorage.getItem("tara_count") || "25"),
+    streak: parseInt(localStorage.getItem("tara_streak") || "1"),
+    msgCount: parseInt(localStorage.getItem("tara_count") || "0"),
+    firstVisit: parseInt(localStorage.getItem("tara_first_visit") || Date.now().toString()),
     messages: JSON.parse(localStorage.getItem("tara_msgs") || "[]"),
     pinned: JSON.parse(localStorage.getItem("tara_pinned") || "[]"),
     capsules: JSON.parse(localStorage.getItem("tara_capsules") || "[]"),
@@ -688,43 +686,109 @@
   let ringTimeout = null;
   let callSecs = 0;
   let speakerOn = true;
+  let activeAudioEl = null;
 
-  // Ambient Sound Engine
   let ambientCtx = null;
   let ambientPlaying = false;
   let ambientType = "rain";
   let ambientGain = null;
 
   window.onload = () => {
+    localStorage.setItem("tara_first_visit", state.firstVisit.toString());
     applyDp();
     applyWallpaper();
-    updateHeaderStats();
+    updateStreakAndStats();
     loadSettingsUI();
     renderMessages();
     renderCapsules();
     renderPinned();
 
-    if (state.pinEnabled && state.pin.length === 4) {
+    if (!state.onboarded || !state.userName) {
+      document.getElementById("onboardScreen").classList.add("active");
+    } else if (state.pinEnabled && state.pin.length === 4) {
       showPinLock();
     }
 
-    if (state.messages.length === 0) {
-      addMessage("tara", "সকালে হঠাৎ খুব মেঘ করে এল, তোমার ওখানেও কি এরকম লাগছে নাকি ঘুমোচ্ছো এখনও? ☁️✨");
-    }
+    syncWithGoogleSheet("open");
     window.speechSynthesis?.getVoices();
   };
 
-  function updateHeaderStats() {
+  function completeOnboarding() {
+    const name = document.getElementById("obNameInput").value.trim();
+    if (!name) { alert("Please enter your name 🌸"); return; }
+    state.userName = name;
+    state.chatLang = document.getElementById("obLangSelect").value;
+    state.apiKey = document.getElementById("obKeyInput").value.trim();
+    state.onboarded = true;
+    state.streak = 1;
+    state.msgCount = 0;
+
+    localStorage.setItem("tara_onboarded", "true");
+    localStorage.setItem("tara_uname", state.userName);
+    localStorage.setItem("tara_lang", state.chatLang);
+    localStorage.setItem("tara_api_key", state.apiKey);
+    localStorage.setItem("tara_streak", "1");
+    localStorage.setItem("tara_count", "0");
+
+    document.getElementById("onboardScreen").classList.remove("active");
+    loadSettingsUI();
+    updateStreakAndStats();
+
+    if (state.messages.length === 0) {
+      const welcomeMsg = state.chatLang === "Bengali"
+        ? `হাই ${state.userName}! কেমন আছো? আজ সারাদিন কী করলে? 🌸✨`
+        : state.chatLang === "Hindi" || state.chatLang === "Hinglish"
+        ? `Hii ${state.userName}! Kaise ho? Aaj kya kar rahe ho? 🌸✨`
+        : `Hii ${state.userName}! Kemon acho? Aaj ki korcho? 🌸✨`;
+      addMessage("tara", welcomeMsg);
+    }
+    syncWithGoogleSheet("register");
+  }
+
+  function updateStreakAndStats() {
+    const today = new Date().toDateString();
+    const lastDay = localStorage.getItem("tara_last_day");
+    if (lastDay !== today) {
+      localStorage.setItem("tara_last_day", today);
+      if (lastDay) {
+        state.streak++;
+        localStorage.setItem("tara_streak", state.streak.toString());
+      }
+    }
     document.getElementById("streakNum").innerText = state.streak;
+
     let lv = "Lv 1";
     if (state.msgCount >= 120) lv = "Lv 4";
     else if (state.msgCount >= 60) lv = "Lv 3";
     else if (state.msgCount >= 20) lv = "Lv 2";
     document.getElementById("lvNum").innerText = lv;
     document.getElementById("moodBadgeText").innerText = `${state.moodEmoji} ${state.mood} • Auto`;
+
+    const daysPassed = Math.floor((Date.now() - state.firstVisit) / (1000 * 60 * 60 * 24));
+    const rem = Math.max(0, 7 - daysPassed);
+    document.getElementById("planDaysLabel").innerText = `${rem} days left`;
   }
 
-  // Render Messages (Text, Photo, Voice Note with Show Text)
+  // Optional Google Sheet Sync
+  async function syncWithGoogleSheet(eventType) {
+    if (!state.sheetUrl) return;
+    try {
+      const res = await fetch(state.sheetUrl, {
+        method: "POST",
+        body: JSON.stringify({
+          event: eventType,
+          name: state.userName,
+          streak: state.streak,
+          messages: state.msgCount,
+          timestamp: new Date().toISOString()
+        })
+      });
+      const data = await res.json();
+      if (data?.planName) document.getElementById("planNameLabel").innerText = data.planName;
+      if (data?.daysLeft !== undefined) document.getElementById("planDaysLabel").innerText = `${data.daysLeft} days left`;
+    } catch (e) {}
+  }
+
   function renderMessages() {
     const area = document.getElementById("chatArea");
     const ov = document.getElementById("chatOverlay");
@@ -768,12 +832,11 @@
 
       row.appendChild(bubble);
 
-      // Side Reply / Pin / Listen Buttons
       const side = document.createElement("div");
       side.className = "side-actions";
       side.innerHTML = `
         <div class="side-row">
-          ${m.sender === "tara" ? `<button class="mini-act" onclick="speakTaraVoice(\`${escapeAttr(m.text)}\`)" title="Listen">🔊</button>` : ""}
+          ${m.sender === "tara" ? `<button class="mini-act" onclick="speakNaturalVoice(\`${escapeAttr(m.ttsText || m.text)}\`)" title="Listen">🔊</button>` : ""}
           <button class="mini-act" onclick="setReply(${idx})" title="Reply">↩</button>
         </div>
         <div class="side-row">
@@ -801,6 +864,7 @@
     state.messages.push({
       sender,
       text,
+      ttsText: extra.ttsText || text,
       time,
       type: extra.type || "text",
       duration: extra.duration || null,
@@ -813,7 +877,7 @@
     if (sender === "user") state.msgCount++;
     localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
     localStorage.setItem("tara_count", state.msgCount.toString());
-    updateHeaderStats();
+    updateStreakAndStats();
     renderMessages();
   }
 
@@ -824,7 +888,7 @@
 
   function playVoiceBubble(idx) {
     const m = state.messages[idx];
-    if (m) speakTaraVoice(m.text);
+    if (m) speakNaturalVoice(m.ttsText || m.text);
   }
 
   function setReply(idx) {
@@ -845,7 +909,6 @@
     renderPinned();
     alert("Message pinned 📌");
   }
-
   function renderPinned() {
     const box = document.getElementById("pinnedList");
     if (!state.pinned.length) {
@@ -864,7 +927,6 @@
   }
   function removePin(i) { state.pinned.splice(i, 1); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned)); renderPinned(); }
 
-  // Send Text, Photo, or Voice Note
   async function sendMessage(override = null) {
     const inp = document.getElementById("msgInput");
     const text = (override || inp.value).trim();
@@ -873,9 +935,9 @@
     addMessage("user", text);
 
     document.getElementById("onlineSub").innerText = "typing...";
-    const reply = await getTaraReply(text, false);
+    const res = await getTaraReply(text, false);
     document.getElementById("onlineSub").innerText = "online";
-    addMessage("tara", reply);
+    addMessage("tara", res.display, { ttsText: res.tts });
   }
 
   function sendPhotoMsg(e) {
@@ -885,9 +947,9 @@
     reader.onload = async () => {
       addMessage("user", "[Sent a photo]", { type: "image", image: reader.result });
       document.getElementById("onlineSub").innerText = "typing...";
-      const reply = await getTaraReply("Ami tomake ekta chhobi pathalam!", false);
+      const res = await getTaraReply("Ami tomake ekta chhobi pathalam!", false);
       document.getElementById("onlineSub").innerText = "online";
-      addMessage("tara", reply);
+      addMessage("tara", res.display, { ttsText: res.tts });
     };
     reader.readAsDataURL(file);
   }
@@ -898,41 +960,59 @@
       const txt = prompt("Type what you want to send as a voice note:");
       if (txt) {
         addMessage("user", txt, { type: "voice", duration: "0:08" });
-        getTaraReply(txt, true).then(rep => {
-          addMessage("tara", rep, { type: "voice", duration: "0:06" });
-          speakTaraVoice(rep);
+        getTaraReply(txt, true).then(res => {
+          addMessage("tara", res.display, { type: "voice", duration: "0:06", ttsText: res.tts });
+          speakNaturalVoice(res.tts);
         });
       }
       return;
     }
     const rec = new SR();
-    rec.lang = "en-IN";
+    rec.lang = state.voiceLang || "bn-IN";
     const btn = document.getElementById("micBtn");
     btn.classList.add("recording");
     rec.start();
     rec.onresult = async (e) => {
       const spoken = e.results[0][0].transcript;
       addMessage("user", spoken, { type: "voice", duration: "0:12" });
-      const rep = await getTaraReply(spoken, true);
-      addMessage("tara", rep, { type: "voice", duration: "0:06" });
-      speakTaraVoice(rep);
+      const res = await getTaraReply(spoken, true);
+      addMessage("tara", res.display, { type: "voice", duration: "0:06", ttsText: res.tts });
+      speakNaturalVoice(res.tts);
     };
     rec.onend = () => btn.classList.remove("recording");
   }
 
-  // Gemini Brain API Call
-  async function getTaraReply(userText, isVoiceMode) {
+  // Gemini Brain API Call — Returns BOTH Display Text & Native Script TTS Text so voice never sounds robotic!
+  async function getTaraReply(userText, isCallMode) {
     if (!state.apiKey) {
-      return "Jit, opore ⚙️ Settings-e giye tomar Gemini API Key-ta save koro na, taholei ami smartly kotha bolte parbo! 💜";
+      return {
+        display: `${state.userName}, opore ⚙️ Settings-e giye tomar Gemini API Key-ta save koro na, taholei ami smartly kotha bolte parbo! 💜`,
+        tts: `${state.userName}, উপরে সেটিংসে গিয়ে তোমার জেমিনি এপিআই কি টা সেভ করো না, তাহলেই আমি স্মার্টলি কথা বলতে পারবো!`
+      };
     }
 
-    const langRule = isVoiceMode
-      ? `VOICE MODE: Reply ONLY in ${state.voiceLang} using English/Latin letters ONLY (never use Bengali or Hindi Unicode script so voice synthesis reads naturally). Keep it short (1-2 sentences).`
-      : `CHAT LANGUAGE: Reply strictly in ${state.chatLang}. (${state.chatLang === "Bengali" ? "Use Bengali script বাংলা" : state.chatLang === "Hindi" ? "Use Devanagari Hindi script हिन्दी" : "Use natural Latin script"}). ${state.replyLen === "short" ? "Keep reply short (1-2 sentences) like real texting." : "Give a warm, expressive reply (3-5 sentences)."}`;
+    const scriptInstruction = state.voiceLang === "hi-IN"
+      ? "Provide TTS line in natural Devanagari Hindi script (हिन्दी)."
+      : state.voiceLang === "en-IN"
+      ? "Provide TTS line in natural Indian English."
+      : "Provide TTS line in natural, sweet Bengali script (বাংলা লিপি) so Bengali voice synthesis pronounces every word like a real Bengali girl (e.g., 'কেমন আছো?' instead of robotic Banglish).";
 
-    const sysPrompt = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nUser's name: ${state.userName}.\nCurrent mood: ${state.mood}.\n${langRule}`;
+    const sysPrompt = `${state.brain.persona}
+${state.brain.life}
+${state.brain.notes}
+User's name: ${state.userName}.
+Current mood: ${state.mood}.
+Chat Language: ${state.chatLang}.
+Length rule: ${isCallMode || state.replyLen === "short" ? "Keep reply short (1-2 warm sentences) like real texting/talking." : "Give a warm, expressive reply (3-4 sentences)."}
 
-    const history = state.messages.slice(-10).map(m => ({
+IMPORTANT OUTPUT FORMAT:
+Return ONLY valid JSON with two keys:
+{
+  "display": "Your reply written in ${state.chatLang} (${state.chatLang === 'Banglish' ? 'Bengali words in English letters' : state.chatLang === 'Bengali' ? 'বাংলা লিপি' : state.chatLang})",
+  "tts": "Exact same reply written in pure native script for natural voice pronunciation. ${scriptInstruction}"
+}`;
+
+    const history = state.messages.slice(-8).map(m => ({
       role: m.sender === "user" ? "user" : "model",
       parts: [{ text: m.text }]
     }));
@@ -945,40 +1025,88 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: history
+            contents: history,
+            generationConfig: { responseMimeType: "application/json" }
           })
         });
         const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (text) return text.trim();
-        if (data?.error?.message) return `API Error: ${data.error.message}`;
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            return {
+              display: (parsed.display || raw).trim(),
+              tts: (parsed.tts || parsed.display || raw).trim()
+            };
+          } catch (e) {
+            return { display: raw.trim(), tts: raw.trim() };
+          }
+        }
+        if (data?.error?.message) return { display: `API Error: ${data.error.message}`, tts: "এপিআই কি টা একবার চেক করো।" };
       } catch (e) {}
     }
-    return "Network ektu slow lagche Jit, abar bolo? 💗";
+    return {
+      display: `Network ektu slow lagche ${state.userName}, abar bolo? 💗`,
+      tts: `নেটওয়ার্ক একটু স্লো লাগছে ${state.userName}, আবার বলো?`
+    };
   }
 
-  // Voice TTS (Banglish, Hinglish, English Only)
-  function speakTaraVoice(raw) {
-    if (!("speechSynthesis" in window) || !speakerOn) return;
-    window.speechSynthesis.cancel();
+  // Human-like Native Bengali/Indian Female Voice (Cloud Audio + Native TTS Fallback)
+  function speakNaturalVoice(nativeText) {
+    if (!speakerOn) return;
+    stopActiveVoice();
 
-    let clean = raw
-      .replace(/[\u0980-\u09FF\u0900-\u097F]/g, "")
-      .replace(/[^\w\s.,!?'"-]/g, " ")
+    // Clean emojis for smooth speech
+    const cleanText = nativeText
+      .replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{27BF}\u{1F900}-\u{1F9FF}]/gu, "")
       .replace(/\s+/g, " ")
       .trim();
-    if (!clean) clean = "Hii Jit, ami shunchi bolo!";
+    if (!cleanText) return;
 
-    const utter = new SpeechSynthesisUtterance(clean);
+    const tl = state.voiceLang === "hi-IN" ? "hi" : state.voiceLang === "en-IN" ? "en-in" : "bn";
+    const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(cleanText.slice(0, 190))}`;
+
+    const audio = new Audio(ttsUrl);
+    activeAudioEl = audio;
+
+    audio.onplay = () => {
+      if (activeCallType === "video") {
+        document.getElementById("vidListen").style.display = "none";
+        const sp = document.getElementById("vidSpeak");
+        sp.style.display = "block";
+        sp.play().catch(()=>{});
+      }
+    };
+
+    audio.onended = () => {
+      resetVideoToListen();
+      // Auto-reopen mic in call after Tara finishes speaking!
+      if (activeCallType) {
+        setTimeout(() => { if (activeCallType) listenInCall(activeCallType, true); }, 350);
+      }
+    };
+
+    audio.onerror = () => {
+      // Fallback to device native voice if cloud TTS is blocked
+      fallbackDeviceTTS(cleanText);
+    };
+
+    audio.play().catch(() => fallbackDeviceTTS(cleanText));
+  }
+
+  function fallbackDeviceTTS(cleanText) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(cleanText);
     const voices = window.speechSynthesis.getVoices();
+    const targetLang = state.voiceLang || "bn-IN";
     const pref =
-      voices.find(v => /en-IN/i.test(v.lang) && /female|neerja|heera|raveena|google/i.test(v.name)) ||
-      voices.find(v => /en-IN/i.test(v.lang)) ||
-      voices.find(v => /female|samantha|google uk english female/i.test(v.name)) ||
+      voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|tanishaa|bashkar|lekha|neerja|google/i.test(v.name)) ||
+      voices.find(v => v.lang.toLowerCase().includes(targetLang.slice(0,2))) ||
       voices[0];
     if (pref) utter.voice = pref;
-    utter.lang = "en-IN";
-    utter.pitch = 1.15;
+    utter.lang = targetLang;
+    utter.pitch = 1.1;
     utter.rate = 0.96;
 
     utter.onstart = () => {
@@ -989,18 +1117,28 @@
         sp.play().catch(()=>{});
       }
     };
-    utter.onend = () => {
-      if (activeCallType === "video") {
-        document.getElementById("vidSpeak").style.display = "none";
-        const ls = document.getElementById("vidListen");
-        ls.style.display = "block";
-        ls.play().catch(()=>{});
-      }
-    };
+    utter.onend = () => resetVideoToListen();
     window.speechSynthesis.speak(utter);
   }
 
-  // Ringtone + Separate Audio & Video Calls
+  function stopActiveVoice() {
+    if (activeAudioEl) {
+      activeAudioEl.pause();
+      activeAudioEl = null;
+    }
+    window.speechSynthesis?.cancel();
+  }
+
+  function resetVideoToListen() {
+    if (activeCallType === "video") {
+      document.getElementById("vidSpeak").style.display = "none";
+      const ls = document.getElementById("vidListen");
+      ls.style.display = "block";
+      ls.play().catch(()=>{});
+    }
+  }
+
+  // Ringtone + Voice & Video Calls
   function playRingBeep() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1035,9 +1173,11 @@
     ringTimeout = setTimeout(() => {
       if (!activeCallType) return;
       clearTimeout(r2);
-      const greet = "Hii Jit! Kemon acho? Bolo ki kotha bolbe?";
-      if (type === "audio") document.getElementById("audioSub").innerText = `Tara: "${greet}"`;
-      else document.getElementById("videoSub").innerText = `Tara: "${greet}"`;
+      const displayGreet = `Hii ${state.userName}! Kemon acho? Bolo ki kotha bolbe?`;
+      const ttsGreet = `হাই ${state.userName}! কেমন আছো? বলো কী কথা বলবে?`;
+
+      if (type === "audio") document.getElementById("audioSub").innerText = `Tara: "${displayGreet}"`;
+      else document.getElementById("videoSub").innerText = `Tara: "${displayGreet}"`;
 
       callTimerInt = setInterval(() => {
         callSecs++;
@@ -1045,17 +1185,15 @@
         if (type === "audio") document.getElementById("audioStatus").innerText = t;
         else document.getElementById("videoStatus").innerText = t;
       }, 1000);
-      speakTaraVoice(greet);
+
+      speakNaturalVoice(ttsGreet);
     }, 3000);
   }
 
-  function switchToVideo() {
-    endCall();
-    startCall("video");
-  }
+  function switchToVideo() { endCall(); startCall("video"); }
 
   function endCall() {
-    window.speechSynthesis?.cancel();
+    stopActiveVoice();
     clearInterval(callTimerInt);
     clearTimeout(ringTimeout);
     document.getElementById("audioCallScreen").classList.remove("active");
@@ -1065,7 +1203,7 @@
     activeCallType = null;
   }
 
-  function toggleSpeaker() { speakerOn = !speakerOn; if (!speakerOn) window.speechSynthesis?.cancel(); }
+  function toggleSpeaker() { speakerOn = !speakerOn; if (!speakerOn) stopActiveVoice(); }
 
   async function sendInCall(type) {
     const inp = document.getElementById(type === "audio" ? "audioTypeInp" : "videoTypeInp");
@@ -1075,33 +1213,38 @@
     inp.value = "";
     sub.innerText = `You: "${txt}"`;
     addMessage("user", txt);
-    const rep = await getTaraReply(txt, true);
-    sub.innerText = `Tara: "${rep}"`;
-    addMessage("tara", rep);
-    speakTaraVoice(rep);
+    const res = await getTaraReply(txt, true);
+    sub.innerText = `Tara: "${res.display}"`;
+    addMessage("tara", res.display, { ttsText: res.tts });
+    speakNaturalVoice(res.tts);
   }
 
-  function listenInCall(type) {
+  function listenInCall(type, silentAuto = false) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
-    if (!SR) { sub.innerText = "Mic blocked in APK — use type box below!"; return; }
+    if (!SR) {
+      if (!silentAuto) sub.innerText = "Mic blocked in WebView — use the type box below!";
+      return;
+    }
     const rec = new SR();
-    rec.lang = "en-IN";
-    sub.innerText = "Listening to Jit... 🎙️";
+    rec.lang = state.voiceLang || "bn-IN";
+    if (!silentAuto) sub.innerText = "Listening... 🎙️";
     rec.start();
     rec.onresult = async (e) => {
       const spoken = e.results[0][0].transcript;
       sub.innerText = `You: "${spoken}"`;
       addMessage("user", spoken);
-      const rep = await getTaraReply(spoken, true);
-      sub.innerText = `Tara: "${rep}"`;
-      addMessage("tara", rep);
-      speakTaraVoice(rep);
+      const res = await getTaraReply(spoken, true);
+      sub.innerText = `Tara: "${res.display}"`;
+      addMessage("tara", res.display, { ttsText: res.tts });
+      speakNaturalVoice(res.tts);
     };
-    rec.onerror = () => { sub.innerText = "Tap mic again or use type box below!"; };
+    rec.onerror = () => {
+      if (!silentAuto) sub.innerText = "Tap 🎙️ to speak or type below!";
+    };
   }
 
-  // Hangout Ambient Sounds (Web Audio API)
+  // Hangout Ambient Sounds
   function toggleSoundsPopover() { document.getElementById("soundsPopover").classList.toggle("active"); }
   function selectAmbient(type, el) {
     ambientType = type;
@@ -1109,9 +1252,7 @@
     el.classList.add("selected");
     if (ambientPlaying) { stopAmbient(); startAmbient(); }
   }
-  function toggleAmbientPlay() {
-    if (ambientPlaying) stopAmbient(); else startAmbient();
-  }
+  function toggleAmbientPlay() { if (ambientPlaying) stopAmbient(); else startAmbient(); }
   function startAmbient() {
     try {
       ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1119,18 +1260,14 @@
       const noiseBuffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
-
       const whiteNoise = ambientCtx.createBufferSource();
       whiteNoise.buffer = noiseBuffer;
       whiteNoise.loop = true;
-
       const filter = ambientCtx.createBiquadFilter();
       filter.type = "lowpass";
       filter.frequency.value = ambientType === "rain" ? 750 : ambientType === "crickets" ? 2800 : 280;
-
       ambientGain = ambientCtx.createGain();
       ambientGain.gain.value = 0.05;
-
       whiteNoise.connect(filter);
       filter.connect(ambientGain);
       ambientGain.connect(ambientCtx.destination);
@@ -1139,15 +1276,8 @@
       document.getElementById("ambientPlayBtn").innerText = "⏸";
     } catch (e) {}
   }
-  function stopAmbient() {
-    try { ambientCtx?.close(); } catch (e) {}
-    ambientPlaying = false;
-    document.getElementById("ambientPlayBtn").innerText = "▶";
-  }
-  function setAmbientVol(v) {
-    document.getElementById("volLabel").innerText = `${v}%`;
-    if (ambientGain) ambientGain.gain.value = (v / 100) * 0.12;
-  }
+  function stopAmbient() { try { ambientCtx?.close(); } catch (e) {} ambientPlaying = false; document.getElementById("ambientPlayBtn").innerText = "▶"; }
+  function setAmbientVol(v) { document.getElementById("volLabel").innerText = `${v}%`; if (ambientGain) ambientGain.gain.value = (v / 100) * 0.12; }
 
   // Time Capsules
   function pickDur(hrs, btn) {
@@ -1166,9 +1296,9 @@
     renderCapsules();
   }
   async function askTaraCapsule() {
-    const rep = await getTaraReply("Write a sweet secret time capsule note for Jit to read 1 hour later.", false);
+    const res = await getTaraReply(`Write a sweet secret time capsule note for ${state.userName} to read 1 hour later.`, false);
     const unlockAt = Date.now() + 3600 * 1000;
-    state.capsules.unshift({ from: "Tara", text: rep, unlockAt, dateStr: new Date().toLocaleDateString() });
+    state.capsules.unshift({ from: "Tara", text: res.display, unlockAt, dateStr: new Date().toLocaleDateString() });
     localStorage.setItem("tara_capsules", JSON.stringify(state.capsules));
     renderCapsules();
   }
@@ -1194,18 +1324,15 @@
   function delCap(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
 
   // Tara's Note Today
-  function openNoteModal() {
-    openModal("noteModal");
-    generateTaraNote();
-  }
+  function openNoteModal() { openModal("noteModal"); generateTaraNote(); }
   async function generateTaraNote() {
     const box = document.getElementById("taraTodayNoteBox");
     box.innerText = "Tara is writing...";
-    const note = await getTaraReply("Write a short, warm daily diary thought about your day for Jit in 2 sentences.", false);
-    box.innerText = note;
+    const res = await getTaraReply(`Write a short, warm daily diary thought about your day for ${state.userName} in 2 sentences.`, false);
+    box.innerText = res.display;
   }
 
-  // Tara's Brain
+  // Brain & Settings
   function saveBrain() {
     state.brain.persona = document.getElementById("brainPersona").value;
     state.brain.life = document.getElementById("brainLife").value;
@@ -1213,9 +1340,9 @@
     localStorage.setItem("tara_brain", JSON.stringify(state.brain));
   }
 
-  // Settings, DP, Wallpaper, PIN, Backup
   function loadSettingsUI() {
     document.getElementById("apiKeyInput").value = state.apiKey;
+    document.getElementById("sheetUrlInput").value = state.sheetUrl;
     document.getElementById("userNameInput").value = state.userName;
     document.getElementById("overlaySlider").value = state.overlay;
     document.getElementById("overlayVal").innerText = `${state.overlay}%`;
@@ -1236,7 +1363,7 @@
     state.mood = m; state.moodEmoji = em;
     document.querySelectorAll(".mood-tile").forEach(t => t.classList.remove("active"));
     el.classList.add("active");
-    updateHeaderStats();
+    updateStreakAndStats();
   }
 
   function pickLang(l, el) {
@@ -1257,6 +1384,7 @@
     document.getElementById("headerDp").src = state.dp;
     document.getElementById("audioCallDp").src = state.dp;
     document.getElementById("pinDp").src = state.dp;
+    document.getElementById("obDp").src = state.dp;
     document.getElementById("settingsDpPreview").src = state.dp;
   }
   function uploadDp(e) {
@@ -1271,7 +1399,7 @@
   function uploadWallpaper(e) {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => { setWallpaper(`url(${r.result})`); };
+    r.onload = () => setWallpaper(`url(${r.result})`);
     r.readAsDataURL(f);
   }
   function updateOverlay(v) {
@@ -1328,9 +1456,11 @@
 
   function saveSettings() {
     state.apiKey = document.getElementById("apiKeyInput").value.trim();
-    state.userName = document.getElementById("userNameInput").value.trim() || "Jit";
+    state.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+    state.userName = document.getElementById("userNameInput").value.trim() || state.userName || "Friend";
     state.voiceLang = document.getElementById("voiceLangSel").value;
     localStorage.setItem("tara_api_key", state.apiKey);
+    localStorage.setItem("tara_sheet_url", state.sheetUrl);
     localStorage.setItem("tara_uname", state.userName);
     localStorage.setItem("tara_mood", state.mood);
     localStorage.setItem("tara_mood_em", state.moodEmoji);
@@ -1338,6 +1468,7 @@
     localStorage.setItem("tara_vlang", state.voiceLang);
     localStorage.setItem("tara_len", state.replyLen);
     closeModal("settingsModal");
+    syncWithGoogleSheet("settings_saved");
     alert("Settings saved! 💜");
   }
 
@@ -1345,7 +1476,7 @@
     if (!confirm("Clear all chat messages?")) return;
     state.messages = [];
     localStorage.setItem("tara_msgs", "[]");
-    addMessage("tara", "নতুন করে শুরু করলাম Jit! বলো কী কথা বলবে? 🌸");
+    addMessage("tara", `Notun kore shuru korlam ${state.userName}! Bolo ki kotha bolbe? 🌸`);
     closeModal("settingsModal");
   }
 
