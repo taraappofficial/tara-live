@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tara — AI Companion</title>
+  <style>
+    :root {
+      --bg: #130e16;
+      --surface: #1d1521;
+      --surface2: #291e2e;
+      --coral: #f2746b;
+      --coral-soft: rgba(242, 116, 107, 0.16);
+      --purple: #9b6dff;
+      --text: #f5eef8;
+      --muted: #a695ad;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* PIN Lock Screen */
+    .pin-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 300;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .pin-screen.active { display: flex; }
+    .pin-dp { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; margin-bottom: 16px; border: 2px solid var(--coral); }
+    .pin-title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .pin-dots { display: flex; gap: 14px; margin: 22px 0 30px; }
+    .pin-dots span { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--coral); transition: 0.15s; }
+    .pin-dots span.filled { background: var(--coral); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 16px; }
+    .key {
+      height: 72px; border-radius: 50%; background: var(--surface2); border: none;
+      color: var(--text); font-size: 24px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .key:active { background: var(--coral); color: #130e16; }
+
+    /* Top Header */
+    .header {
+      background: var(--surface);
+      padding: 10px 14px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+    .profile-left { display: flex; align-items: center; gap: 10px; }
+    .avatar-wrap { position: relative; width: 42px; height: 42px; cursor: pointer; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      background: var(--surface2);
+    }
+    .online-dot {
+      position: absolute; bottom: 0; right: 0; width: 11px; height: 11px;
+      background: #22c55e; border-radius: 50%; border: 2px solid var(--surface);
+    }
+    .tara-name { font-size: 17px; font-weight: 700; line-height: 1.1; }
+    .tara-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .hdr-icon {
+      background: none; border: none; color: var(--coral); font-size: 19px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .stat-pill {
+      display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text);
+    }
+
+    /* Second Row Toolbar */
+    .toolbar {
+      background: var(--surface);
+      padding: 6px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+    .mood-pill {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 99px;
+      padding: 5px 12px; font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .tool-icons { display: flex; align-items: center; gap: 15px; }
+    .tool-btn { background: none; border: none; font-size: 17px; cursor: pointer; opacity: 0.9; position: relative; }
+    .tool-btn:active { transform: scale(0.9); }
+
+    /* Chat Area */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .chat-overlay {
+      position: fixed; inset: 0; background: rgba(19, 14, 22, 0.45);
+      pointer-events: none; z-index: 0;
+    }
+
+    .msg-wrap { display: flex; flex-direction: column; z-index: 1; max-width: 85%; }
+    .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
+    .msg-wrap.tara { align-self: flex-start; align-items: flex-start; }
+
+    .reply-preview-tag {
+      font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.06);
+      padding: 4px 10px; border-radius: 10px; margin-bottom: 4px; border-left: 2px solid var(--coral);
+    }
+
+    .bubble-row { display: flex; align-items: center; gap: 8px; }
+    .msg-wrap.user .bubble-row { flex-direction: row-reverse; }
+
+    .bubble {
+      padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45;
+      position: relative; word-wrap: break-word; min-width: 110px;
+    }
+    .msg-wrap.tara .bubble {
+      background: #251d2a; color: var(--text); border-bottom-left-radius: 4px;
+    }
+    .msg-wrap.user .bubble {
+      background: var(--coral); color: #1b1116; font-weight: 500; border-bottom-right-radius: 4px;
+    }
+
+    .msg-time { font-size: 10.5px; opacity: 0.7; text-align: right; margin-top: 5px; }
+    .seen-dp { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; margin-top: 3px; }
+
+    .side-actions { display: flex; flex-direction: column; gap: 5px; }
+    .side-row { display: flex; gap: 5px; }
+    .mini-act {
+      width: 26px; height: 26px; border-radius: 50%; background: rgba(37, 29, 42, 0.85);
+      border: 1px solid var(--border); color: var(--muted); font-size: 11px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* Voice Waveform Bubble */
+    .voice-box { display: flex; align-items: center; gap: 10px; min-width: 195px; }
+    .play-circle {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; flex-shrink: 0;
+    }
+    .msg-wrap.user .play-circle { background: #1b1116; color: var(--coral); }
+    .msg-wrap.tara .play-circle { background: #f5eef8; color: #1b1116; }
+
+    .bars { display: flex; align-items: center; gap: 2.5px; height: 26px; flex: 1; }
+    .bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: 0.75; }
+    .show-text-link {
+      font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; opacity: 0.85;
+    }
+    .transcript-box { font-size: 13px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); display: none; }
+
+    /* Reply Banner above Input */
+    .replying-bar {
+      background: var(--surface2); padding: 6px 14px; font-size: 12px; color: var(--muted);
+      display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--border);
+    }
+
+    /* Bottom Input Bar */
+    .input-bar {
+      background: var(--surface);
+      padding: 8px 12px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+    .cam-btn { background: none; border: none; font-size: 21px; color: var(--muted); cursor: pointer; }
+    .input-pill {
+      flex: 1; background: var(--surface2); border-radius: 99px; padding: 4px 12px;
+      display: flex; align-items: center; gap: 8px; border: 1px solid var(--border);
+    }
+    .input-pill input {
+      flex: 1; background: none; border: none; color: var(--text); font-size: 14.5px; padding: 7px 4px; outline: none;
+    }
+    .mic-icon { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+    .mic-icon.recording { color: #ef4444; animation: pulse 1s infinite; }
+    .send-btn { background: none; border: none; color: var(--coral); font-size: 20px; cursor: pointer; }
+
+    /* Hangout Sounds Floating Popover */
+    .popover-card {
+      position: fixed; top: 96px; left: 14px; width: 275px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px; padding: 16px; z-index: 90;
+      display: none; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+    .popover-card.active { display: block; }
+    .sound-opt {
+      padding: 11px 14px; border-radius: 12px; background: var(--surface2); margin-top: 8px;
+      font-size: 13.5px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid transparent;
+    }
+    .sound-opt.selected { border-color: var(--coral); background: var(--coral-soft); }
+    .vol-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .vol-play {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--coral);
+      background: none; color: var(--coral); cursor: pointer;
+    }
+
+    /* Bottom Sheet / Full Modals */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal.active { display: flex; }
+    .sheet {
+      background: var(--surface); width: 100%; max-width: 460px; max-height: 88dvh;
+      overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px 28px;
+      border-top: 1px solid var(--border);
+    }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sheet-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .x-btn {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--surface2);
+      border: none; color: var(--muted); font-size: 16px; cursor: pointer;
+    }
+
+    .card-box {
+      background: var(--surface2); border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .field-lbl { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+    .txt-input, .txt-area, .sel-input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+    }
+    .pill-btn {
+      padding: 9px 16px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .coral-btn {
+      width: 100%; padding: 12px; border-radius: 99px; border: none;
+      background: var(--coral); color: #1b1116; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .danger-btn {
+      width: 100%; padding: 12px; border-radius: 99px; border: none;
+      background: #f87171; color: #1b1116; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
+    }
+
+    /* Mood Grid in Settings */
+    .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .mood-tile {
+      background: var(--surface2); border-radius: 14px; padding: 12px 6px; text-align: center;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+    }
+    .mood-tile.active { background: var(--coral); color: #1b1116; }
+    .mood-tile span { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+    .lang-pill {
+      padding: 10px; border-radius: 99px; background: var(--surface2); text-align: center;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .lang-pill.active { background: var(--coral); color: #1b1116; }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .switch {
+      width: 44px; height: 24px; background: #3b2f42; border-radius: 99px; position: relative; cursor: pointer; transition: 0.2s;
+    }
+    .switch.on { background: var(--coral); }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch.on::after { left: 23px; }
+
+    /* Capsule Duration Row */
+    .dur-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .dur-btn {
+      padding: 10px; border-radius: 99px; background: var(--surface2); border: none;
+      color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .dur-btn.active { background: var(--coral); color: #1b1116; }
+
+    /* Voice & Video Call Screens */
+    .call-screen {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #2d1626 0%, #110b14 100%);
+      z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 64px 20px 42px; overflow: hidden;
+    }
+    .call-screen.active { display: flex; }
+    .video-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transform: scale(1.16); transform-origin: center left; z-index: 0;
+    }
+    .call-center { z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 24px; }
+    .call-ring-circle {
+      width: 158px; height: 158px; border-radius: 50%; background: rgba(242, 116, 107, 0.14);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
+      box-shadow: 0 0 0 16px rgba(242, 116, 107, 0.06);
+    }
+    .call-ring-circle img { width: 126px; height: 126px; border-radius: 50%; object-fit: cover; }
+    .call-center h2 { font-size: 26px; font-weight: 700; }
+    .call-center p { font-size: 15px; color: var(--muted); margin-top: 6px; }
+
+    .call-sub {
+      z-index: 2; background: rgba(0,0,0,0.55); padding: 10px 16px; border-radius: 14px;
+      font-size: 13.5px; max-width: 92%; text-align: center; backdrop-filter: blur(6px);
+    }
+    .call-bottom { z-index: 2; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .call-type-row { display: flex; width: 100%; gap: 8px; }
+    .call-type-row input {
+      flex: 1; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 99px; padding: 9px 14px; color: #fff; font-size: 13px; outline: none;
+    }
+    .call-btns { display: flex; gap: 18px; align-items: center; }
+    .c-btn {
+      width: 56px; height: 56px; border-radius: 50%; border: none; background: rgba(255,255,255,0.14);
+      color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .c-btn.hangup { background: var(--coral); color: #1b1116; }
+
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Screen -->
+  <div class="pin-screen" id="pinScreen">
+    <img id="pinDp" class="pin-dp" alt="Tara" />
+    <div class="pin-title">Enter PIN to unlock Tara 💜</div>
+    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="profile-left">
+      <div class="avatar-wrap" onclick="openModal('settingsModal')">
+        <img id="headerDp" class="avatar" alt="Tara" />
+        <span class="online-dot"></span>
+      </div>
+      <div>
+        <div class="tara-name">Tara</div>
+        <div class="tara-sub" id="onlineSub">online</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="hdr-icon" onclick="startCall('audio')" title="Voice Call">📞</button>
+      <button class="hdr-icon" onclick="startCall('video')" title="Video Call">📹</button>
+      <div class="stat-pill">🔥 <span id="streakNum">6</span></div>
+      <div class="stat-pill">💜 <span id="lvNum">Lv 2</span></div>
+    </div>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="mood-pill" onclick="openModal('settingsModal')">
+      <span id="moodBadgeText">😌 Chill • Auto</span>
+    </div>
+    <div class="tool-icons">
+      <button class="tool-btn" onclick="toggleSoundsPopover()" title="Hangout Sounds">🎧</button>
+      <button class="tool-btn" onclick="openModal('capsuleModal')" title="Secret Time Capsules">💌</button>
+      <button class="tool-btn" onclick="openModal('pinnedModal')" title="Pinned Messages">📌</button>
+      <button class="tool-btn" onclick="openNoteModal()" title="Tara's Note Today">📝</button>
+      <button class="tool-btn" onclick="openModal('brainModal')" title="Tara's Brain">🧠</button>
+      <button class="tool-btn" onclick="openModal('settingsModal')" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Hangout Sounds Popover -->
+  <div class="popover-card" id="soundsPopover">
+    <div style="font-weight:700;font-size:15px;">Hangout sounds</div>
+    <div class="sound-opt selected" onclick="selectAmbient('rain', this)">🌧️ Soft Rain</div>
+    <div class="sound-opt" onclick="selectAmbient('crickets', this)">🦗 Night Crickets</div>
+    <div class="sound-opt" onclick="selectAmbient('lofi', this)">🎶 Gentle Lo-Fi Hum</div>
+    <div class="vol-row">
+      <button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button>
+      <input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" />
+      <span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area" id="chatArea">
+    <div class="chat-overlay" id="chatOverlay"></div>
+  </div>
+
+  <!-- Reply Bar -->
+  <div class="replying-bar" id="replyingBar">
+    <span id="replyingText">Replying to...</span>
+    <span style="cursor:pointer;font-weight:700;" onclick="cancelReply()">✕</span>
+  </div>
+
+  <!-- Bottom Input -->
+  <div class="input-bar">
+    <button class="cam-btn" onclick="document.getElementById('photoSendInput').click()">📷</button>
+    <input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="sendPhotoMsg(event)" />
+    <div class="input-pill">
+      <input type="text" id="msgInput" placeholder="Message Tara..." onkeypress="if(event.key==='Enter') sendMessage()" />
+      <button class="mic-icon" id="micBtn" onclick="sendVoiceNote()">🎙️</button>
+    </div>
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+
+  <!-- VOICE CALL SCREEN -->
+  <div class="call-screen" id="audioCallScreen">
+    <div class="call-center">
+      <div class="call-ring-circle"><img id="audioCallDp" alt="Tara" /></div>
+      <h2>Tara</h2>
+      <p id="audioStatus">Ringing...</p>
+    </div>
+    <div class="call-sub" id="audioSub">Calling Tara...</div>
+    <div class="call-bottom">
+      <div class="call-type-row">
+        <input type="text" id="audioTypeInp" placeholder="Type here if mic is muted..." onkeypress="if(event.key==='Enter') sendInCall('audio')" />
+        <button class="send-btn" onclick="sendInCall('audio')">➤</button>
+      </div>
+      <div class="call-btns">
+        <button class="c-btn" onclick="listenInCall('audio')">🎙️</button>
+        <button class="c-btn" onclick="toggleSpeaker()">🔊</button>
+        <button class="c-btn" onclick="switchToVideo()">📹</button>
+        <button class="c-btn hangup" onclick="endCall()">📵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO CALL SCREEN -->
+  <div class="call-screen" id="videoCallScreen">
+    <video id="vidListen" class="video-bg" src="listening.mp4" loop muted playsinline></video>
+    <video id="vidSpeak" class="video-bg" src="speaking.mp4" loop muted playsinline style="display:none;"></video>
+    <div class="call-center" style="background:rgba(0,0,0,0.42);padding:10px 22px;border-radius:18px;margin-top:0;">
+      <h2 style="font-size:20px;">Tara</h2>
+      <p id="videoStatus">Ringing...</p>
+    </div>
+    <div class="call-sub" id="videoSub">Video calling Tara...</div>
+    <div class="call-bottom">
+      <div class="call-type-row">
+        <input type="text" id="videoTypeInp" placeholder="Type here in video call..." onkeypress="if(event.key==='Enter') sendInCall('video')" />
+        <button class="send-btn" onclick="sendInCall('video')">➤</button>
+      </div>
+      <div class="call-btns">
+        <button class="c-btn" onclick="listenInCall('video')">🎙️</button>
+        <button class="c-btn" onclick="toggleSpeaker()">🔊</button>
+        <button class="c-btn hangup" onclick="endCall()">📵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal" id="settingsModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-title">Settings</div>
+        <button class="x-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Everything here stays on this device.</p>
+
+      <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:12px;color:var(--muted);">Your Plan</div>
+          <div style="font-weight:700;font-size:15px;margin-top:2px;">Monthly Plan • ₹80</div>
+        </div>
+        <span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;">26 days left</span>
+      </div>
+
+      <label class="field-lbl">Gemini API Key</label>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <input type="password" id="apiKeyInput" class="txt-input" style="margin:0;" placeholder="AIzaSy..." />
+        <button class="pill-btn" onclick="toggleApiVis()">Show / Edit</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Get one free at aistudio.google.com. It is never included in backups.</p>
+
+      <label class="field-lbl">Your Name</label>
+      <input type="text" id="userNameInput" class="txt-input" value="Jit" />
+
+      <label class="field-lbl">Tara's Photo</label>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <img id="settingsDpPreview" style="width:52px;height:52px;border-radius:50%;object-fit:cover;" />
+        <button class="pill-btn" onclick="document.getElementById('dpFile').click()">Upload Photo</button>
+        <input type="file" id="dpFile" accept="image/*" style="display:none;" onchange="uploadDp(event)" />
+        <button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="resetDp()">Remove</button>
+      </div>
+
+      <label class="field-lbl">Chat Wallpaper</label>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <button class="pill-btn" onclick="document.getElementById('wpFile').click()">Upload Wallpaper</button>
+        <input type="file" id="wpFile" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)" />
+        <button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="setWallpaper('none')">Remove</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="font-size:13px;color:var(--muted);">Dark Overlay</span>
+        <input type="range" id="overlaySlider" min="10" max="85" value="45" style="flex:1;accent-color:var(--coral);" oninput="updateOverlay(this.value)" />
+        <span id="overlayVal" style="font-size:13px;">45%</span>
+      </div>
+
+      <label class="field-lbl">Tara's Mood</label>
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Auto Mood</div>
+            <div style="font-size:12px;color:var(--muted);">Tara's mood follows the time of day and how your chat feels.</div>
+          </div>
+          <div class="switch on" id="autoMoodSw" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+      <div class="mood-grid" id="moodGrid">
+        <div class="mood-tile active" onclick="pickMood('Chill','😌',this)"><span>😌</span>Chill</div>
+        <div class="mood-tile" onclick="pickMood('Caring','🤍',this)"><span>🤍</span>Caring</div>
+        <div class="mood-tile" onclick="pickMood('Playful','😜',this)"><span>😜</span>Playful</div>
+        <div class="mood-tile" onclick="pickMood('Study','📚',this)"><span>📚</span>Study</div>
+        <div class="mood-tile" onclick="pickMood('Moody','🌧️',this)"><span>🌧️</span>Moody</div>
+        <div class="mood-tile" onclick="pickMood('Sassy','💅',this)"><span>💅</span>Sassy</div>
+        <div class="mood-tile" onclick="pickMood('Sleepy','😴',this)"><span>😴</span>Sleepy</div>
+        <div class="mood-tile" onclick="pickMood('Motivating','💪',this)"><span>💪</span>Motivating</div>
+        <div class="mood-tile" onclick="pickMood('Romantic','🔒',this)"><span>🔒</span>Romantic</div>
+      </div>
+
+      <label class="field-lbl">Tara's Chat Language</label>
+      <div class="lang-grid" id="langGrid">
+        <div class="lang-pill" onclick="pickLang('Banglish',this)">Banglish (BN)</div>
+        <div class="lang-pill" onclick="pickLang('Hinglish',this)">Hinglish (HI)</div>
+        <div class="lang-pill" onclick="pickLang('English',this)">English (EN)</div>
+        <div class="lang-pill active" onclick="pickLang('Bengali',this)">Bengali (বাংলা)</div>
+        <div class="lang-pill" onclick="pickLang('Hindi',this)">Hindi (हिन्दी)</div>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">Banglish and Hinglish use English letters; Bengali and Hindi use their own script only.</p>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;font-size:14px;">Voice Language</div>
+          <div style="font-size:12px;color:var(--muted);">Speaks in Banglish, Hinglish & English</div>
+        </div>
+        <select id="voiceLangSel" class="sel-input" style="width:auto;margin:0;">
+          <option value="Banglish">Banglish (en-IN)</option>
+          <option value="Hinglish">Hinglish (en-IN)</option>
+          <option value="English">English (en-IN)</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;font-size:14px;">Auto Message Length</div>
+          <div style="font-size:12px;color:var(--muted);">Tara keeps her replies short, like real texting.</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn" id="lenLong" onclick="setLen('long')">Long</button>
+          <button class="pill-btn" id="lenShort" style="background:var(--coral);color:#1b1116;" onclick="setLen('short')">Short</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;font-size:14px;">App Lock (4-Digit PIN)</div>
+          <div style="font-size:12px;color:var(--muted);">Tara asks for your PIN every time the app opens.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="pill-btn" onclick="changePinPrompt()">Change PIN</button>
+          <div class="switch" id="pinSw" onclick="togglePinSwitch()"></div>
+        </div>
+      </div>
+
+      <label class="field-lbl" style="margin-top:12px;">Backup</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button class="pill-btn" onclick="exportBackup()">Export JSON</button>
+        <button class="pill-btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+
+      <button class="coral-btn" onclick="saveSettings()">Save Settings</button>
+      <button class="danger-btn" onclick="clearChat()">Clear Chat</button>
+    </div>
+  </div>
+
+  <!-- TARA'S BRAIN MODAL -->
+  <div class="modal" id="brainModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-title">🧠 Tara's Brain</div>
+        <button class="x-btn" onclick="closeModal('brainModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Tara follows these notes strictly in every message. Changes save as you type.</p>
+
+      <label class="field-lbl">Persona</label>
+      <textarea id="brainPersona" class="txt-area" rows="4" oninput="saveBrain()"></textarea>
+
+      <label class="field-lbl">Life background</label>
+      <textarea id="brainLife" class="txt-area" rows="4" oninput="saveBrain()"></textarea>
+
+      <label class="field-lbl">Personality notes</label>
+      <textarea id="brainNotes" class="txt-area" rows="4" oninput="saveBrain()"></textarea>
+    </div>
+  </div>
+
+  <!-- TARA'S NOTE TODAY MODAL -->
+  <div class="modal" id="noteModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-title">📝 Tara's note today</div>
+        <button class="x-btn" onclick="closeModal('noteModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">A little thought from her own day.</p>
+      <div class="card-box" id="taraTodayNoteBox" style="min-height:90px;font-size:14.5px;line-height:1.5;">
+        Tara is writing...
+      </div>
+      <button class="pill-btn" style="width:100%;" onclick="generateTaraNote()">Write a new one</button>
+    </div>
+  </div>
+
+  <!-- SECRET TIME CAPSULES MODAL -->
+  <div class="modal" id="capsuleModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-title">💌 Secret time capsules</div>
+        <button class="x-btn" onclick="closeModal('capsuleModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Lock a note away. It stays blurred until the timer runs out.</p>
+      <textarea id="capsuleInput" class="txt-area" rows="3" placeholder="Write something for later..."></textarea>
+      <div class="dur-row">
+        <button class="dur-btn active" onclick="pickDur(1, this)">1 hr</button>
+        <button class="dur-btn" onclick="pickDur(24, this)">24 hrs</button>
+        <button class="dur-btn" onclick="pickDur(168, this)">7 days</button>
+      </div>
+      <button class="coral-btn" id="lockCapBtn" onclick="lockMyCapsule()">Lock my capsule for 1 hr</button>
+      <button class="pill-btn" style="width:100%;margin-top:8px;" onclick="askTaraCapsule()">Ask Tara to leave a capsule</button>
+      <div id="capsuleList" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- PINNED MESSAGES MODAL -->
+  <div class="modal" id="pinnedModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-title">📌 Pinned messages</div>
+        <button class="x-btn" onclick="closeModal('pinnedModal')">✕</button>
+      </div>
+      <div id="pinnedList"></div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_DP = "data:image/svg+xml;utf8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2746b"/><stop offset="100%" stop-color="#9b6dff"/></linearGradient></defs>
+      <rect width="120" height="120" rx="60" fill="url(#g)"/>
+      <circle cx="60" cy="46" r="22" fill="#ffe4e6"/>
+      <path d="M26 108c4-22 20-32 34-32s30 10 34 32" fill="#ffe4e6"/>
+    </svg>
+  `);
+
+  const DEFAULT_BRAIN = {
+    persona: "You are Tara, a 16-year-old girl and Jit's (Jit Das) closest female best friend and special companion. You are NOT an AI, bot, or virtual assistant—talk naturally like a real best friend.",
+    life: "TARA'S OWN LIFE:\n- You are 16 years old, studying in Class 11 in West Bengal, living a cozy everyday student life.",
+    notes: "- Misti & Affectionate: Be warm, soft, and supportive. Hype Jit up when he achieves something (app building, reel editing, typing speed, studies)."
+  };
+
+  let state = {
+    userName: localStorage.getItem("tara_uname") || "Jit",
+    apiKey: localStorage.getItem("tara_api_key") || "",
+    dp: localStorage.getItem("tara_dp") || DEFAULT_DP,
+    wallpaper: localStorage.getItem("tara_wp") || "none",
+    overlay: localStorage.getItem("tara_ov") || "45",
+    mood: localStorage.getItem("tara_mood") || "Chill",
+    moodEmoji: localStorage.getItem("tara_mood_em") || "😌",
+    chatLang: localStorage.getItem("tara_lang") || "Bengali",
+    voiceLang: localStorage.getItem("tara_vlang") || "Banglish",
+    replyLen: localStorage.getItem("tara_len") || "short",
+    pin: localStorage.getItem("tara_pin") || "",
+    pinEnabled: localStorage.getItem("tara_pin_on") === "true",
+    streak: parseInt(localStorage.getItem("tara_streak") || "6"),
+    msgCount: parseInt(localStorage.getItem("tara_count") || "25"),
+    messages: JSON.parse(localStorage.getItem("tara_msgs") || "[]"),
+    pinned: JSON.parse(localStorage.getItem("tara_pinned") || "[]"),
+    capsules: JSON.parse(localStorage.getItem("tara_capsules") || "[]"),
+    brain: JSON.parse(localStorage.getItem("tara_brain") || JSON.stringify(DEFAULT_BRAIN))
+  };
+
+  let replyingTo = null;
+  let capHours = 1;
+  let activeCallType = null;
+  let callTimerInt = null;
+  let ringTimeout = null;
+  let callSecs = 0;
+  let speakerOn = true;
+
+  // Ambient Sound Engine
+  let ambientCtx = null;
+  let ambientPlaying = false;
+  let ambientType = "rain";
+  let ambientGain = null;
+
+  window.onload = () => {
+    applyDp();
+    applyWallpaper();
+    updateHeaderStats();
+    loadSettingsUI();
+    renderMessages();
+    renderCapsules();
+    renderPinned();
+
+    if (state.pinEnabled && state.pin.length === 4) {
+      showPinLock();
+    }
+
+    if (state.messages.length === 0) {
+      addMessage("tara", "সকালে হঠাৎ খুব মেঘ করে এল, তোমার ওখানেও কি এরকম লাগছে নাকি ঘুমোচ্ছো এখনও? ☁️✨");
+    }
+    window.speechSynthesis?.getVoices();
+  };
+
+  function updateHeaderStats() {
+    document.getElementById("streakNum").innerText = state.streak;
+    let lv = "Lv 1";
+    if (state.msgCount >= 120) lv = "Lv 4";
+    else if (state.msgCount >= 60) lv = "Lv 3";
+    else if (state.msgCount >= 20) lv = "Lv 2";
+    document.getElementById("lvNum").innerText = lv;
+    document.getElementById("moodBadgeText").innerText = `${state.moodEmoji} ${state.mood} • Auto`;
+  }
+
+  // Render Messages (Text, Photo, Voice Note with Show Text)
+  function renderMessages() {
+    const area = document.getElementById("chatArea");
+    const ov = document.getElementById("chatOverlay");
+    area.innerHTML = "";
+    area.appendChild(ov);
+
+    state.messages.forEach((m, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${m.sender}`;
+
+      if (m.replyTo) {
+        const rTag = document.createElement("div");
+        rTag.className = "reply-preview-tag";
+        rTag.innerText = `↩ ${m.replyTo}`;
+        wrap.appendChild(rTag);
+      }
+
+      const row = document.createElement("div");
+      row.className = "bubble-row";
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (m.type === "voice") {
+        const barsHtml = Array.from({length: 24}, () => `<i style="height:${6 + Math.floor(Math.random()*18)}px"></i>`).join("");
+        bubble.innerHTML = `
+          <div class="voice-box">
+            <button class="play-circle" onclick="playVoiceBubble(${idx})">▶</button>
+            <div class="bars">${barsHtml}</div>
+            <span style="font-size:12px;font-weight:600;">${m.duration || "0:06"}</span>
+          </div>
+          <span class="show-text-link" onclick="toggleTranscript(${idx})">Show text</span>
+          <div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>
+          <div class="msg-time">${m.time}</div>
+        `;
+      } else if (m.type === "image") {
+        bubble.innerHTML = `<img src="${m.image}" style="max-width:210px;border-radius:12px;display:block;" /><div class="msg-time">${m.time}</div>`;
+      } else {
+        bubble.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="msg-time">${m.time}</div>`;
+      }
+
+      row.appendChild(bubble);
+
+      // Side Reply / Pin / Listen Buttons
+      const side = document.createElement("div");
+      side.className = "side-actions";
+      side.innerHTML = `
+        <div class="side-row">
+          ${m.sender === "tara" ? `<button class="mini-act" onclick="speakTaraVoice(\`${escapeAttr(m.text)}\`)" title="Listen">🔊</button>` : ""}
+          <button class="mini-act" onclick="setReply(${idx})" title="Reply">↩</button>
+        </div>
+        <div class="side-row">
+          <button class="mini-act" onclick="pinMessage(${idx})" title="Pin">📌</button>
+        </div>
+      `;
+      row.appendChild(side);
+      wrap.appendChild(row);
+
+      if (m.sender === "user" && idx === state.messages.length - 1) {
+        const seen = document.createElement("img");
+        seen.className = "seen-dp";
+        seen.src = state.dp;
+        wrap.appendChild(seen);
+      }
+
+      area.appendChild(wrap);
+    });
+
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function addMessage(sender, text, extra = {}) {
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    state.messages.push({
+      sender,
+      text,
+      time,
+      type: extra.type || "text",
+      duration: extra.duration || null,
+      image: extra.image || null,
+      replyTo: replyingTo
+    });
+    replyingTo = null;
+    document.getElementById("replyingBar").style.display = "none";
+
+    if (sender === "user") state.msgCount++;
+    localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
+    localStorage.setItem("tara_count", state.msgCount.toString());
+    updateHeaderStats();
+    renderMessages();
+  }
+
+  function toggleTranscript(idx) {
+    const el = document.getElementById(`tr-${idx}`);
+    el.style.display = el.style.display === "block" ? "none" : "block";
+  }
+
+  function playVoiceBubble(idx) {
+    const m = state.messages[idx];
+    if (m) speakTaraVoice(m.text);
+  }
+
+  function setReply(idx) {
+    replyingTo = state.messages[idx].text.slice(0, 42);
+    document.getElementById("replyingText").innerText = `Replying: "${replyingTo}..."`;
+    document.getElementById("replyingBar").style.display = "flex";
+    document.getElementById("msgInput").focus();
+  }
+  function cancelReply() {
+    replyingTo = null;
+    document.getElementById("replyingBar").style.display = "none";
+  }
+
+  function pinMessage(idx) {
+    const m = state.messages[idx];
+    state.pinned.unshift({ text: m.text, time: m.time, sender: m.sender });
+    localStorage.setItem("tara_pinned", JSON.stringify(state.pinned));
+    renderPinned();
+    alert("Message pinned 📌");
+  }
+
+  function renderPinned() {
+    const box = document.getElementById("pinnedList");
+    if (!state.pinned.length) {
+      box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No pinned messages yet.</p>`;
+      return;
+    }
+    box.innerHTML = state.pinned.map((p, i) => `
+      <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;color:var(--coral);">${p.sender === "tara" ? "Tara" : state.userName} • ${p.time}</div>
+          <div style="font-size:13.5px;margin-top:3px;">${escapeHtml(p.text)}</div>
+        </div>
+        <button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removePin(${i})">🗑️</button>
+      </div>
+    `).join("");
+  }
+  function removePin(i) { state.pinned.splice(i, 1); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned)); renderPinned(); }
+
+  // Send Text, Photo, or Voice Note
+  async function sendMessage(override = null) {
+    const inp = document.getElementById("msgInput");
+    const text = (override || inp.value).trim();
+    if (!text) return;
+    if (!override) inp.value = "";
+    addMessage("user", text);
+
+    document.getElementById("onlineSub").innerText = "typing...";
+    const reply = await getTaraReply(text, false);
+    document.getElementById("onlineSub").innerText = "online";
+    addMessage("tara", reply);
+  }
+
+  function sendPhotoMsg(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      addMessage("user", "[Sent a photo]", { type: "image", image: reader.result });
+      document.getElementById("onlineSub").innerText = "typing...";
+      const reply = await getTaraReply("Ami tomake ekta chhobi pathalam!", false);
+      document.getElementById("onlineSub").innerText = "online";
+      addMessage("tara", reply);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function sendVoiceNote() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      const txt = prompt("Type what you want to send as a voice note:");
+      if (txt) {
+        addMessage("user", txt, { type: "voice", duration: "0:08" });
+        getTaraReply(txt, true).then(rep => {
+          addMessage("tara", rep, { type: "voice", duration: "0:06" });
+          speakTaraVoice(rep);
+        });
+      }
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "en-IN";
+    const btn = document.getElementById("micBtn");
+    btn.classList.add("recording");
+    rec.start();
+    rec.onresult = async (e) => {
+      const spoken = e.results[0][0].transcript;
+      addMessage("user", spoken, { type: "voice", duration: "0:12" });
+      const rep = await getTaraReply(spoken, true);
+      addMessage("tara", rep, { type: "voice", duration: "0:06" });
+      speakTaraVoice(rep);
+    };
+    rec.onend = () => btn.classList.remove("recording");
+  }
+
+  // Gemini Brain API Call
+  async function getTaraReply(userText, isVoiceMode) {
+    if (!state.apiKey) {
+      return "Jit, opore ⚙️ Settings-e giye tomar Gemini API Key-ta save koro na, taholei ami smartly kotha bolte parbo! 💜";
+    }
+
+    const langRule = isVoiceMode
+      ? `VOICE MODE: Reply ONLY in ${state.voiceLang} using English/Latin letters ONLY (never use Bengali or Hindi Unicode script so voice synthesis reads naturally). Keep it short (1-2 sentences).`
+      : `CHAT LANGUAGE: Reply strictly in ${state.chatLang}. (${state.chatLang === "Bengali" ? "Use Bengali script বাংলা" : state.chatLang === "Hindi" ? "Use Devanagari Hindi script हिन्दी" : "Use natural Latin script"}). ${state.replyLen === "short" ? "Keep reply short (1-2 sentences) like real texting." : "Give a warm, expressive reply (3-5 sentences)."}`;
+
+    const sysPrompt = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nUser's name: ${state.userName}.\nCurrent mood: ${state.mood}.\n${langRule}`;
+
+    const history = state.messages.slice(-10).map(m => ({
+      role: m.sender === "user" ? "user" : "model",
+      parts: [{ text: m.text }]
+    }));
+
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: history
+          })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) return text.trim();
+        if (data?.error?.message) return `API Error: ${data.error.message}`;
+      } catch (e) {}
+    }
+    return "Network ektu slow lagche Jit, abar bolo? 💗";
+  }
+
+  // Voice TTS (Banglish, Hinglish, English Only)
+  function speakTaraVoice(raw) {
+    if (!("speechSynthesis" in window) || !speakerOn) return;
+    window.speechSynthesis.cancel();
+
+    let clean = raw
+      .replace(/[\u0980-\u09FF\u0900-\u097F]/g, "")
+      .replace(/[^\w\s.,!?'"-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) clean = "Hii Jit, ami shunchi bolo!";
+
+    const utter = new SpeechSynthesisUtterance(clean);
+    const voices = window.speechSynthesis.getVoices();
+    const pref =
+      voices.find(v => /en-IN/i.test(v.lang) && /female|neerja|heera|raveena|google/i.test(v.name)) ||
+      voices.find(v => /en-IN/i.test(v.lang)) ||
+      voices.find(v => /female|samantha|google uk english female/i.test(v.name)) ||
+      voices[0];
+    if (pref) utter.voice = pref;
+    utter.lang = "en-IN";
+    utter.pitch = 1.15;
+    utter.rate = 0.96;
+
+    utter.onstart = () => {
+      if (activeCallType === "video") {
+        document.getElementById("vidListen").style.display = "none";
+        const sp = document.getElementById("vidSpeak");
+        sp.style.display = "block";
+        sp.play().catch(()=>{});
+      }
+    };
+    utter.onend = () => {
+      if (activeCallType === "video") {
+        document.getElementById("vidSpeak").style.display = "none";
+        const ls = document.getElementById("vidListen");
+        ls.style.display = "block";
+        ls.play().catch(()=>{});
+      }
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Ringtone + Separate Audio & Video Calls
+  function playRingBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+      o1.frequency.value = 440; o2.frequency.value = 480; g.gain.value = 0.08;
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+      o1.start(); o2.start();
+      setTimeout(() => { o1.stop(); o2.stop(); ctx.close(); }, 950);
+    } catch (e) {}
+  }
+
+  function startCall(type) {
+    activeCallType = type;
+    callSecs = 0;
+
+    if (type === "audio") {
+      document.getElementById("audioCallScreen").classList.add("active");
+      document.getElementById("audioStatus").innerText = "Ringing...";
+      document.getElementById("audioSub").innerText = "Calling Tara...";
+    } else {
+      document.getElementById("videoCallScreen").classList.add("active");
+      document.getElementById("videoStatus").innerText = "Ringing...";
+      document.getElementById("videoSub").innerText = "Video calling Tara...";
+      document.getElementById("vidListen").style.display = "block";
+      document.getElementById("vidSpeak").style.display = "none";
+      document.getElementById("vidListen").play().catch(()=>{});
+    }
+
+    playRingBeep();
+    const r2 = setTimeout(() => { if (activeCallType) playRingBeep(); }, 1500);
+
+    ringTimeout = setTimeout(() => {
+      if (!activeCallType) return;
+      clearTimeout(r2);
+      const greet = "Hii Jit! Kemon acho? Bolo ki kotha bolbe?";
+      if (type === "audio") document.getElementById("audioSub").innerText = `Tara: "${greet}"`;
+      else document.getElementById("videoSub").innerText = `Tara: "${greet}"`;
+
+      callTimerInt = setInterval(() => {
+        callSecs++;
+        const t = `${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;
+        if (type === "audio") document.getElementById("audioStatus").innerText = t;
+        else document.getElementById("videoStatus").innerText = t;
+      }, 1000);
+      speakTaraVoice(greet);
+    }, 3000);
+  }
+
+  function switchToVideo() {
+    endCall();
+    startCall("video");
+  }
+
+  function endCall() {
+    window.speechSynthesis?.cancel();
+    clearInterval(callTimerInt);
+    clearTimeout(ringTimeout);
+    document.getElementById("audioCallScreen").classList.remove("active");
+    document.getElementById("videoCallScreen").classList.remove("active");
+    document.getElementById("vidListen").pause();
+    document.getElementById("vidSpeak").pause();
+    activeCallType = null;
+  }
+
+  function toggleSpeaker() { speakerOn = !speakerOn; if (!speakerOn) window.speechSynthesis?.cancel(); }
+
+  async function sendInCall(type) {
+    const inp = document.getElementById(type === "audio" ? "audioTypeInp" : "videoTypeInp");
+    const sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    sub.innerText = `You: "${txt}"`;
+    addMessage("user", txt);
+    const rep = await getTaraReply(txt, true);
+    sub.innerText = `Tara: "${rep}"`;
+    addMessage("tara", rep);
+    speakTaraVoice(rep);
+  }
+
+  function listenInCall(type) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
+    if (!SR) { sub.innerText = "Mic blocked in APK — use type box below!"; return; }
+    const rec = new SR();
+    rec.lang = "en-IN";
+    sub.innerText = "Listening to Jit... 🎙️";
+    rec.start();
+    rec.onresult = async (e) => {
+      const spoken = e.results[0][0].transcript;
+      sub.innerText = `You: "${spoken}"`;
+      addMessage("user", spoken);
+      const rep = await getTaraReply(spoken, true);
+      sub.innerText = `Tara: "${rep}"`;
+      addMessage("tara", rep);
+      speakTaraVoice(rep);
+    };
+    rec.onerror = () => { sub.innerText = "Tap mic again or use type box below!"; };
+  }
+
+  // Hangout Ambient Sounds (Web Audio API)
+  function toggleSoundsPopover() { document.getElementById("soundsPopover").classList.toggle("active"); }
+  function selectAmbient(type, el) {
+    ambientType = type;
+    document.querySelectorAll(".sound-opt").forEach(o => o.classList.remove("selected"));
+    el.classList.add("selected");
+    if (ambientPlaying) { stopAmbient(); startAmbient(); }
+  }
+  function toggleAmbientPlay() {
+    if (ambientPlaying) stopAmbient(); else startAmbient();
+  }
+  function startAmbient() {
+    try {
+      ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufferSize = 2 * ambientCtx.sampleRate;
+      const noiseBuffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      const whiteNoise = ambientCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const filter = ambientCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = ambientType === "rain" ? 750 : ambientType === "crickets" ? 2800 : 280;
+
+      ambientGain = ambientCtx.createGain();
+      ambientGain.gain.value = 0.05;
+
+      whiteNoise.connect(filter);
+      filter.connect(ambientGain);
+      ambientGain.connect(ambientCtx.destination);
+      whiteNoise.start();
+      ambientPlaying = true;
+      document.getElementById("ambientPlayBtn").innerText = "⏸";
+    } catch (e) {}
+  }
+  function stopAmbient() {
+    try { ambientCtx?.close(); } catch (e) {}
+    ambientPlaying = false;
+    document.getElementById("ambientPlayBtn").innerText = "▶";
+  }
+  function setAmbientVol(v) {
+    document.getElementById("volLabel").innerText = `${v}%`;
+    if (ambientGain) ambientGain.gain.value = (v / 100) * 0.12;
+  }
+
+  // Time Capsules
+  function pickDur(hrs, btn) {
+    capHours = hrs;
+    document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("lockCapBtn").innerText = `Lock my capsule for ${btn.innerText}`;
+  }
+  function lockMyCapsule() {
+    const txt = document.getElementById("capsuleInput").value.trim();
+    if (!txt) return;
+    const unlockAt = Date.now() + capHours * 3600 * 1000;
+    state.capsules.unshift({ from: state.userName, text: txt, unlockAt, dateStr: new Date().toLocaleDateString() });
+    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules));
+    document.getElementById("capsuleInput").value = "";
+    renderCapsules();
+  }
+  async function askTaraCapsule() {
+    const rep = await getTaraReply("Write a sweet secret time capsule note for Jit to read 1 hour later.", false);
+    const unlockAt = Date.now() + 3600 * 1000;
+    state.capsules.unshift({ from: "Tara", text: rep, unlockAt, dateStr: new Date().toLocaleDateString() });
+    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules));
+    renderCapsules();
+  }
+  function renderCapsules() {
+    const box = document.getElementById("capsuleList");
+    box.innerHTML = state.capsules.map((c, i) => {
+      const open = Date.now() >= c.unlockAt || c.forceOpen;
+      return `
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:var(--muted);">From ${c.from} • ${c.dateStr}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="pill-btn" style="padding:4px 10px;font-size:11.5px;" onclick="forceOpenCap(${i})">${open ? "🔓 Open" : "🔒 Unlock"}</button>
+              <button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="delCap(${i})">🗑️</button>
+            </div>
+          </div>
+          <div style="font-size:14px;line-height:1.45;${open ? "" : "filter:blur(5px);user-select:none;"}">${escapeHtml(c.text)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  function forceOpenCap(i) { state.capsules[i].forceOpen = true; localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
+  function delCap(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
+
+  // Tara's Note Today
+  function openNoteModal() {
+    openModal("noteModal");
+    generateTaraNote();
+  }
+  async function generateTaraNote() {
+    const box = document.getElementById("taraTodayNoteBox");
+    box.innerText = "Tara is writing...";
+    const note = await getTaraReply("Write a short, warm daily diary thought about your day for Jit in 2 sentences.", false);
+    box.innerText = note;
+  }
+
+  // Tara's Brain
+  function saveBrain() {
+    state.brain.persona = document.getElementById("brainPersona").value;
+    state.brain.life = document.getElementById("brainLife").value;
+    state.brain.notes = document.getElementById("brainNotes").value;
+    localStorage.setItem("tara_brain", JSON.stringify(state.brain));
+  }
+
+  // Settings, DP, Wallpaper, PIN, Backup
+  function loadSettingsUI() {
+    document.getElementById("apiKeyInput").value = state.apiKey;
+    document.getElementById("userNameInput").value = state.userName;
+    document.getElementById("overlaySlider").value = state.overlay;
+    document.getElementById("overlayVal").innerText = `${state.overlay}%`;
+    document.getElementById("voiceLangSel").value = state.voiceLang;
+    document.getElementById("brainPersona").value = state.brain.persona;
+    document.getElementById("brainLife").value = state.brain.life;
+    document.getElementById("brainNotes").value = state.brain.notes;
+    if (state.pinEnabled) document.getElementById("pinSw").classList.add("on");
+    setLen(state.replyLen);
+  }
+
+  function toggleApiVis() {
+    const inp = document.getElementById("apiKeyInput");
+    inp.type = inp.type === "password" ? "text" : "password";
+  }
+
+  function pickMood(m, em, el) {
+    state.mood = m; state.moodEmoji = em;
+    document.querySelectorAll(".mood-tile").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    updateHeaderStats();
+  }
+
+  function pickLang(l, el) {
+    state.chatLang = l;
+    document.querySelectorAll(".lang-pill").forEach(p => p.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  function setLen(l) {
+    state.replyLen = l;
+    document.getElementById("lenLong").style.background = l === "long" ? "var(--coral)" : "var(--surface2)";
+    document.getElementById("lenLong").style.color = l === "long" ? "#1b1116" : "var(--text)";
+    document.getElementById("lenShort").style.background = l === "short" ? "var(--coral)" : "var(--surface2)";
+    document.getElementById("lenShort").style.color = l === "short" ? "#1b1116" : "var(--text)";
+  }
+
+  function applyDp() {
+    document.getElementById("headerDp").src = state.dp;
+    document.getElementById("audioCallDp").src = state.dp;
+    document.getElementById("pinDp").src = state.dp;
+    document.getElementById("settingsDpPreview").src = state.dp;
+  }
+  function uploadDp(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { state.dp = r.result; localStorage.setItem("tara_dp", state.dp); applyDp(); renderMessages(); };
+    r.readAsDataURL(f);
+  }
+  function resetDp() { state.dp = DEFAULT_DP; localStorage.setItem("tara_dp", state.dp); applyDp(); renderMessages(); }
+
+  function setWallpaper(val) { state.wallpaper = val; localStorage.setItem("tara_wp", val); applyWallpaper(); }
+  function uploadWallpaper(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { setWallpaper(`url(${r.result})`); };
+    r.readAsDataURL(f);
+  }
+  function updateOverlay(v) {
+    state.overlay = v; localStorage.setItem("tara_ov", v);
+    document.getElementById("overlayVal").innerText = `${v}%`;
+    document.getElementById("chatOverlay").style.background = `rgba(19, 14, 22, ${v/100})`;
+  }
+  function applyWallpaper() {
+    const area = document.getElementById("chatArea");
+    area.style.backgroundImage = state.wallpaper === "none" ? "none" : state.wallpaper;
+    updateOverlay(state.overlay);
+  }
+
+  function changePinPrompt() {
+    const p = prompt("Enter new 4-digit PIN:");
+    if (p && /^\d{4}$/.test(p)) {
+      state.pin = p; state.pinEnabled = true;
+      localStorage.setItem("tara_pin", p); localStorage.setItem("tara_pin_on", "true");
+      document.getElementById("pinSw").classList.add("on");
+      alert("PIN updated! 💜");
+    }
+  }
+  function togglePinSwitch() {
+    const sw = document.getElementById("pinSw");
+    if (!state.pin) { changePinPrompt(); return; }
+    sw.classList.toggle("on");
+    state.pinEnabled = sw.classList.contains("on");
+    localStorage.setItem("tara_pin_on", state.pinEnabled.toString());
+  }
+
+  function showPinLock() {
+    const scr = document.getElementById("pinScreen");
+    const pad = document.getElementById("keypad");
+    const dots = document.querySelectorAll("#pinDots span");
+    scr.classList.add("active");
+    let code = "";
+    pad.innerHTML = "";
+    ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k => {
+      const b = document.createElement("button");
+      b.className = "key"; b.innerText = k;
+      if (!k) b.style.visibility = "hidden";
+      b.onclick = () => {
+        if (k === "⌫") code = code.slice(0, -1);
+        else if (code.length < 4) code += k;
+        dots.forEach((d, idx) => d.classList.toggle("filled", idx < code.length));
+        if (code.length === 4) {
+          if (code === state.pin) scr.classList.remove("active");
+          else { code = ""; dots.forEach(d => d.classList.remove("filled")); }
+        }
+      };
+      pad.appendChild(b);
+    });
+  }
+
+  function saveSettings() {
+    state.apiKey = document.getElementById("apiKeyInput").value.trim();
+    state.userName = document.getElementById("userNameInput").value.trim() || "Jit";
+    state.voiceLang = document.getElementById("voiceLangSel").value;
+    localStorage.setItem("tara_api_key", state.apiKey);
+    localStorage.setItem("tara_uname", state.userName);
+    localStorage.setItem("tara_mood", state.mood);
+    localStorage.setItem("tara_mood_em", state.moodEmoji);
+    localStorage.setItem("tara_lang", state.chatLang);
+    localStorage.setItem("tara_vlang", state.voiceLang);
+    localStorage.setItem("tara_len", state.replyLen);
+    closeModal("settingsModal");
+    alert("Settings saved! 💜");
+  }
+
+  function clearChat() {
+    if (!confirm("Clear all chat messages?")) return;
+    state.messages = [];
+    localStorage.setItem("tara_msgs", "[]");
+    addMessage("tara", "নতুন করে শুরু করলাম Jit! বলো কী কথা বলবে? 🌸");
+    closeModal("settingsModal");
+  }
+
+  function exportBackup() {
+    const copy = { ...state }; delete copy.apiKey;
+    const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "tara-backup.json"; a.click();
+  }
+  function importBackup(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        Object.assign(state, d);
+        localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
+        localStorage.setItem("tara_brain", JSON.stringify(state.brain));
+        applyDp(); applyWallpaper(); renderMessages(); renderCapsules(); renderPinned();
+        alert("Backup restored! 💜");
+      } catch (err) { alert("Invalid JSON file"); }
+    };
+    r.readAsText(f);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("active"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  function escapeAttr(s) { return s.replace(/`/g, "'").replace(/\n/g, " "); }
+</script>
+</body>
+</html>
