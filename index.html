@@ -6,42 +6,106 @@
   <title>Tara — AI Companion</title>
   <style>
     :root {
-      --bg: #130e16;
-      --surface: #1d1521;
-      --surface2: #291e2e;
+      --bg: #0f0a14;
+      --surface: rgba(29, 21, 36, 0.76);
+      --surface-solid: #1d1524;
+      --surface2: rgba(46, 33, 56, 0.68);
+      --surface2-solid: #2b1f35;
       --coral: #f2746b;
-      --coral-soft: rgba(242, 116, 107, 0.16);
+      --rose: #e05780;
+      --coral-soft: rgba(242, 116, 107, 0.18);
       --purple: #9b6dff;
-      --text: #f5eef8;
-      --muted: #a695ad;
-      --border: rgba(255, 255, 255, 0.08);
+      --text: #f7f1fa;
+      --muted: #b09eb8;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(242, 116, 107, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(155, 109, 255, 0.15) 0%, transparent 45%),
+        var(--bg);
       color: var(--text);
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Glass Icon Buttons */
+    .glass-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+    }
+    .glass-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .glass-icon-btn:active {
+      transform: scale(0.92);
+    }
+    .glass-icon-btn.accent {
+      color: #ff9c94;
+      background: rgba(242, 116, 107, 0.13);
+      border-color: rgba(242, 116, 107, 0.26);
+    }
+    .glass-icon-btn.sm {
+      width: 32px;
+      height: 32px;
+    }
+    .glass-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .glass-icon-btn.sm svg {
+      width: 15px;
+      height: 15px;
     }
 
     /* Onboarding & Deactivated Lock Screens */
     .full-overlay {
-      position: fixed; inset: 0; background: radial-gradient(circle at top, #2c1828 0%, #130e16 100%);
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at top, #2c1828 0%, #0f0a14 100%);
       z-index: 350; display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
     }
     .full-overlay.active { display: flex; }
     .modal-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
-      padding: 26px 20px; width: 100%; max-width: 390px; box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      background: rgba(29, 21, 36, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 20px; width: 100%; max-width: 390px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
     }
     .ob-avatar {
       width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
       border: 2.5px solid var(--coral); margin-bottom: 12px;
+      box-shadow: 0 0 24px rgba(242, 116, 107, 0.35);
     }
 
     /* PIN Lock Screen */
@@ -50,127 +114,301 @@
       display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
     }
     .pin-screen.active { display: flex; }
-    .pin-dp { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; margin-bottom: 16px; border: 2px solid var(--coral); }
+    .pin-dp {
+      width: 82px; height: 82px; border-radius: 50%; object-fit: cover; margin-bottom: 16px;
+      border: 2px solid var(--coral); box-shadow: 0 0 24px rgba(242, 116, 107, 0.3);
+    }
     .pin-dots { display: flex; gap: 14px; margin: 22px 0 30px; }
     .pin-dots span { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--coral); transition: 0.15s; }
-    .pin-dots span.filled { background: var(--coral); }
+    .pin-dots span.filled { background: var(--coral); box-shadow: 0 0 10px rgba(242, 116, 107, 0.6); }
     .keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 16px; }
     .key {
-      height: 72px; border-radius: 50%; background: var(--surface2); border: none;
+      height: 72px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--text); font-size: 24px; font-weight: 500; cursor: pointer;
     }
     .key:active { background: var(--coral); color: #130e16; }
 
-    /* Header & Toolbar */
+    /* Floating Glassmorphic Top Chrome */
+    .top-chrome {
+      margin: 10px 10px 0;
+      border-radius: 22px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: var(--glass-shadow);
+      z-index: 25;
+      overflow: hidden;
+    }
+
     .header {
-      background: var(--surface); padding: 10px 14px 6px;
-      display: flex; align-items: center; justify-content: space-between; z-index: 20;
+      padding: 10px 12px 7px;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .profile-left { display: flex; align-items: center; gap: 10px; }
-    .avatar-wrap { position: relative; width: 42px; height: 42px; cursor: pointer; }
-    .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--surface2); }
+    .profile-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    /* Glowing Online Status Ring */
+    .avatar-wrap {
+      position: relative; width: 44px; height: 44px; cursor: pointer; flex-shrink: 0;
+      padding: 2px; border-radius: 50%;
+      background: linear-gradient(135deg, #f2746b, #9b6dff);
+      box-shadow: 0 0 16px rgba(242, 116, 107, 0.42), 0 0 8px rgba(34, 197, 94, 0.25);
+    }
+    .avatar {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+      background: var(--surface2-solid); border: 2px solid #191220; display: block;
+    }
     .online-dot {
-      position: absolute; bottom: 0; right: 0; width: 11px; height: 11px;
-      background: #22c55e; border-radius: 50%; border: 2px solid var(--surface);
+      position: absolute; bottom: 0; right: 0; width: 12px; height: 12px;
+      background: #22c55e; border-radius: 50%; border: 2px solid #191220;
+      box-shadow: 0 0 8px #22c55e;
     }
-    .tara-name { font-size: 17px; font-weight: 700; line-height: 1.1; }
-    .tara-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .header-right { display: flex; align-items: center; gap: 12px; }
-    .hdr-icon { background: none; border: none; color: var(--coral); font-size: 19px; cursor: pointer; }
-    .stat-pill { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+
+    .tara-name { font-size: 16.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.2px; }
+    .tara-sub { font-size: 12px; color: #8be2a8; margin-top: 1px; font-weight: 500; }
+
+    .header-right { display: flex; align-items: center; gap: 7px; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 9px; border-radius: 99px;
+      backdrop-filter: blur(10px);
+    }
 
     .toolbar {
-      background: var(--surface); padding: 6px 14px 10px;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); z-index: 20;
+      padding: 6px 12px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
     .mood-pill {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: 99px;
-      padding: 5px 12px; font-size: 12px; color: var(--text); cursor: pointer;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      padding: 5px 11px; font-size: 12px; font-weight: 500; color: var(--text);
+      cursor: pointer; white-space: nowrap;
+      backdrop-filter: blur(10px);
     }
-    .tool-icons { display: flex; align-items: center; gap: 15px; }
-    .tool-btn { background: none; border: none; font-size: 17px; cursor: pointer; opacity: 0.92; }
+    .tool-icons { display: flex; align-items: center; gap: 6px; }
 
     /* Chat Area */
     .chat-area {
-      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column;
-      gap: 12px; background-size: cover; background-position: center; position: relative;
+      flex: 1; overflow-y: auto; padding: 14px 12px 16px;
+      display: flex; flex-direction: column; gap: 11px;
+      background-size: cover; background-position: center; position: relative;
+      scroll-behavior: smooth;
     }
-    .chat-overlay { position: fixed; inset: 0; background: rgba(19, 14, 22, 0.45); pointer-events: none; z-index: 0; }
+    .chat-area::-webkit-scrollbar { width: 4px; }
+    .chat-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
 
-    .msg-wrap { display: flex; flex-direction: column; z-index: 1; max-width: 85%; }
+    .chat-overlay { position: fixed; inset: 0; background: rgba(15, 10, 20, 0.45); pointer-events: none; z-index: 0; }
+
+    .msg-wrap { display: flex; flex-direction: column; z-index: 1; max-width: 84%; }
     .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
     .msg-wrap.tara { align-self: flex-start; align-items: flex-start; }
 
-    .reply-preview-tag {
-      font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.06);
-      padding: 4px 10px; border-radius: 10px; margin-bottom: 4px; border-left: 2px solid var(--coral);
+    /* Call Summary Pill in Chat */
+    .call-log-wrap {
+      align-self: center;
+      z-index: 1;
+      margin: 4px 0;
+    }
+    .call-log-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: rgba(34, 24, 44, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .call-log-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: #ff9c94;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .call-log-pill .call-dot {
+      opacity: 0.55;
+    }
+    .call-log-pill .call-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 2px;
     }
 
-    .bubble-row { display: flex; align-items: center; gap: 8px; }
+    .reply-preview-tag {
+      font-size: 11px; color: var(--muted);
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px; border-radius: 10px; margin-bottom: 4px;
+      border-left: 2px solid var(--coral);
+    }
+
+    .bubble-row { display: flex; align-items: flex-end; gap: 6px; }
     .msg-wrap.user .bubble-row { flex-direction: row-reverse; }
 
     .bubble {
-      padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45;
-      position: relative; word-wrap: break-word; min-width: 110px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      line-height: 1.46;
+      letter-spacing: 0.01em;
+      position: relative;
+      word-wrap: break-word;
+      min-width: 96px;
     }
-    .msg-wrap.tara .bubble { background: #251d2a; color: var(--text); border-bottom-left-radius: 4px; }
-    .msg-wrap.user .bubble { background: var(--coral); color: #1b1116; font-weight: 500; border-bottom-right-radius: 4px; }
+    .msg-wrap.tara .bubble {
+      background: rgba(39, 28, 50, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      border-radius: 20px 20px 20px 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+    .msg-wrap.user .bubble {
+      background: linear-gradient(135deg, #f2746b 0%, #db4c77 100%);
+      color: #ffffff;
+      font-weight: 450;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px 20px 6px 20px;
+      box-shadow: 0 6px 22px rgba(224, 87, 128, 0.3);
+    }
 
-    .msg-time { font-size: 10.5px; opacity: 0.7; text-align: right; margin-top: 5px; }
-    .seen-dp { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; margin-top: 3px; }
+    .msg-time {
+      font-size: 10px;
+      opacity: 0.72;
+      text-align: right;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .seen-dp { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; margin-top: 4px; border: 1px solid rgba(255,255,255,0.25); }
 
-    .side-actions { display: flex; flex-direction: column; gap: 5px; }
-    .side-row { display: flex; gap: 5px; }
+    /* Compact Subtle Bubble Actions */
+    .side-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 0.72;
+      transition: opacity 0.18s;
+      padding-bottom: 2px;
+    }
+    .msg-wrap:hover .side-actions { opacity: 1; }
+    .side-row { display: flex; gap: 3px; }
     .mini-act {
-      width: 26px; height: 26px; border-radius: 50%; background: rgba(37, 29, 42, 0.85);
-      border: 1px solid var(--border); color: var(--muted); font-size: 11px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--muted);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: 0.15s;
+    }
+    .mini-act:hover { color: var(--text); background: rgba(255, 255, 255, 0.14); }
+    .mini-act svg {
+      width: 11px; height: 11px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
     }
 
     /* Voice Waveform Bubble */
-    .voice-box { display: flex; align-items: center; gap: 10px; min-width: 195px; }
+    .voice-box { display: flex; align-items: center; gap: 10px; min-width: 190px; }
     .play-circle {
       width: 34px; height: 34px; border-radius: 50%; border: none;
-      display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; flex-shrink: 0;
     }
-    .msg-wrap.user .play-circle { background: #1b1116; color: var(--coral); }
-    .msg-wrap.tara .play-circle { background: #f5eef8; color: #1b1116; }
+    .msg-wrap.user .play-circle { background: rgba(255, 255, 255, 0.94); color: #db4c77; }
+    .msg-wrap.tara .play-circle { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
 
-    .bars { display: flex; align-items: center; gap: 2.5px; height: 26px; flex: 1; }
-    .bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: 0.75; }
-    .show-text-link { font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; opacity: 0.85; }
-    .transcript-box { font-size: 13px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); display: none; }
+    .bars { display: flex; align-items: center; gap: 2.5px; height: 24px; flex: 1; }
+    .bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: 0.78; }
+    .show-text-link { font-size: 11.5px; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; opacity: 0.88; }
+    .transcript-box { font-size: 13px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.16); display: none; }
 
     .replying-bar {
-      background: var(--surface2); padding: 6px 14px; font-size: 12px; color: var(--muted);
-      display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--border);
+      margin: 0 12px 6px;
+      border-radius: 14px;
+      background: rgba(39, 28, 50, 0.82);
+      backdrop-filter: blur(14px);
+      padding: 7px 14px; font-size: 12px; color: var(--muted);
+      display: none; justify-content: space-between; align-items: center;
+      border: 1px solid var(--border);
+      z-index: 20;
     }
 
-    /* Input Bar */
+    /* Floating Glassmorphic Bottom Input Bar */
+    .input-wrap {
+      padding: 4px 10px 12px;
+      z-index: 20;
+    }
     .input-bar {
-      background: var(--surface); padding: 8px 12px 10px; display: flex; align-items: center;
-      gap: 10px; border-top: 1px solid var(--border); z-index: 20;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 6px 8px;
+      display: flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      box-shadow: var(--glass-shadow);
     }
-    .cam-btn { background: none; border: none; font-size: 21px; color: var(--muted); cursor: pointer; }
     .input-pill {
-      flex: 1; background: var(--surface2); border-radius: 99px; padding: 4px 12px;
-      display: flex; align-items: center; gap: 8px; border: 1px solid var(--border);
+      flex: 1;
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 4px;
     }
-    .input-pill input { flex: 1; background: none; border: none; color: var(--text); font-size: 14.5px; padding: 7px 4px; outline: none; }
-    .mic-icon { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
-    .mic-icon.recording { color: #ef4444; animation: pulse 1s infinite; }
-    .send-btn { background: none; border: none; color: var(--coral); font-size: 20px; cursor: pointer; }
+    .input-pill input {
+      flex: 1; background: none; border: none; color: var(--text);
+      font-size: 14.5px; padding: 7px 4px; outline: none; min-width: 0;
+    }
+    .input-pill input::placeholder { color: rgba(247, 241, 250, 0.48); }
+
+    .glass-icon-btn.recording {
+      color: #ff6b6b;
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+      animation: pulse 1s infinite;
+    }
+    .send-pill-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #f2746b 0%, #db4c77 100%);
+      color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(242, 116, 107, 0.42);
+      transition: transform 0.16s ease;
+    }
+    .send-pill-btn:active { transform: scale(0.92); }
+    .send-pill-btn svg {
+      width: 17px; height: 17px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+    }
 
     /* Popover & Modals */
     .popover-card {
-      position: fixed; top: 96px; left: 14px; width: 275px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 20px; padding: 16px; z-index: 90;
-      display: none; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      position: fixed; top: 114px; left: 12px; width: 278px;
+      background: rgba(29, 21, 36, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 16px; z-index: 90;
+      display: none; box-shadow: 0 16px 38px rgba(0,0,0,0.62);
     }
     .popover-card.active { display: block; }
     .sound-opt {
-      padding: 11px 14px; border-radius: 12px; background: var(--surface2); margin-top: 8px;
+      padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,0.06); margin-top: 8px;
       font-size: 13.5px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid transparent;
     }
     .sound-opt.selected { border-color: var(--coral); background: var(--coral-soft); }
@@ -181,65 +419,72 @@
     }
 
     .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
-      display: none; align-items: flex-end; justify-content: center;
+      position: fixed; inset: 0; background: rgba(8, 5, 12, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100; display: none; align-items: flex-end; justify-content: center;
     }
     .modal.active { display: flex; }
     .sheet {
-      background: var(--surface); width: 100%; max-width: 460px; max-height: 88dvh;
-      overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px 28px;
+      background: rgba(27, 19, 34, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      width: 100%; max-width: 460px; max-height: 88dvh;
+      overflow-y: auto; border-radius: 26px 26px 0 0; padding: 20px 18px 28px;
       border-top: 1px solid var(--border);
     }
     .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .sheet-title { font-size: 18px; font-weight: 700; }
     .x-btn {
-      width: 30px; height: 30px; border-radius: 50%; background: var(--surface2);
-      border: none; color: var(--muted); font-size: 16px; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border-soft); color: var(--muted); font-size: 15px; cursor: pointer;
     }
 
     .card-box {
-      background: var(--surface2); border-radius: 16px; padding: 14px; margin-bottom: 12px;
-      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid var(--border-soft);
     }
     .field-lbl { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; text-align: left; }
     .txt-input, .txt-area, .sel-input {
-      width: 100%; background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+      width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      border-radius: 13px; padding: 11px 12px; color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
     }
+    .sel-input option { background: #1d1524; color: var(--text); }
     .pill-btn {
-      padding: 9px 14px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 99px; background: rgba(255,255,255,0.07); border: 1px solid var(--border);
       color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-block;
     }
     .coral-btn {
       width: 100%; padding: 12px; border-radius: 99px; border: none;
-      background: var(--coral); color: #1b1116; font-weight: 700; font-size: 14px; cursor: pointer;
+      background: linear-gradient(135deg, #f2746b 0%, #db4c77 100%);
+      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(242, 116, 107, 0.3);
     }
     .danger-btn {
-      width: 100%; padding: 12px; border-radius: 99px; border: none;
-      background: #f87171; color: #1b1116; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
+      width: 100%; padding: 12px; border-radius: 99px; border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.16); color: #fca5a5; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
     }
 
     .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
     .mood-tile {
-      background: var(--surface2); border-radius: 14px; padding: 12px 6px; text-align: center;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px 6px; text-align: center;
       font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .mood-tile.active { background: var(--coral); color: #1b1116; }
+    .mood-tile.active { background: linear-gradient(135deg, #f2746b, #db4c77); color: #fff; border-color: transparent; }
     .mood-tile span { display: block; font-size: 20px; margin-bottom: 4px; }
 
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
     .lang-pill {
-      padding: 10px; border-radius: 99px; background: var(--surface2); text-align: center;
+      padding: 10px; border-radius: 99px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft); text-align: center;
       font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .lang-pill.active { background: var(--coral); color: #1b1116; }
+    .lang-pill.active { background: linear-gradient(135deg, #f2746b, #db4c77); color: #fff; border-color: transparent; }
 
     .toggle-row {
       display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-soft); gap: 10px;
     }
     .switch {
-      width: 44px; height: 24px; background: #3b2f42; border-radius: 99px; position: relative; cursor: pointer; transition: 0.2s;
+      width: 44px; height: 24px; background: #3b2f42; border-radius: 99px; position: relative; cursor: pointer; transition: 0.2s; flex-shrink: 0;
     }
     .switch.on { background: var(--coral); }
     .switch::after {
@@ -250,50 +495,143 @@
 
     .dur-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .dur-btn {
-      padding: 10px; border-radius: 99px; background: var(--surface2); border: none;
+      padding: 10px; border-radius: 99px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft);
       color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
     }
-    .dur-btn.active { background: var(--coral); color: #1b1116; }
+    .dur-btn.active { background: linear-gradient(135deg, #f2746b, #db4c77); color: #fff; border-color: transparent; }
 
     /* Call Screens */
     .call-screen {
-      position: fixed; inset: 0; background: radial-gradient(circle at center, #2d1626 0%, #110b14 100%);
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, #2f172a 0%, #0e0812 100%);
       z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 64px 20px 42px; overflow: hidden;
+      padding: 58px 20px 38px; overflow: hidden;
     }
     .call-screen.active { display: flex; }
+
     .video-bg {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      transform: scale(1.16); transform-origin: center left; z-index: 0;
+      transform: scale(1.14); transform-origin: center left; z-index: 0;
+      opacity: 0; transition: opacity 0.45s ease;
     }
-    .call-center { z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 24px; }
+    .video-bg.visible { opacity: 1; }
+
+    .video-ring-layer {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding-bottom: 90px;
+      background: radial-gradient(circle at center, #31172d 0%, #0e0812 100%);
+      transition: opacity 0.4s ease;
+    }
+    .video-ring-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .call-center {
+      z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 24px;
+    }
     .call-ring-circle {
-      width: 158px; height: 158px; border-radius: 50%; background: rgba(242, 116, 107, 0.14);
+      position: relative;
+      width: 158px; height: 158px; border-radius: 50%;
+      background: rgba(242, 116, 107, 0.14);
       display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
-      box-shadow: 0 0 0 16px rgba(242, 116, 107, 0.06);
+      box-shadow: 0 0 0 14px rgba(242, 116, 107, 0.06);
     }
-    .call-ring-circle img { width: 126px; height: 126px; border-radius: 50%; object-fit: cover; }
+    .call-ring-circle.ringing::before,
+    .call-ring-circle.ringing::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(242, 116, 107, 0.45);
+      animation: ringExpand 2s infinite ease-out;
+    }
+    .call-ring-circle.ringing::after {
+      animation-delay: 1s;
+    }
+    .call-ring-circle img {
+      width: 126px; height: 126px; border-radius: 50%; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.22);
+    }
     .call-center h2 { font-size: 26px; font-weight: 700; }
-    .call-center p { font-size: 15px; color: var(--muted); margin-top: 6px; }
+    .call-center p { font-size: 14.5px; color: var(--muted); margin-top: 6px; }
+
+    .video-live-header {
+      z-index: 2;
+      background: rgba(18, 12, 24, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 24px;
+      border-radius: 20px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .video-live-header.visible { opacity: 1; }
 
     .call-sub {
-      z-index: 2; background: rgba(0,0,0,0.62); padding: 10px 16px; border-radius: 14px;
-      font-size: 13.5px; max-width: 92%; text-align: center; backdrop-filter: blur(6px);
+      z-index: 2;
+      background: rgba(16, 10, 22, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 11px 16px; border-radius: 16px;
+      font-size: 13.5px; max-width: 92%; text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      line-height: 1.45;
     }
-    .call-bottom { z-index: 2; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
-    .call-type-row { display: flex; width: 100%; gap: 8px; }
+    .call-bottom {
+      z-index: 2; width: 100%; max-width: 360px;
+      display: flex; flex-direction: column; gap: 14px; align-items: center;
+    }
+    .call-type-row {
+      display: flex; width: 100%; gap: 8px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 99px;
+      padding: 4px 6px 4px 14px;
+      align-items: center;
+    }
     .call-type-row input {
-      flex: 1; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 99px; padding: 10px 14px; color: #fff; font-size: 13.5px; outline: none;
+      flex: 1; background: none; border: none;
+      color: #fff; font-size: 13.5px; outline: none;
     }
-    .call-btns { display: flex; gap: 18px; align-items: center; }
+    .call-type-row input::placeholder { color: rgba(255,255,255,0.55); }
+    .call-btns { display: flex; gap: 16px; align-items: center; }
     .c-btn {
-      width: 56px; height: 56px; border-radius: 50%; border: none; background: rgba(255,255,255,0.16);
-      color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 54px; height: 54px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.15s, background 0.18s;
     }
-    .c-btn.hangup { background: var(--coral); color: #1b1116; }
+    .c-btn:active { transform: scale(0.92); }
+    .c-btn svg {
+      width: 21px; height: 21px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .c-btn.muted-off {
+      background: rgba(255,255,255,0.28);
+      color: #fca5a5;
+    }
+    .c-btn.hangup {
+      background: linear-gradient(135deg, #f2746b, #db4c77);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(242, 116, 107, 0.42);
+    }
 
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    @keyframes ringExpand {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -353,38 +691,55 @@
     <div class="keypad" id="keypad"></div>
   </div>
 
-  <!-- HEADER -->
-  <header class="header">
-    <div class="profile-left">
-      <div class="avatar-wrap" onclick="openModal('settingsModal')">
-        <img id="headerDp" class="avatar" alt="Tara" />
-        <span class="online-dot"></span>
+  <!-- GLASSMORPHIC TOP CHROME (HEADER + TOOLBAR) -->
+  <div class="top-chrome">
+    <header class="header">
+      <div class="profile-left">
+        <div class="avatar-wrap" onclick="openModal('settingsModal')">
+          <img id="headerDp" class="avatar" alt="Tara" />
+          <span class="online-dot"></span>
+        </div>
+        <div>
+          <div class="tara-name">Tara</div>
+          <div class="tara-sub" id="onlineSub">online</div>
+        </div>
       </div>
-      <div>
-        <div class="tara-name">Tara</div>
-        <div class="tara-sub" id="onlineSub">online</div>
+      <div class="header-right">
+        <button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call" aria-label="Voice Call">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+        <button class="glass-icon-btn accent" onclick="startCall('video')" title="Video Call" aria-label="Video Call">
+          <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
+        <div class="stat-pill">🔥 <span id="streakNum">1</span></div>
+        <div class="stat-pill">💜 <span id="lvNum">Lv 1</span></div>
       </div>
-    </div>
-    <div class="header-right">
-      <button class="hdr-icon" onclick="startCall('audio')" title="Voice Call">📞</button>
-      <button class="hdr-icon" onclick="startCall('video')" title="Video Call">📹</button>
-      <div class="stat-pill">🔥 <span id="streakNum">1</span></div>
-      <div class="stat-pill">💜 <span id="lvNum">Lv 1</span></div>
-    </div>
-  </header>
+    </header>
 
-  <!-- TOOLBAR -->
-  <div class="toolbar">
-    <div class="mood-pill" onclick="openModal('settingsModal')">
-      <span id="moodBadgeText">😌 Chill • Auto</span>
-    </div>
-    <div class="tool-icons">
-      <button class="tool-btn" onclick="toggleSoundsPopover()" title="Hangout Sounds">🎧</button>
-      <button class="tool-btn" onclick="openModal('capsuleModal')" title="Secret Time Capsules">💌</button>
-      <button class="tool-btn" onclick="openModal('pinnedModal')" title="Pinned Messages">📌</button>
-      <button class="tool-btn" onclick="openNoteModal()" title="Tara's Note Today">📝</button>
-      <button class="tool-btn" onclick="openModal('brainModal')" title="Tara's Brain">🧠</button>
-      <button class="tool-btn" onclick="openModal('settingsModal')" title="Settings">⚙️</button>
+    <div class="toolbar">
+      <div class="mood-pill" onclick="openModal('settingsModal')">
+        <span id="moodBadgeText">😌 Chill • Auto</span>
+      </div>
+      <div class="tool-icons">
+        <button class="glass-icon-btn sm" onclick="toggleSoundsPopover()" title="Hangout Sounds" aria-label="Hangout Sounds">
+          <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </button>
+        <button class="glass-icon-btn sm" onclick="openModal('capsuleModal')" title="Secret Time Capsules" aria-label="Secret Time Capsules">
+          <svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+        </button>
+        <button class="glass-icon-btn sm" onclick="openModal('pinnedModal')" title="Pinned Messages" aria-label="Pinned Messages">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+        </button>
+        <button class="glass-icon-btn sm" onclick="openNoteModal()" title="Tara's Note Today" aria-label="Personal Diary">
+          <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </button>
+        <button class="glass-icon-btn sm" onclick="openModal('brainModal')" title="Tara's Brain" aria-label="Brain Settings">
+          <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg>
+        </button>
+        <button class="glass-icon-btn sm" onclick="openModal('settingsModal')" title="Settings" aria-label="App Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -412,57 +767,95 @@
     <span style="cursor:pointer;font-weight:700;" onclick="cancelReply()">✕</span>
   </div>
 
-  <!-- BOTTOM INPUT -->
-  <div class="input-bar">
-    <button class="cam-btn" onclick="document.getElementById('photoSendInput').click()">📷</button>
-    <input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="sendPhotoMsg(event)" />
-    <div class="input-pill">
-      <input type="text" id="msgInput" placeholder="Message Tara..." onkeypress="if(event.key==='Enter') sendMessage()" />
-      <button class="mic-icon" id="micBtn" onclick="sendVoiceNote()">🎙️</button>
+  <!-- FLOATING GLASSMORPHIC INPUT BAR -->
+  <div class="input-wrap">
+    <div class="input-bar">
+      <button class="glass-icon-btn" onclick="document.getElementById('photoSendInput').click()" title="Send Photo" aria-label="Send Photo">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="sendPhotoMsg(event)" />
+      <div class="input-pill">
+        <input type="text" id="msgInput" placeholder="Message Tara..." onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button class="glass-icon-btn sm" id="micBtn" onclick="sendVoiceNote()" title="Voice Message" aria-label="Voice Message">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+      </div>
+      <button class="send-pill-btn" onclick="sendMessage()" title="Send" aria-label="Send">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
     </div>
-    <button class="send-btn" onclick="sendMessage()">➤</button>
   </div>
 
   <!-- VOICE CALL SCREEN -->
   <div class="call-screen" id="audioCallScreen">
     <div class="call-center">
-      <div class="call-ring-circle"><img id="audioCallDp" alt="Tara" /></div>
+      <div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" /></div>
       <h2>Tara</h2>
-      <p id="audioStatus">Ringing...</p>
+      <p id="audioStatus">Calling Tara...</p>
     </div>
     <div class="call-sub" id="audioSub">Calling Tara...</div>
     <div class="call-bottom">
       <div class="call-type-row">
         <input type="text" id="audioTypeInp" placeholder="Bolo ba ekhane type koro..." onkeypress="if(event.key==='Enter') sendInCall('audio')" />
-        <button class="send-btn" onclick="sendInCall('audio')">➤</button>
+        <button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')" aria-label="Send">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
       </div>
       <div class="call-btns">
-        <button class="c-btn" onclick="listenInCall('audio')">🎙️</button>
-        <button class="c-btn" onclick="toggleSpeaker()">🔊</button>
-        <button class="c-btn" onclick="switchToVideo()">📹</button>
-        <button class="c-btn hangup" onclick="endCall()">📵</button>
+        <button class="c-btn" onclick="listenInCall('audio')" title="Speak" aria-label="Speak">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="c-btn speaker-btn" onclick="toggleSpeaker()" title="Speaker" aria-label="Speaker">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="c-btn" onclick="switchToVideo()" title="Switch to Video" aria-label="Switch to Video">
+          <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
+        <button class="c-btn hangup" onclick="endCall()" title="End Call" aria-label="End Call">
+          <svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- VIDEO CALL SCREEN -->
+  <!-- VIDEO CALL SCREEN (RINGS FIRST, THEN SHOWS VIDEO) -->
   <div class="call-screen" id="videoCallScreen">
-    <video id="vidListen" class="video-bg" src="listening.mp4" loop muted playsinline></video>
+    <video id="vidListen" class="video-bg" src="listening.mp4" loop muted playsinline style="display:none;"></video>
     <video id="vidSpeak" class="video-bg" src="speaking.mp4" loop muted playsinline style="display:none;"></video>
-    <div class="call-center" style="background:rgba(0,0,0,0.42);padding:10px 22px;border-radius:18px;margin-top:0;">
-      <h2 style="font-size:20px;">Tara</h2>
-      <p id="videoStatus">Ringing...</p>
+
+    <!-- Outgoing Video Ringing Layer -->
+    <div class="video-ring-layer" id="videoRingLayer">
+      <div class="call-center" style="margin-top:0;">
+        <div class="call-ring-circle ringing"><img id="videoRingDp" alt="Tara" /></div>
+        <h2>Tara</h2>
+        <p id="videoRingStatus">Calling Tara...</p>
+      </div>
     </div>
-    <div class="call-sub" id="videoSub">Video calling Tara...</div>
+
+    <div class="video-live-header" id="videoLiveHeader">
+      <h2 style="font-size:20px;font-weight:700;">Tara</h2>
+      <p id="videoStatus" style="font-size:13.5px;color:#8be2a8;margin-top:2px;">00:00</p>
+    </div>
+
+    <div class="call-sub" id="videoSub">Calling Tara...</div>
+
     <div class="call-bottom">
-      <div class="call-type-row">
+      <div class="call-type-row" id="videoTypeRow" style="opacity:0;pointer-events:none;transition:opacity 0.3s ease;">
         <input type="text" id="videoTypeInp" placeholder="Bolo ba ekhane type koro..." onkeypress="if(event.key==='Enter') sendInCall('video')" />
-        <button class="send-btn" onclick="sendInCall('video')">➤</button>
+        <button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('video')" aria-label="Send">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
       </div>
       <div class="call-btns">
-        <button class="c-btn" onclick="listenInCall('video')">🎙️</button>
-        <button class="c-btn" onclick="toggleSpeaker()">🔊</button>
-        <button class="c-btn hangup" onclick="endCall()">📵</button>
+        <button class="c-btn" id="videoMicBtn" onclick="listenInCall('video')" title="Speak" aria-label="Speak" style="display:none;">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="c-btn speaker-btn" onclick="toggleSpeaker()" title="Speaker" aria-label="Speaker">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="c-btn hangup" onclick="endCall()" title="End Call" aria-label="End Call">
+          <svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -561,7 +954,7 @@
         </div>
         <div style="display:flex;gap:6px;">
           <button class="pill-btn" id="lenLong" onclick="setLen('long')">Long</button>
-          <button class="pill-btn" id="lenShort" style="background:var(--coral);color:#1b1116;" onclick="setLen('short')">Short</button>
+          <button class="pill-btn" id="lenShort" style="background:var(--coral);color:#fff;" onclick="setLen('short')">Short</button>
         </div>
       </div>
 
@@ -703,11 +1096,18 @@
   let replyingTo = null;
   let capHours = 1;
   let activeCallType = null;
+  let callConnected = false;
   let callTimerInt = null;
   let ringTimeout = null;
+  let ringStatusTimeout = null;
+  let ringInterval = null;
+  let ringAudioCtx = null;
   let callSecs = 0;
+  let callSessionMsgs = [];
   let speakerOn = true;
   let activeAudioEl = null;
+  let activeRec = null;
+  let ttsSessionId = 0;
 
   let ambientCtx = null;
   let ambientPlaying = false;
@@ -828,6 +1228,24 @@
     area.appendChild(ov);
 
     state.messages.forEach((m, idx) => {
+      // Minimal WhatsApp / Instagram-style call summary pill
+      if (m.type === "call") {
+        const callWrap = document.createElement("div");
+        callWrap.className = "call-log-wrap";
+        const iconSvg = m.callType === "video"
+          ? `<svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`
+          : `<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+        callWrap.innerHTML = `
+          <div class="call-log-pill">
+            ${iconSvg}
+            <span>${escapeHtml(m.text)}</span>
+            <span class="call-time">${m.time}</span>
+          </div>
+        `;
+        area.appendChild(callWrap);
+        return;
+      }
+
       const wrap = document.createElement("div");
       wrap.className = `msg-wrap ${m.sender}`;
 
@@ -845,7 +1263,7 @@
       bubble.className = "bubble";
 
       if (m.type === "voice") {
-        const barsHtml = Array.from({length: 24}, () => `<i style="height:${6 + Math.floor(Math.random()*18)}px"></i>`).join("");
+        const barsHtml = Array.from({length: 24}, () => `<i style="height:${6 + Math.floor(Math.random()*16)}px"></i>`).join("");
         bubble.innerHTML = `
           <div class="voice-box">
             <button class="play-circle" onclick="playVoiceBubble(${idx})">▶</button>
@@ -857,7 +1275,7 @@
           <div class="msg-time">${m.time}</div>
         `;
       } else if (m.type === "image") {
-        bubble.innerHTML = `<img src="${m.image}" style="max-width:210px;border-radius:12px;display:block;" /><div class="msg-time">${m.time}</div>`;
+        bubble.innerHTML = `<img src="${m.image}" style="max-width:210px;border-radius:14px;display:block;" /><div class="msg-time">${m.time}</div>`;
       } else {
         bubble.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="msg-time">${m.time}</div>`;
       }
@@ -868,11 +1286,9 @@
       side.className = "side-actions";
       side.innerHTML = `
         <div class="side-row">
-          ${m.sender === "tara" ? `<button class="mini-act" onclick="speakNaturalVoice(\`${escapeAttr(m.ttsText || m.text)}\`)" title="Listen">🔊</button>` : ""}
-          <button class="mini-act" onclick="setReply(${idx})" title="Reply">↩</button>
-        </div>
-        <div class="side-row">
-          <button class="mini-act" onclick="pinMessage(${idx})" title="Pin">📌</button>
+          ${m.sender === "tara" ? `<button class="mini-act" onclick="speakMsgVoice(${idx})" title="Listen" aria-label="Listen"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>` : ""}
+          <button class="mini-act" onclick="setReply(${idx})" title="Reply" aria-label="Reply"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></button>
+          <button class="mini-act" onclick="pinMessage(${idx})" title="Pin" aria-label="Pin"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button>
         </div>
       `;
       row.appendChild(side);
@@ -901,15 +1317,19 @@
       type: extra.type || "text",
       duration: extra.duration || null,
       image: extra.image || null,
-      replyTo: replyingTo
+      callType: extra.callType || null,
+      replyTo: extra.type === "call" ? null : replyingTo
     });
-    replyingTo = null;
-    document.getElementById("replyingBar").style.display = "none";
 
-    if (sender === "user") {
-      state.msgCount++;
-      syncWithMasterSheet();
+    if (extra.type !== "call") {
+      replyingTo = null;
+      document.getElementById("replyingBar").style.display = "none";
+      if (sender === "user") {
+        state.msgCount++;
+        syncWithMasterSheet();
+      }
     }
+
     localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
     localStorage.setItem("tara_count", state.msgCount.toString());
     updateStreakAndStats();
@@ -921,9 +1341,14 @@
     el.style.display = el.style.display === "block" ? "none" : "block";
   }
 
+  function speakMsgVoice(idx) {
+    const m = state.messages[idx];
+    if (m) speakNaturalVoice(m.ttsText || m.text, false);
+  }
+
   function playVoiceBubble(idx) {
     const m = state.messages[idx];
-    if (m) speakNaturalVoice(m.ttsText || m.text);
+    if (m) speakNaturalVoice(m.ttsText || m.text, false);
   }
 
   function setReply(idx) {
@@ -936,6 +1361,7 @@
 
   function pinMessage(idx) {
     const m = state.messages[idx];
+    if (!m || m.type === "call") return;
     state.pinned.unshift({ text: m.text, time: m.time, sender: m.sender });
     localStorage.setItem("tara_pinned", JSON.stringify(state.pinned));
     renderPinned();
@@ -992,9 +1418,9 @@
       const txt = prompt("Type what you want to send as a voice note:");
       if (txt) {
         addMessage("user", txt, { type: "voice", duration: "0:08" });
-        getTaraReply(txt, true).then(res => {
+        getTaraReply(txt, false).then(res => {
           addMessage("tara", res.display, { type: "voice", duration: "0:06", ttsText: res.tts });
-          speakNaturalVoice(res.tts);
+          speakNaturalVoice(res.tts, false);
         });
       }
       return;
@@ -1007,9 +1433,9 @@
     rec.onresult = async (e) => {
       const spoken = e.results[0][0].transcript;
       addMessage("user", spoken, { type: "voice", duration: "0:12" });
-      const res = await getTaraReply(spoken, true);
+      const res = await getTaraReply(spoken, false);
       addMessage("tara", res.display, { type: "voice", duration: "0:06", ttsText: res.tts });
-      speakNaturalVoice(res.tts);
+      speakNaturalVoice(res.tts, false);
     };
     rec.onend = () => btn.classList.remove("recording");
   }
@@ -1017,16 +1443,20 @@
   async function getTaraReply(userText, isCallMode) {
     if (!state.apiKey) {
       return {
-        display: `${state.userName}, opore ⚙️ Settings-e giye tomar Gemini API Key-ta save koro na, taholei ami smartly kotha bolte parbo! 💜`,
+        display: `${state.userName}, opore Settings-e giye tomar Gemini API Key-ta save koro na, taholei ami smartly kotha bolte parbo! 💜`,
         tts: `${state.userName}, উপরে সেটিংসে গিয়ে তোমার জেমিনি এপিআই কি টা সেভ করো না, তাহলেই আমি স্মার্টলি কথা বলতে পারবো!`
       };
     }
 
     const scriptInstruction = state.voiceLang === "hi-IN"
-      ? "Provide TTS line in natural Devanagari Hindi script (हिन्दी)."
+      ? "Provide TTS line in natural, sweet, conversational Devanagari Hindi script (हिन्दी) with gentle commas for natural breathing pauses."
       : state.voiceLang === "en-IN"
-      ? "Provide TTS line in natural Indian English."
-      : "Provide TTS line in natural, sweet Bengali script (বাংলা লিপি) so Bengali voice synthesis pronounces every word like a real Bengali girl.";
+      ? "Provide TTS line in natural, warm Indian English with soft commas for expressive pauses."
+      : "Provide TTS line in natural, sweet, affectionate Bengali script (বাংলা লিপি) with soft commas so Bengali voice synthesis sounds like a real, caring Bengali girl.";
+
+    const voiceToneRule = isCallMode
+      ? "You are currently on a live voice/video call with your bestie. Speak warmly, sweetly, and expressively like a cute, caring friend on the phone. Keep replies conversational (1-2 natural sentences) with smooth flow and zero emojis or markdown in the tts field."
+      : (state.replyLen === "short" ? "Keep reply short (1-2 warm sentences) like real texting." : "Give a warm, expressive reply (3-4 sentences).");
 
     const sysPrompt = `${state.brain.persona}
 ${state.brain.life}
@@ -1034,7 +1464,7 @@ ${state.brain.notes}
 User's name: ${state.userName}.
 Current mood: ${state.mood}.
 Chat Language: ${state.chatLang}.
-Length rule: ${isCallMode || state.replyLen === "short" ? "Keep reply short (1-2 warm sentences) like real texting/talking." : "Give a warm, expressive reply (3-4 sentences)."}
+Style rule: ${voiceToneRule}
 
 IMPORTANT OUTPUT FORMAT:
 Return ONLY valid JSON with two keys:
@@ -1043,10 +1473,25 @@ Return ONLY valid JSON with two keys:
   "tts": "Exact same reply written in pure native script for natural voice pronunciation. ${scriptInstruction}"
 }`;
 
-    const history = state.messages.slice(-8).map(m => ({
-      role: m.sender === "user" ? "user" : "model",
-      parts: [{ text: m.text }]
-    }));
+    // Keep text chat history separate from call transcript privacy
+    const baseTextHistory = state.messages
+      .filter(m => m.type !== "call")
+      .slice(-6)
+      .map(m => ({
+        role: m.sender === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
+
+    const history = isCallMode
+      ? [
+          ...baseTextHistory.slice(-3),
+          ...callSessionMsgs.slice(-8).map(m => ({
+            role: m.sender === "user" ? "user" : "model",
+            parts: [{ text: m.text }]
+          })),
+          { role: "user", parts: [{ text: userText }] }
+        ]
+      : baseTextHistory;
 
     const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
     for (const model of models) {
@@ -1082,122 +1527,332 @@ Return ONLY valid JSON with two keys:
     };
   }
 
-  function speakNaturalVoice(nativeText) {
-    if (!speakerOn) return;
-    stopActiveVoice();
-
-    const cleanText = nativeText
-      .replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{27BF}\u{1F900}-\u{1F9FF}]/gu, "")
+  // Split text into natural sentence chunks <= 165 chars so TTS never cuts off
+  function splitSpeechChunks(text) {
+    const cleaned = text
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+      .replace(/[*_~`#]/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    if (!cleanText) return;
+    if (!cleaned) return [];
 
-    const tl = state.voiceLang === "hi-IN" ? "hi" : state.voiceLang === "en-IN" ? "en-in" : "bn";
-    const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(cleanText.slice(0, 190))}`;
+    const sentences = cleaned.split(/(?<=[.!?।\n])\s+/);
+    const chunks = [];
+    let current = "";
 
-    const audio = new Audio(ttsUrl);
-    activeAudioEl = audio;
-
-    audio.onplay = () => {
-      if (activeCallType === "video") {
-        document.getElementById("vidListen").style.display = "none";
-        const sp = document.getElementById("vidSpeak");
-        sp.style.display = "block";
-        sp.play().catch(()=>{});
+    for (const s of sentences) {
+      if ((current + " " + s).trim().length <= 165) {
+        current = (current + " " + s).trim();
+      } else {
+        if (current) chunks.push(current);
+        if (s.length <= 165) {
+          current = s;
+        } else {
+          // Split long clause on commas or spaces
+          const words = s.split(/\s+/);
+          let part = "";
+          for (const w of words) {
+            if ((part + " " + w).trim().length <= 160) {
+              part = (part + " " + w).trim();
+            } else {
+              if (part) chunks.push(part);
+              part = w;
+            }
+          }
+          current = part;
+        }
       }
-    };
-
-    audio.onended = () => {
-      resetVideoToListen();
-      if (activeCallType) {
-        setTimeout(() => { if (activeCallType) listenInCall(activeCallType, true); }, 350);
-      }
-    };
-
-    audio.onerror = () => fallbackDeviceTTS(cleanText);
-    audio.play().catch(() => fallbackDeviceTTS(cleanText));
+    }
+    if (current) chunks.push(current);
+    return chunks;
   }
 
-  function fallbackDeviceTTS(cleanText) {
-    if (!("speechSynthesis" in window)) return;
+  function speakNaturalVoice(nativeText, autoListenAfter = true) {
+    if (!speakerOn) {
+      if (activeCallType && autoListenAfter) {
+        setTimeout(() => { if (activeCallType) listenInCall(activeCallType, true); }, 350);
+      }
+      return;
+    }
+
+    // Stop mic capture so Tara never hears herself (echo-free)
+    stopCallRecognition();
+    stopActiveVoice();
+
+    const chunks = splitSpeechChunks(nativeText);
+    if (!chunks.length) return;
+
+    const mySession = ++ttsSessionId;
+    const tl = state.voiceLang === "hi-IN" ? "hi" : state.voiceLang === "en-IN" ? "en-in" : "bn";
+
+    const setSpeakingVisual = (isSpeaking) => {
+      if (activeCallType !== "video" || !callConnected) return;
+      const ls = document.getElementById("vidListen");
+      const sp = document.getElementById("vidSpeak");
+      if (isSpeaking) {
+        ls.style.display = "none";
+        ls.classList.remove("visible");
+        sp.style.display = "block";
+        sp.classList.add("visible");
+        sp.play().catch(()=>{});
+      } else {
+        sp.style.display = "none";
+        sp.classList.remove("visible");
+        ls.style.display = "block";
+        ls.classList.add("visible");
+        ls.play().catch(()=>{});
+      }
+    };
+
+    const finishAll = () => {
+      if (mySession !== ttsSessionId) return;
+      setSpeakingVisual(false);
+      if (activeCallType && autoListenAfter) {
+        setTimeout(() => {
+          if (activeCallType && mySession === ttsSessionId) {
+            listenInCall(activeCallType, true);
+          }
+        }, 460);
+      }
+    };
+
+    const playChunk = (index) => {
+      if (mySession !== ttsSessionId) return;
+      if (index >= chunks.length) {
+        finishAll();
+        return;
+      }
+
+      const chunk = chunks[index];
+      const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.96&q=${encodeURIComponent(chunk)}`;
+
+      const audio = new Audio(ttsUrl);
+      audio.volume = 1.0;
+      audio.playbackRate = 1.02;
+      activeAudioEl = audio;
+
+      audio.onplay = () => {
+        if (mySession === ttsSessionId) setSpeakingVisual(true);
+      };
+
+      audio.onended = () => {
+        if (mySession !== ttsSessionId) return;
+        // Brief natural pause between sentences
+        setTimeout(() => playChunk(index + 1), 130);
+      };
+
+      audio.onerror = () => {
+        if (mySession !== ttsSessionId) return;
+        fallbackDeviceTTSChunks(chunks.slice(index), mySession, setSpeakingVisual, finishAll);
+      };
+
+      audio.play().catch(() => {
+        if (mySession !== ttsSessionId) return;
+        fallbackDeviceTTSChunks(chunks.slice(index), mySession, setSpeakingVisual, finishAll);
+      });
+    };
+
+    playChunk(0);
+  }
+
+  function fallbackDeviceTTSChunks(chunks, mySession, setSpeakingVisual, finishAll) {
+    if (!("speechSynthesis" in window) || mySession !== ttsSessionId) {
+      finishAll();
+      return;
+    }
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(cleanText);
+
     const voices = window.speechSynthesis.getVoices();
     const targetLang = state.voiceLang || "bn-IN";
     const pref =
-      voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|tanishaa|bashkar|lekha|neerja|google/i.test(v.name)) ||
-      voices.find(v => v.lang.toLowerCase().includes(targetLang.slice(0,2))) ||
+      voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|tanishaa|bashkar|lekha|neerja|swara|aditi|kalpana|google|natural/i.test(v.name)) ||
+      voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase())) ||
+      voices.find(v => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2))) ||
       voices[0];
-    if (pref) utter.voice = pref;
-    utter.lang = targetLang;
-    utter.pitch = 1.1;
-    utter.rate = 0.96;
 
-    utter.onstart = () => {
-      if (activeCallType === "video") {
-        document.getElementById("vidListen").style.display = "none";
-        const sp = document.getElementById("vidSpeak");
-        sp.style.display = "block";
-        sp.play().catch(()=>{});
+    const speakNext = (idx) => {
+      if (mySession !== ttsSessionId) return;
+      if (idx >= chunks.length) {
+        finishAll();
+        return;
       }
+      const utter = new SpeechSynthesisUtterance(chunks[idx]);
+      if (pref) utter.voice = pref;
+      utter.lang = targetLang;
+      utter.volume = 1.0;
+      utter.pitch = 1.18; // Sweet, cute, youthful feminine warmth
+      utter.rate = 0.96;  // Clear, unhurried, smooth pacing
+
+      utter.onstart = () => {
+        if (mySession === ttsSessionId) setSpeakingVisual(true);
+      };
+      utter.onend = () => {
+        if (mySession !== ttsSessionId) return;
+        setTimeout(() => speakNext(idx + 1), 140);
+      };
+      utter.onerror = () => finishAll();
+      window.speechSynthesis.speak(utter);
     };
-    utter.onend = () => resetVideoToListen();
-    window.speechSynthesis.speak(utter);
+
+    speakNext(0);
   }
 
   function stopActiveVoice() {
-    if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+    ttsSessionId++;
+    if (activeAudioEl) {
+      activeAudioEl.onended = null;
+      activeAudioEl.onerror = null;
+      activeAudioEl.pause();
+      activeAudioEl = null;
+    }
     window.speechSynthesis?.cancel();
   }
 
+  function stopCallRecognition() {
+    if (activeRec) {
+      try { activeRec.abort(); } catch (e) {}
+      activeRec = null;
+    }
+  }
+
   function resetVideoToListen() {
-    if (activeCallType === "video") {
-      document.getElementById("vidSpeak").style.display = "none";
+    if (activeCallType === "video" && callConnected) {
+      const sp = document.getElementById("vidSpeak");
       const ls = document.getElementById("vidListen");
+      sp.style.display = "none";
+      sp.classList.remove("visible");
       ls.style.display = "block";
+      ls.classList.add("visible");
       ls.play().catch(()=>{});
     }
   }
 
-  function playRingBeep() {
+  // Pleasant realistic dual-tone outgoing phone ring
+  function playSingleRingBurst() {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-      o1.frequency.value = 440; o2.frequency.value = 480; g.gain.value = 0.08;
-      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
-      o1.start(); o2.start();
-      setTimeout(() => { o1.stop(); o2.stop(); ctx.close(); }, 950);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!ringAudioCtx || ringAudioCtx.state === "closed") {
+        ringAudioCtx = new Ctx();
+      }
+      if (ringAudioCtx.state === "suspended") ringAudioCtx.resume();
+
+      const now = ringAudioCtx.currentTime;
+      const o1 = ringAudioCtx.createOscillator();
+      const o2 = ringAudioCtx.createOscillator();
+      const g = ringAudioCtx.createGain();
+
+      o1.type = "sine"; o2.type = "sine";
+      o1.frequency.value = 440;
+      o2.frequency.value = 480;
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.09, now + 0.06);
+      g.gain.setValueAtTime(0.09, now + 0.92);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+
+      o1.connect(g); o2.connect(g); g.connect(ringAudioCtx.destination);
+      o1.start(now); o2.start(now);
+      o1.stop(now + 1.06); o2.stop(now + 1.06);
     } catch (e) {}
   }
 
+  function startRingingTone() {
+    stopRingingTone();
+    playSingleRingBurst();
+    ringInterval = setInterval(() => {
+      if (activeCallType && !callConnected) playSingleRingBurst();
+    }, 1700);
+  }
+
+  function stopRingingTone() {
+    if (ringInterval) {
+      clearInterval(ringInterval);
+      ringInterval = null;
+    }
+    if (ringAudioCtx && ringAudioCtx.state !== "closed") {
+      try { ringAudioCtx.close(); } catch (e) {}
+      ringAudioCtx = null;
+    }
+  }
+
   function startCall(type) {
+    stopActiveVoice();
+    stopCallRecognition();
+    clearInterval(callTimerInt);
+    clearTimeout(ringTimeout);
+    clearTimeout(ringStatusTimeout);
+
     activeCallType = type;
+    callConnected = false;
     callSecs = 0;
+    callSessionMsgs = [];
 
     if (type === "audio") {
       document.getElementById("audioCallScreen").classList.add("active");
-      document.getElementById("audioStatus").innerText = "Ringing...";
+      document.getElementById("audioRingCircle").classList.add("ringing");
+      document.getElementById("audioStatus").innerText = "Calling Tara...";
       document.getElementById("audioSub").innerText = "Calling Tara...";
+      ringStatusTimeout = setTimeout(() => {
+        if (activeCallType === "audio" && !callConnected) {
+          document.getElementById("audioStatus").innerText = "Ringing...";
+        }
+      }, 850);
     } else {
+      // Video call: ring FIRST with avatar & pulsing rings, hide video feed until connected
       document.getElementById("videoCallScreen").classList.add("active");
-      document.getElementById("videoStatus").innerText = "Ringing...";
-      document.getElementById("videoSub").innerText = "Video calling Tara...";
-      document.getElementById("vidListen").style.display = "block";
-      document.getElementById("vidSpeak").style.display = "none";
-      document.getElementById("vidListen").play().catch(()=>{});
+      document.getElementById("videoRingLayer").classList.remove("hidden");
+      document.getElementById("videoRingStatus").innerText = "Calling Tara...";
+      document.getElementById("videoSub").innerText = "Calling Tara...";
+
+      const ls = document.getElementById("vidListen");
+      const sp = document.getElementById("vidSpeak");
+      ls.style.display = "none"; ls.classList.remove("visible"); ls.pause();
+      sp.style.display = "none"; sp.classList.remove("visible"); sp.pause();
+
+      document.getElementById("videoLiveHeader").classList.remove("visible");
+      document.getElementById("videoTypeRow").style.opacity = "0";
+      document.getElementById("videoTypeRow").style.pointerEvents = "none";
+      document.getElementById("videoMicBtn").style.display = "none";
+
+      ringStatusTimeout = setTimeout(() => {
+        if (activeCallType === "video" && !callConnected) {
+          document.getElementById("videoRingStatus").innerText = "Ringing...";
+          document.getElementById("videoSub").innerText = "Ringing...";
+        }
+      }, 850);
     }
 
-    playRingBeep();
-    const r2 = setTimeout(() => { if (activeCallType) playRingBeep(); }, 1500);
+    startRingingTone();
 
     ringTimeout = setTimeout(() => {
       if (!activeCallType) return;
-      clearTimeout(r2);
-      const displayGreet = `Hii ${state.userName}! Kemon acho? Bolo ki kotha bolbe?`;
-      const ttsGreet = `হাই ${state.userName}! কেমন আছো? বলো কী কথা বলবে?`;
+      stopRingingTone();
+      callConnected = true;
 
-      if (type === "audio") document.getElementById("audioSub").innerText = `Tara: "${displayGreet}"`;
-      else document.getElementById("videoSub").innerText = `Tara: "${displayGreet}"`;
+      const displayGreet = `Hii ${state.userName}! Kemon acho? Bolo ki kotha bolbe?`;
+      const ttsGreet = `হাই ${state.userName}! কেমন আছো? বলো, কী কথা বলবে?`;
+
+      if (type === "audio") {
+        document.getElementById("audioRingCircle").classList.remove("ringing");
+        document.getElementById("audioStatus").innerText = "00:00";
+        document.getElementById("audioSub").innerText = `Tara: "${displayGreet}"`;
+      } else {
+        // Smoothly transition from ringing screen to Tara's live video feed
+        document.getElementById("videoRingLayer").classList.add("hidden");
+        const ls = document.getElementById("vidListen");
+        ls.style.display = "block";
+        requestAnimationFrame(() => ls.classList.add("visible"));
+        ls.play().catch(()=>{});
+
+        document.getElementById("videoStatus").innerText = "00:00";
+        document.getElementById("videoLiveHeader").classList.add("visible");
+        document.getElementById("videoSub").innerText = `Tara: "${displayGreet}"`;
+        document.getElementById("videoTypeRow").style.opacity = "1";
+        document.getElementById("videoTypeRow").style.pointerEvents = "auto";
+        document.getElementById("videoMicBtn").style.display = "flex";
+      }
+
+      callSessionMsgs.push({ sender: "tara", text: displayGreet });
 
       callTimerInt = setInterval(() => {
         callSecs++;
@@ -1206,24 +1861,53 @@ Return ONLY valid JSON with two keys:
         else document.getElementById("videoStatus").innerText = t;
       }, 1000);
 
-      speakNaturalVoice(ttsGreet);
-    }, 3000);
+      speakNaturalVoice(ttsGreet, true);
+    }, 2800);
   }
 
-  function switchToVideo() { endCall(); startCall("video"); }
+  function switchToVideo() {
+    endCall(true);
+    startCall("video");
+  }
 
-  function endCall() {
+  function endCall(skipSummary = false) {
+    const endedType = activeCallType;
+    const wasConnected = callConnected;
+    const durationSecs = callSecs;
+
+    stopRingingTone();
     stopActiveVoice();
+    stopCallRecognition();
     clearInterval(callTimerInt);
     clearTimeout(ringTimeout);
+    clearTimeout(ringStatusTimeout);
+
     document.getElementById("audioCallScreen").classList.remove("active");
     document.getElementById("videoCallScreen").classList.remove("active");
     document.getElementById("vidListen").pause();
     document.getElementById("vidSpeak").pause();
+
     activeCallType = null;
+    callConnected = false;
+    callSessionMsgs = [];
+
+    // Log ONLY a minimal WhatsApp/Instagram-style call summary pill (no spoken transcript)
+    if (!skipSummary && endedType) {
+      const label = endedType === "video" ? "Video Call" : "Voice Call";
+      const durStr = wasConnected
+        ? `${String(Math.floor(durationSecs / 60)).padStart(2, "0")}:${String(durationSecs % 60).padStart(2, "0")}`
+        : "Cancelled";
+      addMessage("tara", `${label} • ${durStr}`, { type: "call", callType: endedType });
+    }
   }
 
-  function toggleSpeaker() { speakerOn = !speakerOn; if (!speakerOn) stopActiveVoice(); }
+  function toggleSpeaker() {
+    speakerOn = !speakerOn;
+    document.querySelectorAll(".speaker-btn").forEach(btn => {
+      btn.classList.toggle("muted-off", !speakerOn);
+    });
+    if (!speakerOn) stopActiveVoice();
+  }
 
   async function sendInCall(type) {
     const inp = document.getElementById(type === "audio" ? "audioTypeInp" : "videoTypeInp");
@@ -1231,36 +1915,60 @@ Return ONLY valid JSON with two keys:
     const txt = inp.value.trim();
     if (!txt) return;
     inp.value = "";
+    stopCallRecognition();
+
     sub.innerText = `You: "${txt}"`;
-    addMessage("user", txt);
+    callSessionMsgs.push({ sender: "user", text: txt });
+
     const res = await getTaraReply(txt, true);
+    if (!activeCallType) return;
+    callSessionMsgs.push({ sender: "tara", text: res.display });
     sub.innerText = `Tara: "${res.display}"`;
-    addMessage("tara", res.display, { ttsText: res.tts });
-    speakNaturalVoice(res.tts);
+    speakNaturalVoice(res.tts, true);
   }
 
   function listenInCall(type, silentAuto = false) {
+    if (!activeCallType || !callConnected) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
     if (!SR) {
       if (!silentAuto) sub.innerText = "Mic blocked in WebView — use the type box below!";
       return;
     }
+
+    stopCallRecognition();
     const rec = new SR();
+    activeRec = rec;
     rec.lang = state.voiceLang || "bn-IN";
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
     if (!silentAuto) sub.innerText = "Listening... 🎙️";
-    rec.start();
+
+    try {
+      rec.start();
+    } catch (e) {
+      return;
+    }
+
     rec.onresult = async (e) => {
-      const spoken = e.results[0][0].transcript;
+      if (!activeCallType) return;
+      const spoken = (e.results?.[0]?.[0]?.transcript || "").trim();
+      if (!spoken) return;
+
       sub.innerText = `You: "${spoken}"`;
-      addMessage("user", spoken);
+      callSessionMsgs.push({ sender: "user", text: spoken });
+
       const res = await getTaraReply(spoken, true);
+      if (!activeCallType) return;
+      callSessionMsgs.push({ sender: "tara", text: res.display });
       sub.innerText = `Tara: "${res.display}"`;
-      addMessage("tara", res.display, { ttsText: res.tts });
-      speakNaturalVoice(res.tts);
+      speakNaturalVoice(res.tts, true);
     };
+
     rec.onerror = () => {
-      if (!silentAuto) sub.innerText = "Tap 🎙️ to speak or type below!";
+      if (!silentAuto && activeCallType) sub.innerText = "Tap 🎙️ to speak or type below!";
     };
   }
 
@@ -1389,15 +2097,16 @@ Return ONLY valid JSON with two keys:
 
   function setLen(l) {
     state.replyLen = l;
-    document.getElementById("lenLong").style.background = l === "long" ? "var(--coral)" : "var(--surface2)";
-    document.getElementById("lenLong").style.color = l === "long" ? "#1b1116" : "var(--text)";
-    document.getElementById("lenShort").style.background = l === "short" ? "var(--coral)" : "var(--surface2)";
-    document.getElementById("lenShort").style.color = l === "short" ? "#1b1116" : "var(--text)";
+    document.getElementById("lenLong").style.background = l === "long" ? "linear-gradient(135deg, #f2746b, #db4c77)" : "rgba(255,255,255,0.07)";
+    document.getElementById("lenLong").style.color = l === "long" ? "#fff" : "var(--text)";
+    document.getElementById("lenShort").style.background = l === "short" ? "linear-gradient(135deg, #f2746b, #db4c77)" : "rgba(255,255,255,0.07)";
+    document.getElementById("lenShort").style.color = l === "short" ? "#fff" : "var(--text)";
   }
 
   function applyDp() {
     document.getElementById("headerDp").src = state.dp;
     document.getElementById("audioCallDp").src = state.dp;
+    document.getElementById("videoRingDp").src = state.dp;
     document.getElementById("pinDp").src = state.dp;
     document.getElementById("obDp").src = state.dp;
     document.getElementById("settingsDpPreview").src = state.dp;
@@ -1420,7 +2129,7 @@ Return ONLY valid JSON with two keys:
   function updateOverlay(v) {
     state.overlay = v; localStorage.setItem("tara_ov", v);
     document.getElementById("overlayVal").innerText = `${v}%`;
-    document.getElementById("chatOverlay").style.background = `rgba(19, 14, 22, ${v/100})`;
+    document.getElementById("chatOverlay").style.background = `rgba(15, 10, 20, ${v/100})`;
   }
   function applyWallpaper() {
     const area = document.getElementById("chatArea");
@@ -1517,8 +2226,7 @@ Return ONLY valid JSON with two keys:
 
   function openModal(id) { document.getElementById(id).classList.add("active"); }
   function closeModal(id) { document.getElementById(id).classList.remove("active"); }
-  function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-  function escapeAttr(s) { return s.replace(/`/g, "'").replace(/\n/g, " "); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 </script>
 </body>
 </html>
