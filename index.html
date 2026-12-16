@@ -362,6 +362,24 @@
     .call-screen.active { display: flex; pointer-events: auto; }
     .video-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity 0.4s; }
     .video-bg.visible { opacity: 1; }
+    .video-avatar-stage {
+      position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; padding-bottom: 60px;
+    }
+    .video-avatar-card {
+      width: 196px; height: 196px; border-radius: 50%; padding: 5px;
+      background: linear-gradient(135deg, rgba(242,116,107,0.8), rgba(155,109,255,0.8));
+      box-shadow: 0 0 48px rgba(242,116,107,0.32), 0 0 90px rgba(155,109,255,0.22);
+      transition: transform 0.3s var(--spring), box-shadow 0.3s ease;
+    }
+    .video-avatar-card.speaking {
+      transform: scale(1.06);
+      box-shadow: 0 0 64px rgba(242,116,107,0.6), 0 0 110px rgba(155,109,255,0.45);
+    }
+    .video-avatar-card img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+      border: 3px solid #191220; background: var(--surface2-solid);
+    }
     .video-ring-layer { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 90px; background: radial-gradient(circle at center, #31172d 0%, #0e0812 100%); transition: opacity 0.4s; }
     .video-ring-layer.hidden { opacity: 0; pointer-events: none; }
     .call-center { z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 24px; }
@@ -412,8 +430,8 @@
         <option value="Hinglish">Hinglish (Hindi in English letters)</option>
         <option value="Hindi">Hindi (हिन्दी)</option>
       </select>
-      <label class="field-lbl">Gemini API Key (Optional — add anytime in Settings)</label>
-      <input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy..." />
+      <label class="field-lbl">Gemini API Key(s) (Optional — works free without a key)</label>
+      <input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy... (or comma-separated keys)" />
       <button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button>
     </div>
   </div>
@@ -587,6 +605,11 @@
   </div>
 
   <div class="call-screen" id="videoCallScreen">
+    <div class="video-avatar-stage" id="videoAvatarStage">
+      <div class="video-avatar-card" id="videoAvatarCard">
+        <img id="videoLiveDp" alt="Tara" onerror="handleAvatarError(this)" />
+      </div>
+    </div>
     <video id="vidListen" class="video-bg" src="listening.mp4" loop muted playsinline style="display:none;"></video>
     <video id="vidSpeak" class="video-bg" src="speaking.mp4" loop muted playsinline style="display:none;"></video>
     <div class="video-ring-layer" id="videoRingLayer">
@@ -732,12 +755,12 @@
         <span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">7 days left</span>
       </div>
 
-      <label class="field-lbl">Gemini API Key</label>
+      <label class="field-lbl">Gemini API Key(s)</label>
       <div style="display:flex;gap:8px;margin-bottom:6px;">
-        <input type="password" id="apiKeyInput" class="txt-input" style="margin:0;" placeholder="AIzaSy..." />
+        <input type="password" id="apiKeyInput" class="txt-input" style="margin:0;" placeholder="AIzaSy... (single or comma-separated keys)" />
         <button class="pill-btn" onclick="toggleApiVis()">Show / Edit</button>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Saved locally on your device. Get a free key at aistudio.google.com.</p>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Enter one or comma-separated keys (saved locally). Tara also works automatically with free built-in AI if empty.</p>
 
       <label class="field-lbl">Your Name</label>
       <input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
@@ -1112,6 +1135,10 @@
 
   function copyUserId() { navigator.clipboard?.writeText(state.userId); showToast(`Copied ${state.userId}!`); }
 
+  function getFriendshipLevelLabel() {
+    return state.msgCount >= 120 ? "Lv 4" : state.msgCount >= 60 ? "Lv 3" : state.msgCount >= 20 ? "Lv 2" : "Lv 1";
+  }
+
   function updateStreakAndStats() {
     const today = new Date().toDateString(), lastDay = localStorage.getItem("tara_last_day");
     if (lastDay !== today) {
@@ -1119,8 +1146,7 @@
       if (lastDay) { state.streak++; localStorage.setItem("tara_streak", state.streak.toString()); }
     }
     document.getElementById("streakNum").innerText = state.streak;
-    const lv = state.msgCount >= 120 ? "Lv 4" : state.msgCount >= 60 ? "Lv 3" : state.msgCount >= 20 ? "Lv 2" : "Lv 1";
-    document.getElementById("lvNum").innerText = lv;
+    document.getElementById("lvNum").innerText = getFriendshipLevelLabel();
     document.getElementById("moodBadgeText").innerText = `${state.moodEmoji} ${state.mood} • ${state.chatLang === "Auto" ? "Auto" : state.chatLang}`;
     const rem = Math.max(0, 7 - Math.floor((Date.now() - state.firstVisit) / 86400000));
     document.getElementById("planDaysLabel").innerText = `${rem} days left`;
@@ -1512,8 +1538,11 @@
   }
   function removePin(i) { state.pinned.splice(i, 1); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned)); renderPinned(); }
 
-  // Gemini & Messaging
+  // =========================================================================
+  // ZERO-API-ERROR MULTI-FALLBACK AI ENGINE
+  // =========================================================================
   function getTimeOfDay() { const h = new Date().getHours(); return h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 22 ? "Evening" : "Late Night"; }
+
   function extractAndSaveMemory(text) {
     const patterns = [/(?:my name is|call me|amar naam|mera naam)\s+([a-zA-Z\u0980-\u09FF\u0900-\u097F\s]{2,24})/i, /(?:i like|i love|amar pochondo|mujhe pasand hai)\s+([^.!?\n]{3,45})/i, /(?:i live in|ami thaki)\s+([^.!?\n]{2,35})/i];
     for (const rx of patterns) {
@@ -1631,77 +1660,187 @@
     const s = String(text || "");
     if (/[\u0980-\u09FF]/.test(s)) return "Bengali";
     if (/[\u0900-\u097F]/.test(s)) return "Hindi";
-    if (/\b(kemon|korcho|tumi|ami|bhalo|valo|ekta|lagche|keno|kothay|shono|tomar|amar|khub|korbo|hobe|bolo|chobi|pathao)\b/i.test(s)) return "Banglish";
+    if (/\b(kemon|korcho|tumi|ami|bhalo|valo|ekta|lagche|keno|kothay|shono|tomar|amar|khub|korbo|hobe|bolo|chobi|pathao|re|tui)\b/i.test(s)) return "Banglish";
     if (/\b(kaise|kya|tum|main|accha|achha|bolo|theek|yaar|mera|tera|kyu|nahi|haan|kar|rahe|bhai|dost|bhejo|dekhao)\b/i.test(s)) return "Hinglish";
     return "English";
+  }
+
+  function isTechnicalErrorText(txt) {
+    const s = String(txt || "").toLowerCase();
+    return /\b(429|403|404|502|503|quota|rate limit|api key|api_key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing)\b/i.test(s) || /<!doctype|<html/i.test(s);
+  }
+
+  function parseAndSanitizeAiReply(raw) {
+    if (!raw) return null;
+    const cleaned = String(raw).replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+    if (!cleaned || isTechnicalErrorText(cleaned)) return null;
+    try {
+      const p = JSON.parse(cleaned);
+      const disp = String(p.display || p.reply || p.text || "").trim();
+      const tts = String(p.tts || disp).trim();
+      if (!disp || isTechnicalErrorText(disp)) return null;
+      return { display: disp, tts, photoTheme: String(p.photoTheme || "").trim() };
+    } catch (e) {
+      return { display: cleaned, tts: cleaned, photoTheme: "" };
+    }
   }
 
   function buildHumanOfflineFallback(userText, media = null) {
     const det = detectUserLanguage(userText);
     const lang = state.chatLang === "Auto" ? det : (det !== "English" ? det : state.chatLang);
+    const name = state.userName || "bestie";
     if (userAskedForPhoto(userText)) {
       const l = lang === "Banglish" ? "Ei dekho ekta cozy aesthetic moment share korlam! Kemon laglo? ✨🌸" : lang === "Hinglish" ? "Yeh dekho ek cute moment share kiya! Kaisa laga? ✨🌸" : "Look at this cozy little vibe I wanted to share with you! ✨🌸";
       return { display: l, tts: l, photoTheme: "sky" };
     }
     if (media?.base64) {
-      const l = lang === "Banglish" ? `Wahhh darun chobi toh ${state.userName}! 🌸✨` : `Aww I love this photo ${state.userName}! 🌸✨`;
+      const l = lang === "Banglish" ? `Wahhh darun chobi toh ${name}! 🌸✨` : `Aww I love this photo ${name}! 🌸✨`;
       return { display: l, tts: l, photoTheme: "" };
     }
     const bank = {
-      Banglish: `Add your Gemini API key in Settings so I can chat with full brainpower, ${state.userName}! 🌸`,
-      Bengali: `সেটিংসে তোমার Gemini API key দাও, তাহলে আমি আরও সুন্দর করে কথা বলতে পারব ${state.userName}! 🌸`,
-      Hinglish: `Settings me apni Gemini API key add karo na ${state.userName}, phir full masti se baat karte hain! 🌸`,
-      Hindi: `सेटिंग्स में अपनी Gemini API key डालो ${state.userName}, फिर अच्छे से बात करते हैं! 🌸`,
-      English: `Add your Gemini API key in Settings (or check your connection) so I can reply with full brainpower, ${state.userName}! 🌸`
+      Banglish: [
+        `Uff network-ta ekdom chole geche ${name}, ektu por message korchi! 📶🥺`,
+        `Amar phone-e net slow hoye geche re ${name}, 5 second pore abar bol! 🥺`
+      ],
+      Bengali: [
+        `উফ নেটওয়ার্কটা একদম চলে গেছে ${name}, একটু পর মেসেজ করছি! 📶🥺`,
+        `আমার ফোনে নেট স্লো হয়ে গেছে রে ${name}, ৫ সেকেন্ড পর আবার বল! 🥺`
+      ],
+      Hinglish: [
+        `Uff network bilkul chala gaya ${name}, thodi der me message karti hoon! 📶🥺`,
+        `Mere phone me net slow ho gaya yaar ${name}, 5 second baad phir bol na! 🥺`
+      ],
+      Hindi: [
+        `उफ्फ नेटवर्क बिल्कुल चला गया ${name}, थोड़ी देर में मैसेज करती हूँ! 📶🥺`,
+        `मेरे फोन में नेट स्लो हो गया यार ${name}, 5 सेकंड बाद फिर बोलना! 🥺`
+      ],
+      English: [
+        `Ugh my network just dropped ${name}, give me 5 seconds and tell me again! 📶🥺`,
+        `My phone's signal is acting up right now ${name}, text me again in a sec! 🥺`
+      ]
     };
-    const msg = bank[lang] || bank.English;
+    const choices = bank[lang] || bank.English;
+    const msg = choices[Math.floor(Math.random() * choices.length)];
     return { display: msg, tts: msg, photoTheme: "" };
   }
 
-  async function fetchWithTimeout(url, options, timeoutMs = 10000) {
+  async function fetchWithTimeout(url, options, timeoutMs = 11000) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), timeoutMs);
     try { return await fetch(url, { ...options, signal: c.signal }); } finally { clearTimeout(t); }
   }
 
+  async function callPollinationsFallback(sysPrompt, history, userText) {
+    const messages = [
+      { role: "system", content: sysPrompt + "\nRespond naturally in plain conversational text (or valid JSON with display and tts keys). Never mention errors or AI." },
+      ...history.slice(-6).map(h => ({
+        role: h.role === "model" ? "assistant" : "user",
+        content: (h.parts || []).map(p => p.text || "").join(" ").trim() || userText
+      }))
+    ];
+    try {
+      const res = await fetchWithTimeout("https://text.pollinations.ai/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages, model: "openai", private: true })
+      }, 12000);
+      if (res.ok) {
+        const parsed = parseAndSanitizeAiReply(await res.text());
+        if (parsed) return parsed;
+      }
+    } catch (e) {}
+
+    try {
+      const ctxLines = messages.slice(1).map(m => `${m.role === "assistant" ? "Tara" : state.userName || "User"}: ${m.content}`).join("\n");
+      const url = `https://text.pollinations.ai/${encodeURIComponent(ctxLines || userText)}?model=openai&private=true&system=${encodeURIComponent(sysPrompt)}`;
+      const res = await fetchWithTimeout(url, { method: "GET" }, 11000);
+      if (res.ok) {
+        const parsed = parseAndSanitizeAiReply(await res.text());
+        if (parsed) return parsed;
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
   async function getTaraReply(userText, isCallMode, media = null) {
-    if (!state.apiKey) return buildHumanOfflineFallback(userText, media);
     const det = detectUserLanguage(userText);
     const langRule = state.chatLang === "Auto" ? `Reply naturally in ${det}.` : `Reply in ${state.chatLang}, or match ${det} if user switches.`;
-    const sysPrompt = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nUser: ${state.userName}. Time: ${getTimeOfDay()}. Mood: ${state.mood}.\n${langRule}\n${isCallMode ? "Live phone call: 1-2 warm conversational sentences." : (state.replyLen === "short" ? "Keep reply short (1-2 sentences)." : "Give a warm 3-4 sentence reply.")}\nReturn ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis","photoTheme":""}`;
+    const lv = getFriendshipLevelLabel();
+    const sysPrompt = `${state.brain.persona}
+${state.brain.life}
+${state.brain.notes}
+User's name: ${state.userName || "Friend"}. Friendship Level: ${lv} (Streak: ${state.streak} days). Time of day: ${getTimeOfDay()}. Mood: ${state.mood}.
+${langRule}
+${isCallMode ? "Live phone call: 1-2 warm conversational sentences without emojis." : (state.replyLen === "short" ? "Keep reply short (1-2 warm sentences like real texting)." : "Give a warm 3-4 sentence reply.")}
+Never say you are an AI, and never mention errors, quotas, or keys.
+Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis","photoTheme":""}`;
 
     const baseHist = state.messages.filter(m => m.type !== "call").slice(-6).map(m => ({
       role: m.sender === "user" ? "user" : "model",
       parts: [{ text: (m.text && m.text.trim()) ? m.text : "[Media]" }]
     }));
-    let history = isCallMode ? [...baseHist.slice(-3), ...callSessionMsgs.slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", parts: [{ text: m.text }] })), { role: "user", parts: [{ text: userText }] }] : baseHist;
+    let history = isCallMode
+      ? [...baseHist.slice(-3), ...callSessionMsgs.slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", parts: [{ text: m.text }] })), { role: "user", parts: [{ text: userText }] }]
+      : baseHist;
 
     if (!isCallMode && media?.base64) {
       const parts = [{ text: userText || "Look at this photo!" }, { inlineData: { mimeType: media.mimeType || "image/jpeg", data: media.base64 } }];
       if (history.length && history[history.length - 1].role === "user") history[history.length - 1].parts = parts;
       else history.push({ role: "user", parts });
-    } else if (!history.length) history = [{ role: "user", parts: [{ text: userText }] }];
+    } else if (!history.length) {
+      history = [{ role: "user", parts: [{ text: userText }] }];
+    }
 
-    for (const model of ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]) {
+    // 1. Multi-Key Gemini 2.5 Flash Rotation
+    const geminiKeys = String(state.apiKey || "").split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+    for (const key of geminiKeys) {
       try {
-        const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt }] }, contents: history, generationConfig: { responseMimeType: "application/json" } })
-        }, 10000);
+        const res = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: history,
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          },
+          10000
+        );
         if (!res.ok) continue;
-        const data = await res.json(), raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (raw) {
-          try { const p = JSON.parse(raw); return { display: (p.display || raw).trim(), tts: (p.tts || p.display || raw).trim(), photoTheme: (p.photoTheme || "").trim() }; }
-          catch (e) { return { display: raw.trim(), tts: raw.trim(), photoTheme: "" }; }
-        }
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = parseAndSanitizeAiReply(raw);
+        if (parsed) return parsed;
       } catch (e) {}
     }
+
+    // 2. Automatic Free Built-in Fallback (Pollinations Text AI)
+    const freeRes = await callPollinationsFallback(sysPrompt, history, userText);
+    if (freeRes) return freeRes;
+
+    // 3. Strictly In-Character Offline Fallback (Zero technical errors)
     return buildHumanOfflineFallback(userText, media);
   }
 
-  // Voice TTS & Calls
+  // =========================================================================
+  // VOICE TTS & CALLS (Web Speech + Google TTS Fallback + Video Avatar)
+  // =========================================================================
   function splitSpeechChunks(text) {
     const clean = String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu, "").replace(/\s+/g, " ").trim();
     return clean ? clean.match(/[^.!?।]{1,160}[.!?।]?/g) || [clean] : [];
+  }
+
+  function setVideoSpeakingVisual(isSpeaking) {
+    const card = document.getElementById("videoAvatarCard");
+    if (card) card.classList.toggle("speaking", !!isSpeaking);
+    if (activeCallType !== "video" || !callConnected) return;
+    const ls = document.getElementById("vidListen"), sp = document.getElementById("vidSpeak");
+    if (ls && sp && ls.readyState >= 2 && sp.readyState >= 2) {
+      if (isSpeaking) { ls.style.display = "none"; ls.classList.remove("visible"); sp.style.display = "block"; sp.classList.add("visible"); sp.play().catch(()=>{}); }
+      else { sp.style.display = "none"; sp.classList.remove("visible"); ls.style.display = "block"; ls.classList.add("visible"); ls.play().catch(()=>{}); }
+    }
   }
 
   function speakNaturalVoice(nativeText, autoListenAfter = true) {
@@ -1711,12 +1850,14 @@
     const mySession = ++ttsSessionId, tl = state.voiceLang === "hi-IN" ? "hi" : state.voiceLang === "bn-IN" ? "bn" : "en-in";
     const finishAll = () => {
       if (mySession !== ttsSessionId) return;
+      setVideoSpeakingVisual(false);
       if (activeCallType && autoListenAfter) setTimeout(() => { if (activeCallType && mySession === ttsSessionId) listenInCall(activeCallType, true); }, 450);
     };
     const playChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
       const audio = new Audio(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.96&q=${encodeURIComponent(chunks[i])}`);
       activeAudioEl = audio;
+      audio.onplay = () => { if (mySession === ttsSessionId) setVideoSpeakingVisual(true); };
       audio.onended = () => setTimeout(() => playChunk(i + 1), 120);
       audio.onerror = () => fallbackDeviceTTSChunks(chunks.slice(i), mySession, finishAll);
       audio.play().catch(() => fallbackDeviceTTSChunks(chunks.slice(i), mySession, finishAll));
@@ -1728,12 +1869,13 @@
     if (!("speechSynthesis" in window) || mySession !== ttsSessionId) return finishAll();
     try { window.speechSynthesis.cancel(); } catch (e) {}
     const voices = window.speechSynthesis.getVoices(), target = state.voiceLang || "en-IN";
-    const pref = voices.find(v => v.lang.toLowerCase().includes(target.toLowerCase())) || voices[0];
+    const pref = voices.find(v => v.lang.toLowerCase().includes(target.toLowerCase()) && /female|lekha|neerja|swara|google|natural|samantha/i.test(v.name)) || voices.find(v => v.lang.toLowerCase().includes(target.toLowerCase())) || voices[0];
     const next = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
       const u = new SpeechSynthesisUtterance(chunks[i]);
       if (pref) u.voice = pref;
       u.lang = target; u.pitch = 1.15; u.rate = 0.98;
+      u.onstart = () => { if (mySession === ttsSessionId) setVideoSpeakingVisual(true); };
       u.onend = () => setTimeout(() => next(i + 1), 120);
       u.onerror = finishAll;
       window.speechSynthesis.speak(u);
@@ -1743,6 +1885,7 @@
 
   function stopActiveVoice() {
     ttsSessionId++;
+    setVideoSpeakingVisual(false);
     if (activeAudioEl) { activeAudioEl.onended = null; activeAudioEl.onerror = null; activeAudioEl.pause(); activeAudioEl = null; }
     try { window.speechSynthesis?.cancel(); } catch (e) {}
   }
@@ -1777,12 +1920,13 @@
       document.getElementById("videoLiveHeader").classList.remove("visible");
       document.getElementById("videoTypeRow").style.opacity = "0"; document.getElementById("videoTypeRow").style.pointerEvents = "none";
       document.getElementById("videoMicBtn").style.display = "none";
+      setVideoSpeakingVisual(false);
     }
     startRingingTone();
     ringTimeout = setTimeout(() => {
       if (!activeCallType) return;
       stopRingingTone(); callConnected = true;
-      const greet = `Hey ${state.userName}! How are you? Tell me everything!`;
+      const greet = `Hey ${state.userName || "bestie"}! How are you? Tell me everything!`;
       if (type === "audio") {
         document.getElementById("audioRingCircle").classList.remove("ringing");
         document.getElementById("audioStatus").innerText = "00:00";
@@ -1794,6 +1938,8 @@
         document.getElementById("videoSub").innerText = `Tara: "${greet}"`;
         document.getElementById("videoTypeRow").style.opacity = "1"; document.getElementById("videoTypeRow").style.pointerEvents = "auto";
         document.getElementById("videoMicBtn").style.display = "flex";
+        const ls = document.getElementById("vidListen");
+        if (ls && ls.readyState >= 2) { ls.style.display = "block"; ls.classList.add("visible"); ls.play().catch(()=>{}); }
       }
       callSessionMsgs.push({ sender: "tara", text: greet });
       callTimerInt = setInterval(() => {
@@ -1810,6 +1956,8 @@
     stopRingingTone(); stopActiveVoice(); stopCallRecognition(); clearInterval(callTimerInt); clearTimeout(ringTimeout);
     document.getElementById("audioCallScreen").classList.remove("active");
     document.getElementById("videoCallScreen").classList.remove("active");
+    document.getElementById("vidListen")?.pause();
+    document.getElementById("vidSpeak")?.pause();
     activeCallType = null; callConnected = false; callSessionMsgs = [];
     if (!skip && t) addMessage("tara", `${t === "video" ? "Video" : "Voice"} Call • ${c ? `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}` : "Cancelled"}`, { type: "call", callType: t });
   }
@@ -2167,7 +2315,7 @@
   }
 
   function applyDp() {
-    ["headerDp", "obDp", "pinDp", "audioCallDp", "videoRingDp", "settingsDpPreview"].forEach(id => {
+    ["headerDp", "obDp", "pinDp", "audioCallDp", "videoRingDp", "videoLiveDp", "settingsDpPreview"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.src = state.dp || DEFAULT_DP;
     });
@@ -2290,4 +2438,3 @@
 </script>
 </body>
 </html>
-```
