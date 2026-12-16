@@ -242,22 +242,12 @@
     .game-card { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft); border-radius: 16px; padding: 14px; cursor: pointer; text-align: left; color: var(--text); }
     .call-screen { position: fixed; inset: 0; background: radial-gradient(circle at center, #2f172a 0%, #0e0812 100%); z-index: 250; display: none; pointer-events: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 58px 20px 38px; overflow: hidden; }
     .call-screen.active { display: flex; pointer-events: auto; }
-    .video-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity 0.35s; }
-    .video-bg.visible { opacity: 1; }
-    .video-avatar-stage { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; padding-bottom: 60px; }
-    .video-avatar-card { width: 196px; height: 196px; border-radius: 50%; padding: 5px; background: linear-gradient(135deg, rgba(242,116,107,0.85), rgba(155,109,255,0.85)); transition: transform 0.28s var(--spring); will-change: transform; }
-    .video-avatar-card.speaking { transform: scale(1.07); }
-    .video-avatar-card img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 3px solid #191220; background: var(--surface2-solid); }
-    .video-ring-layer { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 90px; background: radial-gradient(circle at center, #31172d 0%, #0e0812 100%); transition: opacity 0.35s; }
-    .video-ring-layer.hidden { opacity: 0; pointer-events: none; }
     .call-center { z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 24px; }
     .call-ring-circle { position: relative; width: 158px; height: 158px; border-radius: 50%; background: rgba(242,116,107,0.14); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
     .call-ring-circle.ringing::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 1.5px solid rgba(242,116,107,0.45); animation: ringExpand 2s infinite ease-out; }
     .call-ring-circle img { width: 126px; height: 126px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.22); background: var(--surface2-solid); }
     .call-center h2 { font-size: 26px; font-weight: 700; }
     .call-center p { font-size: 14.5px; color: var(--muted); margin-top: 6px; }
-    .video-live-header { z-index: 2; background: rgba(18,12,24,0.84); border: 1px solid rgba(255,255,255,0.14); padding: 10px 24px; border-radius: 20px; text-align: center; opacity: 0; }
-    .video-live-header.visible { opacity: 1; }
     .call-sub { z-index: 2; background: rgba(16,10,22,0.88); border: 1px solid rgba(255,255,255,0.12); padding: 11px 16px; border-radius: 16px; font-size: 13.5px; max-width: 92%; text-align: center; }
     .call-bottom { z-index: 2; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
     .call-type-row { display: flex; width: 100%; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); border-radius: 99px; padding: 4px 6px 4px 14px; align-items: center; }
@@ -340,7 +330,6 @@
         <div class="header-right">
           <div class="header-actions-cluster">
             <button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call" aria-label="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
-            <button class="glass-icon-btn accent" onclick="startCall('video')" title="Video Call" aria-label="Video Call"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></button>
             <button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat" aria-label="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
           </div>
           <div class="header-stats-stack" onclick="openModal('settingsModal')" title="Friendship Level & Streak">
@@ -437,37 +426,6 @@
       </div>
       <div class="call-btns">
         <button class="c-btn" onclick="listenInCall('audio')"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
-        <button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
-        <button class="c-btn" onclick="switchToVideo()"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></button>
-        <button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button>
-      </div>
-    </div>
-  </div>
-  <div class="call-screen" id="videoCallScreen">
-    <div class="video-avatar-stage" id="videoAvatarStage">
-      <div class="video-avatar-card" id="videoAvatarCard"><img id="videoLiveDp" alt="Tara" onerror="handleAvatarError(this)" /></div>
-    </div>
-    <video id="vidListen" class="video-bg" src="listening.mp4" loop muted playsinline style="display:none;"></video>
-    <video id="vidSpeak" class="video-bg" src="speaking.mp4" loop muted playsinline style="display:none;"></video>
-    <div class="video-ring-layer" id="videoRingLayer">
-      <div class="call-center" style="margin-top:0;">
-        <div class="call-ring-circle ringing"><img id="videoRingDp" alt="Tara" onerror="handleAvatarError(this)" /></div>
-        <h2>Tara</h2>
-        <p id="videoRingStatus">Calling Tara...</p>
-      </div>
-    </div>
-    <div class="video-live-header" id="videoLiveHeader">
-      <h2 style="font-size:20px;font-weight:700;">Tara</h2>
-      <p id="videoStatus" style="font-size:13.5px;color:#8be2a8;margin-top:2px;">00:00</p>
-    </div>
-    <div class="call-sub" id="videoSub">Calling Tara...</div>
-    <div class="call-bottom">
-      <div class="call-type-row" id="videoTypeRow" style="opacity:0;pointer-events:none;">
-        <input type="text" id="videoTypeInp" placeholder="Speak or type here..." onkeypress="if(event.key==='Enter') sendInCall('video')" />
-        <button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('video')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
-      </div>
-      <div class="call-btns">
-        <button class="c-btn" id="videoMicBtn" onclick="listenInCall('video')" style="display:none;"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
         <button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
         <button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button>
       </div>
@@ -786,7 +744,7 @@
   let visibleMsgCount = VISIBLE_MSG_BATCH, pinUnlockedThisSession = false;
   let replyingTo = null, pendingPhoto = null, activeLightboxMsgIdx = null, capHours = 1;
   let activeCallType = null, callConnected = false, callTimerInt = null, ringTimeout = null, ringInterval = null, ringAudioCtx = null, callSecs = 0, callSessionMsgs = [], speakerOn = true;
-  let activeRec = null, ttsSessionId = 0, isTaraTyping = false, ttsWatchdog = null;
+  let activeRec = null, ttsSessionId = 0, isTaraTyping = false, activeTtsAudio = null;
   let ambientCtx = null, ambientNodes = [], ambientPlaying = false, ambientType = "rain", ambientGain = null, ambientVol = 0.5;
   let activeMenuContext = null, lastTapInfo = { key: null, time: 0 }, toastTimer = null, enteredPin = "";
   let mediaRecorder = null, audioChunks = [], recStream = null, isRecordingVoice = false, recStartTime = 0, recTimerInt = null, micDownTime = 0, recStartedOnDown = false, recRequested = false;
@@ -1298,7 +1256,7 @@
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
     const msgObj = {
       sender, text: text || "", ttsText: extra.ttsText || text || "", time,
-      type: extra.type || "text", duration: extra.duration || null, audioUrl: extra.audioUrl || null,
+      type: extra.type || "text", duration: extra.duration || null, audioUrl: extra.audioUrl || null, audioUrls: extra.audioUrls || null,
       image: extra.image || null, fallbackImage: extra.fallbackImage || null,
       viewOnce: !!extra.viewOnce, viewed: !!extra.viewed, callType: extra.callType || null,
       replyTo: extra.type === "call" ? null : replyingTo, read: sender !== "user", reaction: null
@@ -1316,8 +1274,7 @@
     try {
       localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
     } catch (e) {
-      // If audio data URL exceeds storage quota, strip oldest stored audioUrl to preserve history
-      const trimmed = state.messages.map((m, i) => (i < state.messages.length - 6 && m.audioUrl) ? { ...m, audioUrl: null } : m);
+      const trimmed = state.messages.map((m, i) => (i < state.messages.length - 6 && m.audioUrl && m.audioUrl.startsWith("data:")) ? { ...m, audioUrl: null } : m);
       try { localStorage.setItem("tara_msgs", JSON.stringify(trimmed)); } catch (e2) {}
     }
     localStorage.setItem("tara_count", state.msgCount.toString());
@@ -1335,6 +1292,10 @@
   function toggleTranscript(idx) { const el = document.getElementById(`tr-${idx}`); if (el) el.style.display = el.style.display === "block" ? "none" : "block"; }
   function speakMsgVoice(idx) { unlockAllAudio(); const m = state.messages[idx]; if (m) speakNaturalVoice(m.ttsText || m.text, false); }
 
+  function buildAditiTtsUrl(chunkText) {
+    return "https://api.streamelements.com/kappa/v2/speech?voice=Aditi&text=" + encodeURIComponent(chunkText);
+  }
+
   function resetVoiceBubbleUI(idx) {
     if (idx === null || idx === undefined) return;
     const btn = document.getElementById(`play-btn-${idx}`);
@@ -1350,6 +1311,7 @@
       voiceAudioEl.pause();
       voiceAudioEl.ontimeupdate = null;
       voiceAudioEl.onended = null;
+      voiceAudioEl.onerror = null;
       voiceAudioEl = null;
     }
     if (playingVoiceIdx !== null) {
@@ -1369,28 +1331,57 @@
     stopVoiceBubblePlayback();
     stopActiveVoice();
 
-    if (m.audioUrl) {
+    let urls = [];
+    if (Array.isArray(m.audioUrls) && m.audioUrls.length) {
+      urls = m.audioUrls;
+    } else if (m.audioUrl) {
+      urls = [m.audioUrl];
+    } else if (m.sender === "tara") {
+      urls = splitSpeechChunks(m.ttsText || m.text).map(c => buildAditiTtsUrl(c));
+    }
+
+    if (urls.length) {
       playingVoiceIdx = idx;
       const btn = document.getElementById(`play-btn-${idx}`);
       const durEl = document.getElementById(`dur-${idx}`);
       const barsEl = document.getElementById(`bars-${idx}`);
       if (btn) btn.innerText = "❚❚";
 
-      const audio = new Audio(m.audioUrl);
-      voiceAudioEl = audio;
-      audio.ontimeupdate = () => {
-        if (playingVoiceIdx !== idx) return;
-        const cur = Math.floor(audio.currentTime || 0);
-        if (durEl) durEl.innerText = `${Math.floor(cur / 60)}:${String(cur % 60).padStart(2, "0")}`;
-        if (barsEl && audio.duration && isFinite(audio.duration)) {
-          const allBars = barsEl.querySelectorAll("i");
-          const lit = Math.round((audio.currentTime / audio.duration) * allBars.length);
-          allBars.forEach((b, bi) => b.classList.toggle("played", bi < lit));
+      let chunkIdx = 0;
+      const playChunk = () => {
+        if (playingVoiceIdx !== idx || chunkIdx >= urls.length) {
+          stopVoiceBubblePlayback();
+          return;
         }
+        const audio = new Audio(urls[chunkIdx]);
+        voiceAudioEl = audio;
+        audio.ontimeupdate = () => {
+          if (playingVoiceIdx !== idx) return;
+          const cur = Math.floor(audio.currentTime || 0);
+          if (durEl) durEl.innerText = `${Math.floor(cur / 60)}:${String(cur % 60).padStart(2, "0")}`;
+          if (barsEl && audio.duration && isFinite(audio.duration)) {
+            const allBars = barsEl.querySelectorAll("i");
+            const chunkFrac = (chunkIdx + (audio.currentTime / audio.duration)) / urls.length;
+            const lit = Math.round(chunkFrac * allBars.length);
+            allBars.forEach((b, bi) => b.classList.toggle("played", bi < lit));
+          }
+        };
+        audio.onended = () => {
+          chunkIdx++;
+          playChunk();
+        };
+        audio.onerror = () => {
+          stopVoiceBubblePlayback();
+          if (m.sender === "tara") speakNaturalVoice(m.ttsText || m.text, false);
+          else showToast("Couldn't play audio");
+        };
+        audio.play().catch(() => {
+          stopVoiceBubblePlayback();
+          if (m.sender === "tara") speakNaturalVoice(m.ttsText || m.text, false);
+          else showToast("Tap again to play audio");
+        });
       };
-      audio.onended = () => stopVoiceBubblePlayback();
-      audio.onerror = () => { stopVoiceBubblePlayback(); showToast("Couldn't play audio"); };
-      audio.play().catch(() => { stopVoiceBubblePlayback(); showToast("Tap again to play audio"); });
+      playChunk();
     } else {
       speakNaturalVoice(m.ttsText || m.text, false);
     }
@@ -1446,7 +1437,17 @@
   async function deliverTaraVoiceNote(res) {
     setTypingIndicator(false); setTaraStatus("recording audio...", true);
     await sleep(1050); setTaraStatus("online", false);
-    addMessage("tara", res.display, { type: "voice", duration: "0:07", ttsText: res.tts });
+    const chunks = splitSpeechChunks(res.tts || res.display);
+    const audioUrls = chunks.map(c => buildAditiTtsUrl(c));
+    const estSecs = Math.max(3, Math.min(25, Math.round((res.tts || res.display).length / 13)));
+    const durStr = `0:${String(estSecs).padStart(2, "0")}`;
+    addMessage("tara", res.display, {
+      type: "voice",
+      duration: durStr,
+      ttsText: res.tts,
+      audioUrl: audioUrls[0] || null,
+      audioUrls: audioUrls.length ? audioUrls : null
+    });
     speakNaturalVoice(res.tts, false);
   }
   async function deliverTaraBubbles(res, promptTxt = "") {
@@ -1488,7 +1489,6 @@
   }
   function startMiniGame(g) { closeModal("gamesModal"); sendMessage(`Let's play ${g}! You go first, Tara! 🎮`); }
 
-  // WhatsApp-style MediaRecorder Voice Note Recorder
   async function startVoiceRecording() {
     if (isRecordingVoice || recRequested) return;
     recRequested = true;
@@ -1710,56 +1710,46 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     return buildHumanOfflineFallback(userText);
   }
 
-  // Voice TTS & Calls (Web Speech API + Google Translate TTS <audio> Fallback)
+  // Audible Indian Female Voice (StreamElements Aditi TTS primary + speechSynthesis backup)
   function splitSpeechChunks(text) {
     const clean = String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu, "").replace(/\s+/g, " ").trim();
     if (!clean) return [];
-    const rawParts = clean.match(/[^.!?।]{1,170}[.!?।]?/g) || [clean];
+    const rawParts = clean.match(/[^.!?।]{1,175}[.!?।]?/g) || [clean];
     const chunks = [];
     rawParts.forEach(p => {
       const s = p.trim();
-      if (s.length <= 175) chunks.push(s);
-      else { for (let i = 0; i < s.length; i += 170) chunks.push(s.slice(i, i + 170)); }
+      if (s.length <= 178) chunks.push(s);
+      else { for (let i = 0; i < s.length; i += 175) chunks.push(s.slice(i, i + 175)); }
     });
     return chunks;
   }
-  function setVideoSpeakingVisual(isSpeaking) {
-    const card = document.getElementById("videoAvatarCard"); if (card) card.classList.toggle("speaking", !!isSpeaking);
-    if (activeCallType !== "video" || !callConnected) return;
-    const ls = document.getElementById("vidListen"), sp = document.getElementById("vidSpeak");
-    if (ls && sp && ls.readyState >= 2 && sp.readyState >= 2) {
-      if (isSpeaking) { ls.style.display = "none"; ls.classList.remove("visible"); sp.style.display = "block"; sp.classList.add("visible"); sp.play().catch(()=>{}); }
-      else { sp.style.display = "none"; sp.classList.remove("visible"); ls.style.display = "block"; ls.classList.add("visible"); ls.play().catch(()=>{}); }
-    }
-  }
+
   function resolveTtsLang(nativeText) {
-    if (/[\u0980-\u09FF]/.test(nativeText)) return { speech: "bn-IN", tl: "bn" };
-    if (/[\u0900-\u097F]/.test(nativeText)) return { speech: "hi-IN", tl: "hi" };
-    if (state.voiceLang === "bn-IN" || state.chatLang === "Banglish" || state.chatLang === "Bengali") return { speech: "bn-IN", tl: "bn" };
-    if (state.voiceLang === "hi-IN" || state.chatLang === "Hinglish" || state.chatLang === "Hindi") return { speech: "hi-IN", tl: "hi" };
-    return { speech: "en-IN", tl: "en-in" };
+    if (/[\u0980-\u09FF]/.test(nativeText)) return "bn-IN";
+    if (/[\u0900-\u097F]/.test(nativeText)) return "hi-IN";
+    if (state.voiceLang === "bn-IN" || state.chatLang === "Banglish" || state.chatLang === "Bengali") return "bn-IN";
+    if (state.voiceLang === "hi-IN" || state.chatLang === "Hinglish" || state.chatLang === "Hindi") return "hi-IN";
+    return "en-IN";
   }
 
-  function playGoogleTtsFallback(chunks, tl, mySession, finishAll) {
-    const player = document.getElementById("ttsAudioPlayer");
-    if (!player || mySession !== ttsSessionId) return finishAll();
-    const playChunk = i => {
+  function backupDeviceSpeech(chunks, nativeText, mySession, finishAll) {
+    if (!("speechSynthesis" in window) || mySession !== ttsSessionId) return finishAll();
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    const targetLang = resolveTtsLang(nativeText);
+    const voices = window.speechSynthesis.getVoices();
+    const femaleVoice = voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|lekha|neerja|swara|tanisha|heera|kalpana|google|natural|samantha/i.test(v.name))
+      || voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()))
+      || voices[0];
+    const speakChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunks[i])}`;
-      player.src = url;
-      player.onplay = () => { if (mySession === ttsSessionId) setVideoSpeakingVisual(true); };
-      player.onended = () => setTimeout(() => playChunk(i + 1), 100);
-      player.onerror = () => {
-        // Secondary mirror if translate.google.com is blocked
-        player.onerror = () => setTimeout(() => playChunk(i + 1), 100);
-        player.src = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.96&q=${encodeURIComponent(chunks[i])}`;
-        player.play().catch(finishAll);
-      };
-      player.play().catch(() => {
-        if (mySession === ttsSessionId) setTimeout(() => playChunk(i + 1), 100);
-      });
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      if (femaleVoice) u.voice = femaleVoice;
+      u.lang = targetLang; u.pitch = 1.14; u.rate = 0.98;
+      u.onend = () => setTimeout(() => speakChunk(i + 1), 110);
+      u.onerror = finishAll;
+      try { window.speechSynthesis.speak(u); } catch (e) { finishAll(); }
     };
-    playChunk(0);
+    speakChunk(0);
   }
 
   function speakNaturalVoice(nativeText, autoListenAfter = true) {
@@ -1767,53 +1757,30 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     stopCallRecognition(); stopActiveVoice();
     const chunks = splitSpeechChunks(nativeText); if (!chunks.length) return;
     const mySession = ++ttsSessionId;
-    const { speech: targetLang, tl } = resolveTtsLang(nativeText);
     const finishAll = () => {
-      clearTimeout(ttsWatchdog);
       if (mySession !== ttsSessionId) return;
-      setVideoSpeakingVisual(false);
       if (activeCallType && autoListenAfter) setTimeout(() => { if (activeCallType && mySession === ttsSessionId) listenInCall(activeCallType, true); }, 450);
     };
 
-    const voices = ("speechSynthesis" in window) ? window.speechSynthesis.getVoices() : [];
-    const femaleVoice = voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|lekha|neerja|swara|tanisha|heera|kalpana|google|natural|samantha/i.test(v.name))
-      || voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()))
-      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|lekha|neerja|swara|google/i.test(v.name));
-
-    if (!("speechSynthesis" in window) || !voices.length) {
-      return playGoogleTtsFallback(chunks, tl, mySession, finishAll);
-    }
-
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    let startedAny = false;
-    ttsWatchdog = setTimeout(() => {
-      if (!startedAny && mySession === ttsSessionId) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        playGoogleTtsFallback(chunks, tl, mySession, finishAll);
-      }
-    }, 1000);
-
-    const speakChunk = i => {
+    const playAditiChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const u = new SpeechSynthesisUtterance(chunks[i]);
-      if (femaleVoice) u.voice = femaleVoice;
-      u.lang = targetLang; u.pitch = 1.14; u.rate = 0.98;
-      u.onstart = () => {
-        startedAny = true; clearTimeout(ttsWatchdog);
-        if (mySession === ttsSessionId) setVideoSpeakingVisual(true);
-      };
-      u.onend = () => setTimeout(() => speakChunk(i + 1), 110);
-      u.onerror = () => {
-        clearTimeout(ttsWatchdog);
-        if (mySession === ttsSessionId) playGoogleTtsFallback(chunks.slice(i), tl, mySession, finishAll);
-      };
-      try { window.speechSynthesis.speak(u); } catch (e) { playGoogleTtsFallback(chunks.slice(i), tl, mySession, finishAll); }
+      const audio = new Audio(buildAditiTtsUrl(chunks[i]));
+      activeTtsAudio = audio;
+      audio.onended = () => setTimeout(() => playAditiChunk(i + 1), 100);
+      audio.onerror = () => backupDeviceSpeech(chunks.slice(i), nativeText, mySession, finishAll);
+      audio.play().catch(() => backupDeviceSpeech(chunks.slice(i), nativeText, mySession, finishAll));
     };
-    speakChunk(0);
+    playAditiChunk(0);
   }
 
   function stopActiveVoice() {
-    ttsSessionId++; clearTimeout(ttsWatchdog); setVideoSpeakingVisual(false);
+    ttsSessionId++;
+    if (activeTtsAudio) {
+      activeTtsAudio.onended = null;
+      activeTtsAudio.onerror = null;
+      activeTtsAudio.pause();
+      activeTtsAudio = null;
+    }
     const player = document.getElementById("ttsAudioPlayer");
     if (player) { player.onended = null; player.onerror = null; player.pause(); }
     try { window.speechSynthesis?.cancel(); } catch (e) {}
@@ -1832,55 +1799,42 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   function startRingingTone() { stopRingingTone(); playRingBurst(); ringInterval = setInterval(() => { if (activeCallType && !callConnected) playRingBurst(); }, 1600); }
   function stopRingingTone() { clearInterval(ringInterval); ringInterval = null; }
 
-  function startCall(type) {
+  function startCall(type = "audio") {
     unlockAllAudio(); stopActiveVoice(); stopCallRecognition();
     clearInterval(callTimerInt); clearTimeout(ringTimeout);
-    activeCallType = type; callConnected = false; callSecs = 0; callSessionMsgs = [];
-    if (type === "audio") {
-      document.getElementById("audioCallScreen").classList.add("active"); document.getElementById("audioRingCircle").classList.add("ringing");
-      document.getElementById("audioStatus").innerText = "Calling Tara..."; document.getElementById("audioSub").innerText = "Calling Tara...";
-    } else {
-      document.getElementById("videoCallScreen").classList.add("active"); document.getElementById("videoRingLayer").classList.remove("hidden");
-      document.getElementById("videoRingStatus").innerText = "Calling Tara..."; document.getElementById("videoSub").innerText = "Calling Tara...";
-      document.getElementById("videoLiveHeader").classList.remove("visible"); document.getElementById("videoTypeRow").style.opacity = "0";
-      document.getElementById("videoTypeRow").style.pointerEvents = "none"; document.getElementById("videoMicBtn").style.display = "none"; setVideoSpeakingVisual(false);
-    }
+    activeCallType = "audio"; callConnected = false; callSecs = 0; callSessionMsgs = [];
+    document.getElementById("audioCallScreen").classList.add("active");
+    document.getElementById("audioRingCircle").classList.add("ringing");
+    document.getElementById("audioStatus").innerText = "Calling Tara...";
+    document.getElementById("audioSub").innerText = "Calling Tara...";
     startRingingTone();
     ringTimeout = setTimeout(() => {
       if (!activeCallType) return;
       stopRingingTone(); callConnected = true;
       const greet = `Hey ${state.userName || "bestie"}! How are you? Tell me everything!`;
-      if (type === "audio") {
-        document.getElementById("audioRingCircle").classList.remove("ringing");
-        document.getElementById("audioStatus").innerText = "00:00"; document.getElementById("audioSub").innerText = `Tara: "${greet}"`;
-      } else {
-        document.getElementById("videoRingLayer").classList.add("hidden"); document.getElementById("videoStatus").innerText = "00:00";
-        document.getElementById("videoLiveHeader").classList.add("visible"); document.getElementById("videoSub").innerText = `Tara: "${greet}"`;
-        document.getElementById("videoTypeRow").style.opacity = "1"; document.getElementById("videoTypeRow").style.pointerEvents = "auto";
-        document.getElementById("videoMicBtn").style.display = "flex";
-        const ls = document.getElementById("vidListen"); if (ls && ls.readyState >= 2) { ls.style.display = "block"; ls.classList.add("visible"); ls.play().catch(()=>{}); }
-      }
+      document.getElementById("audioRingCircle").classList.remove("ringing");
+      document.getElementById("audioStatus").innerText = "00:00";
+      document.getElementById("audioSub").innerText = `Tara: "${greet}"`;
       callSessionMsgs.push({ sender: "tara", text: greet });
       callTimerInt = setInterval(() => {
-        callSecs++; const t = `${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;
-        document.getElementById(type === "audio" ? "audioStatus" : "videoStatus").innerText = t;
+        callSecs++;
+        document.getElementById("audioStatus").innerText = `${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;
       }, 1000);
       speakNaturalVoice(greet, true);
     }, 2400);
   }
-  function switchToVideo() { endCall(true); startCall("video"); }
+
   function endCall(skip = false) {
     const t = activeCallType, c = callConnected, s = callSecs;
     stopRingingTone(); stopActiveVoice(); stopCallRecognition(); clearInterval(callTimerInt); clearTimeout(ringTimeout);
-    document.getElementById("audioCallScreen").classList.remove("active"); document.getElementById("videoCallScreen").classList.remove("active");
-    document.getElementById("vidListen")?.pause(); document.getElementById("vidSpeak")?.pause();
+    document.getElementById("audioCallScreen").classList.remove("active");
     activeCallType = null; callConnected = false; callSessionMsgs = [];
-    if (!skip && t) addMessage("tara", `${t === "video" ? "Video" : "Voice"} Call • ${c ? `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}` : "Cancelled"}`, { type: "call", callType: t });
+    if (!skip && t) addMessage("tara", `Voice Call • ${c ? `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}` : "Cancelled"}`, { type: "call", callType: "audio" });
   }
   function toggleSpeaker() { speakerOn = !speakerOn; document.querySelectorAll(".speaker-btn").forEach(b => b.classList.toggle("muted-off", !speakerOn)); if (!speakerOn) stopActiveVoice(); }
   async function sendInCall(type) {
     unlockAllAudio();
-    const inp = document.getElementById(type === "audio" ? "audioTypeInp" : "videoTypeInp"), sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
+    const inp = document.getElementById("audioTypeInp"), sub = document.getElementById("audioSub");
     const txt = inp.value.trim(); if (!txt) return; inp.value = "";
     sub.innerText = `You: "${txt}"`; callSessionMsgs.push({ sender: "user", text: txt });
     const res = await getTaraReply(txt, true); if (!activeCallType) return;
@@ -1890,7 +1844,7 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   function listenInCall(type, silent = false) {
     unlockAllAudio();
     if (!activeCallType || !callConnected) return;
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, sub = document.getElementById("audioSub");
     if (!SR) { if (!silent) sub.innerText = "Use the type box below!"; return; }
     stopCallRecognition(); const rec = new SR(); activeRec = rec; rec.lang = state.voiceLang || "en-IN";
     if (!silent) sub.innerText = "Listening... 🎙️";
@@ -2182,7 +2136,7 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     } else if (p !== null) showToast("PIN must be 4 digits");
   }
 
-  function applyDp() { ["headerDp", "obDp", "pinDp", "audioCallDp", "videoRingDp", "videoLiveDp", "settingsDpPreview"].forEach(id => { const el = document.getElementById(id); if (el) el.src = state.dp || DEFAULT_DP; }); }
+  function applyDp() { ["headerDp", "obDp", "pinDp", "audioCallDp", "settingsDpPreview"].forEach(id => { const el = document.getElementById(id); if (el) el.src = state.dp || DEFAULT_DP; }); }
   function uploadDp(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 320).then(res => { state.dp = res.dataUrl; localStorage.setItem("tara_dp", state.dp); applyDp(); }); }
   function resetDp() { state.dp = DEFAULT_DP; localStorage.setItem("tara_dp", DEFAULT_DP); applyDp(); }
   function applyWallpaper() {
