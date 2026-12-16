@@ -650,8 +650,7 @@
   </div>
 
 <script>
-  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (HIDDEN FROM USERS):
-  const MASTER_SHEET_URL = "TOMAR_APPS_SCRIPT_URL_EKHANE_BOSAO";
+  const MASTER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyOkDwTKnbY8yttn9zbLnhipUp_beVE99mz9rSzbQmOIEiyy6B6SdNU1S58nGWqgLlP/exec";
 
   const DEFAULT_DP = "data:image/svg+xml;utf8," + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -770,9 +769,8 @@
     syncWithMasterSheet();
   }
 
-  // Automatic Background Sync with Your Master Google Sheet
   async function syncWithMasterSheet() {
-    if (!MASTER_SHEET_URL || MASTER_SHEET_URL.includes("TOMAR_APPS_SCRIPT")) return;
+    if (!MASTER_SHEET_URL) return;
     try {
       const res = await fetch(MASTER_SHEET_URL, {
         method: "POST",
@@ -1016,7 +1014,6 @@
     rec.onend = () => btn.classList.remove("recording");
   }
 
-  // Gemini 3.5 Flash Lite API Call
   async function getTaraReply(userText, isCallMode) {
     if (!state.apiKey) {
       return {
@@ -1085,7 +1082,6 @@ Return ONLY valid JSON with two keys:
     };
   }
 
-  // Natural Bengali / Indian Female Voice
   function speakNaturalVoice(nativeText) {
     if (!speakerOn) return;
     stopActiveVoice();
@@ -1163,7 +1159,6 @@ Return ONLY valid JSON with two keys:
     }
   }
 
-  // Calls & Ringtone
   function playRingBeep() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1269,7 +1264,6 @@ Return ONLY valid JSON with two keys:
     };
   }
 
-  // Hangout Ambient Sounds
   function toggleSoundsPopover() { document.getElementById("soundsPopover").classList.toggle("active"); }
   function selectAmbient(type, el) {
     ambientType = type;
@@ -1304,7 +1298,6 @@ Return ONLY valid JSON with two keys:
   function stopAmbient() { try { ambientCtx?.close(); } catch (e) {} ambientPlaying = false; document.getElementById("ambientPlayBtn").innerText = "▶"; }
   function setAmbientVol(v) { document.getElementById("volLabel").innerText = `${v}%`; if (ambientGain) ambientGain.gain.value = (v / 100) * 0.12; }
 
-  // Time Capsules
   function pickDur(hrs, btn) {
     capHours = hrs;
     document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active"));
@@ -1348,7 +1341,6 @@ Return ONLY valid JSON with two keys:
   function forceOpenCap(i) { state.capsules[i].forceOpen = true; localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
   function delCap(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
 
-  // Tara's Note Today
   function openNoteModal() { openModal("noteModal"); generateTaraNote(); }
   async function generateTaraNote() {
     const box = document.getElementById("taraTodayNoteBox");
@@ -1357,7 +1349,6 @@ Return ONLY valid JSON with two keys:
     box.innerText = res.display;
   }
 
-  // Brain & Settings
   function saveBrain() {
     state.brain.persona = document.getElementById("brainPersona").value;
     state.brain.life = document.getElementById("brainLife").value;
