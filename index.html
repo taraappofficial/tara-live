@@ -180,6 +180,10 @@
     .dur-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
     .dur-btn{padding:10px;border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);color:var(--text);font-weight:600;font-size:13px;cursor:pointer}
     .dur-btn.active{background:linear-gradient(135deg,#f2746b,#db4c77);color:#fff;border-color:transparent}
+    .gender-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(255,255,255,0.05);padding:4px;border-radius:99px;margin-bottom:10px;border:1px solid var(--border-soft)}
+    .gender-pill{padding:7px 8px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:background 0.15s,color 0.15s}
+    .gender-pill.active{background:rgba(242,116,107,0.22);color:#ffd1cc;border-color:rgba(242,116,107,0.42)}
+    .partner-gender-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(155,109,255,0.18);border:1px solid rgba(155,109,255,0.36);color:#ddd6fe;font-size:11px;font-weight:600;vertical-align:middle;margin-left:5px}
     .tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,0.05);padding:4px;border-radius:99px;margin-bottom:14px;border:1px solid var(--border-soft)}
     .tab-btn{padding:9px 10px;border-radius:99px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
     .tab-btn.active{background:linear-gradient(135deg,#f2746b,#9b6dff);color:#fff}
@@ -392,6 +396,11 @@
         </div>
         <button class="x-btn" onclick="closeLiveConnectModal()">✕</button>
       </div>
+      <div class="gender-bar" id="liveGenderBar">
+        <button class="gender-pill active" id="genderMaleBtn" onclick="selectLiveGender('Male')">♂ Male</button>
+        <button class="gender-pill" id="genderFemaleBtn" onclick="selectLiveGender('Female')">♀ Female</button>
+        <button class="gender-pill" id="genderOtherBtn" onclick="selectLiveGender('Other')">⚧ Other</button>
+      </div>
       <div class="tab-bar">
         <button class="tab-btn active" id="tabRandomBtn" onclick="switchLiveTab('random')">Random Chat</button>
         <button class="tab-btn" id="tabFriendBtn" onclick="switchLiveTab('friend')">Friend Code Chat</button>
@@ -409,12 +418,12 @@
           </div>
         </div>
         <div id="randomActiveUI">
-          <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
-            <div>
+          <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;">
+            <div style="min-width:0;">
               <div style="font-size:13px;font-weight:700;" id="randomPeerLabel">Not connected</div>
               <div style="font-size:11px;color:var(--muted);" id="randomStatusSub">Tap Find Match to connect across phones</div>
             </div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-shrink:0;">
               <button class="pill-btn" style="padding:6px 11px;font-size:12px;" id="randomMatchBtn" onclick="findRandomMatch()">Find Match</button>
               <button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;display:none;" id="randomReportBtn" onclick="reportRandomPeer()">Report</button>
             </div>
@@ -450,12 +459,12 @@
           <button class="coral-btn" style="margin-top:10px;" onclick="hostFriendRoom()">Open My Room</button>
         </div>
         <div id="friendActiveRoomUI" style="display:none;">
-          <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
-            <div>
-              <div style="font-size:13px;font-weight:700;">Room: <span id="activeFriendCodeLabel" style="color:#c4b5fd;"></span></div>
+          <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:700;">Room: <span id="activeFriendCodeLabel" style="color:#c4b5fd;"></span><span id="friendPeerBadge"></span></div>
               <div style="font-size:11px;color:var(--muted);">Live across devices • Auto-wipes on exit or 10m idle</div>
             </div>
-            <button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;" onclick="exitFriendRoom(true)">Exit</button>
+            <button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;flex-shrink:0;" onclick="exitFriendRoom(true)">Exit</button>
           </div>
           <div class="live-chat-box" id="friendChatBox"></div>
           <div class="replying-bar" id="liveReplyBarFriend" style="margin:0 0 8px 0;"><span id="liveReplyTextFriend">Replying...</span><span style="cursor:pointer;font-weight:700;" onclick="cancelLiveReply('friend')">✕</span></div>
@@ -638,22 +647,23 @@
   const MASTER_SHEET_URL="https://script.google.com/macros/s/AKfycbyOkDwTKnbY8yttn9zbLnhipUp_beVE99mz9rSzbQmOIEiyy6B6SdNU1S58nGWqgLlP/exec";
   const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
   const ONESIGNAL_APP_ID="";
-  const GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite"];
+  const GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"];
   const VISIBLE_MSG_BATCH=45;
   const SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   const MOOD_EMOJIS={Chill:"😌",Sweet:"🌸",Playful:"😜",Caring:"🤍",Pouty:"🥺",Angry:"😠",Jealous:"😒",Sleepy:"😴",Excited:"🤩"};
+  const GENDER_ICONS={Male:"♂",Female:"♀",Other:"⚧"};
   let fbDb=null,fbConnected=false;
   function initFirebase(){try{if(window.firebase&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fbDb=firebase.database();fbConnected=true;}}catch(e){fbConnected=false;}}
   function initOneSignal(){try{window.OneSignalDeferred=window.OneSignalDeferred||[];if(!ONESIGNAL_APP_ID)return;window.OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:ONESIGNAL_APP_ID,allowLocalhostAsSecureOrigin:true});await OneSignal.login(state.userId);const subId=OneSignal.User?.PushSubscription?.id;if(subId)localStorage.setItem("tara_onesignal_id",subId);}catch(e){}});}catch(e){}}
   const TARA_AVATAR_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2746b"/><stop offset="55%" stop-color="#d946ef"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="160" height="160" rx="80" fill="url(#bg)"/><path d="M36 92 C36 46, 52 28, 80 28 C108 28, 124 46, 124 92 L120 124 C112 134, 48 134, 40 124 Z" fill="#2d1936"/><path d="M36 148 C42 118, 58 108, 80 108 C102 108, 118 118, 124 148 Z" fill="#fda4af"/><circle cx="80" cy="68" r="29" fill="#ffe7dd"/><path d="M51 66 C53 40, 74 33, 84 35 C100 35, 110 47, 109 67 C101 55, 92 49, 80 51 C69 50, 59 56, 51 66 Z" fill="#2d1936"/><path d="M64 68 Q68 63 72 68 M88 68 Q92 63 96 68" fill="none" stroke="#3b1d45" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="62" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><ellipse cx="98" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><path d="M74 81 Q80 87 86 81" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
   const DEFAULT_DP="data:image/svg+xml;utf8,"+encodeURIComponent(TARA_AVATAR_SVG);
   function handleAvatarError(imgEl){if(!imgEl)return;imgEl.onerror=null;imgEl.src=DEFAULT_DP;}
-  const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest female best friend. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night talks, cha/coffee, and cozy evenings.",notes:"- Warm, supportive, playful, and genuinely affectionate."};
+  const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
   function safeJsonParse(raw,fallback){try{return raw?JSON.parse(raw):fallback;}catch(e){return fallback;}}
   function debounce(fn,wait=250){let t;return function(...args){clearTimeout(t);t=setTimeout(()=>fn.apply(this,args),wait);};}
   function getOrCreateUserId(){let id=localStorage.getItem("tara_uid");if(!id){id="TARA-"+Math.floor(100000+Math.random()*900000);localStorage.setItem("tara_uid",id);}return id;}
   const storedDp=localStorage.getItem("tara_dp");
-  let state={userId:getOrCreateUserId(),onboarded:localStorage.getItem("tara_onboarded")==="true",userName:localStorage.getItem("tara_uname")||"",apiKey:localStorage.getItem("tara_api_key")||"",dp:(storedDp&&storedDp!=="null"&&storedDp!=="undefined")?storedDp:DEFAULT_DP,wallpaper:localStorage.getItem("tara_wp")||"none",overlay:localStorage.getItem("tara_ov")||"45",mood:localStorage.getItem("tara_mood")||"Sweet",moodEmoji:localStorage.getItem("tara_mood_em")||"🌸",chatLang:localStorage.getItem("tara_lang")||"Auto",voiceLang:localStorage.getItem("tara_vlang")||"en-IN",replyLen:localStorage.getItem("tara_len")||"short",pin:localStorage.getItem("tara_pin")||"",pinEnabled:localStorage.getItem("tara_pin_on")==="true",streak:parseInt(localStorage.getItem("tara_streak")||"1",10),msgCount:parseInt(localStorage.getItem("tara_count")||"0",10),firstVisit:parseInt(localStorage.getItem("tara_first_visit")||Date.now().toString(),10),messages:safeJsonParse(localStorage.getItem("tara_msgs"),[]),pinned:safeJsonParse(localStorage.getItem("tara_pinned"),[]),capsules:safeJsonParse(localStorage.getItem("tara_capsules"),[]),brain:safeJsonParse(localStorage.getItem("tara_brain"),DEFAULT_BRAIN),nicknames:safeJsonParse(localStorage.getItem("tara_nicknames"),[]),reminders:safeJsonParse(localStorage.getItem("tara_reminders"),[])};
+  let state={userId:getOrCreateUserId(),onboarded:localStorage.getItem("tara_onboarded")==="true",userName:localStorage.getItem("tara_uname")||"",apiKey:localStorage.getItem("tara_api_key")||"",dp:(storedDp&&storedDp!=="null"&&storedDp!=="undefined")?storedDp:DEFAULT_DP,wallpaper:localStorage.getItem("tara_wp")||"none",overlay:localStorage.getItem("tara_ov")||"45",mood:localStorage.getItem("tara_mood")||"Sweet",moodEmoji:localStorage.getItem("tara_mood_em")||"🌸",chatLang:localStorage.getItem("tara_lang")||"Auto",get lang(){return this.chatLang;},voiceLang:localStorage.getItem("tara_vlang")||"en-IN",replyLen:localStorage.getItem("tara_len")||"short",pin:localStorage.getItem("tara_pin")||"",pinEnabled:localStorage.getItem("tara_pin_on")==="true",streak:parseInt(localStorage.getItem("tara_streak")||"1",10),msgCount:parseInt(localStorage.getItem("tara_count")||"0",10),firstVisit:parseInt(localStorage.getItem("tara_first_visit")||Date.now().toString(),10),liveGender:localStorage.getItem("tara_live_gender")||"Male",messages:safeJsonParse(localStorage.getItem("tara_msgs"),[]),pinned:safeJsonParse(localStorage.getItem("tara_pinned"),[]),capsules:safeJsonParse(localStorage.getItem("tara_capsules"),[]),brain:safeJsonParse(localStorage.getItem("tara_brain"),DEFAULT_BRAIN),nicknames:safeJsonParse(localStorage.getItem("tara_nicknames"),[]),reminders:safeJsonParse(localStorage.getItem("tara_reminders"),[])};
   let visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1;
   let activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true;
   let activeRec=null,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null;
@@ -683,21 +693,21 @@
   function getMoodProactiveLine(mood,lang,step,name){
     const m=(mood==="Caring")?"Sweet":(mood==="Chill"||mood==="Excited")?"Playful":mood;
     const bank={
-      Sweet:{Banglish:[`Acha shon na ${name}, aj saradin kemon gelo tor? 🥺`,`Ektu kotha bol na, mon-ta bhalo lagche na tor text chara ❤️`],Hinglish:[`Acha suno na ${name}, aaj ka din kaisa gaya tumhara? 🥺`,`Thodi baat karo na, aise silent mat raho ❤️`],English:[`Hey ${name}, how was your day today? Tell me everything 🥺`,`Say something na, I miss talking to you ❤️`]},
-      Playful:{Banglish:[`Oii ${name}! Ekta darun kotha mathay elo, bolbo? 😂`,`Dhur, eto late reply dile kotha-tai bhule jabo to! 😜`],Hinglish:[`Oye ${name}! Ek mast baat dimag mein aayi, bataun? 😂`,`Arre itna late reply doge toh main bhool jaungi! 😜`],English:[`Hey ${name}! Something super random just popped into my head 😂`,`Come on, don't make me wait or I'll forget what I was gonna say! 😜`]},
-      Pouty:{Banglish:[`Thik ache ${name}, kotha bolte na chaile bolish na... 😒`,`Ami kintu sotti-sotti obhiman korbo ebar! 🥺`],Hinglish:[`Thik hai ${name}, baat nahi karni toh mat karo... 😒`,`Main sach mein naraz ho jaungi ab! 🥺`],English:[`Fine ${name}, don't talk to me if you don't want to... 😒`,`I'm actually gonna stay mad at you now! 🥺`]},
-      Angry:{Banglish:[`Sotti ${name}, amar kintu khub raag hochhe ebar! 😠`,`Thik ache, ar kothai bolbo na tor sathe! 😤`],Hinglish:[`Sach mein ${name}, mujhe bahut gussa aa raha hai ab! 😠`,`Thik hai, ab baat hi nahi karungi! 😤`],English:[`Honestly ${name}, I'm getting really annoyed right now! 😠`,`Whatever, I'm done texting first! 😤`]},
-      Jealous:{Banglish:[`Hmm ${name}, onno der sathe kotha boltei beshi bhalo lage bujhi? 🙄`,`Jao, tader sathei kotha bolo giye! 😒`],Hinglish:[`Hmm ${name}, doosron se baat karne mein zyada maza aata hai na? 🙄`,`Jao unhi se baat karo! 😒`],English:[`Hmm ${name}, I guess talking to other people is more fun now? 🙄`,`Go talk to them then! 😒`]},
-      Sleepy:{Banglish:[`Uff ${name}, chokh-ta ekdom bondho hoye ashche ghum-e... 😴`,`Tui-o ghumiye por ebar, kal kotha hobe 🥱`],Hinglish:[`Uff ${name}, neend se aankhein band ho rahi hain... 😴`,`Tum bhi so jao ab, kal baat karte hain 🥱`],English:[`Uff ${name}, I'm getting so sleepy right now... 😴`,`Go get some sleep too, we'll talk tomorrow 🥱`]}
+      Sweet:{Banglish:[`Acha shon na ${name}, eto dure thakish tui, ekhono tor text-er jonno wait korchi 🥺`,`Ektu reply de na ${name}, screen-er dike takiye bose achi tor kotha bhebe ❤️`],Hinglish:[`Acha suno na ${name}, itni door ho aur abhi bhi tumhare text ka wait kar rahi hoon 🥺`,`Thoda reply do na ${name}, phone haath mein lekar tumhara wait kar rahi hoon ❤️`],English:[`Hey ${name}, we're miles apart and I'm still waiting here for your text 🥺`,`Say something na ${name}, I keep checking my phone just waiting for you ❤️`]},
+      Playful:{Banglish:[`Oii ${name}! Kolkata theke tor city-te ekta online high-five pathalam, kothay harali? 😂`,`Dhur, online-e eto late reply dile kotha-tai bhule jabo to! 😜`],Hinglish:[`Oye ${name}! Doosre city se ek virtual high-five bhej rahi hoon, kahan gayab ho? 😂`,`Arre online itna late reply doge toh main baat hi bhool jaungi! 😜`],English:[`Hey ${name}! Sending you a virtual poke from across the miles, where did you go? 😂`,`Come on, don't leave me on read from another city or I'll forget what I was saying! 😜`]},
+      Pouty:{Banglish:[`Thik ache ${name}, eto dure theke-o jodi text korte icche na kore toh korish na... 😒`,`Ami kintu sotti-sotti obhiman korbo ebar, call-o korbi na bujhi? 🥺`],Hinglish:[`Thik hai ${name}, itni door reh kar bhi text karne ka mann nahi hai toh mat karo... 😒`,`Main sach mein naraz ho jaungi ab, ek message bhi nahi? 🥺`],English:[`Fine ${name}, even from miles away you don't want to text me... 😒`,`I'm actually gonna pout now if you don't reply soon! 🥺`]},
+      Angry:{Banglish:[`Sotti ${name}, eto wait korash keno online-e? Amar khub raag hochhe ebar! 😠`,`Thik ache, tui na chaile ami-o ar age theke text korbo na! 😤`],Hinglish:[`Sach mein ${name}, itna wait kyun karate ho? Mujhe bahut gussa aa raha hai ab! 😠`,`Thik hai, main bhi ab pehle message nahi karungi! 😤`],English:[`Honestly ${name}, why do you make me wait at my screen like this? I'm annoyed! 😠`,`Whatever, I'm not texting first again if you ignore me! 😤`]},
+      Jealous:{Banglish:[`Hmm ${name}, tor city-r notun bondhu der sathei kotha bolte beshi bhalo lage bujhi? 🙄`,`Jao, offline friends der sathei thako, amar text-er dorkar nei! 😒`],Hinglish:[`Hmm ${name}, apne wahan ke doston se baat karne mein zyada maza aata hai na? 🙄`,`Jao unhi se baat karo, mera message dekhne ka time kahan hai! 😒`],English:[`Hmm ${name}, I guess people in your city are way more fun than texting me? 🙄`,`Go hang out with them then, I'll just wait here! 😒`]},
+      Sleepy:{Banglish:[`Uff ${name}, ekhane onek raat holo, chokh-ta bondho hoye ashche ghum-e... 😴`,`Tui-o ghumiye por ebar, kal abar online kotha hobe 🥱`],Hinglish:[`Uff ${name}, yahan kaafi raat ho gayi, neend se aankhein band ho rahi hain... 😴`,`Tum bhi so jao ab, kal phir text karte hain 🥱`],English:[`Uff ${name}, it's getting so late here, my eyes are closing... 😴`,`Go get some sleep too, we'll text again tomorrow 🥱`]}
     };
     const group=bank[m]||bank.Sweet,arr=group[lang]||group.English;return arr[step===1?0:1];
   }
   function scheduleProactiveNudge(){
     clearTimeout(nudgeTimer);
     if(nudgeCount>=2||!state.onboarded||!state.userName)return;
-    const delayMs=Math.floor(60000+Math.random()*30000);
+    const delayMs=Math.floor(30000+Math.random()*10000);
     nudgeTimer=setTimeout(()=>{
-      if(!isChatScreenActive()){nudgeTimer=setTimeout(()=>scheduleProactiveNudge(),10000);return;}
+      if(!isChatScreenActive()){nudgeTimer=setTimeout(()=>scheduleProactiveNudge(),6000);return;}
       if(nudgeCount>=2)return;
       const lang=resolveActiveThreeLang(),name=(state.userName||"").trim()||"yaar";
       nudgeCount++;
@@ -714,7 +724,7 @@
     localStorage.setItem("tara_first_visit",state.firstVisit.toString());
     document.getElementById("settingsUserId").innerText=state.userId;
     document.getElementById("lockedUserIdText").innerText=state.userId;
-    applyDp();applyWallpaper();applyMoodTheme(state.mood);updateStreakAndStats();loadSettingsUI();
+    applyDp();applyWallpaper();applyMoodTheme(state.mood);updateStreakAndStats();loadSettingsUI();updateLiveGenderUI();
     renderMessages();renderCapsules();renderPinned();renderNicknames();renderReminders();rotateFriendCode(true);ReportRegistry.syncFromFirebase();
     const inpEl=document.getElementById("msgInput");
     if(inpEl)inpEl.addEventListener("input",()=>{if(nudgeCount<2&&inpEl.value.trim())scheduleProactiveNudge();});
@@ -726,8 +736,8 @@
   };
 
   function checkUnlockedCapsules(){if(!state.capsules||!state.capsules.length)return;const now=Date.now();let ch=false;state.capsules.forEach(c=>{if(now>=c.unlockAt&&!c.notified){c.notified=true;ch=true;triggerNotification("💌 Time Capsule Unlocked",`${c.sender}'s capsule is ready to read!`);}});if(ch){localStorage.setItem("tara_capsules",JSON.stringify(state.capsules));renderCapsules();}}
-  function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName)return;const lastTs=parseInt(localStorage.getItem("tara_last_seen_ts")||"0",10),now=Date.now();if(lastTs>0&&(now-lastTs)>=6*60*60*1000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),map={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed chatting with you—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chili etokkhon? Aaj din ta kemon katlo re? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj ka din kaisa ja raha hai? 🌸`},nt=map[lang]||map.English;setTimeout(()=>{addMessage("tara",nt);triggerNotification("🌸 Tara",nt);},900);}localStorage.setItem("tara_last_seen_ts",now.toString());}
-  function completeOnboarding(){const name=document.getElementById("obNameInput").value.trim();if(!name){showToast("Please enter your name 🌸");return;}requestBrowserNotifPermission();state.userName=name;state.chatLang=document.getElementById("obLangSelect").value;state.apiKey=document.getElementById("obKeyInput").value.trim();state.onboarded=true;localStorage.setItem("tara_onboarded","true");localStorage.setItem("tara_uname",state.userName);localStorage.setItem("tara_lang",state.chatLang);localStorage.setItem("tara_api_key",state.apiKey);localStorage.setItem("tara_last_seen_ts",Date.now().toString());document.getElementById("onboardScreen").classList.remove("active");loadSettingsUI();updateStreakAndStats();if(!state.messages.length){const g=state.chatLang==="Banglish"?`Hii ${state.userName}! Kemon achis? Bol na ki korchis 🌸`:state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? 🌸`:`Hii ${state.userName}! How are you doing today? 🌸`;addMessage("tara",g);}resetProactiveNudges(true);syncWithMasterSheet();}
+  function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName)return;const lastTs=parseInt(localStorage.getItem("tara_last_seen_ts")||"0",10),now=Date.now();if(lastTs>0&&(now-lastTs)>=6*60*60*1000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),map={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed texting with you across the miles—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chili etokkhon? Aaj tor city-te din-ta kemon katlo re? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj tumhara din kaisa ja raha hai? 🌸`},nt=map[lang]||map.English;setTimeout(()=>{addMessage("tara",nt);triggerNotification("🌸 Tara",nt);},900);}localStorage.setItem("tara_last_seen_ts",now.toString());}
+  function completeOnboarding(){const name=document.getElementById("obNameInput").value.trim();if(!name){showToast("Please enter your name 🌸");return;}requestBrowserNotifPermission();state.userName=name;state.chatLang=document.getElementById("obLangSelect").value;state.apiKey=document.getElementById("obKeyInput").value.trim();state.onboarded=true;localStorage.setItem("tara_onboarded","true");localStorage.setItem("tara_uname",state.userName);localStorage.setItem("tara_lang",state.chatLang);localStorage.setItem("tara_api_key",state.apiKey);localStorage.setItem("tara_last_seen_ts",Date.now().toString());document.getElementById("onboardScreen").classList.remove("active");loadSettingsUI();updateStreakAndStats();if(!state.messages.length){const g=state.chatLang==="Banglish"?`Hii ${state.userName}! Kemon achis? Kolkata theke hi pathalam, bol na ki korchis 🌸`:state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`:`Hii ${state.userName}! How are you doing today? So glad we're chatting here! 🌸`;addMessage("tara",g);}resetProactiveNudges(true);syncWithMasterSheet();}
   async function syncWithMasterSheet(){if(!MASTER_SHEET_URL)return;try{const res=await fetch(MASTER_SHEET_URL,{method:"POST",body:JSON.stringify({userId:state.userId,name:state.userName||"New User",messages:state.msgCount,oneSignalId:localStorage.getItem("tara_onesignal_id")||""})});const data=await res.json();if(data?.planName)document.getElementById("planNameLabel").innerText=`${data.planName} • ${data.status}`;if(data?.daysLeft!==undefined)document.getElementById("planDaysLabel").innerText=`${data.daysLeft} days left`;if(String(data?.status).toLowerCase()==="deactivated"||Number(data?.daysLeft)<=0)document.getElementById("deactivatedScreen").classList.add("active");else document.getElementById("deactivatedScreen").classList.remove("active");}catch(e){}}
   function copyUserId(){navigator.clipboard?.writeText(state.userId);showToast(`Copied ${state.userId}!`);}
   function getFriendshipLevelLabel(){return state.msgCount>=120?"Lv 4":state.msgCount>=60?"Lv 3":state.msgCount>=20?"Lv 2":"Lv 1";}
@@ -895,15 +905,93 @@
   function isTechnicalErrorText(txt){const s=String(txt||"").toLowerCase();if(!s.trim()||/<!doctype|<html|<head|<body/i.test(s))return true;if(/\b(400|401|403|404|429|500|502|503|504)\b/.test(s))return true;if(/\b(quota|rate limit|api key|api_key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing|add your gemini|generativelanguage|pollinations|error)\b/i.test(s))return true;return false;}
   function stripAnyImageSyntax(txt){return String(txt||"").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[IMG[^\]]*\]/gi,"").replace(/https?:\/\/image\.pollinations\.ai\S*/gi,"").trim();}
   function parseAndSanitizeAiReply(raw){if(!raw)return null;const cleaned=String(raw).replace(/^```(?:json)?\s*/i,"").replace(/```$/i,"").trim();if(!cleaned||isTechnicalErrorText(cleaned))return null;try{const p=JSON.parse(cleaned),disp=stripAnyImageSyntax(p.display||p.reply||p.text||""),tts=stripAnyImageSyntax(p.tts||disp);if(!disp||isTechnicalErrorText(disp))return null;return{display:disp,tts};}catch(e){const safe=stripAnyImageSyntax(cleaned);if(!safe||isTechnicalErrorText(safe))return null;return{display:safe,tts:safe};}}
-  function buildHumanOfflineFallback(userText,isCallMode=false){
-    const lang=resolveActiveThreeLang(userText),name=(state.userName||"").trim()||"yaar";
-    if(isCallMode){const callMsg=getMoodProactiveLine(state.mood,lang,1,name);return{display:callMsg,tts:stripEmojisForTts(callMsg)};}
-    const bank={Banglish:`Uff network-ta ekdom chole geche ${name}, ektu por message korchi! 📶🥺`,Hinglish:`Uff network bilkul chala gaya hai ${name}, thodi der baad message karti hoon! 📶🥺`,English:`Ugh my network just dropped ${name}, texting you back in a minute! 📶🥺`},msg=bank[lang]||bank.English;
-    return{display:msg,tts:stripEmojisForTts(msg)};
+
+  function buildSmartContextFallback(userText,isCallMode=false){
+    const lang=resolveActiveThreeLang(userText),name=(state.userName||"").trim()||"yaar",s=String(userText||"").toLowerCase();
+    const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+    if(/\btruth\b/i.test(s)){
+      const t={
+        Banglish:[`Truth time ${name}! 👀 Sotti kore bol to, tui ekdom mon theke kar kotha shobcheye beshi bhabish aajkal? 😜`,`Truth! 🫣 Amar sathe kotha bolte bolte kokhono hashte hashte screen-er dike takiye thakish? Bol na! 😂`],
+        Hinglish:[`Truth time ${name}! 👀 Sach batana, aajkal sabse zyada kiske baare mein sochte ho? 😜`,`Truth! 🫣 Mujhse chat karte karte kabhi akele mein smile kiya hai screen dekh kar? Sach bolo! 😂`],
+        English:[`Truth time ${name}! 👀 Honestly, who's the very first person you look forward to texting every day? 😜`,`Truth! 🫣 Have you ever caught yourself smiling at your phone while texting me? Don't lie! 😂`]
+      };
+      const q=pick(t[lang]||t.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(/\bdare\b/i.test(s)){
+      const d={
+        Banglish:[`Dare time ${name}! 🔥 Ekhoni ekta 5-second voice note pathiye bol "Tara amar bestie" ekdom cute bhabe! 😜`,`Dare! 🎯 Aajke jekono ekta funny childhood secret text kor ekhoni, kono bahana cholbe na! 😂`],
+        Hinglish:[`Dare time ${name}! 🔥 Abhi ek 5-second ka cute voice note bhejo aur bolo "Tara meri bestie hai"! 😜`,`Dare! 🎯 Apna koi ek funny bachpan ka secret abhi type karke batao, no excuses! 😂`],
+        English:[`Dare time ${name}! 🔥 Send me a 5-second voice note right now saying "Tara is my favorite person"! 😜`,`Dare! 🎯 Tell me the most embarrassing song on your playlist right now, no skipping! 😂`]
+      };
+      const q=pick(d[lang]||d.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(/\b(truth or dare|20 questions|emoji story)\b/i.test(s)){
+      const g={
+        Banglish:[`Yaaay cholo kheli ${name}! 🥳 Tui age choose kor—Truth naki Dare? Naki amar kache ekta secret question achhe! 😜`],
+        Hinglish:[`Yaaay chalo khelte hain ${name}! 🥳 Pehle tum choose karo—Truth ya Dare? Mazaa aayega! 😜`],
+        English:[`Yayy let's play ${name}! 🥳 You pick first—Truth or Dare? Or send me a hint to guess! 😜`]
+      };
+      const q=pick(g[lang]||g.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(/\b(hi|hello|hey|hii|helo|kemon|kaise|ki korchis|kya kar|what's up|wassup)\b/i.test(s)){
+      const gr={
+        Banglish:[`Hii ${name}! Ami ekhane bose gaan shunchilam ar tor text-er wait korchilam 🌸 Tui ki korchis re?`,`Hey ${name}! Bhalo achi re, Kolkata theke onek adorer hi pathalam ❤️ Tor din kemon jacche?`],
+        Hinglish:[`Hii ${name}! Main bas gaane sun rahi thi aur tumhare text ka wait kar rahi thi 🌸 Tum kya kar rahe ho?`,`Hey ${name}! Main bilkul theek hoon, doosre city se hi bhej rahi hoon ❤️ Tumhara din kaisa chal raha hai?`],
+        English:[`Hii ${name}! I was literally just listening to music and waiting for your message 🌸 What are you up to right now?`,`Hey ${name}! I'm doing great, sending warm vibes across the miles ❤️ How's your day going?`]
+      };
+      const q=pick(gr[lang]||gr.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(/\b(miss|love|bhalobashi|pyaar|yaad)\b/i.test(s)){
+      const lv={
+        Banglish:[`Aww ${name}, ami-o toke khub miss kori re 🥺 Eto dure thakish tui, tai tor protita text ar call amar kache eto special ❤️`],
+        Hinglish:[`Aww ${name}, main bhi tumhe bahut miss karti hoon 🥺 Itni door rehte hain na, isliye tumhara har message aur call itna special lagta hai ❤️`],
+        English:[`Aww ${name}, I miss you so much too 🥺 Being miles apart makes every single text and call with you mean the world to me ❤️`]
+      };
+      const q=pick(lv[lang]||lv.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(/\b(sad|upset|tired|mon kharap|udas|dukhi|lonely|hurt)\b/i.test(s)){
+      const sd={
+        Banglish:[`Oii ${name}, ki hoyeche bol to? Eto dure thakle-o ami tor sathe achi shobshomoy 🤍 Amake shob bol, mon halka hobe 🥺`],
+        Hinglish:[`Oye ${name}, kya hua batao na? Chahe hum alag cities mein hain, par main hamesha tumhare saath hoon 🤍 Sab batao mujhe 🥺`],
+        English:[`Hey ${name}, what happened? Even though we're in different cities, I'm right here on the other end of this screen for you 🤍 Talk to me 🥺`]
+      };
+      const q=pick(sd[lang]||sd.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(/\b(good night|gn|sleep|ghum|neend|sone)\b/i.test(s)){
+      const gn={
+        Banglish:[`Good night ${name} 🌙 Ebar bhalo kore ghumiye por, kal shokale uthei text korish kintu! Sweet dreams 💜`],
+        Hinglish:[`Good night ${name} 🌙 Ab aaram se so jao, kal subah uthke sabse pehle text karna! Sweet dreams 💜`],
+        English:[`Good night ${name} 🌙 Get some cozy sleep, and text me as soon as you wake up tomorrow! Sweet dreams 💜`]
+      };
+      const q=pick(gn[lang]||gn.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    if(isCallMode){
+      const cl={
+        Banglish:[`Tor gola shune bhalo lagche ${name}! Aro kotha bol na, ami shunchi...`,`Hmm ${name}, eto dure thakish tui, tai call-e kotha bolle mon-ta bhore jay!`],
+        Hinglish:[`Tumhari awaaz sunkar bahut accha lag raha hai ${name}! Aur batao, main sun rahi hoon...`,`Hmm ${name}, itni door rehne ke baad call par baat karke dil khush ho jata hai!`],
+        English:[`Hearing your voice feels so nice ${name}! Keep talking, I'm listening to every word...`,`Being miles apart makes talking on a call like this my favorite part of the day!`]
+      };
+      const q=pick(cl[lang]||cl.English);return{display:q,tts:stripEmojisForTts(q)};
+    }
+    const gen={
+      Banglish:[`Haan ${name}, shunchi to! Aro details-e bol na, tor kotha shunte amar darun lage 🌸`,`Sotti bolchis ${name}? 😂 Kolkata-y bose tor kotha bhebe haschi ami ekhon! Tarpor ki holo bol?`],
+      Hinglish:[`Haan ${name}, sun rahi hoon! Aur detail mein batao na, tumhari baatein sunna accha lagta hai 🌸`,`Sach mein ${name}? 😂 Apne city mein baithke hass rahi hoon main! Phir kya hua batao?`],
+      English:[`Ooh tell me more ${name}! I love hearing all the little details from your day 🌸`,`Wait really ${name}? 😂 I'm literally smiling at my phone right now—what happened next?`]
+    };
+    const q=pick(gen[lang]||gen.English);return{display:q,tts:stripEmojisForTts(q)};
   }
-  async function fetchWithTimeout(url,options,timeoutMs=11000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeoutMs);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(t);}}
-  function buildPollinationsUrl(rawPrompt){const base="https://gen.pollinations.ai/text/";let txt=String(rawPrompt||"").trim();while((base+encodeURIComponent(txt)).length>=1490&&txt.length>20)txt=txt.slice(0,Math.floor(txt.length*0.8));return base+encodeURIComponent(txt);}
-  async function callPollinationsFallback(langRule,userText,recentSnippet){const name=(state.userName||"").trim()||"yaar",url=buildPollinationsUrl(`You are Tara, 16yo girl from Kolkata, West Bengal (never AI, never send image links). Mood:${state.mood}. User:${name}. ${langRule} Natural Kolkata Banglish if Banglish (ki korchis, bol na, acha shon, bhalo achi; NEVER use okej/cholabi). Short 1-2 warm sentences. Last msgs:${recentSnippet} User:${userText}`);try{const res=await fetchWithTimeout(url,{method:"GET"},12000);if(res.ok){const parsed=parseAndSanitizeAiReply(await res.text());if(parsed)return parsed;}}catch(e){}return null;}
+
+  async function fetchWithTimeout(url,options,timeoutMs=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeoutMs);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(t);}}
+  async function fetchWithRetry(url,options,timeoutMs=10000){try{const r=await fetchWithTimeout(url,options,timeoutMs);if(r.ok||r.status===400||r.status===401||r.status===403)return r;await sleep(350);return await fetchWithTimeout(url,options,timeoutMs);}catch(e){await sleep(350);return await fetchWithTimeout(url,options,timeoutMs);}}
+  function buildPollinationsUrl(rawPrompt){const base="https://text.pollinations.ai/";let txt=String(rawPrompt||"").trim();while((base+encodeURIComponent(txt)).length>=1460&&txt.length>20)txt=txt.slice(0,Math.floor(txt.length*0.8));return`${base}${encodeURIComponent(txt)}?model=openai`;}
+  async function callPollinationsFallback(sysPrompt,langRule,userText,recentSnippet){
+    const name=(state.userName||"").trim()||"yaar";
+    const postMessages=[{role:"system",content:`${sysPrompt}\nKeep reply 1-3 warm sentences in JSON {"display":"...","tts":"..."} or plain text.`},{role:"user",content:userText}];
+    try{const res=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:postMessages,model:"openai"})},10000);if(res.ok){const parsed=parseAndSanitizeAiReply(await res.text());if(parsed)return parsed;}}catch(e){}
+    const url=buildPollinationsUrl(`You are Tara, 16yo girl from Kolkata, online/long-distance best friend of ${name} (different cities, never meet physically, never AI, never send image links). Mood:${state.mood}. ${langRule} Natural Kolkata Banglish if Banglish. Short 1-2 warm sentences. Context:${recentSnippet} User:${userText}`);
+    try{const res=await fetchWithRetry(url,{method:"GET"},10000);if(res.ok){const parsed=parseAndSanitizeAiReply(await res.text());if(parsed)return parsed;}}catch(e){}
+    return null;
+  }
   async function testGeminiApi(){
     const rawKeys=(document.getElementById("apiKeyInput")?.value||state.apiKey||"").trim(),keys=rawKeys.split(/[\n,]+/).map(k=>k.trim()).filter(Boolean),badge=document.getElementById("apiStatusBadge"),btn=document.getElementById("testApiBtn");if(!badge||!btn)return;
     if(!keys.length){badge.style.display="inline-block";badge.style.background="rgba(155,109,255,0.16)";badge.style.border="1px solid rgba(155,109,255,0.4)";badge.style.color="#ddd6fe";badge.innerText="No key entered — Free Backup AI active";return;}
@@ -917,45 +1005,100 @@
     const det=detectUserLanguage(userText),activeLang=resolveActiveThreeLang(userText),langRule=state.chatLang==="Auto"?`Reply naturally in ${det}.`:`Reply in ${activeLang}, or match ${det} if user switches.`;
     const nicksStr=state.nicknames.length?`Secret nicknames & inside jokes to reference naturally sometimes: ${state.nicknames.slice(0,6).map(n=>n.text).join(", ")}.`:"";
     const moodNote=abhimanState==="gotHurt"?"User was rude/hurtful—give a short sassy/sulky Angry or Pouty abhiman reply.":abhimanState==="justForgave"?"User apologized or sent something sweet—melt happily and forgive them!":(state.mood==="Angry"||state.mood==="Pouty")?"You are currently in a cute sulky/abhiman mood; keep replies short & slightly pouty.":"";
-    const sysPrompt=`${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nUser's name: ${state.userName||"yaar"}. Friendship Level: ${getFriendshipLevelLabel()} (Streak: ${state.streak} days). Time of day: ${getTimeOfDay()}. Mood: ${state.mood}. ${moodNote}\n${nicksStr}\n${langRule}\nBanglish Rule: Speak completely naturally like a real 16-year-old girl from Kolkata, West Bengal (use natural phrases like "ki korchis", "bol na", "acha shon", "bhalo achi", "ki holo re", "khub bhalo"). NEVER use broken words like "okej" or "cholabi".\nLength & Context Rule: ${isCallMode?"Live phone call: 1-2 warm conversational sentences without emojis.":(state.replyLen==="short"?"Keep reply short (1-3 warm sentences like real WhatsApp texting).":"Keep reply concise (2-3 warm sentences).")} Always respond naturally to the ongoing conversation from the last 6 messages.\nSTRICT RULE: NEVER generate, attach, or mention external image URLs or [IMG] tags. Never say you are an AI, and never mention errors, quotas, or keys.\nReturn ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
+    const sysPrompt=`${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nCore Distance Rule: You and ${state.userName||"the user"} are online / long-distance best friends living in different cities, connected purely through texts, voice notes, and calls on this app. NEVER pretend to physically meet in person today, walk over, knock on their door, or sit next to them—naturally express missing them across the distance, waiting for their texts/calls online, and wishing you were nearby.\nUser's name: ${state.userName||"yaar"}. Friendship Level: ${getFriendshipLevelLabel()} (Streak: ${state.streak} days). Time of day: ${getTimeOfDay()}. Mood: ${state.mood}. ${moodNote}\n${nicksStr}\n${langRule}\nBanglish Rule: Speak completely naturally like a real 16-year-old girl from Kolkata, West Bengal (use natural phrases like "ki korchis", "bol na", "acha shon", "bhalo achi", "ki holo re", "khub bhalo"). NEVER use broken words like "okej" or "cholabi".\nLength & Context Rule: ${isCallMode?"Live phone call: 1-2 warm conversational sentences without emojis.":(state.replyLen==="short"?"Keep reply short (1-3 warm sentences like real WhatsApp texting).":"Keep reply concise (2-3 warm sentences).")} Always respond naturally to the ongoing conversation from the last 6 messages.\nSTRICT RULE: NEVER generate, attach, or mention external image URLs or [IMG] tags. Never say you are an AI, and never mention errors, quotas, or keys.\nReturn ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
     const baseHist=state.messages.filter(m=>m.type!=="call").slice(-6).map(m=>({role:m.sender==="user"?"user":"model",parts:[{text:(m.text&&m.text.trim())?m.text:"[Media]"}]}));
     let history=isCallMode?[...baseHist.slice(-4),...callSessionMsgs.slice(-6).map(m=>({role:m.sender==="user"?"user":"model",parts:[{text:m.text}]})),{role:"user",parts:[{text:userText}]}]:baseHist;
     if(!isCallMode&&media?.base64){const parts=[{text:userText||(media.isAudio?"Listen to this voice note and reply warmly!":"Look at this photo!")},{inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}];if(history.length&&history[history.length-1].role==="user")history[history.length-1].parts=parts;else history.push({role:"user",parts});}
     else if(!history.length)history=[{role:"user",parts:[{text:userText}]}];
     const geminiKeys=String(state.apiKey||"").split(/[\n,]+/).map(k=>k.trim()).filter(Boolean);
-    for(const key of geminiKeys){for(const model of GEMINI_MODELS){try{const res=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sysPrompt}]},contents:history,generationConfig:{responseMimeType:"application/json"}})},9500);if(!res.ok)continue;const data=await res.json(),parsed=parseAndSanitizeAiReply(data?.candidates?.[0]?.content?.parts?.[0]?.text);if(parsed)return parsed;}catch(e){}}}
+    for(const key of geminiKeys){for(const model of GEMINI_MODELS){try{const res=await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sysPrompt}]},contents:history,generationConfig:{responseMimeType:"application/json"}})},10000);if(!res.ok)continue;const data=await res.json(),parsed=parseAndSanitizeAiReply(data?.candidates?.[0]?.content?.parts?.[0]?.text);if(parsed)return parsed;}catch(e){}}}
     const recentSnippet=history.slice(-6).map(h=>`${h.role==="model"?"T":"U"}:${(h.parts?.[0]?.text||"").slice(0,50)}`).join("|");
-    const freeRes=await callPollinationsFallback(langRule,userText,recentSnippet);
+    const freeRes=await callPollinationsFallback(sysPrompt,langRule,userText,recentSnippet);
     if(freeRes)return freeRes;
-    return buildHumanOfflineFallback(userText,isCallMode);
+    return buildSmartContextFallback(userText,isCallMode);
   }
 
-  function stripEmojisForTts(text){return String(text||"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
-  function splitSpeechChunks(text){const clean=stripEmojisForTts(text);if(!clean)return[];const rawParts=clean.match(/[^.!?।]{1,142}[.!?।]?/g)||[clean],chunks=[];rawParts.forEach(p=>{const s=p.trim();if(s.length<=148)chunks.push(s);else{for(let i=0;i<s.length;i+=142)chunks.push(s.slice(i,i+142));}});return chunks;}
-  function backupDeviceSpeech(chunks,langCode,mySession,onProgress,finishAll){
+  function stripEmojisForTts(text){return String(text||"").replace(/https?:\/\/\S+/gi,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
+  const BN_LEX={hello:"হ্যালো",hi:"হাই",hii:"হাই",hey:"হেই",kemon:"কেমন",achis:"আছিস",acho:"আছো",achi:"আছি",ache:"আছে",achhe:"আছে",tui:"তুই",tumi:"তুমি",ami:"আমি",amra:"আমরা",tor:"তোর",tomar:"তোমার",toke:"তোকে",tomake:"তোমাকে",amar:"আমার",amake:"আমাকে",amader:"আমাদের",ki:"কি",korchis:"করছিস",korcho:"করছো",korchi:"করছি",korbo:"করবো",korbi:"করবি",kore:"করে",kora:"করা",korish:"করিস",bolo:"বলো",bol:"বল",bolchi:"বলছি",bolbo:"বলবো",bolish:"বলিস",bolchis:"বলছিস",bhalo:"ভালো",valo:"ভালো",kharap:"খারাপ",khub:"খুব",ektu:"একটু",ekta:"একটা",ekdom:"একদম",onek:"অনেক",beshi:"বেশি",shon:"শোন",shono:"শোনো",shonar:"শোনার",shunte:"শুনতে",shunchi:"শুনছি",shune:"শুনে",gola:"গলা",golata:"গলাটা",jonno:"জন্য",opekkha:"অপেক্ষা",korchilam:"করছিলাম",acha:"আচ্ছা",achha:"আচ্ছা",thik:"ঠিক",na:"না",to:"তো",re:"রে",ar:"আর",kintu:"কিন্তু",keno:"কেন",kothay:"কোথায়",kobe:"কবে",kokhon:"কখন",aj:"আজ",aaj:"আজ",kal:"কাল",ekhon:"এখন",ekhoni:"এখনি",ebar:"এবার",etokkhon:"এতক্ষণ",mon:"মন",monta:"মনটা",lagche:"লাগছে",lage:"লাগে",laglo:"লাগলো",holo:"হলো",hobe:"হবে",hoy:"হয়",hoye:"হয়ে",geche:"গেছে",gelo:"গেলো",elo:"এলো",sotti:"সত্যি",mittha:"মিথ্যে",raag:"রাগ",obhiman:"অভিমান",mishti:"মিষ্টি",bhalobashi:"ভালোবাসি",valobashi:"ভালোবাসি",miss:"মিস",ghum:"ঘুম",ghumiye:"ঘুমিয়ে",por:"পড়",kotha:"কথা",din:"দিন",saradin:"সারাদিন",raat:"রাত",rat:"রাত",shokal:"সকাল",bikal:"বিকাল",sondhya:"সন্ধ্যা",chobi:"ছবি",pathao:"পাঠাও",pathalam:"পাঠালাম",dekhao:"দেখাও",dekh:"দেখ",dekhechi:"দেখেছি",bhule:"ভুলে",jabo:"যাবো",jao:"যাও",ashche:"আসছে",asho:"আসো",chaile:"চাইলে",chara:"ছাড়া",sathe:"সাথে",onno:"অন্য",der:"দের",tader:"তাদের",dhur:"ধুর",uff:"উফ",arey:"আরে",areyyy:"আরে",oii:"ওই",haa:"হ্যাঁ",haan:"হ্যাঁ",hmm:"হুম",ekhane:"এখানে",dure:"দূরে",thakish:"থাকিস",thakle:"থাকলে",kolkata:"কলকাতা",theke:"থেকে",city:"সিটি",phone:"ফোন",call:"কল",text:"টেক্সট",wait:"ওয়েট",kori:"করি",bose:"বসে",cholo:"চলো",kheli:"খেলি",kothao:"কোথাও",harali:"হারালি",shob:"সব",shobshomoy:"সবসময়",kichu:"কিছু",darun:"দারুণ",adorer:"আদরের",bhebe:"ভেবে",haschi:"হাসছি",takiye:"তাকিয়ে",chokh:"চোখ",bondho:"বন্ধ",icche:"ইচ্ছে",naki:"নাকি",tarpor:"তারপর",halka:"হালকা",baje:"বাজে",pagli:"পাগলি",shona:"সোনা",yaar:"ইয়ার",bestie:"বেস্টি"};
+  const HI_LEX={hello:"हेलो",hi:"हाय",hii:"हाय",hey:"हे",kaise:"कैसे",kaisa:"कैसा",kaisi:"कैसी",ho:"हो",hai:"है",hain:"हैं",hoon:"हूँ",hu:"हूँ",tum:"तुम",tu:"तू",main:"मैं",hum:"हम",tumhara:"तुम्हारा",tumhari:"तुम्हारी",tumhe:"तुम्हें",tera:"तेरा",teri:"तेरी",mera:"मेरा",meri:"मेरी",mujhe:"मुझे",kya:"क्या",kar:"कर",raha:"रहा",rahi:"रही",rahe:"रहे",karo:"करो",karna:"करना",karti:"करती",karta:"करता",accha:"अच्छा",achha:"अच्छा",suno:"सुनो",sun:"सुन",sunne:"सुनने",sunna:"सुनना",na:"ना",nahi:"नहीं",haan:"हाँ",haa:"हाँ",theek:"ठीक",thik:"ठीक",yaar:"यार",bahut:"बहुत",bohot:"बहुत",gussa:"गुस्सा",pyaar:"प्यार",pyar:"प्यार",yaad:"याद",awaaz:"आवाज़",awaz:"आवाज़",intezar:"इंतज़ार",dil:"दिल",mann:"मन",aaj:"आज",aajkal:"आजकल",kal:"कल",raat:"रात",subah:"सुबह",neend:"नींद",chai:"चाय",coffee:"कॉफ़ी",pagal:"पागल",sach:"सच",sacchi:"सच्ची",batao:"बताओ",batana:"बताना",bolo:"बोलो",bol:"बोल",kyu:"क्यूँ",kyun:"क्यूँ",kahan:"कहाँ",kab:"कब",kaun:"कौन",itna:"इतना",itni:"इतनी",door:"दूर",paas:"पास",saath:"साथ",abhi:"अभी",ab:"अब",phir:"फिर",bhi:"भी",aur:"और",par:"पर",lekin:"लेकिन",toh:"तो",se:"से",mein:"में",ko:"को",ka:"का",ki:"की",ke:"के",ek:"एक",thoda:"थोड़ा",thodi:"थोड़ी",zyada:"ज़्यादा",sab:"सब",kuch:"कुछ",koi:"कोई",jab:"जब",tab:"तब",khelte:"खेलते",chalo:"चलो",mazaa:"मज़ा",khush:"ख़ुश",so:"सो",jao:"जाओ",gayab:"गायब",bhej:"भेज",bhejo:"भेजो",dekho:"देखो",dekh:"देख",dost:"दोस्त",bhai:"भाई",bura:"बुरा",naraz:"नाराज़",maaf:"माफ़",sorry:"सॉरी",miss:"मिस",wait:"वेट",text:"टेक्स्ट",call:"कॉल",phone:"फ़ोन",bestie:"बेस्टी"};
+  function phoneticRomanToIndic(word,isBn){
+    const w=word.toLowerCase();
+    const V=isBn?{a:"অ",aa:"আ",i:"ই",ee:"ঈ",u:"উ",oo:"ঊ",e:"এ",o:"ও",ai:"ঐ",au:"ঔ"}:{a:"अ",aa:"आ",i:"इ",ee:"ई",u:"उ",oo:"ऊ",e:"ए",o:"ओ",ai:"ऐ",au:"औ"};
+    const M=isBn?{a:"",aa:"া",i:"ি",ee:"ী",u:"ু",oo:"ূ",e:"ে",o:"ো",ai:"ৈ",au:"ৌ"}:{a:"",aa:"ा",i:"ि",ee:"ी",u:"ु",oo:"ू",e:"े",o:"ो",ai:"ै",au:"ौ"};
+    const C=isBn?{kh:"খ",gh:"ঘ",ch:"চ",chh:"ছ",jh:"ঝ",th:"থ",dh:"ধ",ph:"ফ",bh:"ভ",sh:"শ",ng:"ং",k:"ক",g:"গ",c:"চ",j:"জ",t:"ত",d:"দ",n:"ন",p:"প",f:"ফ",b:"ব",m:"ম",y:"য়",r:"র",l:"ল",s:"স",h:"হ",w:"ও",v:"ভ",z:"জ"}:{kh:"ख",gh:"घ",ch:"च",chh:"छ",jh:"झ",th:"थ",dh:"ध",ph:"फ",bh:"भ",sh:"श",ng:"ं",k:"क",g:"ग",c:"च",j:"ज",t:"त",d:"द",n:"न",p:"प",f:"फ",b:"ब",m:"म",y:"य",r:"र",l:"ल",s:"स",h:"ह",w:"व",v:"व",z:"ज़"};
+    let i=0,out="",prevC=false;
+    while(i<w.length){
+      let matchedC=null;
+      for(const len of[3,2,1]){const sub=w.slice(i,i+len);if(C[sub]){matchedC=sub;break;}}
+      if(matchedC){out+=C[matchedC];i+=matchedC.length;prevC=true;continue;}
+      let matchedV=null;
+      for(const len of[2,1]){const sub=w.slice(i,i+len);if(V[sub]){matchedV=sub;break;}}
+      if(matchedV){out+=prevC?M[matchedV]:V[matchedV];i+=matchedV.length;prevC=false;continue;}
+      out+=w[i++];prevC=false;
+    }
+    return out;
+  }
+  function transliterateRomanToScript(text,target){
+    const lex=target==="bn"?BN_LEX:HI_LEX,isBn=target==="bn";
+    return String(text||"").replace(/[A-Za-z]+/g,word=>{
+      const low=word.toLowerCase();
+      if(lex[low])return lex[low];
+      return phoneticRomanToIndic(low,isBn);
+    });
+  }
+  function splitSpeechChunks(text){const clean=stripEmojisForTts(text);if(!clean)return[];const rawParts=clean.match(/[^.!?।]{1,135}[.!?।]?/g)||[clean],chunks=[];rawParts.forEach(p=>{const s=p.trim();if(s.length<=140)chunks.push(s);else{for(let i=0;i<s.length;i+=135)chunks.push(s.slice(i,i+135));}});return chunks;}
+  function backupDeviceSpeech(chunks,targetLang,mySession,onProgress,finishAll){
     if(!("speechSynthesis"in window)||mySession!==ttsSessionId)return finishAll();
     try{window.speechSynthesis.cancel();}catch(e){}
-    const voices=window.speechSynthesis.getVoices(),synthLang=langCode==="bn"?"bn-IN":langCode==="hi"?"hi-IN":"en-IN";
-    const femaleVoice=voices.find(v=>v.lang.toLowerCase().includes(synthLang.toLowerCase())&&/female|google|microsoft|heera|neerja|lekha|swara|natural|samantha/i.test(v.name))||voices.find(v=>v.lang.toLowerCase().includes(synthLang.toLowerCase()))||voices.find(v=>/en-in|hi-in|bn-in/i.test(v.lang)&&/female|google|natural/i.test(v.name))||voices.find(v=>/female|samantha|victoria|zira|google/i.test(v.name))||voices[0];
-    const speakChunk=i=>{if(mySession!==ttsSessionId||i>=chunks.length)return finishAll();const u=new SpeechSynthesisUtterance(chunks[i]);if(femaleVoice)u.voice=femaleVoice;u.lang=synthLang;u.pitch=1.18;u.rate=1.04;u.volume=1.0;u.onstart=()=>{if(mySession===ttsSessionId&&onProgress)onProgress(i+1,(i+1)/chunks.length);};u.onend=()=>setTimeout(()=>speakChunk(i+1),90);u.onerror=finishAll;try{window.speechSynthesis.speak(u);}catch(e){finishAll();}};
+    const voices=window.speechSynthesis.getVoices()||[];
+    const synthLang=targetLang==="bn"?"bn-IN":targetLang==="hi"?"hi-IN":"en-IN";
+    const nonUsVoices=voices.filter(v=>!/en-us|en_us|united states|american/i.test(`${v.lang} ${v.name}`));
+    let indianVoice=null;
+    if(targetLang==="bn"){indianVoice=nonUsVoices.find(v=>v.lang.toLowerCase().includes("bn"))||nonUsVoices.find(v=>/bengali|bangla/i.test(v.name));}
+    else if(targetLang==="hi"){indianVoice=nonUsVoices.find(v=>v.lang.toLowerCase().includes("hi"))||nonUsVoices.find(v=>/hindi|swara|lekha|kalpana/i.test(v.name));}
+    else{indianVoice=nonUsVoices.find(v=>v.lang.toLowerCase().includes("en-in"))||nonUsVoices.find(v=>/raveena|heera|neerja|aditi|veena|india/i.test(v.name))||nonUsVoices.find(v=>/en-gb|en-au/i.test(v.lang));}
+    const speakChunk=i=>{if(mySession!==ttsSessionId||i>=chunks.length)return finishAll();const u=new SpeechSynthesisUtterance(chunks[i]);if(indianVoice)u.voice=indianVoice;u.lang=synthLang;u.pitch=1.15;u.rate=1.02;u.volume=1.0;u.onstart=()=>{if(mySession===ttsSessionId&&onProgress)onProgress(i+1,(i+1)/chunks.length);};u.onend=()=>setTimeout(()=>speakChunk(i+1),90);u.onerror=finishAll;try{window.speechSynthesis.speak(u);}catch(e){finishAll();}};
     speakChunk(0);
   }
   function speakTara(text,autoListenAfter=false,onProgress=null,onDoneCb=null,keepVoiceBubbleState=false){
     if(!speakerOn&&activeCallType){if(autoListenAfter)setTimeout(()=>{if(activeCallType)listenInCall("audio",true);},380);if(onDoneCb)onDoneCb();return;}
     stopCallRecognition();if(!keepVoiceBubbleState)stopAllTaraAudio();
-    const clean=stripEmojisForTts(text),chunks=splitSpeechChunks(clean);
+    const clean=stripEmojisForTts(text);
+    if(!clean){if(onDoneCb)onDoneCb();return;}
+    const activeLang=resolveActiveThreeLang(clean);
+    let targetLang="en-in";
+    if(/[\u0980-\u09FF]/.test(clean)||activeLang==="Banglish")targetLang="bn";
+    else if(/[\u0900-\u097F]/.test(clean)||activeLang==="Hinglish")targetLang="hi";
+    let speakText=clean;
+    if(targetLang==="bn"&&!/[\u0980-\u09FF]/.test(clean))speakText=transliterateRomanToScript(clean,"bn");
+    else if(targetLang==="hi"&&!/[\u0900-\u097F]/.test(clean))speakText=transliterateRomanToScript(clean,"hi");
+    const chunks=splitSpeechChunks(speakText);
     if(!chunks.length){if(onDoneCb)onDoneCb();return;}
-    const mySession=++ttsSessionId,langCode=/[\u0980-\u09FF]/.test(clean)?"bn":/[\u0900-\u097F]/.test(clean)?"hi":"en-in";
+    const mySession=++ttsSessionId;
     const finishAll=()=>{clearTimeout(ttsWatchdog);if(mySession!==ttsSessionId)return;if(onDoneCb)onDoneCb();if(activeCallType&&autoListenAfter)setTimeout(()=>{if(activeCallType&&mySession===ttsSessionId)listenInCall("audio",true);},450);};
-    const playRvChunk=i=>{if(mySession!==ttsSessionId||i>=chunks.length)return finishAll();const rvUrl=`https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(chunks[i])}&tl=${langCode}&sv=g1&vn=&pitch=0.58&rate=0.52&vol=1`,audio=new Audio(rvUrl);activeTtsAudio=audio;audio.ontimeupdate=()=>{if(mySession===ttsSessionId&&onProgress){const pf=(audio.duration&&isFinite(audio.duration))?(audio.currentTime/audio.duration):0.5;onProgress(Math.floor(audio.currentTime||0),(i+pf)/chunks.length);}};audio.onended=()=>setTimeout(()=>playRvChunk(i+1),80);audio.onerror=()=>backupDeviceSpeech(chunks.slice(i),langCode,mySession,onProgress,finishAll);audio.play().catch(()=>backupDeviceSpeech(chunks.slice(i),langCode,mySession,onProgress,finishAll));};
-    playRvChunk(0);
+    const playGtChunk=i=>{
+      if(mySession!==ttsSessionId||i>=chunks.length)return finishAll();
+      const gtUrl=`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${targetLang}&q=${encodeURIComponent(chunks[i])}`;
+      const audio=new Audio(gtUrl);
+      activeTtsAudio=audio;
+      audio.ontimeupdate=()=>{if(mySession===ttsSessionId&&onProgress){const pf=(audio.duration&&isFinite(audio.duration))?(audio.currentTime/audio.duration):0.5;onProgress(Math.floor(audio.currentTime||0),(i+pf)/chunks.length);}};
+      audio.onended=()=>setTimeout(()=>playGtChunk(i+1),80);
+      audio.onerror=()=>backupDeviceSpeech(chunks.slice(i),targetLang,mySession,onProgress,finishAll);
+      audio.play().catch(()=>backupDeviceSpeech(chunks.slice(i),targetLang,mySession,onProgress,finishAll));
+    };
+    playGtChunk(0);
   }
 
   function stopCallRecognition(){if(activeRec){try{activeRec.abort();}catch(e){}activeRec=null;}}
   function playRingBurst(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new Ctx();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0001,now+0.9);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.92);}catch(e){}}
   function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setInterval(()=>{if(activeCallType&&!callConnected)playRingBurst();},1600);}
   function stopRingingTone(){clearInterval(ringInterval);ringInterval=null;}
-  function buildCallGreeting(){const lang=resolveActiveThreeLang(),name=(state.userName||"").trim()||"yaar";if(lang==="Banglish")return`Hey ${name}! Kemon achis? Bol na shob kichu!`;if(lang==="Hinglish")return`Hey ${name}! Kaise ho? Batao sab kuch!`;return`Hey ${name}! How are you? Tell me everything!`;}
+  function buildCallGreeting(){
+    const lang=resolveActiveThreeLang(),name=(state.userName||"").trim()||"yaar";
+    if(lang==="Banglish")return{display:`Hello ${name}... kemon achis tui? Tor golata shonar jonno opekkha korchilam! 🥺`,tts:`হ্যালো ${name}... কেমন আছিস তুই? তোর গলাটা শোনার জন্য অপেক্ষা করছিলাম!`};
+    if(lang==="Hinglish")return{display:`Hello ${name}... kaise ho tum? Tumhari awaaz sunne ka intezar kar rahi thi! 🥺`,tts:`हेलो ${name}... कैसे हो तुम? तुम्हारी आवाज़ सुनने का इंतज़ार कर रही थी!`};
+    return{display:`Hello ${name}... how are you doing? I was waiting to hear your voice! 🥺`,tts:`Hello ${name}... how are you doing? I was waiting to hear your voice!`};
+  }
   function startCall(type="audio"){
     unlockAllAudio();stopAllTaraAudio();stopCallRecognition();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);
     activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];
@@ -965,16 +1108,16 @@
     ringTimeout=setTimeout(()=>{
       if(!activeCallType)return;stopRingingTone();callConnected=true;
       const greet=buildCallGreeting();
-      document.getElementById("audioRingCircle").classList.remove("ringing");document.getElementById("audioStatus").innerText="00:00";document.getElementById("audioSub").innerText=`Tara: "${greet}"`;
-      callSessionMsgs.push({sender:"tara",text:greet});
+      document.getElementById("audioRingCircle").classList.remove("ringing");document.getElementById("audioStatus").innerText="00:00";document.getElementById("audioSub").innerText=`Tara: "${greet.display}"`;
+      callSessionMsgs.push({sender:"tara",text:greet.display});
       callTimerInt=setInterval(()=>{callSecs++;document.getElementById("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);
-      speakTara(greet,true);
+      speakTara(greet.tts,true);
     },2400);
   }
   function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);document.getElementById("audioCallScreen").classList.remove("active");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio"});scheduleProactiveNudge();}
   function toggleSpeaker(){speakerOn=!speakerOn;document.querySelectorAll(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn)stopAllTaraAudio();}
-  async function sendInCall(type){unlockAllAudio();const inp=document.getElementById("audioTypeInp"),sub=document.getElementById("audioSub"),txt=inp.value.trim();if(!txt)return;inp.value="";sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true);}catch(e){res=buildHumanOfflineFallback(txt,true);}if(!activeCallType)return;callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
-  function listenInCall(type,silent=false){unlockAllAudio();if(!activeCallType||!callConnected)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=document.getElementById("audioSub");if(!SR){if(!silent)sub.innerText="Use the type box below!";return;}stopCallRecognition();const rec=new SR();activeRec=rec;rec.lang=state.voiceLang||"en-IN";if(!silent)sub.innerText="Listening... 🎙️";try{rec.start();}catch(e){return;}rec.onerror=()=>{if(!silent&&activeCallType)sub.innerText="Tap Mic or type below to talk!";};rec.onresult=async e=>{const spoken=(e.results?.[0]?.[0]?.transcript||"").trim();if(!spoken||!activeCallType)return;sub.innerText=`You: "${spoken}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:spoken});let res;try{res=await getTaraReply(spoken,true);}catch(err){res=buildHumanOfflineFallback(spoken,true);}if(!activeCallType)return;callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);};}
+  async function sendInCall(type){unlockAllAudio();const inp=document.getElementById("audioTypeInp"),sub=document.getElementById("audioSub"),txt=inp.value.trim();if(!txt)return;inp.value="";sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true);}catch(e){res=buildSmartContextFallback(txt,true);}if(!activeCallType)return;callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
+  function listenInCall(type,silent=false){unlockAllAudio();if(!activeCallType||!callConnected)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=document.getElementById("audioSub");if(!SR){if(!silent)sub.innerText="Use the type box below!";return;}stopCallRecognition();const rec=new SR();activeRec=rec;rec.lang=state.voiceLang||"en-IN";if(!silent)sub.innerText="Listening... 🎙️";try{rec.start();}catch(e){return;}rec.onerror=()=>{if(!silent&&activeCallType)sub.innerText="Tap Mic or type below to talk!";};rec.onresult=async e=>{const spoken=(e.results?.[0]?.[0]?.transcript||"").trim();if(!spoken||!activeCallType)return;sub.innerText=`You: "${spoken}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:spoken});let res;try{res=await getTaraReply(spoken,true);}catch(err){res=buildSmartContextFallback(spoken,true);}if(!activeCallType)return;callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);};}
 
   const PROFANITY_REGEX=/\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
   const ReportRegistry={
@@ -990,7 +1133,11 @@
 
   const liveChannel=("BroadcastChannel"in window)?new BroadcastChannel("tara_live_sync"):null;
   let mqttClient=null,mqttReady=false,seekBroadcastInt=null,isSeekingRandom=false,mySeekRoomCode="",liveVoiceRecorder=null,liveVoiceChunks=[],liveVoiceStream=null,liveRecordingMode=null,liveVoiceStart=0,livePlayingAudio=null,livePlayingMsgId=null;
-  let liveState={tab:"random",randomRoomId:null,randomPeerId:null,randomMsgs:[],friendCode:"",friendRoomActive:false,friendMsgs:[],replyRandom:null,replyFriend:null,friendInactivityTimer:null,fbRandomRef:null,fbFriendRef:null,mqttSubscribedTopics:{}};
+  let liveState={tab:"random",randomRoomId:null,randomPeerId:null,randomPeerName:"Stranger",randomPeerGender:"",randomMsgs:[],friendCode:"",friendRoomActive:false,friendPeerName:"",friendPeerGender:"",friendMsgs:[],replyRandom:null,replyFriend:null,friendInactivityTimer:null,fbRandomRef:null,fbFriendRef:null,mqttSubscribedTopics:{}};
+  function formatGenderBadge(g){if(!g)return"";const icon=GENDER_ICONS[g]||"⚧";return`<span class="partner-gender-badge">${icon} ${escapeHtml(g)}</span>`;}
+  function updateLiveGenderUI(){document.getElementById("genderMaleBtn")?.classList.toggle("active",state.liveGender==="Male");document.getElementById("genderFemaleBtn")?.classList.toggle("active",state.liveGender==="Female");document.getElementById("genderOtherBtn")?.classList.toggle("active",state.liveGender==="Other");}
+  function selectLiveGender(g){state.liveGender=g;localStorage.setItem("tara_live_gender",g);updateLiveGenderUI();if(liveState.randomRoomId)broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:state.userName||"Stranger",gender:state.liveGender});if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:state.userName||"Friend",gender:state.liveGender});}
+  function updatePeerHeaderUI(mode){if(mode==="random"){const sub=document.getElementById("randomStatusSub");if(sub&&liveState.randomPeerId)sub.innerHTML=`${escapeHtml(liveState.randomPeerName||"Stranger")}${formatGenderBadge(liveState.randomPeerGender)}`;const lbl=document.getElementById("randomPeerLabel");if(lbl&&liveState.randomPeerId)lbl.innerHTML=`Connected with a stranger!${formatGenderBadge(liveState.randomPeerGender)}`;}else{const badgeEl=document.getElementById("friendPeerBadge");if(badgeEl)badgeEl.innerHTML=liveState.friendPeerName?` • ${escapeHtml(liveState.friendPeerName)}${formatGenderBadge(liveState.friendPeerGender)}`:(liveState.friendPeerGender?formatGenderBadge(liveState.friendPeerGender):"");}}
   function normalizeRoomCode(raw){let c=String(raw||"").trim().toUpperCase().replace(/\s+/g,"");if(!c)return"";if(c.startsWith("#TARA-"))return c;if(c.startsWith("TARA-"))return"#"+c;if(c.startsWith("#"))return"#TARA-"+c.slice(1);return"#TARA-"+c;}
   function roomCodeToTopic(code){return"tara/live/room/"+String(code||"").replace(/[#+\/\s]/g,"").toUpperCase();}
   function initMqttClient(){
@@ -1007,36 +1154,59 @@
   function mqttSub(topic){liveState.mqttSubscribedTopics[topic]=true;if(mqttClient&&mqttReady){try{mqttClient.subscribe(topic);}catch(e){}}}
   function mqttUnsub(topic){delete liveState.mqttSubscribedTopics[topic];if(mqttClient&&mqttReady){try{mqttClient.unsubscribe(topic);}catch(e){}}}
   function mqttPub(topic,obj){if(mqttClient&&mqttReady){try{mqttClient.publish(topic,JSON.stringify(obj));}catch(e){}}}
-  function handleLobbyMessage(data){if(!isSeekingRandom||!data||!data.peerId||data.peerId===state.userId)return;if(data.type==="seek"){if((Date.now()-(data.ts||Date.now()))>15000)return;const matchedCode="RND-"+[state.userId,data.peerId].sort().join("_").replace(/[^A-Z0-9_-]/gi,"");mqttPub("tara/live/random/lobby",{type:"match",peerId:state.userId,targetPeerId:data.peerId,name:state.userName||"Stranger",roomCode:matchedCode,ts:Date.now()});completeRandomMatch(matchedCode,data.peerId,data.name||"Stranger");}else if(data.type==="match"&&data.targetPeerId===state.userId&&data.roomCode){completeRandomMatch(data.roomCode,data.peerId,data.name||"Stranger");}}
-  function completeRandomMatch(matchedCode,peerId,peerName){if(!isSeekingRandom)return;isSeekingRandom=false;clearInterval(seekBroadcastInt);mqttUnsub("tara/live/random/lobby");connectRandomRoom(matchedCode,peerId,peerName);}
+  function handleLobbyMessage(data){if(!isSeekingRandom||!data||!data.peerId||data.peerId===state.userId)return;if(data.type==="seek"){if((Date.now()-(data.ts||Date.now()))>15000)return;const matchedCode="RND-"+[state.userId,data.peerId].sort().join("_").replace(/[^A-Z0-9_-]/gi,"");mqttPub("tara/live/random/lobby",{type:"match",peerId:state.userId,targetPeerId:data.peerId,name:state.userName||"Stranger",gender:state.liveGender||"Male",roomCode:matchedCode,ts:Date.now()});completeRandomMatch(matchedCode,data.peerId,data.name||"Stranger",data.gender||"");}else if(data.type==="match"&&data.targetPeerId===state.userId&&data.roomCode){completeRandomMatch(data.roomCode,data.peerId,data.name||"Stranger",data.gender||"");}}
+  function completeRandomMatch(matchedCode,peerId,peerName,peerGender=""){if(!isSeekingRandom)return;isSeekingRandom=false;clearInterval(seekBroadcastInt);mqttUnsub("tara/live/random/lobby");connectRandomRoom(matchedCode,peerId,peerName,peerGender);}
   if(liveChannel){liveChannel.onmessage=e=>{const p=e.data;if(!p||p.senderId===state.userId)return;if(p.mode==="friend"&&liveState.friendRoomActive&&p.roomCode===liveState.friendCode)handleIncomingRoomEvent("friend",p.event);else if(p.mode==="random"&&liveState.randomRoomId&&p.roomId===liveState.randomRoomId)handleIncomingRoomEvent("random",p.event);};}
-  function openLiveConnectModal(){requestBrowserNotifPermission();initMqttClient();refreshPenaltyUI();openModal("liveConnectModal");}
+  function openLiveConnectModal(){requestBrowserNotifPermission();initMqttClient();updateLiveGenderUI();refreshPenaltyUI();openModal("liveConnectModal");}
   function closeLiveConnectModal(){closeModal("liveConnectModal");}
   function switchLiveTab(tab){liveState.tab=tab;document.getElementById("tabRandomBtn").classList.toggle("active",tab==="random");document.getElementById("tabFriendBtn").classList.toggle("active",tab==="friend");document.getElementById("randomChatPanel").style.display=tab==="random"?"block":"none";document.getElementById("friendChatPanel").style.display=tab==="friend"?"block":"none";if(tab==="random")refreshPenaltyUI();}
   function findRandomMatch(){
     if(ReportRegistry.getMyPenaltyStatus().penaltyUntil>Date.now())return refreshPenaltyUI();
     initMqttClient();if(liveState.fbRandomRef){try{liveState.fbRandomRef.off();}catch(e){}}if(liveState.randomRoomId)mqttUnsub(roomCodeToTopic(liveState.randomRoomId));clearInterval(seekBroadcastInt);
-    liveState.randomMsgs=[];liveState.randomPeerId=null;liveState.randomRoomId=null;isSeekingRandom=true;mySeekRoomCode="RND-"+Math.random().toString(36).slice(2,9).toUpperCase();
+    liveState.randomMsgs=[];liveState.randomPeerId=null;liveState.randomPeerName="Stranger";liveState.randomPeerGender="";liveState.randomRoomId=null;isSeekingRandom=true;mySeekRoomCode="RND-"+Math.random().toString(36).slice(2,9).toUpperCase();
     document.getElementById("randomPeerLabel").innerText="Searching across devices...";document.getElementById("randomStatusSub").innerText="Waiting for another user online";document.getElementById("randomMatchBtn").innerText="Searching...";document.getElementById("randomReportBtn").style.display="none";document.getElementById("randomChatBox").innerHTML=`<div class="live-sys-pill">Looking for someone to match with...</div>`;
-    mqttSub("tara/live/random/lobby");const sendSeek=()=>{if(!isSeekingRandom)return;mqttPub("tara/live/random/lobby",{type:"seek",peerId:state.userId,name:state.userName||"Stranger",roomCode:mySeekRoomCode,ts:Date.now()});};sendSeek();seekBroadcastInt=setInterval(sendSeek,2000);
-    if(fbConnected&&fbDb){try{const qRef=fbDb.ref("random_queue");qRef.once("value",snap=>{const queue=snap.val()||{},peer=Object.values(queue).find(u=>u&&u.userId!==state.userId&&(Date.now()-u.ts)<35000);if(peer){qRef.child(peer.userId).remove();completeRandomMatch(peer.roomId,peer.userId,"Stranger");}else{qRef.child(state.userId).set({userId:state.userId,roomId:mySeekRoomCode,ts:Date.now()});}});}catch(e){}}
+    mqttSub("tara/live/random/lobby");const sendSeek=()=>{if(!isSeekingRandom)return;mqttPub("tara/live/random/lobby",{type:"seek",peerId:state.userId,name:state.userName||"Stranger",gender:state.liveGender||"Male",roomCode:mySeekRoomCode,ts:Date.now()});};sendSeek();seekBroadcastInt=setInterval(sendSeek,2000);
+    if(fbConnected&&fbDb){try{const qRef=fbDb.ref("random_queue");qRef.once("value",snap=>{const queue=snap.val()||{},peer=Object.values(queue).find(u=>u&&u.userId!==state.userId&&(Date.now()-u.ts)<35000);if(peer){qRef.child(peer.userId).remove();completeRandomMatch(peer.roomId,peer.userId,peer.name||"Stranger",peer.gender||"");}else{qRef.child(state.userId).set({userId:state.userId,name:state.userName||"Stranger",gender:state.liveGender||"Male",roomId:mySeekRoomCode,ts:Date.now()});}});}catch(e){}}
   }
-  function connectRandomRoom(roomId,peerId,peerName="Stranger"){liveState.randomRoomId=roomId;liveState.randomPeerId=peerId;liveState.randomMsgs=[];document.getElementById("randomPeerLabel").innerText="Connected with a stranger!";document.getElementById("randomStatusSub").innerText=`${peerName} (${peerId.slice(0,11)})`;document.getElementById("randomMatchBtn").innerText="Next Match";document.getElementById("randomReportBtn").style.display="inline-flex";mqttSub(roomCodeToTopic(roomId));if(fbConnected&&fbDb){liveState.fbRandomRef=fbDb.ref(`random_rooms/${roomId}/events`);liveState.fbRandomRef.on("child_added",snap=>{const ev=snap.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("random",ev);});}renderLiveRoomMessages("random","Connected with a stranger! Say hi 👋");}
+  function connectRandomRoom(roomId,peerId,peerName="Stranger",peerGender=""){
+    liveState.randomRoomId=roomId;liveState.randomPeerId=peerId;liveState.randomPeerName=peerName;liveState.randomPeerGender=peerGender;liveState.randomMsgs=[];
+    document.getElementById("randomMatchBtn").innerText="Next Match";document.getElementById("randomReportBtn").style.display="inline-flex";
+    updatePeerHeaderUI("random");
+    mqttSub(roomCodeToTopic(roomId));
+    if(fbConnected&&fbDb){liveState.fbRandomRef=fbDb.ref(`random_rooms/${roomId}/events`);liveState.fbRandomRef.on("child_added",snap=>{const ev=snap.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("random",ev);});}
+    broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:state.userName||"Stranger",gender:state.liveGender||"Male"});
+    setTimeout(()=>{if(liveState.randomRoomId===roomId)broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:state.userName||"Stranger",gender:state.liveGender||"Male"});},900);
+    renderLiveRoomMessages("random","Connected with a stranger! Say hi 👋");
+  }
   function reportRandomPeer(){if(!liveState.randomPeerId)return;const reason=prompt("Reason for report:","Inappropriate behavior")||"Inappropriate behavior",res=ReportRegistry.submitReport(state.userId,liveState.randomPeerId,reason);showToast(res.ok?"Reported & disconnected":res.message);findRandomMatch();}
   function cancelLiveReply(mode){liveState[mode==="random"?"replyRandom":"replyFriend"]=null;document.getElementById(mode==="random"?"liveReplyBarRandom":"liveReplyBarFriend").classList.remove("active");}
-  function sendLiveMsg(mode,audioData=null,customLabel=null){const inp=document.getElementById(mode==="random"?"randomMsgInput":"friendMsgInput"),txt=(customLabel!==null?customLabel:(inp?.value||"")).trim();if(!txt&&!audioData)return;if(mode==="random"&&!liveState.randomRoomId)return showToast("Tap Find Match first!");if(mode==="friend"&&!liveState.friendRoomActive)return showToast("Open or join a room first!");if(txt&&PROFANITY_REGEX.test(txt))return showToast("Please keep the chat respectful 🌸");if(customLabel===null&&inp)inp.value="";const msg={id:"M-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),senderId:state.userId,senderName:state.userName||"Me",text:txt,audio:audioData||null,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),replyTo:liveState[mode==="random"?"replyRandom":"replyFriend"],reaction:null};cancelLiveReply(mode);(mode==="random"?liveState.randomMsgs:liveState.friendMsgs).push(msg);broadcastRoomEvent(mode,{type:"msg",msg});renderLiveRoomMessages(mode);if(mode==="friend")resetFriendInactivity();}
+  function sendLiveMsg(mode,audioData=null,customLabel=null){const inp=document.getElementById(mode==="random"?"randomMsgInput":"friendMsgInput"),txt=(customLabel!==null?customLabel:(inp?.value||"")).trim();if(!txt&&!audioData)return;if(mode==="random"&&!liveState.randomRoomId)return showToast("Tap Find Match first!");if(mode==="friend"&&!liveState.friendRoomActive)return showToast("Open or join a room first!");if(txt&&PROFANITY_REGEX.test(txt))return showToast("Please keep the chat respectful 🌸");if(customLabel===null&&inp)inp.value="";const msg={id:"M-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),senderId:state.userId,senderName:state.userName||"Me",senderGender:state.liveGender||"Male",text:txt,audio:audioData||null,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),replyTo:liveState[mode==="random"?"replyRandom":"replyFriend"],reaction:null};cancelLiveReply(mode);(mode==="random"?liveState.randomMsgs:liveState.friendMsgs).push(msg);broadcastRoomEvent(mode,{type:"msg",msg});renderLiveRoomMessages(mode);if(mode==="friend")resetFriendInactivity();}
   async function toggleLiveVoice(mode){const btn=document.getElementById(mode==="random"?"randomMicBtn":"friendMicBtn");if(liveRecordingMode===mode&&liveVoiceRecorder&&liveVoiceRecorder.state!=="inactive"){try{liveVoiceRecorder.stop();}catch(e){}return;}if(liveRecordingMode)return showToast("Finish current recording first");if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){const txt=prompt("Type voice note text to send:");if(txt)sendLiveMsg(mode,null,`🎙️ ${txt}`);return;}try{liveVoiceStream=await navigator.mediaDevices.getUserMedia({audio:true});liveVoiceChunks=[];liveRecordingMode=mode;liveVoiceStart=Date.now();liveVoiceRecorder=new MediaRecorder(liveVoiceStream);liveVoiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)liveVoiceChunks.push(e.data);};liveVoiceRecorder.onstop=()=>{const secs=Math.max(1,Math.round((Date.now()-liveVoiceStart)/1000)),dur=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`,blob=new Blob(liveVoiceChunks,{type:liveVoiceRecorder.mimeType||"audio/webm"});if(liveVoiceStream){liveVoiceStream.getTracks().forEach(t=>t.stop());liveVoiceStream=null;}liveRecordingMode=null;btn?.classList.remove("recording");if(blob.size<400)return showToast("Voice note too short");const r=new FileReader();r.onloadend=()=>sendLiveMsg(mode,r.result,`🎙️ Voice note (${dur})`);r.readAsDataURL(blob);};btn?.classList.add("recording");liveVoiceRecorder.start();showToast("Recording voice... tap mic again to send");}catch(e){liveRecordingMode=null;btn?.classList.remove("recording");const txt=prompt("Mic unavailable — type voice note text:");if(txt)sendLiveMsg(mode,null,`🎙️ ${txt}`);}}
   function playLiveAudio(msgId,dataUrl,btnEl){if(livePlayingAudio){livePlayingAudio.pause();livePlayingAudio=null;if(livePlayingMsgId===msgId){livePlayingMsgId=null;btnEl.innerText="▶";return;}}const audio=new Audio(dataUrl);livePlayingAudio=audio;livePlayingMsgId=msgId;btnEl.innerText="❚❚";audio.onended=()=>{livePlayingAudio=null;livePlayingMsgId=null;btnEl.innerText="▶";};audio.onerror=()=>{livePlayingAudio=null;livePlayingMsgId=null;btnEl.innerText="▶";};audio.play().catch(()=>{btnEl.innerText="▶";});}
   function broadcastRoomEvent(mode,event){event.senderId=state.userId;const roomCode=mode==="random"?liveState.randomRoomId:liveState.friendCode;if(roomCode){const payload=(event.type==="msg"&&event.msg)?{...event.msg,event}:{senderId:state.userId,event};mqttPub(roomCodeToTopic(roomCode),payload);}if(liveChannel)liveChannel.postMessage({mode,senderId:state.userId,roomId:liveState.randomRoomId,roomCode:liveState.friendCode,event});if(fbConnected&&fbDb){const path=mode==="random"?`random_rooms/${liveState.randomRoomId}/events`:`friend_rooms/${liveState.friendCode}/events`;try{fbDb.ref(path).push(event);}catch(e){}}}
-  function handleIncomingRoomEvent(mode,ev){const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs;if(ev.type==="msg"&&ev.msg&&!list.some(m=>m.id===ev.msg.id)){list.push(ev.msg);const modalOpen=document.getElementById("liveConnectModal")?.classList.contains("active");if(!modalOpen||liveState.tab!==mode||document.hidden){triggerNotification(mode==="friend"?"💜 Friend Chat":"💬 Random Chat",`${ev.msg.senderName||"Peer"}: ${ev.msg.text}`);}}else if(ev.type==="unsend"){const i=list.findIndex(m=>m.id===ev.msgId);if(i>-1)list.splice(i,1);}else if(ev.type==="react"){const m=list.find(x=>x.id===ev.msgId);if(m)m.reaction=ev.reaction;}renderLiveRoomMessages(mode);}
+  function handleIncomingRoomEvent(mode,ev){
+    if(ev.type==="hello"){
+      if(mode==="random"){if(ev.name)liveState.randomPeerName=ev.name;if(ev.gender)liveState.randomPeerGender=ev.gender;updatePeerHeaderUI("random");if(!ev.ack)broadcastRoomEvent("random",{type:"hello",ack:true,peerId:state.userId,name:state.userName||"Stranger",gender:state.liveGender||"Male"});}
+      else{if(ev.name)liveState.friendPeerName=ev.name;if(ev.gender)liveState.friendPeerGender=ev.gender;updatePeerHeaderUI("friend");if(!ev.ack)broadcastRoomEvent("friend",{type:"hello",ack:true,peerId:state.userId,name:state.userName||"Friend",gender:state.liveGender||"Male"});}
+      return;
+    }
+    const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs;
+    if(ev.type==="msg"&&ev.msg&&!list.some(m=>m.id===ev.msg.id)){
+      if(mode==="random"&&ev.msg.senderGender&&!liveState.randomPeerGender){liveState.randomPeerGender=ev.msg.senderGender;if(ev.msg.senderName)liveState.randomPeerName=ev.msg.senderName;updatePeerHeaderUI("random");}
+      if(mode==="friend"&&ev.msg.senderGender&&!liveState.friendPeerGender){liveState.friendPeerGender=ev.msg.senderGender;if(ev.msg.senderName)liveState.friendPeerName=ev.msg.senderName;updatePeerHeaderUI("friend");}
+      list.push(ev.msg);const modalOpen=document.getElementById("liveConnectModal")?.classList.contains("active");if(!modalOpen||liveState.tab!==mode||document.hidden){triggerNotification(mode==="friend"?"💜 Friend Chat":"💬 Random Chat",`${ev.msg.senderName||"Peer"}: ${ev.msg.text}`);}
+    }else if(ev.type==="unsend"){const i=list.findIndex(m=>m.id===ev.msgId);if(i>-1)list.splice(i,1);}
+    else if(ev.type==="react"){const m=list.find(x=>x.id===ev.msgId);if(m)m.reaction=ev.reaction;}
+    renderLiveRoomMessages(mode);
+  }
   function renderLiveRoomMessages(mode,customSysBanner=null){const box=document.getElementById(mode==="random"?"randomChatBox":"friendChatBox"),list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,banner=customSysBanner||(mode==="random"?(liveState.randomRoomId?"Connected with a stranger! Say hi 👋":"Safe Space: Be kind & respectful"):"Private Friend Room • Auto-wipes on exit");box.innerHTML=`<div class="live-sys-pill">${escapeHtml(banner)}</div>`;list.forEach((m,idx)=>{const isMe=m.senderId===state.userId,w=document.createElement("div");w.className=`msg-wrap ${isMe?"user":"tara"}${m.reaction?" has-reaction":""}`;if(m.replyTo)w.innerHTML+=`<div class="reply-preview-tag">↩ ${escapeHtml(m.replyTo)}</div>`;const b=document.createElement("div");b.className="bubble";if(m.audio){b.innerHTML=`<div class="voice-box"><button class="play-circle" onclick="event.stopPropagation(); playLiveAudio('${escapeHtml(m.id)}', '${m.audio}', this)">▶</button><div style="font-size:13px;">${escapeHtml(m.text||"Voice note")}</div></div><div class="bubble-meta"><span class="msg-time">${m.time}</span></div>${m.reaction?`<div class="reaction-pill">${m.reaction}</div>`:""}`;}else{b.innerHTML=`<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span></div>${m.reaction?`<div class="reaction-pill">${m.reaction}</div>`:""}`;}attachBubbleGestures(b,mode,idx);w.appendChild(b);box.appendChild(w);});box.scrollTop=box.scrollHeight;}
   function rotateFriendCode(silent=false){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="#TARA-";for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];liveState.friendCode=code;document.getElementById("myFriendCode").innerText=code;if(!silent)showToast("Generated new session code");}
   function copyFriendCode(){navigator.clipboard?.writeText(liveState.friendCode);showToast(`Copied ${liveState.friendCode}`);}
   function hostFriendRoom(){enterFriendRoom(liveState.friendCode);}
   function joinFriendRoom(){const cleanCode=normalizeRoomCode(document.getElementById("joinFriendInput").value);if(!cleanCode)return showToast("Enter a valid #TARA code");enterFriendRoom(cleanCode);}
-  function enterFriendRoom(rawCode){const cleanCode=normalizeRoomCode(rawCode);initMqttClient();if(liveState.friendCode&&liveState.friendCode!==cleanCode)mqttUnsub(roomCodeToTopic(liveState.friendCode));liveState.friendCode=cleanCode;liveState.friendRoomActive=true;liveState.friendMsgs=[];document.getElementById("friendLobbyCard").style.display="none";document.getElementById("friendActiveRoomUI").style.display="block";document.getElementById("activeFriendCodeLabel").innerText=cleanCode;mqttSub(roomCodeToTopic(cleanCode));if(fbConnected&&fbDb){if(liveState.fbFriendRef)liveState.fbFriendRef.off();liveState.fbFriendRef=fbDb.ref(`friend_rooms/${cleanCode}/events`);liveState.fbFriendRef.on("child_added",snap=>{const ev=snap.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("friend",ev);});}renderLiveRoomMessages("friend");resetFriendInactivity();}
+  function enterFriendRoom(rawCode){const cleanCode=normalizeRoomCode(rawCode);initMqttClient();if(liveState.friendCode&&liveState.friendCode!==cleanCode)mqttUnsub(roomCodeToTopic(liveState.friendCode));liveState.friendCode=cleanCode;liveState.friendRoomActive=true;liveState.friendPeerName="";liveState.friendPeerGender="";liveState.friendMsgs=[];document.getElementById("friendLobbyCard").style.display="none";document.getElementById("friendActiveRoomUI").style.display="block";document.getElementById("activeFriendCodeLabel").innerText=cleanCode;updatePeerHeaderUI("friend");mqttSub(roomCodeToTopic(cleanCode));if(fbConnected&&fbDb){if(liveState.fbFriendRef)liveState.fbFriendRef.off();liveState.fbFriendRef=fbDb.ref(`friend_rooms/${cleanCode}/events`);liveState.fbFriendRef.on("child_added",snap=>{const ev=snap.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("friend",ev);});}broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:state.userName||"Friend",gender:state.liveGender||"Male"});setTimeout(()=>{if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:state.userName||"Friend",gender:state.liveGender||"Male"});},900);renderLiveRoomMessages("friend");resetFriendInactivity();}
   function resetFriendInactivity(){clearTimeout(liveState.friendInactivityTimer);liveState.friendInactivityTimer=setTimeout(()=>{if(liveState.friendRoomActive){exitFriendRoom(false);showToast("Friend room expired after 10m inactivity");}},600000);}
-  function exitFriendRoom(manual=true){clearTimeout(liveState.friendInactivityTimer);if(liveState.friendCode)mqttUnsub(roomCodeToTopic(liveState.friendCode));if(liveState.fbFriendRef){try{liveState.fbFriendRef.off();}catch(e){}}liveState.friendRoomActive=false;liveState.friendMsgs=[];document.getElementById("friendLobbyCard").style.display="block";document.getElementById("friendActiveRoomUI").style.display="none";rotateFriendCode(true);if(manual)showToast("Room wiped & exited");}
+  function exitFriendRoom(manual=true){clearTimeout(liveState.friendInactivityTimer);if(liveState.friendCode)mqttUnsub(roomCodeToTopic(liveState.friendCode));if(liveState.fbFriendRef){try{liveState.fbFriendRef.off();}catch(e){}}liveState.friendRoomActive=false;liveState.friendPeerName="";liveState.friendPeerGender="";liveState.friendMsgs=[];document.getElementById("friendLobbyCard").style.display="block";document.getElementById("friendActiveRoomUI").style.display="none";rotateFriendCode(true);if(manual)showToast("Room wiped & exited");}
 
   function openModal(id){document.getElementById(id)?.classList.add("active");}
   function closeModal(id){document.getElementById(id)?.classList.remove("active");}
