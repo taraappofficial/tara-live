@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -153,12 +152,13 @@
     .typing-bubble span { width: 7px; height: 7px; border-radius: 50%; background: #e9d5ff; opacity: 0.75; animation: dotBounce 1.2s infinite ease-in-out; }
     .typing-bubble span:nth-child(2) { animation-delay: 0.16s; }
     .typing-bubble span:nth-child(3) { animation-delay: 0.32s; }
-    .voice-box { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+    .voice-box { display: flex; align-items: center; gap: 10px; min-width: 196px; }
     .play-circle { width: 34px; height: 34px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; flex-shrink: 0; }
     .msg-wrap.user .play-circle { background: rgba(255,255,255,0.94); color: #db4c77; }
     .msg-wrap.tara .play-circle { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
     .bars { display: flex; align-items: center; gap: 2.5px; height: 24px; flex: 1; }
-    .bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: 0.78; }
+    .bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: 0.45; transition: opacity 0.12s; }
+    .bars i.played { opacity: 1; }
     .show-text-link { font-size: 11.5px; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; opacity: 0.88; }
     .transcript-box { font-size: 13px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.16); display: none; }
     .replying-bar { margin: 0 12px 6px; border-radius: 14px; background: rgba(39,28,50,0.94); padding: 7px 14px; font-size: 12px; color: var(--muted); display: none; pointer-events: none; justify-content: space-between; align-items: center; border: 1px solid var(--border); z-index: 30; flex-shrink: 0; }
@@ -278,6 +278,7 @@
   </style>
 </head>
 <body>
+  <audio id="ttsAudioPlayer" preload="auto" playsinline style="display:none;"></audio>
   <div class="toast-banner" id="toastBanner">Copied!</div>
   <div class="full-overlay" id="onboardScreen">
     <div class="modal-card">
@@ -388,7 +389,7 @@
         <input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" />
         <div class="input-pill">
           <input type="text" id="msgInput" placeholder="Message Tara..." onkeypress="if(event.key==='Enter') sendMessage()" />
-          <button class="glass-icon-btn sm" id="micBtn" onclick="sendVoiceNote()" title="Voice Message"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+          <button class="glass-icon-btn sm" id="micBtn" title="Hold or Tap to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
         </div>
         <button class="send-pill-btn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
       </div>
@@ -713,6 +714,7 @@
   const ONESIGNAL_APP_ID = "";
   const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
   const VISIBLE_MSG_BATCH = 45;
+  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
   let fbDb = null, fbConnected = false;
   function initFirebase() {
@@ -743,8 +745,8 @@
   function handleAvatarError(imgEl) { if (!imgEl) return; imgEl.onerror = null; imgEl.src = DEFAULT_DP; }
 
   const DEFAULT_BRAIN = {
-    persona: "You are Tara, a 16-year-old girl and the user's closest female best friend. You are NOT an AI—talk naturally like a real bestie.",
-    life: "You live in West Bengal, study in Class 11, love music, late-night talks, tea/coffee, and aesthetic skies.",
+    persona: "You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest female best friend. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",
+    life: "You live in Kolkata, West Bengal, study in Class 11, love music, late-night talks, cha/coffee, and cozy evenings.",
     notes: "- Warm, supportive, playful, and genuinely affectionate."
   };
 
@@ -783,10 +785,12 @@
 
   let visibleMsgCount = VISIBLE_MSG_BATCH, pinUnlockedThisSession = false;
   let replyingTo = null, pendingPhoto = null, activeLightboxMsgIdx = null, capHours = 1;
-  let activeCallType = null, callConnected = false, callTimerInt = null, ringTimeout = null, ringStatusTimeout = null, ringInterval = null, ringAudioCtx = null, callSecs = 0, callSessionMsgs = [], speakerOn = true;
-  let activeAudioEl = null, activeRec = null, ttsSessionId = 0, isTaraTyping = false;
+  let activeCallType = null, callConnected = false, callTimerInt = null, ringTimeout = null, ringInterval = null, ringAudioCtx = null, callSecs = 0, callSessionMsgs = [], speakerOn = true;
+  let activeRec = null, ttsSessionId = 0, isTaraTyping = false, ttsWatchdog = null;
   let ambientCtx = null, ambientNodes = [], ambientPlaying = false, ambientType = "rain", ambientGain = null, ambientVol = 0.5;
   let activeMenuContext = null, lastTapInfo = { key: null, time: 0 }, toastTimer = null, enteredPin = "";
+  let mediaRecorder = null, audioChunks = [], recStream = null, isRecordingVoice = false, recStartTime = 0, recTimerInt = null, micDownTime = 0, recStartedOnDown = false, recRequested = false;
+  let playingVoiceIdx = null, voiceAudioEl = null;
 
   function escapeHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function showToast(msg) {
@@ -835,6 +839,29 @@
     area.addEventListener("scroll", () => btn.classList.toggle("visible", area.scrollHeight - area.scrollTop - area.clientHeight > 110), { passive: true });
   }
   function scrollToLatest() { const a = document.getElementById("chatArea"); if (a) a.scrollTo({ top: a.scrollHeight, behavior: "smooth" }); }
+
+  function unlockAllAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        if (!ringAudioCtx || ringAudioCtx.state === "closed") ringAudioCtx = new Ctx();
+        if (ringAudioCtx.state === "suspended") ringAudioCtx.resume().catch(() => {});
+        const buf = ringAudioCtx.createBuffer(1, 1, 22050);
+        const src = ringAudioCtx.createBufferSource();
+        src.buffer = buf; src.connect(ringAudioCtx.destination); src.start(0);
+      }
+    } catch (e) {}
+    try {
+      const player = document.getElementById("ttsAudioPlayer");
+      if (player && !player.dataset.unlocked) {
+        player.src = SILENT_WAV;
+        const p = player.play();
+        if (p && p.then) p.then(() => { player.pause(); player.currentTime = 0; player.dataset.unlocked = "1"; }).catch(() => {});
+      }
+    } catch (e) {}
+    unlockSpeechSynthesis();
+  }
+
   function unlockSpeechSynthesis() {
     try {
       if ("speechSynthesis" in window) {
@@ -842,6 +869,32 @@
         const u = new SpeechSynthesisUtterance(""); u.volume = 0; window.speechSynthesis.speak(u);
       }
     } catch (e) {}
+  }
+
+  function setupMicRecorderBtn() {
+    const btn = document.getElementById("micBtn");
+    if (!btn) return;
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+    btn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      unlockAllAudio();
+      micDownTime = Date.now();
+      if (isRecordingVoice) {
+        recStartedOnDown = false;
+        stopVoiceRecording();
+      } else if (!recRequested) {
+        recStartedOnDown = true;
+        startVoiceRecording();
+      }
+    });
+    const handleRelease = () => {
+      if (isRecordingVoice && recStartedOnDown && (Date.now() - micDownTime) >= 450) {
+        stopVoiceRecording();
+      }
+      recStartedOnDown = false;
+    };
+    btn.addEventListener("pointerup", handleRelease);
+    btn.addEventListener("pointercancel", handleRelease);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -853,7 +906,7 @@
   });
 
   window.onload = () => {
-    setupViewportLocks(); setupJumpToBottom(); initFirebase(); initOneSignal();
+    setupViewportLocks(); setupJumpToBottom(); setupMicRecorderBtn(); initFirebase(); initOneSignal();
     localStorage.setItem("tara_first_visit", state.firstVisit.toString());
     document.getElementById("settingsUserId").innerText = state.userId;
     document.getElementById("lockedUserIdText").innerText = state.userId;
@@ -895,8 +948,8 @@
       const lang = state.chatLang === "Auto" ? detectUserLanguage(state.messages.slice(-1)[0]?.text || "") : state.chatLang;
       const map = {
         English: `Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed chatting with you—how's your day going?`,
-        Banglish: `Hey ${state.userName}! Kothay chile etokkhon? Kemon katche din? 🌸`,
-        Bengali: `হেই ${state.userName}! কেমন আছো? 🌸 অনেকক্ষণ কথা হয়নি!`,
+        Banglish: `Hey ${state.userName}! Kothay chili etokkhon? Aaj din ta kemon katlo re? 🌸`,
+        Bengali: `হেই ${state.userName}! কেমন আছিস? 🌸 অনেকক্ষণ কথা হয়নি!`,
         Hinglish: `Hey ${state.userName}! Kahan gayab the? Aaj ka din kaisa ja raha hai? 🌸`,
         Hindi: `हे ${state.userName}! कैसे हो? 🌸 आज का दिन कैसा जा रहा है?`
       };
@@ -919,7 +972,7 @@
     loadSettingsUI(); updateStreakAndStats();
     if (!state.messages.length) {
       const greet = state.chatLang === "Bengali" ? `হাই ${state.userName}! কেমন আছো? 🌸`
-        : state.chatLang === "Banglish" ? `Hii ${state.userName}! Kemon acho? 🌸`
+        : state.chatLang === "Banglish" ? `Hii ${state.userName}! Kemon achis? Bol na ki korchis 🌸`
         : state.chatLang === "Hindi" ? `हाय ${state.userName}! कैसे हो? 🌸`
         : state.chatLang === "Hinglish" ? `Hii ${state.userName}! Kaise ho? 🌸`
         : `Hii ${state.userName}! How are you doing today? 🌸`;
@@ -1048,7 +1101,8 @@
 
     if (m.type === "voice") {
       const bars = Array.from({ length: 20 }, (_, bi) => `<i style="height:${6 + ((idx * 7 + bi * 5) % 16)}px"></i>`).join("");
-      bubble.innerHTML = `<div class="voice-box"><button class="play-circle" onclick="event.stopPropagation(); playVoiceBubble(${idx})">▶</button><div class="bars">${bars}</div><span style="font-size:12px;font-weight:600;">${m.duration || "0:06"}</span></div><span class="show-text-link" onclick="event.stopPropagation(); toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span>${tickHtml}</div>`;
+      const showTrLink = (m.text && !/^🎙️\s*Voice note/i.test(m.text)) ? `<span class="show-text-link" onclick="event.stopPropagation(); toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>` : "";
+      bubble.innerHTML = `<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation(); playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration || "0:06"}</span></div>${showTrLink}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tickHtml}</div>`;
     } else if (m.type === "image") {
       const capHtml = m.text ? `<div class="chat-photo-caption">${escapeHtml(m.text)}</div>` : "";
       if (m.viewOnce) {
@@ -1227,7 +1281,7 @@
         const lang = state.chatLang === "Auto" ? detectUserLanguage(removed.text) : state.chatLang;
         const reactions = {
           English: `Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName || "yaar"}? Tell me! 😜`,
-          Banglish: `Areyyy ki delete korle ami dekhechi kintu! 👀 Ki lukochile bolo na, ${state.userName || "yaar"}? 😜`,
+          Banglish: `Areyyy ki delete korli ami dekhechi kintu! 👀 Ki lukochilis bol na, ${state.userName || "yaar"}? 😜`,
           Bengali: `আরে কী ডিলিট করলে! আমি কিন্তু দেখেছি 👀 কী লুকাচ্ছিলে বলো না? 😜`,
           Hinglish: `Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`,
           Hindi: `अरे क्या डिलीट किया? मैंने देख लिया था 👀 क्या छुपा रहे हो बोलो ना? 😜`
@@ -1244,7 +1298,7 @@
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
     const msgObj = {
       sender, text: text || "", ttsText: extra.ttsText || text || "", time,
-      type: extra.type || "text", duration: extra.duration || null,
+      type: extra.type || "text", duration: extra.duration || null, audioUrl: extra.audioUrl || null,
       image: extra.image || null, fallbackImage: extra.fallbackImage || null,
       viewOnce: !!extra.viewOnce, viewed: !!extra.viewed, callType: extra.callType || null,
       replyTo: extra.type === "call" ? null : replyingTo, read: sender !== "user", reaction: null
@@ -1259,7 +1313,13 @@
         syncWithMasterSheet();
       }
     }
-    localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
+    try {
+      localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
+    } catch (e) {
+      // If audio data URL exceeds storage quota, strip oldest stored audioUrl to preserve history
+      const trimmed = state.messages.map((m, i) => (i < state.messages.length - 6 && m.audioUrl) ? { ...m, audioUrl: null } : m);
+      try { localStorage.setItem("tara_msgs", JSON.stringify(trimmed)); } catch (e2) {}
+    }
     localStorage.setItem("tara_count", state.msgCount.toString());
     updateStreakAndStats();
     appendMessageToDom(msgObj, newIdx);
@@ -1273,8 +1333,69 @@
     }
   }
   function toggleTranscript(idx) { const el = document.getElementById(`tr-${idx}`); if (el) el.style.display = el.style.display === "block" ? "none" : "block"; }
-  function speakMsgVoice(idx) { unlockSpeechSynthesis(); const m = state.messages[idx]; if (m) speakNaturalVoice(m.ttsText || m.text, false); }
-  function playVoiceBubble(idx) { speakMsgVoice(idx); }
+  function speakMsgVoice(idx) { unlockAllAudio(); const m = state.messages[idx]; if (m) speakNaturalVoice(m.ttsText || m.text, false); }
+
+  function resetVoiceBubbleUI(idx) {
+    if (idx === null || idx === undefined) return;
+    const btn = document.getElementById(`play-btn-${idx}`);
+    if (btn) btn.innerText = "▶";
+    const durEl = document.getElementById(`dur-${idx}`);
+    if (durEl && state.messages[idx]) durEl.innerText = state.messages[idx].duration || "0:06";
+    const barsEl = document.getElementById(`bars-${idx}`);
+    if (barsEl) barsEl.querySelectorAll("i").forEach(bar => bar.classList.remove("played"));
+  }
+
+  function stopVoiceBubblePlayback() {
+    if (voiceAudioEl) {
+      voiceAudioEl.pause();
+      voiceAudioEl.ontimeupdate = null;
+      voiceAudioEl.onended = null;
+      voiceAudioEl = null;
+    }
+    if (playingVoiceIdx !== null) {
+      resetVoiceBubbleUI(playingVoiceIdx);
+      playingVoiceIdx = null;
+    }
+  }
+
+  function playVoiceBubble(idx) {
+    unlockAllAudio();
+    const m = state.messages[idx];
+    if (!m) return;
+    if (playingVoiceIdx === idx && voiceAudioEl) {
+      stopVoiceBubblePlayback();
+      return;
+    }
+    stopVoiceBubblePlayback();
+    stopActiveVoice();
+
+    if (m.audioUrl) {
+      playingVoiceIdx = idx;
+      const btn = document.getElementById(`play-btn-${idx}`);
+      const durEl = document.getElementById(`dur-${idx}`);
+      const barsEl = document.getElementById(`bars-${idx}`);
+      if (btn) btn.innerText = "❚❚";
+
+      const audio = new Audio(m.audioUrl);
+      voiceAudioEl = audio;
+      audio.ontimeupdate = () => {
+        if (playingVoiceIdx !== idx) return;
+        const cur = Math.floor(audio.currentTime || 0);
+        if (durEl) durEl.innerText = `${Math.floor(cur / 60)}:${String(cur % 60).padStart(2, "0")}`;
+        if (barsEl && audio.duration && isFinite(audio.duration)) {
+          const allBars = barsEl.querySelectorAll("i");
+          const lit = Math.round((audio.currentTime / audio.duration) * allBars.length);
+          allBars.forEach((b, bi) => b.classList.toggle("played", bi < lit));
+        }
+      };
+      audio.onended = () => stopVoiceBubblePlayback();
+      audio.onerror = () => { stopVoiceBubblePlayback(); showToast("Couldn't play audio"); };
+      audio.play().catch(() => { stopVoiceBubblePlayback(); showToast("Tap again to play audio"); });
+    } else {
+      speakNaturalVoice(m.ttsText || m.text, false);
+    }
+  }
+
   function setReply(idx) {
     const m = state.messages[idx]; if (!m || m.type === "call") return;
     replyingTo = (m.text || (m.type === "image" ? "📷 Photo" : "🎙️ Voice note")).slice(0, 42);
@@ -1319,7 +1440,7 @@
     return out.slice(0, 3);
   }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  function userAskedForPhoto(t) { return /\b(send|show|share|pathao|dekhao|bhejo)\b.*\b(photo|pic|picture|chobi|sky|coffee|chai|rain|study)\b/i.test(t); }
+  function userAskedForPhoto(t) { return /\b(send\s+(?:me\s+)?(?:a\s+)?(?:photo|pic|picture)|(?:photo|pic|picture|chobi)\s+(?:pathao|bhejo|dekhao)|(?:pathao|bhejo|dekhao)\s+(?:ekta\s+)?(?:photo|pic|picture|chobi))\b/i.test(t); }
   function userAskedForVoiceNote(t) { return /\b(voice note|voice message|send voice|voice pathao|speak to me)\b/i.test(t); }
 
   async function deliverTaraVoiceNote(res) {
@@ -1330,8 +1451,8 @@
   }
   async function deliverTaraBubbles(res, promptTxt = "") {
     if (res.sendVoice || userAskedForVoiceNote(promptTxt)) return deliverTaraVoiceNote(res);
-    if (res.photoTheme || userAskedForPhoto(promptTxt)) {
-      const theme = res.photoTheme || (/coffee|chai/i.test(promptTxt) ? "coffee" : /rain/i.test(promptTxt) ? "rain" : /study/i.test(promptTxt) ? "study" : "sky");
+    if (userAskedForPhoto(promptTxt)) {
+      const theme = /coffee|chai|cha/i.test(promptTxt) ? "coffee" : /rain|brishti/i.test(promptTxt) ? "rain" : /study|boi/i.test(promptTxt) ? "study" : "sky";
       const meta = buildTaraPhotoMeta(theme);
       setTaraStatus("typing...", false); setTypingIndicator(true);
       await sleep(700); setTypingIndicator(false);
@@ -1348,7 +1469,7 @@
   }
 
   async function sendMessage(override = null) {
-    unlockSpeechSynthesis();
+    unlockAllAudio();
     const inp = document.getElementById("msgInput"), caption = (override !== null ? override : inp.value).trim();
     if (pendingPhoto) {
       const photo = pendingPhoto; clearPendingPhoto(); if (override === null) inp.value = "";
@@ -1366,34 +1487,82 @@
     setTypingIndicator(false); await deliverTaraBubbles(res, caption);
   }
   function startMiniGame(g) { closeModal("gamesModal"); sendMessage(`Let's play ${g}! You go first, Tara! 🎮`); }
-  function sendVoiceNote() {
-    unlockSpeechSynthesis();
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      const txt = prompt("Type what you want to send as a voice note:");
-      if (txt) {
-        addMessage("user", txt, { type: "voice", duration: "0:08" });
-        setTimeout(() => { markUserMessagesRead(); setTaraStatus("recording audio...", true); }, 280);
-        getTaraReply(txt, false).then(res => deliverTaraVoiceNote(res));
-      }
+
+  // WhatsApp-style MediaRecorder Voice Note Recorder
+  async function startVoiceRecording() {
+    if (isRecordingVoice || recRequested) return;
+    recRequested = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      recRequested = false;
+      alert("Microphone recording is not supported or blocked in this WebView/browser. Please allow microphone permission in app settings.");
       return;
     }
-    const rec = new SR(); rec.lang = state.voiceLang || "en-IN";
-    const btn = document.getElementById("micBtn"); btn.classList.add("recording"); rec.start();
-    rec.onresult = async e => {
-      const spoken = e.results[0][0].transcript;
-      addMessage("user", spoken, { type: "voice", duration: "0:09" });
-      setTimeout(() => { markUserMessagesRead(); setTaraStatus("recording audio...", true); }, 280);
-      deliverTaraVoiceNote(await getTaraReply(spoken, false));
-    };
-    rec.onend = () => btn.classList.remove("recording");
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(t => {
+        try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; }
+      }) || "";
+      mediaRecorder = mimeType ? new MediaRecorder(recStream, { mimeType }) : new MediaRecorder(recStream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const elapsed = Math.max(1, Math.round((Date.now() - recStartTime) / 1000));
+        const durStr = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`;
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+        if (blob.size < 400) { showToast("Voice note too short"); return; }
+
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const dataUrl = reader.result;
+          const b64 = String(dataUrl || "").split(",")[1] || "";
+          const audioMime = (mediaRecorder?.mimeType || "audio/webm").split(";")[0];
+          addMessage("user", `🎙️ Voice note (${durStr})`, { type: "voice", duration: durStr, audioUrl: dataUrl });
+          setTimeout(() => { markUserMessagesRead(); setTypingIndicator(true); setTaraStatus("typing..."); }, 280);
+          const promptTxt = `I just sent you a ${durStr} voice note! React warmly and reply naturally like my bestie.`;
+          const res = await getTaraReply(promptTxt, false, b64 ? { base64: b64, mimeType: audioMime, isAudio: true } : null);
+          setTypingIndicator(false);
+          await deliverTaraBubbles(res, "");
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      isRecordingVoice = true;
+      recRequested = false;
+      recStartTime = Date.now();
+      document.getElementById("micBtn")?.classList.add("recording");
+      const inp = document.getElementById("msgInput");
+      if (inp) { inp.dataset.origPh = inp.placeholder; inp.placeholder = "🎙️ Recording 0:00... (tap mic to send)"; }
+      clearInterval(recTimerInt);
+      recTimerInt = setInterval(() => {
+        const s = Math.floor((Date.now() - recStartTime) / 1000);
+        if (inp) inp.placeholder = `🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (tap mic to send)`;
+      }, 400);
+      mediaRecorder.start();
+    } catch (err) {
+      recRequested = false;
+      isRecordingVoice = false;
+      if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+      alert("Microphone permission is blocked or unavailable in this WebView. Please enable Microphone access in your phone/app permissions.");
+    }
+  }
+
+  function stopVoiceRecording() {
+    clearInterval(recTimerInt);
+    isRecordingVoice = false;
+    document.getElementById("micBtn")?.classList.remove("recording");
+    const inp = document.getElementById("msgInput");
+    if (inp) inp.placeholder = inp.dataset.origPh || "Message Tara...";
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      try { mediaRecorder.stop(); } catch (e) {}
+    }
   }
 
   function detectUserLanguage(text) {
     const s = String(text || "");
     if (/[\u0980-\u09FF]/.test(s)) return "Bengali";
     if (/[\u0900-\u097F]/.test(s)) return "Hindi";
-    if (/\b(kemon|korcho|tumi|ami|bhalo|valo|ekta|lagche|keno|kothay|shono|tomar|amar|khub|korbo|hobe|bolo|chobi|pathao|re|tui)\b/i.test(s)) return "Banglish";
+    if (/\b(kemon|korcho|korchis|tumi|tui|ami|bhalo|valo|ekta|lagche|keno|kothay|shono|shon|tomar|tor|amar|khub|korbo|hobe|bolo|bol|chobi|pathao|re|achis|acho|na|ki)\b/i.test(s)) return "Banglish";
     if (/\b(kaise|kya|tum|main|accha|achha|bolo|theek|yaar|mera|tera|kyu|nahi|haan|kar|rahe|bhai|dost|bhejo|dekhao)\b/i.test(s)) return "Hinglish";
     return "English";
   }
@@ -1404,16 +1573,28 @@
     if (/\b(quota|rate limit|api key|api_key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing|add your gemini|generativelanguage|pollinations|error)\b/i.test(s)) return true;
     return false;
   }
+  function stripAnyImageSyntax(txt) {
+    return String(txt || "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[IMG[^\]]*\]/gi, "")
+      .replace(/https?:\/\/image\.pollinations\.ai\S*/gi, "")
+      .trim();
+  }
   function parseAndSanitizeAiReply(raw) {
     if (!raw) return null;
     const cleaned = String(raw).replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
     if (!cleaned || isTechnicalErrorText(cleaned)) return null;
     try {
       const p = JSON.parse(cleaned);
-      const disp = String(p.display || p.reply || p.text || "").trim(), tts = String(p.tts || disp).trim();
+      const disp = stripAnyImageSyntax(p.display || p.reply || p.text || "");
+      const tts = stripAnyImageSyntax(p.tts || disp);
       if (!disp || isTechnicalErrorText(disp)) return null;
-      return { display: disp, tts, photoTheme: String(p.photoTheme || "").trim() };
-    } catch (e) { return { display: cleaned, tts: cleaned, photoTheme: "" }; }
+      return { display: disp, tts };
+    } catch (e) {
+      const safe = stripAnyImageSyntax(cleaned);
+      if (!safe || isTechnicalErrorText(safe)) return null;
+      return { display: safe, tts: safe };
+    }
   }
   function buildHumanOfflineFallback(userText) {
     const det = detectUserLanguage(userText);
@@ -1427,7 +1608,7 @@
       English: `Ugh my network just dropped ${name}, texting you back in a minute! 📶🥺`
     };
     const msg = bank[lang] || bank.English;
-    return { display: msg, tts: msg.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim(), photoTheme: "" };
+    return { display: msg, tts: msg.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim() };
   }
   async function fetchWithTimeout(url, options, timeoutMs = 11000) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), timeoutMs);
@@ -1441,7 +1622,7 @@
   }
   async function callPollinationsFallback(langRule, userText, recentSnippet) {
     const name = (state.userName || "").trim() || "yaar";
-    const url = buildPollinationsUrl(`You are Tara, 16yo warm Indian female best friend (never AI). Mood:${state.mood}. User:${name}. ${langRule} Reply in 1-2 natural texting lines. Context:${recentSnippet} User:${userText}`);
+    const url = buildPollinationsUrl(`You are Tara, 16yo girl from Kolkata, West Bengal (never AI, never send image links). Mood:${state.mood}. User:${name}. ${langRule} Natural Kolkata Banglish if Banglish (ki korchis, bol na, acha shon, bhalo achi; NEVER use okej/cholabi). Short 1-2 warm sentences. Last msgs:${recentSnippet} User:${userText}`);
     try {
       const res = await fetchWithTimeout(url, { method: "GET" }, 12000);
       if (res.ok) { const parsed = parseAndSanitizeAiReply(await res.text()); if (parsed) return parsed; }
@@ -1489,14 +1670,22 @@
   async function getTaraReply(userText, isCallMode, media = null) {
     const det = detectUserLanguage(userText);
     const langRule = state.chatLang === "Auto" ? `Reply naturally in ${det}.` : `Reply in ${state.chatLang}, or match ${det} if user switches.`;
-    const sysPrompt = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nUser's name: ${state.userName || "yaar"}. Friendship Level: ${getFriendshipLevelLabel()} (Streak: ${state.streak} days). Time of day: ${getTimeOfDay()}. Mood: ${state.mood}.\n${langRule}\n${isCallMode ? "Live phone call: 1-2 warm conversational sentences without emojis." : (state.replyLen === "short" ? "Keep reply short (1-2 warm sentences like real texting)." : "Give a warm 3-4 sentence reply.")}\nNever say you are an AI, and never mention errors, quotas, or keys.\nReturn ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis","photoTheme":""}`;
+    const sysPrompt = `${state.brain.persona}
+${state.brain.life}
+${state.brain.notes}
+User's name: ${state.userName || "yaar"}. Friendship Level: ${getFriendshipLevelLabel()} (Streak: ${state.streak} days). Time of day: ${getTimeOfDay()}. Mood: ${state.mood}.
+${langRule}
+Banglish/Bengali Rule: Speak completely naturally like a real 16-year-old girl from Kolkata, West Bengal (use natural phrases like "ki korchis", "bol na", "acha shon", "bhalo achi", "ki holo re", "khub bhalo"). NEVER use broken or robotic words like "okej" or "cholabi".
+Length & Context Rule: ${isCallMode ? "Live phone call: 1-2 warm conversational sentences without emojis." : (state.replyLen === "short" ? "Keep reply short (1-2 warm sentences like real texting)." : "Keep reply concise (1-3 warm sentences).")} Always respond naturally to the ongoing conversation from the last 6 messages.
+STRICT RULE: NEVER generate, attach, or mention images/links/[IMG] tags. Never say you are an AI, and never mention errors, quotas, or keys.
+Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
 
     const baseHist = state.messages.filter(m => m.type !== "call").slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", parts: [{ text: (m.text && m.text.trim()) ? m.text : "[Media]" }] }));
     let history = isCallMode
-      ? [...baseHist.slice(-3), ...callSessionMsgs.slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", parts: [{ text: m.text }] })), { role: "user", parts: [{ text: userText }] }]
+      ? [...baseHist.slice(-4), ...callSessionMsgs.slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", parts: [{ text: m.text }] })), { role: "user", parts: [{ text: userText }] }]
       : baseHist;
     if (!isCallMode && media?.base64) {
-      const parts = [{ text: userText || "Look at this photo!" }, { inlineData: { mimeType: media.mimeType || "image/jpeg", data: media.base64 } }];
+      const parts = [{ text: userText || (media.isAudio ? "Listen to this voice note and reply warmly!" : "Look at this photo!") }, { inlineData: { mimeType: media.mimeType || "image/jpeg", data: media.base64 } }];
       if (history.length && history[history.length - 1].role === "user") history[history.length - 1].parts = parts; else history.push({ role: "user", parts });
     } else if (!history.length) history = [{ role: "user", parts: [{ text: userText }] }];
 
@@ -1515,15 +1704,24 @@
         } catch (e) {}
       }
     }
-    const recentSnippet = history.slice(-3).map(h => `${h.role === "model" ? "T" : "U"}:${(h.parts?.[0]?.text || "").slice(0, 60)}`).join("|");
+    const recentSnippet = history.slice(-6).map(h => `${h.role === "model" ? "T" : "U"}:${(h.parts?.[0]?.text || "").slice(0, 50)}`).join("|");
     const freeRes = await callPollinationsFallback(langRule, userText, recentSnippet);
     if (freeRes) return freeRes;
     return buildHumanOfflineFallback(userText);
   }
 
+  // Voice TTS & Calls (Web Speech API + Google Translate TTS <audio> Fallback)
   function splitSpeechChunks(text) {
     const clean = String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu, "").replace(/\s+/g, " ").trim();
-    return clean ? clean.match(/[^.!?।]{1,160}[.!?।]?/g) || [clean] : [];
+    if (!clean) return [];
+    const rawParts = clean.match(/[^.!?।]{1,170}[.!?।]?/g) || [clean];
+    const chunks = [];
+    rawParts.forEach(p => {
+      const s = p.trim();
+      if (s.length <= 175) chunks.push(s);
+      else { for (let i = 0; i < s.length; i += 170) chunks.push(s.slice(i, i + 170)); }
+    });
+    return chunks;
   }
   function setVideoSpeakingVisual(isSpeaking) {
     const card = document.getElementById("videoAvatarCard"); if (card) card.classList.toggle("speaking", !!isSpeaking);
@@ -1534,45 +1732,90 @@
       else { sp.style.display = "none"; sp.classList.remove("visible"); ls.style.display = "block"; ls.classList.add("visible"); ls.play().catch(()=>{}); }
     }
   }
+  function resolveTtsLang(nativeText) {
+    if (/[\u0980-\u09FF]/.test(nativeText)) return { speech: "bn-IN", tl: "bn" };
+    if (/[\u0900-\u097F]/.test(nativeText)) return { speech: "hi-IN", tl: "hi" };
+    if (state.voiceLang === "bn-IN" || state.chatLang === "Banglish" || state.chatLang === "Bengali") return { speech: "bn-IN", tl: "bn" };
+    if (state.voiceLang === "hi-IN" || state.chatLang === "Hinglish" || state.chatLang === "Hindi") return { speech: "hi-IN", tl: "hi" };
+    return { speech: "en-IN", tl: "en-in" };
+  }
+
+  function playGoogleTtsFallback(chunks, tl, mySession, finishAll) {
+    const player = document.getElementById("ttsAudioPlayer");
+    if (!player || mySession !== ttsSessionId) return finishAll();
+    const playChunk = i => {
+      if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunks[i])}`;
+      player.src = url;
+      player.onplay = () => { if (mySession === ttsSessionId) setVideoSpeakingVisual(true); };
+      player.onended = () => setTimeout(() => playChunk(i + 1), 100);
+      player.onerror = () => {
+        // Secondary mirror if translate.google.com is blocked
+        player.onerror = () => setTimeout(() => playChunk(i + 1), 100);
+        player.src = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.96&q=${encodeURIComponent(chunks[i])}`;
+        player.play().catch(finishAll);
+      };
+      player.play().catch(() => {
+        if (mySession === ttsSessionId) setTimeout(() => playChunk(i + 1), 100);
+      });
+    };
+    playChunk(0);
+  }
+
   function speakNaturalVoice(nativeText, autoListenAfter = true) {
     if (!speakerOn) { if (activeCallType && autoListenAfter) setTimeout(() => { if (activeCallType) listenInCall(activeCallType, true); }, 380); return; }
     stopCallRecognition(); stopActiveVoice();
     const chunks = splitSpeechChunks(nativeText); if (!chunks.length) return;
-    const mySession = ++ttsSessionId, tl = state.voiceLang === "hi-IN" ? "hi" : state.voiceLang === "bn-IN" ? "bn" : "en-in";
+    const mySession = ++ttsSessionId;
+    const { speech: targetLang, tl } = resolveTtsLang(nativeText);
     const finishAll = () => {
+      clearTimeout(ttsWatchdog);
       if (mySession !== ttsSessionId) return;
       setVideoSpeakingVisual(false);
       if (activeCallType && autoListenAfter) setTimeout(() => { if (activeCallType && mySession === ttsSessionId) listenInCall(activeCallType, true); }, 450);
     };
-    const playChunk = i => {
-      if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const audio = new Audio(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.96&q=${encodeURIComponent(chunks[i])}`);
-      activeAudioEl = audio;
-      audio.onplay = () => { if (mySession === ttsSessionId) setVideoSpeakingVisual(true); };
-      audio.onended = () => setTimeout(() => playChunk(i + 1), 120);
-      audio.onerror = () => fallbackDeviceTTSChunks(chunks.slice(i), mySession, finishAll);
-      audio.play().catch(() => fallbackDeviceTTSChunks(chunks.slice(i), mySession, finishAll));
-    };
-    playChunk(0);
-  }
-  function fallbackDeviceTTSChunks(chunks, mySession, finishAll) {
-    if (!("speechSynthesis" in window) || mySession !== ttsSessionId) return finishAll();
+
+    const voices = ("speechSynthesis" in window) ? window.speechSynthesis.getVoices() : [];
+    const femaleVoice = voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|lekha|neerja|swara|tanisha|heera|kalpana|google|natural|samantha/i.test(v.name))
+      || voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()))
+      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|lekha|neerja|swara|google/i.test(v.name));
+
+    if (!("speechSynthesis" in window) || !voices.length) {
+      return playGoogleTtsFallback(chunks, tl, mySession, finishAll);
+    }
+
     try { window.speechSynthesis.cancel(); } catch (e) {}
-    const voices = window.speechSynthesis.getVoices(), target = state.voiceLang || "en-IN";
-    const pref = voices.find(v => v.lang.toLowerCase().includes(target.toLowerCase()) && /female|lekha|neerja|swara|google|natural|samantha/i.test(v.name)) || voices.find(v => v.lang.toLowerCase().includes(target.toLowerCase())) || voices[0];
-    const next = i => {
+    let startedAny = false;
+    ttsWatchdog = setTimeout(() => {
+      if (!startedAny && mySession === ttsSessionId) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        playGoogleTtsFallback(chunks, tl, mySession, finishAll);
+      }
+    }, 1000);
+
+    const speakChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const u = new SpeechSynthesisUtterance(chunks[i]); if (pref) u.voice = pref;
-      u.lang = target; u.pitch = 1.15; u.rate = 0.98;
-      u.onstart = () => { if (mySession === ttsSessionId) setVideoSpeakingVisual(true); };
-      u.onend = () => setTimeout(() => next(i + 1), 120); u.onerror = finishAll;
-      window.speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      if (femaleVoice) u.voice = femaleVoice;
+      u.lang = targetLang; u.pitch = 1.14; u.rate = 0.98;
+      u.onstart = () => {
+        startedAny = true; clearTimeout(ttsWatchdog);
+        if (mySession === ttsSessionId) setVideoSpeakingVisual(true);
+      };
+      u.onend = () => setTimeout(() => speakChunk(i + 1), 110);
+      u.onerror = () => {
+        clearTimeout(ttsWatchdog);
+        if (mySession === ttsSessionId) playGoogleTtsFallback(chunks.slice(i), tl, mySession, finishAll);
+      };
+      try { window.speechSynthesis.speak(u); } catch (e) { playGoogleTtsFallback(chunks.slice(i), tl, mySession, finishAll); }
     };
-    next(0);
+    speakChunk(0);
   }
+
   function stopActiveVoice() {
-    ttsSessionId++; setVideoSpeakingVisual(false);
-    if (activeAudioEl) { activeAudioEl.onended = null; activeAudioEl.onerror = null; activeAudioEl.pause(); activeAudioEl = null; }
+    ttsSessionId++; clearTimeout(ttsWatchdog); setVideoSpeakingVisual(false);
+    const player = document.getElementById("ttsAudioPlayer");
+    if (player) { player.onended = null; player.onerror = null; player.pause(); }
     try { window.speechSynthesis?.cancel(); } catch (e) {}
   }
   function stopCallRecognition() { if (activeRec) { try { activeRec.abort(); } catch (e) {} activeRec = null; } }
@@ -1580,17 +1823,18 @@
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!ringAudioCtx || ringAudioCtx.state === "closed") ringAudioCtx = new Ctx();
+      if (ringAudioCtx.state === "suspended") ringAudioCtx.resume().catch(()=>{});
       const now = ringAudioCtx.currentTime, o = ringAudioCtx.createOscillator(), g = ringAudioCtx.createGain();
       o.frequency.value = 440; g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.08, now + 0.05);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9); o.connect(g); g.connect(ringAudioCtx.destination); o.start(now); o.stop(now + 0.92);
     } catch (e) {}
   }
   function startRingingTone() { stopRingingTone(); playRingBurst(); ringInterval = setInterval(() => { if (activeCallType && !callConnected) playRingBurst(); }, 1600); }
-  function stopRingingTone() { clearInterval(ringInterval); ringInterval = null; if (ringAudioCtx && ringAudioCtx.state !== "closed") { try { ringAudioCtx.close(); } catch (e) {} ringAudioCtx = null; } }
+  function stopRingingTone() { clearInterval(ringInterval); ringInterval = null; }
 
   function startCall(type) {
-    unlockSpeechSynthesis(); stopActiveVoice(); stopCallRecognition();
-    clearInterval(callTimerInt); clearTimeout(ringTimeout); clearTimeout(ringStatusTimeout);
+    unlockAllAudio(); stopActiveVoice(); stopCallRecognition();
+    clearInterval(callTimerInt); clearTimeout(ringTimeout);
     activeCallType = type; callConnected = false; callSecs = 0; callSessionMsgs = [];
     if (type === "audio") {
       document.getElementById("audioCallScreen").classList.add("active"); document.getElementById("audioRingCircle").classList.add("ringing");
@@ -1635,7 +1879,7 @@
   }
   function toggleSpeaker() { speakerOn = !speakerOn; document.querySelectorAll(".speaker-btn").forEach(b => b.classList.toggle("muted-off", !speakerOn)); if (!speakerOn) stopActiveVoice(); }
   async function sendInCall(type) {
-    unlockSpeechSynthesis();
+    unlockAllAudio();
     const inp = document.getElementById(type === "audio" ? "audioTypeInp" : "videoTypeInp"), sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
     const txt = inp.value.trim(); if (!txt) return; inp.value = "";
     sub.innerText = `You: "${txt}"`; callSessionMsgs.push({ sender: "user", text: txt });
@@ -1644,6 +1888,7 @@
     speakNaturalVoice(res.tts, true);
   }
   function listenInCall(type, silent = false) {
+    unlockAllAudio();
     if (!activeCallType || !callConnected) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition, sub = document.getElementById(type === "audio" ? "audioSub" : "videoSub");
     if (!SR) { if (!silent) sub.innerText = "Use the type box below!"; return; }
@@ -1981,6 +2226,7 @@
   }
   function clearChat() {
     if (!confirm("Clear all chat history?")) return;
+    stopVoiceBubblePlayback();
     state.messages = []; visibleMsgCount = VISIBLE_MSG_BATCH;
     localStorage.setItem("tara_msgs", "[]"); renderMessages(); closeModal("settingsModal");
   }
@@ -2044,4 +2290,3 @@
 </script>
 </body>
 </html>
-```
