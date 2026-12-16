@@ -17,7 +17,6 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://js.puter.com/v2/" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -770,7 +769,7 @@
   let visibleMsgCount = VISIBLE_MSG_BATCH, pinUnlockedThisSession = false;
   let replyingTo = null, pendingPhoto = null, activeLightboxMsgIdx = null, capHours = 1, remMins = 1;
   let activeCallType = null, callConnected = false, callTimerInt = null, ringTimeout = null, ringInterval = null, ringAudioCtx = null, callSecs = 0, callSessionMsgs = [], speakerOn = true;
-  let activeRec = null, ttsSessionId = 0, isTaraTyping = false, activeTtsAudio = null;
+  let activeRec = null, ttsSessionId = 0, isTaraTyping = false, activeTtsAudio = null, ttsWatchdog = null;
   let ambientCtx = null, ambientNodes = [], ambientPlaying = false, ambientType = "rain", ambientGain = null, ambientVol = 0.5;
   let activeMenuContext = null, lastTapInfo = { key: null, time: 0 }, toastTimer = null, enteredPin = "";
   let mediaRecorder = null, audioChunks = [], recStream = null, isRecordingVoice = false, recStartTime = 0, recTimerInt = null, micDownTime = 0, recStartedOnDown = false, recRequested = false;
@@ -930,7 +929,6 @@
     if (nudgeCount >= 2 || !state.onboarded || !state.userName) return;
     nudgeTimer = setTimeout(() => {
       if (!isChatScreenActive()) {
-        // Pause cleanly during Voice Calls, PIN lock, or hidden tab; retry later
         nudgeTimer = setTimeout(() => scheduleProactiveNudge(), 4000);
         return;
       }
@@ -1827,96 +1825,105 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     return buildHumanOfflineFallback(userText);
   }
 
-  // Puter AI Neural TTS (Joanna) + Web Speech Female Backup (pitch 1.12, rate 1.0)
+  // Sweet, Popup-Free Indian Female Voice (Web Speech + Google Translate <audio> Fallback)
   function stripEmojisForTts(text) {
     return String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu, "").replace(/\s+/g, " ").trim();
   }
   function splitSpeechChunks(text) {
     const clean = stripEmojisForTts(text);
     if (!clean) return [];
-    const rawParts = clean.match(/[^.!?।]{1,175}[.!?।]?/g) || [clean];
+    const rawParts = clean.match(/[^.!?।]{1,150}[.!?।]?/g) || [clean];
     const chunks = [];
     rawParts.forEach(p => {
       const s = p.trim();
-      if (s.length <= 178) chunks.push(s);
-      else { for (let i = 0; i < s.length; i += 175) chunks.push(s.slice(i, i + 175)); }
+      if (s.length <= 155) chunks.push(s);
+      else { for (let i = 0; i < s.length; i += 150) chunks.push(s.slice(i, i + 150)); }
     });
     return chunks;
   }
-  function resolveTtsLang(nativeText) {
-    if (/[\u0980-\u09FF]/.test(nativeText)) return "bn-IN";
-    if (/[\u0900-\u097F]/.test(nativeText)) return "hi-IN";
-    if (state.voiceLang === "bn-IN" || state.chatLang === "Banglish") return "bn-IN";
-    if (state.voiceLang === "hi-IN" || state.chatLang === "Hinglish") return "hi-IN";
-    return "en-IN";
-  }
 
-  function backupDeviceSpeech(text, mySession, onProgress, onDone) {
-    if (!("speechSynthesis" in window) || mySession !== ttsSessionId) return onDone();
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    const chunks = splitSpeechChunks(text);
-    if (!chunks.length) return onDone();
-    const targetLang = resolveTtsLang(text), voices = window.speechSynthesis.getVoices();
-    const femaleVoice = voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()) && /female|lekha|neerja|swara|tanisha|heera|kalpana|google|natural|samantha/i.test(v.name))
-      || voices.find(v => /female|samantha|victoria|karen|zira|google/i.test(v.name))
-      || voices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()))
-      || voices[0];
-    const speakChunk = i => {
-      if (mySession !== ttsSessionId || i >= chunks.length) return onDone();
-      const u = new SpeechSynthesisUtterance(chunks[i]);
-      if (femaleVoice) u.voice = femaleVoice;
-      u.lang = targetLang; u.pitch = 1.12; u.rate = 1.0;
-      if (onProgress) onProgress(i + 1, (i + 1) / chunks.length);
-      u.onend = () => setTimeout(() => speakChunk(i + 1), 100);
-      u.onerror = onDone;
-      try { window.speechSynthesis.speak(u); } catch (e) { onDone(); }
+  function playAudioFallbackChunks(chunks, tl, mySession, onProgress, finishAll) {
+    const playChunk = i => {
+      if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
+      const url = "https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=" + tl + "&q=" + encodeURIComponent(chunks[i]);
+      const audio = new Audio(url);
+      activeTtsAudio = audio;
+      audio.ontimeupdate = () => {
+        if (mySession === ttsSessionId && onProgress) {
+          const partFrac = (audio.duration && isFinite(audio.duration)) ? (audio.currentTime / audio.duration) : 0.5;
+          onProgress(Math.floor(audio.currentTime || 0), (i + partFrac) / chunks.length);
+        }
+      };
+      audio.onended = () => setTimeout(() => playChunk(i + 1), 90);
+      audio.onerror = () => setTimeout(() => playChunk(i + 1), 90);
+      audio.play().catch(() => setTimeout(() => playChunk(i + 1), 90));
     };
-    speakChunk(0);
+    playChunk(0);
   }
 
-  async function speakTara(text, autoListenAfter = false, onProgress = null, onDoneCb = null) {
+  function speakTara(text, autoListenAfter = false, onProgress = null, onDoneCb = null) {
     if (!speakerOn && activeCallType) {
       if (autoListenAfter) setTimeout(() => { if (activeCallType) listenInCall("audio", true); }, 380);
       if (onDoneCb) onDoneCb();
       return;
     }
     stopCallRecognition(); stopActiveVoice();
-    const cleanText = stripEmojisForTts(text);
-    if (!cleanText) { if (onDoneCb) onDoneCb(); return; }
+    const chunks = splitSpeechChunks(text);
+    if (!chunks.length) { if (onDoneCb) onDoneCb(); return; }
     const mySession = ++ttsSessionId;
+    const tl = /[\u0980-\u09FF]/.test(text) ? "bn" : "hi";
     const finishAll = () => {
+      clearTimeout(ttsWatchdog);
       if (mySession !== ttsSessionId) return;
       if (onDoneCb) onDoneCb();
       if (activeCallType && autoListenAfter) setTimeout(() => { if (activeCallType && mySession === ttsSessionId) listenInCall("audio", true); }, 450);
     };
 
-    try {
-      if (window.puter && window.puter.ai && typeof window.puter.ai.txt2speech === "function") {
-        const audio = await Promise.race([
-          window.puter.ai.txt2speech(cleanText, { voice: "Joanna", engine: "neural" }),
-          new Promise((_, rej) => setTimeout(() => rej(new Error("puter_timeout")), 5000))
-        ]);
-        if (mySession !== ttsSessionId) return;
-        if (audio && typeof audio.play === "function") {
-          activeTtsAudio = audio;
-          audio.ontimeupdate = () => {
-            if (mySession === ttsSessionId && onProgress) {
-              const frac = (audio.duration && isFinite(audio.duration)) ? (audio.currentTime / audio.duration) : 0.5;
-              onProgress(Math.floor(audio.currentTime || 0), frac);
-            }
-          };
-          audio.onended = finishAll;
-          audio.onerror = () => backupDeviceSpeech(cleanText, mySession, onProgress, finishAll);
-          await audio.play();
-          return;
-        }
+    const voices = ("speechSynthesis" in window) ? window.speechSynthesis.getVoices() : [];
+    if (!("speechSynthesis" in window) || voices.length === 0) {
+      return playAudioFallbackChunks(chunks, tl, mySession, onProgress, finishAll);
+    }
+
+    const femaleVoice = voices.find(v => /google\s*हिन्दी|microsoft\s*heera|microsoft\s*neerja|lekha|swara|heera|neerja/i.test(v.name))
+      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|google|natural|samantha|karen/i.test(v.name))
+      || voices.find(v => /female|samantha|victoria|zira|google/i.test(v.name))
+      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang))
+      || voices[0];
+
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    let startedAny = false;
+    ttsWatchdog = setTimeout(() => {
+      if (!startedAny && mySession === ttsSessionId) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        playAudioFallbackChunks(chunks, tl, mySession, onProgress, finishAll);
       }
-    } catch (e) {}
-    if (mySession === ttsSessionId) backupDeviceSpeech(cleanText, mySession, onProgress, finishAll);
+    }, 850);
+
+    const speakChunk = i => {
+      if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      if (femaleVoice) u.voice = femaleVoice;
+      u.lang = femaleVoice?.lang || (tl === "bn" ? "bn-IN" : "hi-IN");
+      u.pitch = 1.18; u.rate = 1.04; u.volume = 1.0;
+      u.onstart = () => {
+        startedAny = true; clearTimeout(ttsWatchdog);
+        if (mySession === ttsSessionId && onProgress) onProgress(i + 1, (i + 1) / chunks.length);
+      };
+      u.onend = () => setTimeout(() => speakChunk(i + 1), 90);
+      u.onerror = () => {
+        clearTimeout(ttsWatchdog);
+        if (mySession === ttsSessionId) playAudioFallbackChunks(chunks.slice(i), tl, mySession, onProgress, finishAll);
+      };
+      try { window.speechSynthesis.speak(u); } catch (e) {
+        clearTimeout(ttsWatchdog);
+        playAudioFallbackChunks(chunks.slice(i), tl, mySession, onProgress, finishAll);
+      }
+    };
+    speakChunk(0);
   }
 
   function stopActiveVoice() {
-    ttsSessionId++;
+    ttsSessionId++; clearTimeout(ttsWatchdog);
     if (activeTtsAudio) { activeTtsAudio.onended = null; activeTtsAudio.onerror = null; activeTtsAudio.ontimeupdate = null; try { activeTtsAudio.pause(); } catch (e) {} activeTtsAudio = null; }
     const player = document.getElementById("ttsAudioPlayer");
     if (player) { player.onended = null; player.onerror = null; player.pause(); }
