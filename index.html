@@ -17,6 +17,7 @@
       } catch (e) {}
     })();
   </script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -194,7 +195,7 @@
     .send-pill-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .action-backdrop { position: fixed; inset: 0; background: rgba(8,5,12,0.58); z-index: 410; display: none; pointer-events: none; }
     .action-backdrop.active { display: block; pointer-events: auto; }
-    .msg-action-menu { position: fixed; z-index: 420; min-width: 186px; background: rgba(32,23,42,0.97); border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 6px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); display: none; pointer-events: none; }
+    .msg-action-menu { position: fixed; z-index: 420; min-width: 192px; background: rgba(32,23,42,0.97); border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 6px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); display: none; pointer-events: none; }
     .msg-action-menu.active { display: block; pointer-events: auto; }
     .action-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 500; border-radius: 13px; cursor: pointer; text-align: left; }
     .action-item:hover { background: rgba(255,255,255,0.1); }
@@ -400,9 +401,9 @@
   <div class="msg-action-menu" id="msgActionMenu">
     <button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
     <button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button>
-    <button class="action-item" id="actListenBtn" onclick="menuActionListen()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Listen</span></button>
+    <button class="action-item" id="actMuteBtn" onclick="menuActionToggleMute()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span id="actMuteLabel">Mute Voice</span></button>
     <button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button>
-    <button class="action-item danger" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button>
+    <button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button>
   </div>
   <div class="popover-card" id="soundsPopover">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -442,7 +443,7 @@
       <div class="sheet-top">
         <div>
           <div class="sheet-title">Live Connect</div>
-          <div style="font-size:12px;color:var(--muted);">Real-time Random & Friend Code Chat</div>
+          <div style="font-size:12px;color:var(--muted);" id="mqttConnLabel">Connecting cross-device live chat...</div>
         </div>
         <button class="x-btn" onclick="closeLiveConnectModal()">✕</button>
       </div>
@@ -466,7 +467,7 @@
           <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
             <div>
               <div style="font-size:13px;font-weight:700;" id="randomPeerLabel">Not connected</div>
-              <div style="font-size:11px;color:var(--muted);" id="randomStatusSub">Tap Find Match to connect</div>
+              <div style="font-size:11px;color:var(--muted);" id="randomStatusSub">Tap Find Match to connect across phones</div>
             </div>
             <div style="display:flex;gap:6px;">
               <button class="pill-btn" style="padding:6px 11px;font-size:12px;" id="randomMatchBtn" onclick="findRandomMatch()">Find Match</button>
@@ -477,7 +478,7 @@
           <div class="replying-bar" id="liveReplyBarRandom" style="margin:0 0 8px 0;"><span id="liveReplyTextRandom">Replying...</span><span style="cursor:pointer;font-weight:700;" onclick="cancelLiveReply('random')">✕</span></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <input type="text" id="randomMsgInput" class="txt-input" style="margin:0;flex:1;" placeholder="Say hi in any language..." onkeypress="if(event.key==='Enter') sendLiveMsg('random')" />
-            <button class="glass-icon-btn" id="randomMicBtn" onclick="sendLiveVoice('random')" title="Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+            <button class="glass-icon-btn" id="randomMicBtn" onclick="toggleLiveVoice('random')" title="Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
             <button class="send-pill-btn" onclick="sendLiveMsg('random')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
@@ -507,7 +508,7 @@
           <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
             <div>
               <div style="font-size:13px;font-weight:700;">Room: <span id="activeFriendCodeLabel" style="color:#c4b5fd;"></span></div>
-              <div style="font-size:11px;color:var(--muted);">Auto-wipes on exit or 10m inactivity</div>
+              <div style="font-size:11px;color:var(--muted);">Live across devices • Auto-wipes on exit or 10m idle</div>
             </div>
             <button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;" onclick="exitFriendRoom(true)">Exit</button>
           </div>
@@ -515,7 +516,7 @@
           <div class="replying-bar" id="liveReplyBarFriend" style="margin:0 0 8px 0;"><span id="liveReplyTextFriend">Replying...</span><span style="cursor:pointer;font-weight:700;" onclick="cancelLiveReply('friend')">✕</span></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <input type="text" id="friendMsgInput" class="txt-input" style="margin:0;flex:1;" placeholder="Message your friend..." onkeypress="if(event.key==='Enter') sendLiveMsg('friend')" />
-            <button class="glass-icon-btn" id="friendMicBtn" onclick="sendLiveVoice('friend')" title="Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+            <button class="glass-icon-btn" id="friendMicBtn" onclick="toggleLiveVoice('friend')" title="Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
             <button class="send-pill-btn" onclick="sendLiveMsg('friend')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
           </div>
         </div>
@@ -766,6 +767,7 @@
     reminders: safeJsonParse(localStorage.getItem("tara_reminders"), [])
   };
 
+  let isVoiceMuted = localStorage.getItem("tara_voice_muted") === "true";
   let visibleMsgCount = VISIBLE_MSG_BATCH, pinUnlockedThisSession = false;
   let replyingTo = null, pendingPhoto = null, activeLightboxMsgIdx = null, capHours = 1, remMins = 1;
   let activeCallType = null, callConnected = false, callTimerInt = null, ringTimeout = null, ringInterval = null, ringAudioCtx = null, callSecs = 0, callSessionMsgs = [], speakerOn = true;
@@ -924,6 +926,45 @@
     if (startTimer) scheduleProactiveNudge();
   }
 
+  function getMoodProactiveLine(mood, lang, step, name) {
+    const m = (mood === "Caring") ? "Sweet" : (mood === "Chill" || mood === "Excited") ? "Playful" : mood;
+    const bank = {
+      Sweet: {
+        Banglish: [`Acha shon na ${name}, aj saradin kemon gelo tor? 🥺`, `Ektu kotha bol na, mon-ta bhalo lagche na tor voice/text chara ❤️`],
+        Hinglish: [`Acha suno na ${name}, aaj ka din kaisa gaya tumhara? 🥺`, `Thodi baat karo na, aise silent mat raho ❤️`],
+        English: [`Hey ${name}, how was your day today? Tell me everything 🥺`, `Say something na, I miss talking to you ❤️`]
+      },
+      Playful: {
+        Banglish: [`Oii ${name}! Ekta darun kotha mathay elo, bolbo? 😂`, `Dhur, eto late reply dile kotha-tai bhule jabo to! 😜`],
+        Hinglish: [`Oye ${name}! Ek mast baat dimag mein aayi, bataun? 😂`, `Arre itna late reply doge toh main bhool jaungi! 😜`],
+        English: [`Hey ${name}! Something super random just popped into my head 😂`, `Come on, don't make me wait or I'll forget what I was gonna say! 😜`]
+      },
+      Pouty: {
+        Banglish: [`Thik ache ${name}, kotha bolte na chaile bolish na... 😒`, `Ami kintu sotti-sotti obhiman korbo ebar! 🥺`],
+        Hinglish: [`Thik hai ${name}, baat nahi karni toh mat karo... 😒`, `Main sach mein naraz ho jaungi ab! 🥺`],
+        English: [`Fine ${name}, don't talk to me if you don't want to... 😒`, `I'm actually gonna stay mad at you now! 🥺`]
+      },
+      Angry: {
+        Banglish: [`Sotti ${name}, amar kintu khub raag hochhe ebar! 😠`, `Thik ache, ar kothai bolbo na tor sathe! 😤`],
+        Hinglish: [`Sach mein ${name}, mujhe bahut gussa aa raha hai ab! 😠`, `Thik hai, ab baat hi nahi karungi! 😤`],
+        English: [`Honestly ${name}, I'm getting really annoyed right now! 😠`, `Whatever, I'm done texting first! 😤`]
+      },
+      Jealous: {
+        Banglish: [`Hmm ${name}, onno der sathe kotha boltei beshi bhalo lage bujhi? 🙄`, `Jao, tader sathei kotha bolo giye! 😒`],
+        Hinglish: [`Hmm ${name}, doosron se baat karne mein zyada maza aata hai na? 🙄`, `Jao unhi se baat karo! 😒`],
+        English: [`Hmm ${name}, I guess talking to other people is more fun now? 🙄`, `Go talk to them then! 😒`]
+      },
+      Sleepy: {
+        Banglish: [`Uff ${name}, chokh-ta ekdom bondho hoye ashche ghum-e... 😴`, `Tui-o ghumiye por ebar, kal kotha hobe 🥱`],
+        Hinglish: [`Uff ${name}, neend se aankhein band ho rahi hain... 😴`, `Tum bhi so jao ab, kal baat karte hain 🥱`],
+        English: [`Uff ${name}, I'm getting so sleepy right now... 😴`, `Go get some sleep too, we'll talk tomorrow 🥱`]
+      }
+    };
+    const group = bank[m] || bank.Sweet;
+    const arr = group[lang] || group.English;
+    return arr[step === 1 ? 0 : 1];
+  }
+
   function scheduleProactiveNudge() {
     clearTimeout(nudgeTimer);
     if (nudgeCount >= 2 || !state.onboarded || !state.userName) return;
@@ -936,17 +977,7 @@
       const lang = resolveActiveThreeLang();
       const name = (state.userName || "").trim() || "yaar";
       nudgeCount++;
-      let msg = "";
-      if (nudgeCount === 1) {
-        msg = lang === "Banglish" ? `Ki holo re ${name}, chup hoye geli keno? 🤔`
-          : lang === "Hinglish" ? `Kya hua ${name}, chup kyun ho gaye? 🤔`
-          : `Hey ${name}, why'd you go quiet all of a sudden? 🤔`;
-      } else {
-        msg = lang === "Banglish" ? `Oii ${name}! Busy naki ghumiye porli? Reply de! 🥺`
-          : lang === "Hinglish" ? `Oye ${name}! Busy ho ya so gaye? Reply karo! 🥺`
-          : `Hello ${name}! Are you busy or did you fall asleep? Text me back! 🥺`;
-        setTaraMoodState("Pouty");
-      }
+      const msg = getMoodProactiveLine(state.mood, lang, nudgeCount, name);
       addMessage("tara", msg);
       triggerNotification("🌸 Tara", msg);
       if (nudgeCount < 2) scheduleProactiveNudge();
@@ -962,7 +993,7 @@
   });
 
   window.onload = () => {
-    setupViewportLocks(); setupJumpToBottom(); setupMicRecorderBtn(); initFirebase(); initOneSignal();
+    setupViewportLocks(); setupJumpToBottom(); setupMicRecorderBtn(); initFirebase(); initOneSignal(); initMqttClient();
     localStorage.setItem("tara_first_visit", state.firstVisit.toString());
     document.getElementById("settingsUserId").innerText = state.userId;
     document.getElementById("lockedUserIdText").innerText = state.userId;
@@ -1003,8 +1034,7 @@
     if (!state.onboarded || !state.userName) return;
     const lastTs = parseInt(localStorage.getItem("tara_last_seen_ts") || "0", 10), now = Date.now();
     if (lastTs > 0 && (now - lastTs) >= 6 * 60 * 60 * 1000) {
-      const tod = getTimeOfDay();
-      const lang = resolveActiveThreeLang();
+      const tod = getTimeOfDay(), lang = resolveActiveThreeLang();
       const map = {
         English: `Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed chatting with you—how's your day going?`,
         Banglish: `Hey ${state.userName}! Kothay chili etokkhon? Aaj din ta kemon katlo re? 🌸`,
@@ -1293,10 +1323,13 @@
     const msg = mode === "tara" ? state.messages[idx] : (mode === "random" ? liveState.randomMsgs[idx] : liveState.friendMsgs[idx]);
     if (!msg) return;
     activeMenuContext = { mode, idx };
-    document.getElementById("actListenBtn").style.display = (mode === "tara" && msg.sender === "tara" && (msg.text || msg.ttsText)) ? "flex" : "none";
+    const isMyMsg = mode === "tara" ? (msg.sender === "user") : (msg.senderId === state.userId);
+    document.getElementById("actMuteBtn").style.display = mode === "tara" ? "flex" : "none";
+    document.getElementById("actMuteLabel").innerText = isVoiceMuted ? "🔊 Unmute Voice" : "🔇 Mute Voice";
     document.getElementById("actPinBtn").style.display = mode === "tara" ? "flex" : "none";
+    document.getElementById("actUnsendBtn").style.display = isMyMsg ? "flex" : "none";
     const menu = document.getElementById("msgActionMenu"), rect = anchorEl.getBoundingClientRect();
-    menu.style.left = `${Math.min(Math.max(12, rect.left + rect.width / 2 - 96), window.innerWidth - 204)}px`;
+    menu.style.left = `${Math.min(Math.max(12, rect.left + rect.width / 2 - 96), window.innerWidth - 208)}px`;
     menu.style.top = `${Math.min(Math.max(16, rect.top - 10), window.innerHeight - 230)}px`;
     document.getElementById("actionBackdrop").classList.add("active"); menu.classList.add("active");
   }
@@ -1309,26 +1342,32 @@
     closeMsgMenu();
   }
   function menuActionReply() { if (activeMenuContext) { triggerReplyByMode(activeMenuContext.mode, activeMenuContext.idx); closeMsgMenu(); } }
-  function menuActionListen() { if (activeMenuContext?.mode === "tara") { speakMsgVoice(activeMenuContext.idx); closeMsgMenu(); } }
+  function menuActionToggleMute() {
+    stopActiveVoice();
+    stopVoiceBubblePlayback();
+    isVoiceMuted = !isVoiceMuted;
+    localStorage.setItem("tara_voice_muted", isVoiceMuted.toString());
+    showToast(isVoiceMuted ? "Tara's voice muted 🔇" : "Tara's voice unmuted 🔊");
+    closeMsgMenu();
+  }
   function menuActionPin() { if (activeMenuContext?.mode === "tara") { pinMessage(activeMenuContext.idx); closeMsgMenu(); } }
   function menuActionUnsend() {
     if (!activeMenuContext) return;
     const { mode, idx } = activeMenuContext; closeMsgMenu();
     if (mode === "tara") {
-      const removed = state.messages[idx]; if (!removed) return;
+      const removed = state.messages[idx]; if (!removed || removed.sender !== "user") return;
       state.messages.splice(idx, 1); localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
       renderMessages(); showToast("Message unsent");
-      if (removed.sender === "user") {
-        const lang = resolveActiveThreeLang(removed.text);
-        const reactions = {
-          English: `Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName || "yaar"}? Tell me! 😜`,
-          Banglish: `Areyyy ki delete korli ami dekhechi kintu! 👀 Ki lukochilis bol na, ${state.userName || "yaar"}? 😜`,
-          Hinglish: `Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`
-        };
-        setTimeout(() => addMessage("tara", reactions[lang] || reactions.English), 800);
-      }
+      const lang = resolveActiveThreeLang(removed.text);
+      const reactions = {
+        English: `Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName || "yaar"}? Tell me! 😜`,
+        Banglish: `Areyyy ki delete korli ami dekhechi kintu! 👀 Ki lukochilis bol na, ${state.userName || "yaar"}? 😜`,
+        Hinglish: `Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`
+      };
+      setTimeout(() => addMessage("tara", reactions[lang] || reactions.English), 800);
     } else {
-      const list = mode === "random" ? liveState.randomMsgs : liveState.friendMsgs, removed = list[idx]; if (!removed) return;
+      const list = mode === "random" ? liveState.randomMsgs : liveState.friendMsgs, removed = list[idx];
+      if (!removed || removed.senderId !== state.userId) return;
       list.splice(idx, 1); broadcastRoomEvent(mode, { type: "unsend", msgId: removed.id }); renderLiveRoomMessages(mode); showToast("Message unsent");
     }
   }
@@ -1350,8 +1389,11 @@
         state.msgCount++; localStorage.setItem("tara_last_seen_ts", Date.now().toString());
         if (text) { extractAndSaveMemory(text); extractNicknameOrJoke(text); }
         syncWithMasterSheet();
-      } else if (text) {
-        extractNicknameOrJoke(text);
+      } else {
+        if (text) extractNicknameOrJoke(text);
+        if (!extra.skipAutoSpeak && !isVoiceMuted && !activeCallType && (extra.ttsText || text)) {
+          speakTara(extra.ttsText || text, false);
+        }
       }
     }
     try { localStorage.setItem("tara_msgs", JSON.stringify(state.messages)); }
@@ -1372,7 +1414,6 @@
     }
   }
   function toggleTranscript(idx) { const el = document.getElementById(`tr-${idx}`); if (el) el.style.display = el.style.display === "block" ? "none" : "block"; }
-  function speakMsgVoice(idx) { unlockAllAudio(); const m = state.messages[idx]; if (m) speakTara(m.ttsText || m.text, false); }
 
   function resetVoiceBubbleUI(idx) {
     if (idx === null || idx === undefined) return;
@@ -1565,8 +1606,8 @@
     setTypingIndicator(false); setTaraStatus("recording audio...", true);
     await sleep(1050); setTaraStatus("online", false);
     const estSecs = Math.max(3, Math.min(25, Math.round((res.tts || res.display).length / 13)));
-    addMessage("tara", res.display, { type: "voice", duration: `0:${String(estSecs).padStart(2, "0")}`, ttsText: res.tts });
-    speakTara(res.tts, false);
+    addMessage("tara", res.display, { type: "voice", duration: `0:${String(estSecs).padStart(2, "0")}`, ttsText: res.tts, skipAutoSpeak: true });
+    if (!isVoiceMuted) speakTara(res.tts, false);
     scheduleProactiveNudge();
   }
   async function deliverTaraBubbles(res, promptTxt = "") {
@@ -1575,16 +1616,18 @@
       setTaraStatus("typing...", false); setTypingIndicator(true);
       await sleep(700); setTypingIndicator(false);
       const caption = res.display || "Here's my pic for you! 🌸✨";
-      addMessage("tara", caption, { type: "image", image: state.dp || DEFAULT_DP, ttsText: res.tts || caption });
+      addMessage("tara", caption, { type: "image", image: state.dp || DEFAULT_DP, ttsText: res.tts || caption, skipAutoSpeak: true });
       setTaraStatus("online", false);
+      if (!isVoiceMuted) speakTara(res.tts || caption, false);
       scheduleProactiveNudge();
       return;
     }
     const chunks = splitIntoBubbles(res.display), ttsChunks = splitIntoBubbles(res.tts);
+    if (!isVoiceMuted) speakTara(res.tts || res.display, false);
     for (let i = 0; i < chunks.length; i++) {
       setTaraStatus("typing...", false); setTypingIndicator(true);
       await sleep(i === 0 ? 580 : 720); setTypingIndicator(false);
-      addMessage("tara", chunks[i], { ttsText: ttsChunks[i] || chunks[i] });
+      addMessage("tara", chunks[i], { ttsText: ttsChunks[i] || chunks[i], skipAutoSpeak: true });
     }
     setTaraStatus("online", false);
     scheduleProactiveNudge();
@@ -1825,40 +1868,46 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     return buildHumanOfflineFallback(userText);
   }
 
-  // Sweet, Popup-Free Indian Female Voice (Web Speech + Google Translate <audio> Fallback)
+  // Popup-Free Indian Female Voice (ResponsiveVoice MP3 stream <150 chars + Web Speech backup)
   function stripEmojisForTts(text) {
     return String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu, "").replace(/\s+/g, " ").trim();
   }
   function splitSpeechChunks(text) {
     const clean = stripEmojisForTts(text);
     if (!clean) return [];
-    const rawParts = clean.match(/[^.!?।]{1,150}[.!?।]?/g) || [clean];
+    const rawParts = clean.match(/[^.!?।]{1,142}[.!?।]?/g) || [clean];
     const chunks = [];
     rawParts.forEach(p => {
       const s = p.trim();
-      if (s.length <= 155) chunks.push(s);
-      else { for (let i = 0; i < s.length; i += 150) chunks.push(s.slice(i, i + 150)); }
+      if (s.length <= 148) chunks.push(s);
+      else { for (let i = 0; i < s.length; i += 142) chunks.push(s.slice(i, i + 142)); }
     });
     return chunks;
   }
 
-  function playAudioFallbackChunks(chunks, tl, mySession, onProgress, finishAll) {
-    const playChunk = i => {
+  function backupDeviceSpeech(chunks, tl, mySession, onProgress, finishAll) {
+    if (!("speechSynthesis" in window) || mySession !== ttsSessionId) return finishAll();
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    const voices = window.speechSynthesis.getVoices();
+    const targetLang = tl === "bn" ? "bn-IN" : "hi-IN";
+    const femaleVoice = voices.find(v => /google\s*हिन्दी|microsoft\s*heera|microsoft\s*neerja|lekha|swara|heera|neerja/i.test(v.name))
+      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|google|natural|samantha|karen/i.test(v.name))
+      || voices.find(v => /female|samantha|victoria|zira|google/i.test(v.name))
+      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang))
+      || voices[0];
+
+    const speakChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const url = "https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=" + tl + "&q=" + encodeURIComponent(chunks[i]);
-      const audio = new Audio(url);
-      activeTtsAudio = audio;
-      audio.ontimeupdate = () => {
-        if (mySession === ttsSessionId && onProgress) {
-          const partFrac = (audio.duration && isFinite(audio.duration)) ? (audio.currentTime / audio.duration) : 0.5;
-          onProgress(Math.floor(audio.currentTime || 0), (i + partFrac) / chunks.length);
-        }
-      };
-      audio.onended = () => setTimeout(() => playChunk(i + 1), 90);
-      audio.onerror = () => setTimeout(() => playChunk(i + 1), 90);
-      audio.play().catch(() => setTimeout(() => playChunk(i + 1), 90));
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      if (femaleVoice) u.voice = femaleVoice;
+      u.lang = femaleVoice?.lang || targetLang;
+      u.pitch = 1.18; u.rate = 1.04; u.volume = 1.0;
+      u.onstart = () => { if (mySession === ttsSessionId && onProgress) onProgress(i + 1, (i + 1) / chunks.length); };
+      u.onend = () => setTimeout(() => speakChunk(i + 1), 90);
+      u.onerror = finishAll;
+      try { window.speechSynthesis.speak(u); } catch (e) { finishAll(); }
     };
-    playChunk(0);
+    speakChunk(0);
   }
 
   function speakTara(text, autoListenAfter = false, onProgress = null, onDoneCb = null) {
@@ -1879,47 +1928,22 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
       if (activeCallType && autoListenAfter) setTimeout(() => { if (activeCallType && mySession === ttsSessionId) listenInCall("audio", true); }, 450);
     };
 
-    const voices = ("speechSynthesis" in window) ? window.speechSynthesis.getVoices() : [];
-    if (!("speechSynthesis" in window) || voices.length === 0) {
-      return playAudioFallbackChunks(chunks, tl, mySession, onProgress, finishAll);
-    }
-
-    const femaleVoice = voices.find(v => /google\s*हिन्दी|microsoft\s*heera|microsoft\s*neerja|lekha|swara|heera|neerja/i.test(v.name))
-      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang) && /female|google|natural|samantha|karen/i.test(v.name))
-      || voices.find(v => /female|samantha|victoria|zira|google/i.test(v.name))
-      || voices.find(v => /en-in|hi-in|bn-in/i.test(v.lang))
-      || voices[0];
-
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    let startedAny = false;
-    ttsWatchdog = setTimeout(() => {
-      if (!startedAny && mySession === ttsSessionId) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        playAudioFallbackChunks(chunks, tl, mySession, onProgress, finishAll);
-      }
-    }, 850);
-
-    const speakChunk = i => {
+    const playRvChunk = i => {
       if (mySession !== ttsSessionId || i >= chunks.length) return finishAll();
-      const u = new SpeechSynthesisUtterance(chunks[i]);
-      if (femaleVoice) u.voice = femaleVoice;
-      u.lang = femaleVoice?.lang || (tl === "bn" ? "bn-IN" : "hi-IN");
-      u.pitch = 1.18; u.rate = 1.04; u.volume = 1.0;
-      u.onstart = () => {
-        startedAny = true; clearTimeout(ttsWatchdog);
-        if (mySession === ttsSessionId && onProgress) onProgress(i + 1, (i + 1) / chunks.length);
+      const rvUrl = `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(chunks[i])}&tl=${tl}&sv=g1&vn=&pitch=0.58&rate=0.52&vol=1`;
+      const audio = new Audio(rvUrl);
+      activeTtsAudio = audio;
+      audio.ontimeupdate = () => {
+        if (mySession === ttsSessionId && onProgress) {
+          const partFrac = (audio.duration && isFinite(audio.duration)) ? (audio.currentTime / audio.duration) : 0.5;
+          onProgress(Math.floor(audio.currentTime || 0), (i + partFrac) / chunks.length);
+        }
       };
-      u.onend = () => setTimeout(() => speakChunk(i + 1), 90);
-      u.onerror = () => {
-        clearTimeout(ttsWatchdog);
-        if (mySession === ttsSessionId) playAudioFallbackChunks(chunks.slice(i), tl, mySession, onProgress, finishAll);
-      };
-      try { window.speechSynthesis.speak(u); } catch (e) {
-        clearTimeout(ttsWatchdog);
-        playAudioFallbackChunks(chunks.slice(i), tl, mySession, onProgress, finishAll);
-      }
+      audio.onended = () => setTimeout(() => playRvChunk(i + 1), 80);
+      audio.onerror = () => backupDeviceSpeech(chunks.slice(i), tl, mySession, onProgress, finishAll);
+      audio.play().catch(() => backupDeviceSpeech(chunks.slice(i), tl, mySession, onProgress, finishAll));
     };
-    speakChunk(0);
+    playRvChunk(0);
   }
 
   function stopActiveVoice() {
@@ -2003,6 +2027,9 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     };
   }
 
+  // =========================================================================
+  // CROSS-DEVICE LIVE CONNECT (MQTT HiveMQ + BroadcastChannel + Firebase)
+  // =========================================================================
   const PROFANITY_REGEX = /\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
   const ReportRegistry = {
     getStore() { return safeJsonParse(localStorage.getItem("tara_report_registry"), { reporters: {}, reported: {}, logs: [] }); },
@@ -2072,7 +2099,89 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   }
 
   const liveChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("tara_live_sync") : null;
-  let liveState = { tab: "random", randomRoomId: null, randomPeerId: null, randomMsgs: [], friendCode: "", friendRoomActive: false, friendMsgs: [], replyRandom: null, replyFriend: null, friendInactivityTimer: null, fbRandomRef: null, fbFriendRef: null };
+  let mqttClient = null, mqttReady = false, seekBroadcastInt = null, isSeekingRandom = false, mySeekRoomCode = "";
+  let liveVoiceRecorder = null, liveVoiceChunks = [], liveVoiceStream = null, liveRecordingMode = null, liveVoiceStart = 0;
+  let livePlayingAudio = null, livePlayingMsgId = null;
+
+  let liveState = { tab: "random", randomRoomId: null, randomPeerId: null, randomMsgs: [], friendCode: "", friendRoomActive: false, friendMsgs: [], replyRandom: null, replyFriend: null, friendInactivityTimer: null, fbRandomRef: null, fbFriendRef: null, mqttSubscribedTopics: {} };
+
+  function normalizeRoomCode(raw) {
+    let c = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!c) return "";
+    if (c.startsWith("#TARA-")) return c;
+    if (c.startsWith("TARA-")) return "#" + c;
+    if (c.startsWith("#")) return "#TARA-" + c.slice(1);
+    return "#TARA-" + c;
+  }
+  function roomCodeToTopic(code) {
+    return "tara/live/room/" + String(code || "").replace(/[#+\/\s]/g, "").toUpperCase();
+  }
+
+  function initMqttClient() {
+    if (mqttClient || typeof window.mqtt === "undefined") return;
+    try {
+      const cid = "tara_" + state.userId.replace(/[^a-zA-Z0-9]/g, "") + "_" + Math.random().toString(16).slice(2, 6);
+      mqttClient = window.mqtt.connect("wss://broker.hivemq.com:8884/mqtt", { clientId: cid, clean: true, reconnectPeriod: 3000, connectTimeout: 8000 });
+      mqttClient.on("connect", () => {
+        mqttReady = true;
+        const lbl = document.getElementById("mqttConnLabel");
+        if (lbl) lbl.innerText = "Connected Live (Cross-Device Ready)";
+        Object.keys(liveState.mqttSubscribedTopics).forEach(t => { try { mqttClient.subscribe(t); } catch (e) {} });
+      });
+      mqttClient.on("reconnect", () => {
+        const lbl = document.getElementById("mqttConnLabel");
+        if (lbl) lbl.innerText = "Reconnecting live chat...";
+      });
+      mqttClient.on("offline", () => { mqttReady = false; });
+      mqttClient.on("message", (topic, payloadBuf) => {
+        let data = null;
+        try { data = JSON.parse(payloadBuf.toString()); } catch (e) { return; }
+        if (!data) return;
+        if (topic === "tara/live/random/lobby") {
+          handleLobbyMessage(data);
+        } else if (liveState.randomRoomId && topic === roomCodeToTopic(liveState.randomRoomId)) {
+          if (data.senderId === state.userId) return;
+          handleIncomingRoomEvent("random", data.event ? data.event : { type: "msg", msg: data });
+        } else if (liveState.friendRoomActive && liveState.friendCode && topic === roomCodeToTopic(liveState.friendCode)) {
+          if (data.senderId === state.userId) return;
+          handleIncomingRoomEvent("friend", data.event ? data.event : { type: "msg", msg: data });
+        }
+      });
+    } catch (e) {}
+  }
+
+  function mqttSub(topic) {
+    liveState.mqttSubscribedTopics[topic] = true;
+    if (mqttClient && mqttReady) { try { mqttClient.subscribe(topic); } catch (e) {} }
+  }
+  function mqttUnsub(topic) {
+    delete liveState.mqttSubscribedTopics[topic];
+    if (mqttClient && mqttReady) { try { mqttClient.unsubscribe(topic); } catch (e) {} }
+  }
+  function mqttPub(topic, obj) {
+    if (mqttClient && mqttReady) { try { mqttClient.publish(topic, JSON.stringify(obj)); } catch (e) {} }
+  }
+
+  function handleLobbyMessage(data) {
+    if (!isSeekingRandom || !data || !data.peerId || data.peerId === state.userId) return;
+    if (data.type === "seek") {
+      if ((Date.now() - (data.ts || Date.now())) > 15000) return;
+      const matchedCode = "RND-" + [state.userId, data.peerId].sort().join("_").replace(/[^A-Z0-9_-]/gi, "");
+      mqttPub("tara/live/random/lobby", { type: "match", peerId: state.userId, targetPeerId: data.peerId, name: state.userName || "Stranger", roomCode: matchedCode, ts: Date.now() });
+      completeRandomMatch(matchedCode, data.peerId, data.name || "Stranger");
+    } else if (data.type === "match" && data.targetPeerId === state.userId && data.roomCode) {
+      completeRandomMatch(data.roomCode, data.peerId, data.name || "Stranger");
+    }
+  }
+
+  function completeRandomMatch(matchedCode, peerId, peerName) {
+    if (!isSeekingRandom) return;
+    isSeekingRandom = false;
+    clearInterval(seekBroadcastInt);
+    mqttUnsub("tara/live/random/lobby");
+    connectRandomRoom(matchedCode, peerId, peerName);
+  }
+
   if (liveChannel) {
     liveChannel.onmessage = e => {
       const p = e.data; if (!p || p.senderId === state.userId) return;
@@ -2080,7 +2189,7 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
       else if (p.mode === "random" && liveState.randomRoomId && p.roomId === liveState.randomRoomId) handleIncomingRoomEvent("random", p.event);
     };
   }
-  function openLiveConnectModal() { requestBrowserNotifPermission(); refreshPenaltyUI(); openModal("liveConnectModal"); }
+  function openLiveConnectModal() { requestBrowserNotifPermission(); initMqttClient(); refreshPenaltyUI(); openModal("liveConnectModal"); }
   function closeLiveConnectModal() { closeModal("liveConnectModal"); }
   function switchLiveTab(tab) {
     liveState.tab = tab;
@@ -2092,46 +2201,53 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   }
   function findRandomMatch() {
     if (ReportRegistry.getMyPenaltyStatus().penaltyUntil > Date.now()) return refreshPenaltyUI();
+    initMqttClient();
     if (liveState.fbRandomRef) { try { liveState.fbRandomRef.off(); } catch (e) {} }
-    liveState.randomMsgs = []; liveState.randomPeerId = null;
-    document.getElementById("randomPeerLabel").innerText = "Searching online...";
-    document.getElementById("randomStatusSub").innerText = "Looking for a live peer via Firebase";
+    if (liveState.randomRoomId) mqttUnsub(roomCodeToTopic(liveState.randomRoomId));
+    clearInterval(seekBroadcastInt);
+    liveState.randomMsgs = []; liveState.randomPeerId = null; liveState.randomRoomId = null;
+    isSeekingRandom = true;
+    mySeekRoomCode = "RND-" + Math.random().toString(36).slice(2, 9).toUpperCase();
+    document.getElementById("randomPeerLabel").innerText = "Searching across devices...";
+    document.getElementById("randomStatusSub").innerText = "Waiting for another user online";
     document.getElementById("randomMatchBtn").innerText = "Searching...";
+    document.getElementById("randomReportBtn").style.display = "none";
+    document.getElementById("randomChatBox").innerHTML = `<div class="live-sys-pill">Looking for someone to match with...</div>`;
+
+    mqttSub("tara/live/random/lobby");
+    const sendSeek = () => {
+      if (!isSeekingRandom) return;
+      mqttPub("tara/live/random/lobby", { type: "seek", peerId: state.userId, name: state.userName || "Stranger", roomCode: mySeekRoomCode, ts: Date.now() });
+    };
+    sendSeek();
+    seekBroadcastInt = setInterval(sendSeek, 2000);
+
     if (fbConnected && fbDb) {
       try {
         const qRef = fbDb.ref("random_queue");
         qRef.once("value", snap => {
           const queue = snap.val() || {}, peer = Object.values(queue).find(u => u && u.userId !== state.userId && (Date.now() - u.ts) < 35000);
-          if (peer) { qRef.child(peer.userId).remove(); connectRandomRoom(peer.roomId, peer.userId); }
-          else {
-            const rId = "RND-" + Math.random().toString(36).slice(2, 9).toUpperCase();
-            qRef.child(state.userId).set({ userId: state.userId, roomId: rId, ts: Date.now() });
-            connectRandomRoom(rId, "Waiting for peer...");
-          }
+          if (peer) { qRef.child(peer.userId).remove(); completeRandomMatch(peer.roomId, peer.userId, "Stranger"); }
+          else { qRef.child(state.userId).set({ userId: state.userId, roomId: mySeekRoomCode, ts: Date.now() }); }
         });
-        return;
       } catch (e) {}
     }
-    const rId = "RND-LOCAL-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-    connectRandomRoom(rId, "Local Tab Sync (Add Firebase for global match)");
   }
-  function connectRandomRoom(roomId, peerId) {
+  function connectRandomRoom(roomId, peerId, peerName = "Stranger") {
     liveState.randomRoomId = roomId; liveState.randomPeerId = peerId; liveState.randomMsgs = [];
-    document.getElementById("randomPeerLabel").innerText = peerId.startsWith("TARA-") ? `Connected: ${peerId}` : peerId;
-    document.getElementById("randomStatusSub").innerText = `Room ${roomId}`;
+    document.getElementById("randomPeerLabel").innerText = "Connected with a stranger!";
+    document.getElementById("randomStatusSub").innerText = `${peerName} (${peerId.slice(0, 11)})`;
     document.getElementById("randomMatchBtn").innerText = "Next Match";
     document.getElementById("randomReportBtn").style.display = "inline-flex";
+    mqttSub(roomCodeToTopic(roomId));
     if (fbConnected && fbDb) {
       liveState.fbRandomRef = fbDb.ref(`random_rooms/${roomId}/events`);
       liveState.fbRandomRef.on("child_added", snap => {
         const ev = snap.val();
-        if (ev && ev.senderId !== state.userId) {
-          if (ev.senderId && !liveState.randomPeerId.startsWith("TARA-")) { liveState.randomPeerId = ev.senderId; document.getElementById("randomPeerLabel").innerText = `Connected: ${ev.senderId}`; }
-          handleIncomingRoomEvent("random", ev);
-        }
+        if (ev && ev.senderId !== state.userId) handleIncomingRoomEvent("random", ev);
       });
     }
-    renderLiveRoomMessages("random");
+    renderLiveRoomMessages("random", "Connected with a stranger! Say hi 👋");
   }
   function reportRandomPeer() {
     if (!liveState.randomPeerId) return;
@@ -2143,23 +2259,85 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     liveState[mode === "random" ? "replyRandom" : "replyFriend"] = null;
     document.getElementById(mode === "random" ? "liveReplyBarRandom" : "liveReplyBarFriend").classList.remove("active");
   }
-  function sendLiveMsg(mode) {
-    const inp = document.getElementById(mode === "random" ? "randomMsgInput" : "friendMsgInput"), txt = inp.value.trim(); if (!txt) return;
+  function sendLiveMsg(mode, audioData = null, customLabel = null) {
+    const inp = document.getElementById(mode === "random" ? "randomMsgInput" : "friendMsgInput");
+    const txt = (customLabel !== null ? customLabel : (inp?.value || "")).trim();
+    if (!txt && !audioData) return;
     if (mode === "random" && !liveState.randomRoomId) return showToast("Tap Find Match first!");
     if (mode === "friend" && !liveState.friendRoomActive) return showToast("Open or join a room first!");
-    if (PROFANITY_REGEX.test(txt)) return showToast("Please keep the chat respectful 🌸");
-    inp.value = "";
-    const msg = { id: "M-" + Date.now() + Math.random().toString(36).slice(2, 5), senderId: state.userId, senderName: state.userName || "Me", text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), replyTo: liveState[mode === "random" ? "replyRandom" : "replyFriend"], reaction: null };
-    cancelLiveReply(mode); (mode === "random" ? liveState.randomMsgs : liveState.friendMsgs).push(msg);
-    broadcastRoomEvent(mode, { type: "msg", msg }); renderLiveRoomMessages(mode);
+    if (txt && PROFANITY_REGEX.test(txt)) return showToast("Please keep the chat respectful 🌸");
+    if (customLabel === null && inp) inp.value = "";
+    const msg = {
+      id: "M-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      senderId: state.userId,
+      senderName: state.userName || "Me",
+      text: txt,
+      audio: audioData || null,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      replyTo: liveState[mode === "random" ? "replyRandom" : "replyFriend"],
+      reaction: null
+    };
+    cancelLiveReply(mode);
+    (mode === "random" ? liveState.randomMsgs : liveState.friendMsgs).push(msg);
+    broadcastRoomEvent(mode, { type: "msg", msg });
+    renderLiveRoomMessages(mode);
     if (mode === "friend") resetFriendInactivity();
   }
-  function sendLiveVoice(mode) {
-    const txt = prompt("Type voice note text to send:"); if (!txt) return;
-    document.getElementById(mode === "random" ? "randomMsgInput" : "friendMsgInput").value = `🎙️ ${txt}`; sendLiveMsg(mode);
+
+  async function toggleLiveVoice(mode) {
+    const btn = document.getElementById(mode === "random" ? "randomMicBtn" : "friendMicBtn");
+    if (liveRecordingMode === mode && liveVoiceRecorder && liveVoiceRecorder.state !== "inactive") {
+      try { liveVoiceRecorder.stop(); } catch (e) {}
+      return;
+    }
+    if (liveRecordingMode) return showToast("Finish current recording first");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      const txt = prompt("Type voice note text to send:"); if (txt) sendLiveMsg(mode, null, `🎙️ ${txt}`); return;
+    }
+    try {
+      liveVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      liveVoiceChunks = []; liveRecordingMode = mode; liveVoiceStart = Date.now();
+      liveVoiceRecorder = new MediaRecorder(liveVoiceStream);
+      liveVoiceRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) liveVoiceChunks.push(e.data); };
+      liveVoiceRecorder.onstop = () => {
+        const secs = Math.max(1, Math.round((Date.now() - liveVoiceStart) / 1000));
+        const dur = `${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`;
+        const blob = new Blob(liveVoiceChunks, { type: liveVoiceRecorder.mimeType || "audio/webm" });
+        if (liveVoiceStream) { liveVoiceStream.getTracks().forEach(t => t.stop()); liveVoiceStream = null; }
+        liveRecordingMode = null; btn?.classList.remove("recording");
+        if (blob.size < 400) return showToast("Voice note too short");
+        const r = new FileReader();
+        r.onloadend = () => sendLiveMsg(mode, r.result, `🎙️ Voice note (${dur})`);
+        r.readAsDataURL(blob);
+      };
+      btn?.classList.add("recording");
+      liveVoiceRecorder.start();
+      showToast("Recording voice... tap mic again to send");
+    } catch (e) {
+      liveRecordingMode = null; btn?.classList.remove("recording");
+      const txt = prompt("Mic unavailable — type voice note text:"); if (txt) sendLiveMsg(mode, null, `🎙️ ${txt}`);
+    }
   }
+
+  function playLiveAudio(msgId, dataUrl, btnEl) {
+    if (livePlayingAudio) {
+      livePlayingAudio.pause(); livePlayingAudio = null;
+      if (livePlayingMsgId === msgId) { livePlayingMsgId = null; btnEl.innerText = "▶"; return; }
+    }
+    const audio = new Audio(dataUrl);
+    livePlayingAudio = audio; livePlayingMsgId = msgId; btnEl.innerText = "❚❚";
+    audio.onended = () => { livePlayingAudio = null; livePlayingMsgId = null; btnEl.innerText = "▶"; };
+    audio.onerror = () => { livePlayingAudio = null; livePlayingMsgId = null; btnEl.innerText = "▶"; };
+    audio.play().catch(() => { btnEl.innerText = "▶"; });
+  }
+
   function broadcastRoomEvent(mode, event) {
     event.senderId = state.userId;
+    const roomCode = mode === "random" ? liveState.randomRoomId : liveState.friendCode;
+    if (roomCode) {
+      const payload = (event.type === "msg" && event.msg) ? { ...event.msg, event } : { senderId: state.userId, event };
+      mqttPub(roomCodeToTopic(roomCode), payload);
+    }
     if (liveChannel) liveChannel.postMessage({ mode, senderId: state.userId, roomId: liveState.randomRoomId, roomCode: liveState.friendCode, event });
     if (fbConnected && fbDb) {
       const path = mode === "random" ? `random_rooms/${liveState.randomRoomId}/events` : `friend_rooms/${liveState.friendCode}/events`;
@@ -2179,15 +2357,20 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
     else if (ev.type === "react") { const m = list.find(x => x.id === ev.msgId); if (m) m.reaction = ev.reaction; }
     renderLiveRoomMessages(mode);
   }
-  function renderLiveRoomMessages(mode) {
+  function renderLiveRoomMessages(mode, customSysBanner = null) {
     const box = document.getElementById(mode === "random" ? "randomChatBox" : "friendChatBox"), list = mode === "random" ? liveState.randomMsgs : liveState.friendMsgs;
-    box.innerHTML = `<div class="live-sys-pill">${mode === "random" ? "Safe Space: Be kind & respectful" : "Private Friend Room • Auto-wipes on exit"}</div>`;
+    const banner = customSysBanner || (mode === "random" ? (liveState.randomRoomId ? "Connected with a stranger! Say hi 👋" : "Safe Space: Be kind & respectful") : "Private Friend Room • Auto-wipes on exit");
+    box.innerHTML = `<div class="live-sys-pill">${escapeHtml(banner)}</div>`;
     list.forEach((m, idx) => {
       const isMe = m.senderId === state.userId, w = document.createElement("div");
       w.className = `msg-wrap ${isMe ? "user" : "tara"}${m.reaction ? " has-reaction" : ""}`;
       if (m.replyTo) w.innerHTML += `<div class="reply-preview-tag">↩ ${escapeHtml(m.replyTo)}</div>`;
       const b = document.createElement("div"); b.className = "bubble";
-      b.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span></div>${m.reaction ? `<div class="reaction-pill">${m.reaction}</div>` : ""}`;
+      if (m.audio) {
+        b.innerHTML = `<div class="voice-box"><button class="play-circle" onclick="event.stopPropagation(); playLiveAudio('${escapeHtml(m.id)}', '${m.audio}', this)">▶</button><div style="font-size:13px;">${escapeHtml(m.text || "Voice note")}</div></div><div class="bubble-meta"><span class="msg-time">${m.time}</span></div>${m.reaction ? `<div class="reaction-pill">${m.reaction}</div>` : ""}`;
+      } else {
+        b.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span></div>${m.reaction ? `<div class="reaction-pill">${m.reaction}</div>` : ""}`;
+      }
       attachBubbleGestures(b, mode, idx); w.appendChild(b); box.appendChild(w);
     });
     box.scrollTop = box.scrollHeight;
@@ -2201,18 +2384,22 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   function copyFriendCode() { navigator.clipboard?.writeText(liveState.friendCode); showToast(`Copied ${liveState.friendCode}`); }
   function hostFriendRoom() { enterFriendRoom(liveState.friendCode); }
   function joinFriendRoom() {
-    const raw = document.getElementById("joinFriendInput").value.trim().toUpperCase();
-    if (!raw) return showToast("Enter a valid #TARA code");
-    enterFriendRoom(raw.startsWith("#") ? raw : "#" + raw);
+    const cleanCode = normalizeRoomCode(document.getElementById("joinFriendInput").value);
+    if (!cleanCode) return showToast("Enter a valid #TARA code");
+    enterFriendRoom(cleanCode);
   }
-  function enterFriendRoom(code) {
-    liveState.friendCode = code; liveState.friendRoomActive = true; liveState.friendMsgs = [];
+  function enterFriendRoom(rawCode) {
+    const cleanCode = normalizeRoomCode(rawCode);
+    initMqttClient();
+    if (liveState.friendCode && liveState.friendCode !== cleanCode) mqttUnsub(roomCodeToTopic(liveState.friendCode));
+    liveState.friendCode = cleanCode; liveState.friendRoomActive = true; liveState.friendMsgs = [];
     document.getElementById("friendLobbyCard").style.display = "none";
     document.getElementById("friendActiveRoomUI").style.display = "block";
-    document.getElementById("activeFriendCodeLabel").innerText = code;
+    document.getElementById("activeFriendCodeLabel").innerText = cleanCode;
+    mqttSub(roomCodeToTopic(cleanCode));
     if (fbConnected && fbDb) {
       if (liveState.fbFriendRef) liveState.fbFriendRef.off();
-      liveState.fbFriendRef = fbDb.ref(`friend_rooms/${code}/events`);
+      liveState.fbFriendRef = fbDb.ref(`friend_rooms/${cleanCode}/events`);
       liveState.fbFriendRef.on("child_added", snap => { const ev = snap.val(); if (ev && ev.senderId !== state.userId) handleIncomingRoomEvent("friend", ev); });
     }
     renderLiveRoomMessages("friend"); resetFriendInactivity();
@@ -2223,6 +2410,7 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   }
   function exitFriendRoom(manual = true) {
     clearTimeout(liveState.friendInactivityTimer);
+    if (liveState.friendCode) mqttUnsub(roomCodeToTopic(liveState.friendCode));
     if (liveState.fbFriendRef) { try { liveState.fbFriendRef.off(); } catch (e) {} }
     liveState.friendRoomActive = false; liveState.friendMsgs = [];
     document.getElementById("friendLobbyCard").style.display = "block"; document.getElementById("friendActiveRoomUI").style.display = "none";
@@ -2252,142 +2440,142 @@ Return ONLY valid JSON: {"display":"chat reply","tts":"pronunciation-friendly re
   }
   function stopAmbient() { ambientNodes.forEach(n => { try { n.stop(); } catch (e) {} }); ambientNodes = []; ambientPlaying = false; document.getElementById("ambientPlayBtn").innerText = "▶"; }
 
-  function showPinLock() {
-    enteredPin = ""; const kp = document.getElementById("keypad");
-    if (kp && !kp.children.length) kp.innerHTML = ["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k => `<button class="key" onclick="pressPinKey('${k}')">${k}</button>`).join("");
-    updatePinDots(); document.getElementById("pinScreen")?.classList.add("active");
-  }
-  function pressPinKey(k) {
-    if (k === "C") enteredPin = ""; else if (k === "⌫") enteredPin = enteredPin.slice(0, -1); else if (enteredPin.length < 4) enteredPin += k;
-    updatePinDots();
-    if (enteredPin.length === 4) {
-      if (enteredPin === state.pin) {
-        pinUnlockedThisSession = true;
-        document.documentElement.classList.remove("pin-locked"); document.getElementById("pinScreen").classList.remove("active");
-        syncViewportHeight(); checkScheduledReturnMessage(); checkUnlockedCapsules(); checkDueReminders(); scheduleProactiveNudge();
-      } else { showToast("Wrong PIN!"); enteredPin = ""; updatePinDots(); }
-    }
-  }
-  function updatePinDots() { document.querySelectorAll("#pinDots span").forEach((s, i) => s.classList.toggle("filled", i < enteredPin.length)); }
-  function togglePinSwitch() {
-    if (!state.pinEnabled && state.pin.length !== 4) changePinPrompt();
-    else { state.pinEnabled = !state.pinEnabled; localStorage.setItem("tara_pin_on", state.pinEnabled.toString()); document.getElementById("pinSw").classList.toggle("on", state.pinEnabled); }
-  }
-  function changePinPrompt() {
-    const p = prompt("Enter a new 4-digit PIN:");
-    if (p && /^\d{4}$/.test(p)) {
-      state.pin = p; state.pinEnabled = true; localStorage.setItem("tara_pin", p); localStorage.setItem("tara_pin_on", "true");
-      document.getElementById("pinSw").classList.add("on"); showToast("4-Digit PIN saved!");
-    } else if (p !== null) showToast("PIN must be 4 digits");
-  }
+  function showPinLock() {
+    enteredPin = ""; const kp = document.getElementById("keypad");
+    if (kp && !kp.children.length) kp.innerHTML = ["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k => `<button class="key" onclick="pressPinKey('${k}')">${k}</button>`).join("");
+    updatePinDots(); document.getElementById("pinScreen")?.classList.add("active");
+  }
+  function pressPinKey(k) {
+    if (k === "C") enteredPin = ""; else if (k === "⌫") enteredPin = enteredPin.slice(0, -1); else if (enteredPin.length < 4) enteredPin += k;
+    updatePinDots();
+    if (enteredPin.length === 4) {
+      if (enteredPin === state.pin) {
+        pinUnlockedThisSession = true;
+        document.documentElement.classList.remove("pin-locked"); document.getElementById("pinScreen").classList.remove("active");
+        syncViewportHeight(); checkScheduledReturnMessage(); checkUnlockedCapsules(); checkDueReminders(); scheduleProactiveNudge();
+      } else { showToast("Wrong PIN!"); enteredPin = ""; updatePinDots(); }
+    }
+  }
+  function updatePinDots() { document.querySelectorAll("#pinDots span").forEach((s, i) => s.classList.toggle("filled", i < enteredPin.length)); }
+  function togglePinSwitch() {
+    if (!state.pinEnabled && state.pin.length !== 4) changePinPrompt();
+    else { state.pinEnabled = !state.pinEnabled; localStorage.setItem("tara_pin_on", state.pinEnabled.toString()); document.getElementById("pinSw").classList.toggle("on", state.pinEnabled); }
+  }
+  function changePinPrompt() {
+    const p = prompt("Enter a new 4-digit PIN:");
+    if (p && /^\d{4}$/.test(p)) {
+      state.pin = p; state.pinEnabled = true; localStorage.setItem("tara_pin", p); localStorage.setItem("tara_pin_on", "true");
+      document.getElementById("pinSw").classList.add("on"); showToast("4-Digit PIN saved!");
+    } else if (p !== null) showToast("PIN must be 4 digits");
+  }
 
-  function applyDp() { ["headerDp", "obDp", "pinDp", "audioCallDp", "settingsDpPreview"].forEach(id => { const el = document.getElementById(id); if (el) el.src = state.dp || DEFAULT_DP; }); }
-  function uploadDp(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 320).then(res => { state.dp = res.dataUrl; localStorage.setItem("tara_dp", state.dp); applyDp(); }); }
-  function resetDp() { state.dp = DEFAULT_DP; localStorage.setItem("tara_dp", DEFAULT_DP); applyDp(); }
-  function applyWallpaper() {
-    const area = document.getElementById("chatArea"), ov = document.getElementById("chatOverlay");
-    area.style.backgroundImage = state.wallpaper !== "none" ? `url(${state.wallpaper})` : "none";
-    ov.style.background = `rgba(15, 10, 20, ${state.overlay / 100})`;
-  }
-  function uploadWallpaper(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 1080).then(res => setWallpaper(res.dataUrl)); }
-  function setWallpaper(val) { state.wallpaper = val; localStorage.setItem("tara_wp", val); applyWallpaper(); }
-  function updateOverlay(v) { state.overlay = v; document.getElementById("overlayVal").innerText = `${v}%`; localStorage.setItem("tara_ov", v); applyWallpaper(); }
-  const debouncedUpdateOverlay = debounce(updateOverlay, 50);
+  function applyDp() { ["headerDp", "obDp", "pinDp", "audioCallDp", "settingsDpPreview"].forEach(id => { const el = document.getElementById(id); if (el) el.src = state.dp || DEFAULT_DP; }); }
+  function uploadDp(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 320).then(res => { state.dp = res.dataUrl; localStorage.setItem("tara_dp", state.dp); applyDp(); }); }
+  function resetDp() { state.dp = DEFAULT_DP; localStorage.setItem("tara_dp", DEFAULT_DP); applyDp(); }
+  function applyWallpaper() {
+    const area = document.getElementById("chatArea"), ov = document.getElementById("chatOverlay");
+    area.style.backgroundImage = state.wallpaper !== "none" ? `url(${state.wallpaper})` : "none";
+    ov.style.background = `rgba(15, 10, 20, ${state.overlay / 100})`;
+  }
+  function uploadWallpaper(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, 1080).then(res => setWallpaper(res.dataUrl)); }
+  function setWallpaper(val) { state.wallpaper = val; localStorage.setItem("tara_wp", val); applyWallpaper(); }
+  function updateOverlay(v) { state.overlay = v; document.getElementById("overlayVal").innerText = `${v}%`; localStorage.setItem("tara_ov", v); applyWallpaper(); }
+  const debouncedUpdateOverlay = debounce(updateOverlay, 50);
 
-  function loadSettingsUI() {
-    document.getElementById("apiKeyInput").value = state.apiKey;
-    document.getElementById("userNameInput").value = state.userName;
-    document.getElementById("voiceLangSel").value = state.voiceLang;
-    document.getElementById("overlaySlider").value = state.overlay;
-    document.getElementById("overlayVal").innerText = `${state.overlay}%`;
-    document.getElementById("pinSw").classList.toggle("on", state.pinEnabled);
-    document.getElementById("lenShort").style.background = state.replyLen === "short" ? "var(--coral-soft)" : "";
-    document.getElementById("lenLong").style.background = state.replyLen === "long" ? "var(--coral-soft)" : "";
-    document.querySelectorAll(".mood-tile").forEach(t => t.classList.toggle("active", t.dataset.mood === state.mood));
-    document.querySelectorAll(".lang-pill").forEach(l => l.classList.toggle("active", l.dataset.lang === state.chatLang));
-    document.getElementById("brainPersona").value = state.brain.persona;
-    document.getElementById("brainLife").value = state.brain.life;
-    document.getElementById("brainNotes").value = state.brain.notes;
-  }
-  function toggleApiVis() { const i = document.getElementById("apiKeyInput"); i.type = i.type === "password" ? "text" : "password"; }
-  function pickMood(m, em, el) { state.mood = m; state.moodEmoji = em; document.querySelectorAll(".mood-tile").forEach(t => t.classList.remove("active")); el.classList.add("active"); applyMoodTheme(m); }
-  function pickLang(l, el) { state.chatLang = l; document.querySelectorAll(".lang-pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); }
-  function setLen(l) { state.replyLen = l; loadSettingsUI(); }
-  function saveSettings() {
-    state.apiKey = document.getElementById("apiKeyInput").value.trim();
-    state.userName = document.getElementById("userNameInput").value.trim() || state.userName;
-    state.voiceLang = document.getElementById("voiceLangSel").value;
-    localStorage.setItem("tara_api_key", state.apiKey); localStorage.setItem("tara_uname", state.userName);
-    localStorage.setItem("tara_mood", state.mood); localStorage.setItem("tara_mood_em", state.moodEmoji);
-    localStorage.setItem("tara_lang", state.chatLang); localStorage.setItem("tara_vlang", state.voiceLang);
-    localStorage.setItem("tara_len", state.replyLen);
-    applyMoodTheme(state.mood); updateStreakAndStats(); closeModal("settingsModal"); showToast("Settings saved ✨");
-  }
-  function clearChat() {
-    if (!confirm("Clear all chat history?")) return;
-    stopVoiceBubblePlayback();
-    state.messages = []; visibleMsgCount = VISIBLE_MSG_BATCH;
-    localStorage.setItem("tara_msgs", "[]"); renderMessages(); closeModal("settingsModal");
-  }
-  function exportBackup() {
-    const data = { userName: state.userName, mood: state.mood, chatLang: state.chatLang, messages: state.messages, pinned: state.pinned, capsules: state.capsules, brain: state.brain, nicknames: state.nicknames };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `tara-backup-${Date.now()}.json`; a.click();
-  }
-  function importBackup(e) {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const d = JSON.parse(r.result);
-        if (d.messages) state.messages = d.messages; if (d.pinned) state.pinned = d.pinned;
-        if (d.capsules) state.capsules = d.capsules; if (d.brain) state.brain = d.brain;
-        if (d.nicknames) state.nicknames = d.nicknames;
-        localStorage.setItem("tara_msgs", JSON.stringify(state.messages)); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned));
-        localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); localStorage.setItem("tara_brain", JSON.stringify(state.brain));
-        localStorage.setItem("tara_nicknames", JSON.stringify(state.nicknames));
-        renderMessages(); renderPinned(); renderCapsules(); renderNicknames(); loadSettingsUI(); showToast("Backup restored!");
-      } catch (err) { showToast("Invalid backup file"); }
-    };
-    r.readAsText(f);
-  }
-  function saveBrain() {
-    state.brain = { persona: document.getElementById("brainPersona").value, life: document.getElementById("brainLife").value, notes: document.getElementById("brainNotes").value };
-    localStorage.setItem("tara_brain", JSON.stringify(state.brain));
-  }
-  const debouncedSaveBrain = debounce(saveBrain, 300);
-  function openNoteModal() { renderNicknames(); openModal("noteModal"); generateTaraNote(); }
-  async function generateTaraNote() {
-    const box = document.getElementById("taraTodayNoteBox"); box.innerText = "Tara is writing...";
-    const res = await getTaraReply("Write a short 2-sentence sweet personal diary thought about your day for me.", false);
-    box.innerText = res.display;
-  }
-  function pickDur(hrs, el) {
-    capHours = hrs; document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active")); el.classList.add("active");
-    document.getElementById("lockCapBtn").innerText = `Lock My Capsule for ${hrs === 1 ? "1 hr" : hrs === 24 ? "24 hrs" : "7 days"}`;
-  }
-  function lockMyCapsule() {
-    requestBrowserNotifPermission();
-    const txt = document.getElementById("capsuleInput").value.trim(); if (!txt) return showToast("Write something first!");
-    state.capsules.unshift({ sender: state.userName || "Me", text: txt, unlockAt: Date.now() + capHours * 3600000, notified: false });
-    document.getElementById("capsuleInput").value = "";
-    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Time capsule locked! 💌");
-  }
-  async function askTaraCapsule() {
-    requestBrowserNotifPermission();
-    const res = await getTaraReply("Write a short warm encouraging time capsule message for me to open later.", false);
-    state.capsules.unshift({ sender: "Tara", text: res.display, unlockAt: Date.now() + capHours * 3600000, notified: false });
-    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Tara left you a capsule! 🌸");
-  }
-  function renderCapsules() {
-    const box = document.getElementById("capsuleList");
-    if (!state.capsules.length) { box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No capsules yet.</p>`; return; }
-    box.innerHTML = state.capsules.map((c, i) => {
-      const unlocked = Date.now() >= c.unlockAt;
-      return `<div class="card-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--coral);margin-bottom:4px;"><span>From ${escapeHtml(c.sender)}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="deleteCapsule(${i})">🗑️</button></div><div style="${unlocked ? "" : "filter:blur(6px);"}font-size:13.5px;">${unlocked ? escapeHtml(c.text) : "Locked until " + new Date(c.unlockAt).toLocaleString()}</div></div>`;
-    }).join("");
-  }
-  function deleteCapsule(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
+  function loadSettingsUI() {
+    document.getElementById("apiKeyInput").value = state.apiKey;
+    document.getElementById("userNameInput").value = state.userName;
+    document.getElementById("voiceLangSel").value = state.voiceLang;
+    document.getElementById("overlaySlider").value = state.overlay;
+    document.getElementById("overlayVal").innerText = `${state.overlay}%`;
+    document.getElementById("pinSw").classList.toggle("on", state.pinEnabled);
+    document.getElementById("lenShort").style.background = state.replyLen === "short" ? "var(--coral-soft)" : "";
+    document.getElementById("lenLong").style.background = state.replyLen === "long" ? "var(--coral-soft)" : "";
+    document.querySelectorAll(".mood-tile").forEach(t => t.classList.toggle("active", t.dataset.mood === state.mood));
+    document.querySelectorAll(".lang-pill").forEach(l => l.classList.toggle("active", l.dataset.lang === state.chatLang));
+    document.getElementById("brainPersona").value = state.brain.persona;
+    document.getElementById("brainLife").value = state.brain.life;
+    document.getElementById("brainNotes").value = state.brain.notes;
+  }
+  function toggleApiVis() { const i = document.getElementById("apiKeyInput"); i.type = i.type === "password" ? "text" : "password"; }
+  function pickMood(m, em, el) { state.mood = m; state.moodEmoji = em; document.querySelectorAll(".mood-tile").forEach(t => t.classList.remove("active")); el.classList.add("active"); applyMoodTheme(m); }
+  function pickLang(l, el) { state.chatLang = l; document.querySelectorAll(".lang-pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); }
+  function setLen(l) { state.replyLen = l; loadSettingsUI(); }
+  function saveSettings() {
+    state.apiKey = document.getElementById("apiKeyInput").value.trim();
+    state.userName = document.getElementById("userNameInput").value.trim() || state.userName;
+    state.voiceLang = document.getElementById("voiceLangSel").value;
+    localStorage.setItem("tara_api_key", state.apiKey); localStorage.setItem("tara_uname", state.userName);
+    localStorage.setItem("tara_mood", state.mood); localStorage.setItem("tara_mood_em", state.moodEmoji);
+    localStorage.setItem("tara_lang", state.chatLang); localStorage.setItem("tara_vlang", state.voiceLang);
+    localStorage.setItem("tara_len", state.replyLen);
+    applyMoodTheme(state.mood); updateStreakAndStats(); closeModal("settingsModal"); showToast("Settings saved ✨");
+  }
+  function clearChat() {
+    if (!confirm("Clear all chat history?")) return;
+    stopVoiceBubblePlayback();
+    state.messages = []; visibleMsgCount = VISIBLE_MSG_BATCH;
+    localStorage.setItem("tara_msgs", "[]"); renderMessages(); resetProactiveNudges(true); closeModal("settingsModal");
+  }
+  function exportBackup() {
+    const data = { userName: state.userName, mood: state.mood, chatLang: state.chatLang, messages: state.messages, pinned: state.pinned, capsules: state.capsules, brain: state.brain, nicknames: state.nicknames };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `tara-backup-${Date.now()}.json`; a.click();
+  }
+  function importBackup(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (d.messages) state.messages = d.messages; if (d.pinned) state.pinned = d.pinned;
+        if (d.capsules) state.capsules = d.capsules; if (d.brain) state.brain = d.brain;
+        if (d.nicknames) state.nicknames = d.nicknames;
+        localStorage.setItem("tara_msgs", JSON.stringify(state.messages)); localStorage.setItem("tara_pinned", JSON.stringify(state.pinned));
+        localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); localStorage.setItem("tara_brain", JSON.stringify(state.brain));
+        localStorage.setItem("tara_nicknames", JSON.stringify(state.nicknames));
+        renderMessages(); renderPinned(); renderCapsules(); renderNicknames(); loadSettingsUI(); showToast("Backup restored!");
+      } catch (err) { showToast("Invalid backup file"); }
+    };
+    r.readAsText(f);
+  }
+  function saveBrain() {
+    state.brain = { persona: document.getElementById("brainPersona").value, life: document.getElementById("brainLife").value, notes: document.getElementById("brainNotes").value };
+    localStorage.setItem("tara_brain", JSON.stringify(state.brain));
+  }
+  const debouncedSaveBrain = debounce(saveBrain, 300);
+  function openNoteModal() { renderNicknames(); openModal("noteModal"); generateTaraNote(); }
+  async function generateTaraNote() {
+    const box = document.getElementById("taraTodayNoteBox"); box.innerText = "Tara is writing...";
+    const res = await getTaraReply("Write a short 2-sentence sweet personal diary thought about your day for me.", false);
+    box.innerText = res.display;
+  }
+  function pickDur(hrs, el) {
+    capHours = hrs; document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active")); el.classList.add("active");
+    document.getElementById("lockCapBtn").innerText = `Lock My Capsule for ${hrs === 1 ? "1 hr" : hrs === 24 ? "24 hrs" : "7 days"}`;
+  }
+  function lockMyCapsule() {
+    requestBrowserNotifPermission();
+    const txt = document.getElementById("capsuleInput").value.trim(); if (!txt) return showToast("Write something first!");
+    state.capsules.unshift({ sender: state.userName || "Me", text: txt, unlockAt: Date.now() + capHours * 3600000, notified: false });
+    document.getElementById("capsuleInput").value = "";
+    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Time capsule locked! 💌");
+  }
+  async function askTaraCapsule() {
+    requestBrowserNotifPermission();
+    const res = await getTaraReply("Write a short warm encouraging time capsule message for me to open later.", false);
+    state.capsules.unshift({ sender: "Tara", text: res.display, unlockAt: Date.now() + capHours * 3600000, notified: false });
+    localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); showToast("Tara left you a capsule! 🌸");
+  }
+  function renderCapsules() {
+    const box = document.getElementById("capsuleList");
+    if (!state.capsules.length) { box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No capsules yet.</p>`; return; }
+    box.innerHTML = state.capsules.map((c, i) => {
+      const unlocked = Date.now() >= c.unlockAt;
+      return `<div class="card-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--coral);margin-bottom:4px;"><span>From ${escapeHtml(c.sender)}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="deleteCapsule(${i})">🗑️</button></div><div style="${unlocked ? "" : "filter:blur(6px);"}font-size:13.5px;">${unlocked ? escapeHtml(c.text) : "Locked until " + new Date(c.unlockAt).toLocaleString()}</div></div>`;
+    }).join("");
+  }
+  function deleteCapsule(i) { state.capsules.splice(i, 1); localStorage.setItem("tara_capsules", JSON.stringify(state.capsules)); renderCapsules(); }
 </script>
 </body>
 </html>
