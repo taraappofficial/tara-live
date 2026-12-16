@@ -28,16 +28,16 @@
       overflow: hidden;
     }
 
-    /* New User Onboarding Screen */
-    .onboard-screen {
+    /* Onboarding & Deactivated Lock Screens */
+    .full-overlay {
       position: fixed; inset: 0; background: radial-gradient(circle at top, #2c1828 0%, #130e16 100%);
       z-index: 350; display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
     }
-    .onboard-screen.active { display: flex; }
-    .onboard-card {
+    .full-overlay.active { display: flex; }
+    .modal-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
-      padding: 26px 20px; width: 100%; max-width: 390px; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      padding: 26px 20px; width: 100%; max-width: 390px; box-shadow: 0 18px 40px rgba(0,0,0,0.65);
     }
     .ob-avatar {
       width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
@@ -51,7 +51,6 @@
     }
     .pin-screen.active { display: flex; }
     .pin-dp { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; margin-bottom: 16px; border: 2px solid var(--coral); }
-    .pin-title { font-size: 18px; font-weight: 600; }
     .pin-dots { display: flex; gap: 14px; margin: 22px 0 30px; }
     .pin-dots span { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--coral); transition: 0.15s; }
     .pin-dots span.filled { background: var(--coral); }
@@ -62,14 +61,10 @@
     }
     .key:active { background: var(--coral); color: #130e16; }
 
-    /* Top Header */
+    /* Header & Toolbar */
     .header {
-      background: var(--surface);
-      padding: 10px 14px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 20;
+      background: var(--surface); padding: 10px 14px 6px;
+      display: flex; align-items: center; justify-content: space-between; z-index: 20;
     }
     .profile-left { display: flex; align-items: center; gap: 10px; }
     .avatar-wrap { position: relative; width: 42px; height: 42px; cursor: pointer; }
@@ -80,20 +75,14 @@
     }
     .tara-name { font-size: 17px; font-weight: 700; line-height: 1.1; }
     .tara-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
     .header-right { display: flex; align-items: center; gap: 12px; }
     .hdr-icon { background: none; border: none; color: var(--coral); font-size: 19px; cursor: pointer; }
     .stat-pill { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text); }
 
-    /* Toolbar */
     .toolbar {
-      background: var(--surface);
-      padding: 6px 14px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      z-index: 20;
+      background: var(--surface); padding: 6px 14px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); z-index: 20;
     }
     .mood-pill {
       background: var(--surface2); border: 1px solid var(--border); border-radius: 99px;
@@ -107,9 +96,7 @@
       flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column;
       gap: 12px; background-size: cover; background-position: center; position: relative;
     }
-    .chat-overlay {
-      position: fixed; inset: 0; background: rgba(19, 14, 22, 0.45); pointer-events: none; z-index: 0;
-    }
+    .chat-overlay { position: fixed; inset: 0; background: rgba(19, 14, 22, 0.45); pointer-events: none; z-index: 0; }
 
     .msg-wrap { display: flex; flex-direction: column; z-index: 1; max-width: 85%; }
     .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
@@ -175,7 +162,7 @@
     .mic-icon.recording { color: #ef4444; animation: pulse 1s infinite; }
     .send-btn { background: none; border: none; color: var(--coral); font-size: 20px; cursor: pointer; }
 
-    /* Hangout Sounds Popover */
+    /* Popover & Modals */
     .popover-card {
       position: fixed; top: 96px; left: 14px; width: 275px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 20px; padding: 16px; z-index: 90;
@@ -193,7 +180,6 @@
       background: none; color: var(--coral); cursor: pointer;
     }
 
-    /* Modals */
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
       display: none; align-items: flex-end; justify-content: center;
@@ -212,7 +198,7 @@
     }
 
     .card-box {
-      background: var(--surface2); border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      background: var(--surface2); border-radius: 16px; padding: 14px; margin-bottom: 12px;
       border: 1px solid var(--border);
     }
     .field-lbl { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; text-align: left; }
@@ -221,8 +207,8 @@
       border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
     }
     .pill-btn {
-      padding: 9px 16px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border);
-      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 9px 14px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-block;
     }
     .coral-btn {
       width: 100%; padding: 12px; border-radius: 99px; border: none;
@@ -312,9 +298,9 @@
 </head>
 <body>
 
-  <!-- NEW USER ONBOARDING SCREEN -->
-  <div class="onboard-screen" id="onboardScreen">
-    <div class="onboard-card">
+  <!-- NEW USER ONBOARDING -->
+  <div class="full-overlay" id="onboardScreen">
+    <div class="modal-card">
       <img id="obDp" class="ob-avatar" alt="Tara" />
       <h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI bestie. Let's set up your profile!</p>
@@ -338,10 +324,31 @@
     </div>
   </div>
 
+  <!-- ACCOUNT DEACTIVATED / EXPIRED LOCK SCREEN -->
+  <div class="full-overlay" id="deactivatedScreen" style="z-index:400;">
+    <div class="modal-card">
+      <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+      <h2 style="font-size:20px;margin-bottom:6px;">Plan Inactive / Expired</h2>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+        Your Tara subscription is currently paused or expired. Copy your User ID and message our official Support to activate your plan (₹80/month)!
+      </p>
+      <div class="card-box" style="text-align:center;">
+        <div style="font-size:11px;color:var(--muted);">Your User ID</div>
+        <div style="font-size:16px;font-weight:700;color:var(--coral);margin-top:4px;" id="lockedUserIdText">TARA-0000</div>
+      </div>
+      <button class="coral-btn" onclick="copyUserId()">1. Copy User ID</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <a href="https://ig.me/m/taraappofficial" target="_blank" class="pill-btn" style="text-decoration:none;text-align:center;">📸 Instagram DM</a>
+        <a href="https://t.me/TaraSupportOfficial" target="_blank" class="pill-btn" style="text-decoration:none;text-align:center;">✈️ Telegram Support</a>
+      </div>
+      <button style="background:none;border:none;color:var(--muted);font-size:12.5px;margin-top:14px;cursor:pointer;text-decoration:underline;" onclick="syncWithMasterSheet()">Already activated? Tap to Refresh</button>
+    </div>
+  </div>
+
   <!-- PIN LOCK SCREEN -->
   <div class="pin-screen" id="pinScreen">
     <img id="pinDp" class="pin-dp" alt="Tara" />
-    <div class="pin-title">Enter PIN to unlock Tara 💜</div>
+    <div style="font-size:18px;font-weight:600;">Enter PIN to unlock Tara 💜</div>
     <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
     <div class="keypad" id="keypad"></div>
   </div>
@@ -361,7 +368,7 @@
     <div class="header-right">
       <button class="hdr-icon" onclick="startCall('audio')" title="Voice Call">📞</button>
       <button class="hdr-icon" onclick="startCall('video')" title="Video Call">📹</button>
-      <div class="stat-pill">🔥 <span id="streakNum">0</span></div>
+      <div class="stat-pill">🔥 <span id="streakNum">1</span></div>
       <div class="stat-pill">💜 <span id="lvNum">Lv 1</span></div>
     </div>
   </header>
@@ -471,10 +478,16 @@
 
       <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:12px;color:var(--muted);">Your Plan</div>
+          <div style="font-size:12px;color:var(--muted);">Your Plan • ID: <span id="settingsUserId" style="color:var(--coral);font-weight:700;"></span></div>
           <div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div>
         </div>
         <span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">7 days left</span>
+      </div>
+
+      <!-- OFFICIAL SUPPORT LINKS -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <a href="https://ig.me/m/taraappofficial" target="_blank" class="pill-btn" style="text-decoration:none;text-align:center;">📸 Instagram Support</a>
+        <a href="https://t.me/TaraSupportOfficial" target="_blank" class="pill-btn" style="text-decoration:none;text-align:center;">✈️ Telegram Support</a>
       </div>
 
       <label class="field-lbl">Gemini API Key</label>
@@ -483,9 +496,6 @@
         <button class="pill-btn" onclick="toggleApiVis()">Show / Edit</button>
       </div>
       <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Get one free at aistudio.google.com. Never included in backups.</p>
-
-      <label class="field-lbl">Google Sheet / Apps Script URL (Optional Sync)</label>
-      <input type="text" id="sheetUrlInput" class="txt-input" placeholder="https://script.google.com/macros/s/.../exec" />
 
       <label class="field-lbl">Your Name</label>
       <input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
@@ -640,6 +650,9 @@
   </div>
 
 <script>
+  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (HIDDEN FROM USERS):
+  const MASTER_SHEET_URL = "TOMAR_APPS_SCRIPT_URL_EKHANE_BOSAO";
+
   const DEFAULT_DP = "data:image/svg+xml;utf8," + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2746b"/><stop offset="100%" stop-color="#9b6dff"/></linearGradient></defs>
@@ -655,11 +668,20 @@
     notes: "- Misti & Affectionate: Be warm, soft, playful, and supportive. Hype your friend up and care about their day."
   };
 
+  function getOrCreateUserId() {
+    let id = localStorage.getItem("tara_uid");
+    if (!id) {
+      id = "TARA-" + Math.floor(100000 + Math.random() * 900000);
+      localStorage.setItem("tara_uid", id);
+    }
+    return id;
+  }
+
   let state = {
+    userId: getOrCreateUserId(),
     onboarded: localStorage.getItem("tara_onboarded") === "true",
     userName: localStorage.getItem("tara_uname") || "",
     apiKey: localStorage.getItem("tara_api_key") || "",
-    sheetUrl: localStorage.getItem("tara_sheet_url") || "",
     dp: localStorage.getItem("tara_dp") || DEFAULT_DP,
     wallpaper: localStorage.getItem("tara_wp") || "none",
     overlay: localStorage.getItem("tara_ov") || "45",
@@ -695,6 +717,9 @@
 
   window.onload = () => {
     localStorage.setItem("tara_first_visit", state.firstVisit.toString());
+    document.getElementById("settingsUserId").innerText = state.userId;
+    document.getElementById("lockedUserIdText").innerText = state.userId;
+
     applyDp();
     applyWallpaper();
     updateStreakAndStats();
@@ -709,7 +734,7 @@
       showPinLock();
     }
 
-    syncWithGoogleSheet("open");
+    syncWithMasterSheet();
     window.speechSynthesis?.getVoices();
   };
 
@@ -742,7 +767,36 @@
         : `Hii ${state.userName}! Kemon acho? Aaj ki korcho? 🌸✨`;
       addMessage("tara", welcomeMsg);
     }
-    syncWithGoogleSheet("register");
+    syncWithMasterSheet();
+  }
+
+  // Automatic Background Sync with Your Master Google Sheet
+  async function syncWithMasterSheet() {
+    if (!MASTER_SHEET_URL || MASTER_SHEET_URL.includes("TOMAR_APPS_SCRIPT")) return;
+    try {
+      const res = await fetch(MASTER_SHEET_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          userId: state.userId,
+          name: state.userName || "New User",
+          messages: state.msgCount
+        })
+      });
+      const data = await res.json();
+      if (data?.planName) document.getElementById("planNameLabel").innerText = `${data.planName} • ${data.status}`;
+      if (data?.daysLeft !== undefined) document.getElementById("planDaysLabel").innerText = `${data.daysLeft} days left`;
+
+      if (String(data?.status).toLowerCase() === "deactivated" || Number(data?.daysLeft) <= 0) {
+        document.getElementById("deactivatedScreen").classList.add("active");
+      } else {
+        document.getElementById("deactivatedScreen").classList.remove("active");
+      }
+    } catch (e) {}
+  }
+
+  function copyUserId() {
+    navigator.clipboard?.writeText(state.userId);
+    alert(`Copied ${state.userId}! Send this ID to Support on Instagram or Telegram.`);
   }
 
   function updateStreakAndStats() {
@@ -767,26 +821,6 @@
     const daysPassed = Math.floor((Date.now() - state.firstVisit) / (1000 * 60 * 60 * 24));
     const rem = Math.max(0, 7 - daysPassed);
     document.getElementById("planDaysLabel").innerText = `${rem} days left`;
-  }
-
-  // Optional Google Sheet Sync
-  async function syncWithGoogleSheet(eventType) {
-    if (!state.sheetUrl) return;
-    try {
-      const res = await fetch(state.sheetUrl, {
-        method: "POST",
-        body: JSON.stringify({
-          event: eventType,
-          name: state.userName,
-          streak: state.streak,
-          messages: state.msgCount,
-          timestamp: new Date().toISOString()
-        })
-      });
-      const data = await res.json();
-      if (data?.planName) document.getElementById("planNameLabel").innerText = data.planName;
-      if (data?.daysLeft !== undefined) document.getElementById("planDaysLabel").innerText = `${data.daysLeft} days left`;
-    } catch (e) {}
   }
 
   function renderMessages() {
@@ -874,7 +908,10 @@
     replyingTo = null;
     document.getElementById("replyingBar").style.display = "none";
 
-    if (sender === "user") state.msgCount++;
+    if (sender === "user") {
+      state.msgCount++;
+      syncWithMasterSheet();
+    }
     localStorage.setItem("tara_msgs", JSON.stringify(state.messages));
     localStorage.setItem("tara_count", state.msgCount.toString());
     updateStreakAndStats();
@@ -897,10 +934,7 @@
     document.getElementById("replyingBar").style.display = "flex";
     document.getElementById("msgInput").focus();
   }
-  function cancelReply() {
-    replyingTo = null;
-    document.getElementById("replyingBar").style.display = "none";
-  }
+  function cancelReply() { replyingTo = null; document.getElementById("replyingBar").style.display = "none"; }
 
   function pinMessage(idx) {
     const m = state.messages[idx];
@@ -982,7 +1016,7 @@
     rec.onend = () => btn.classList.remove("recording");
   }
 
-  // Gemini Brain API Call — Returns BOTH Display Text & Native Script TTS Text so voice never sounds robotic!
+  // Gemini 3.5 Flash Lite API Call
   async function getTaraReply(userText, isCallMode) {
     if (!state.apiKey) {
       return {
@@ -995,7 +1029,7 @@
       ? "Provide TTS line in natural Devanagari Hindi script (हिन्दी)."
       : state.voiceLang === "en-IN"
       ? "Provide TTS line in natural Indian English."
-      : "Provide TTS line in natural, sweet Bengali script (বাংলা লিপি) so Bengali voice synthesis pronounces every word like a real Bengali girl (e.g., 'কেমন আছো?' instead of robotic Banglish).";
+      : "Provide TTS line in natural, sweet Bengali script (বাংলা লিপি) so Bengali voice synthesis pronounces every word like a real Bengali girl.";
 
     const sysPrompt = `${state.brain.persona}
 ${state.brain.life}
@@ -1008,7 +1042,7 @@ Length rule: ${isCallMode || state.replyLen === "short" ? "Keep reply short (1-2
 IMPORTANT OUTPUT FORMAT:
 Return ONLY valid JSON with two keys:
 {
-  "display": "Your reply written in ${state.chatLang} (${state.chatLang === 'Banglish' ? 'Bengali words in English letters' : state.chatLang === 'Bengali' ? 'বাংলা লিপি' : state.chatLang})",
+  "display": "Your reply written in ${state.chatLang}",
   "tts": "Exact same reply written in pure native script for natural voice pronunciation. ${scriptInstruction}"
 }`;
 
@@ -1017,7 +1051,7 @@ Return ONLY valid JSON with two keys:
       parts: [{ text: m.text }]
     }));
 
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
     for (const model of models) {
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
@@ -1051,12 +1085,11 @@ Return ONLY valid JSON with two keys:
     };
   }
 
-  // Human-like Native Bengali/Indian Female Voice (Cloud Audio + Native TTS Fallback)
+  // Natural Bengali / Indian Female Voice
   function speakNaturalVoice(nativeText) {
     if (!speakerOn) return;
     stopActiveVoice();
 
-    // Clean emojis for smooth speech
     const cleanText = nativeText
       .replace(/[\u{1F600}-\u{1F6FF}\u{2600}-\u{27BF}\u{1F900}-\u{1F9FF}]/gu, "")
       .replace(/\s+/g, " ")
@@ -1080,17 +1113,12 @@ Return ONLY valid JSON with two keys:
 
     audio.onended = () => {
       resetVideoToListen();
-      // Auto-reopen mic in call after Tara finishes speaking!
       if (activeCallType) {
         setTimeout(() => { if (activeCallType) listenInCall(activeCallType, true); }, 350);
       }
     };
 
-    audio.onerror = () => {
-      // Fallback to device native voice if cloud TTS is blocked
-      fallbackDeviceTTS(cleanText);
-    };
-
+    audio.onerror = () => fallbackDeviceTTS(cleanText);
     audio.play().catch(() => fallbackDeviceTTS(cleanText));
   }
 
@@ -1122,10 +1150,7 @@ Return ONLY valid JSON with two keys:
   }
 
   function stopActiveVoice() {
-    if (activeAudioEl) {
-      activeAudioEl.pause();
-      activeAudioEl = null;
-    }
+    if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
     window.speechSynthesis?.cancel();
   }
 
@@ -1138,7 +1163,7 @@ Return ONLY valid JSON with two keys:
     }
   }
 
-  // Ringtone + Voice & Video Calls
+  // Calls & Ringtone
   function playRingBeep() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1342,7 +1367,6 @@ Return ONLY valid JSON with two keys:
 
   function loadSettingsUI() {
     document.getElementById("apiKeyInput").value = state.apiKey;
-    document.getElementById("sheetUrlInput").value = state.sheetUrl;
     document.getElementById("userNameInput").value = state.userName;
     document.getElementById("overlaySlider").value = state.overlay;
     document.getElementById("overlayVal").innerText = `${state.overlay}%`;
@@ -1456,11 +1480,9 @@ Return ONLY valid JSON with two keys:
 
   function saveSettings() {
     state.apiKey = document.getElementById("apiKeyInput").value.trim();
-    state.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
     state.userName = document.getElementById("userNameInput").value.trim() || state.userName || "Friend";
     state.voiceLang = document.getElementById("voiceLangSel").value;
     localStorage.setItem("tara_api_key", state.apiKey);
-    localStorage.setItem("tara_sheet_url", state.sheetUrl);
     localStorage.setItem("tara_uname", state.userName);
     localStorage.setItem("tara_mood", state.mood);
     localStorage.setItem("tara_mood_em", state.moodEmoji);
@@ -1468,7 +1490,7 @@ Return ONLY valid JSON with two keys:
     localStorage.setItem("tara_vlang", state.voiceLang);
     localStorage.setItem("tara_len", state.replyLen);
     closeModal("settingsModal");
-    syncWithGoogleSheet("settings_saved");
+    syncWithMasterSheet();
     alert("Settings saved! 💜");
   }
 
