@@ -481,7 +481,7 @@ async function testGeminiKey() {
     return;
   }
 
-  const fallbackModels = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  const fallbackModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
   bt.disabled = true;
   bt.innerText = "Testing...";
   bg.style.display = "inline-block";
@@ -490,8 +490,7 @@ async function testGeminiKey() {
   bg.style.color = "var(--muted)";
   bg.innerText = "Discovering available models...";
 
-  if (getTaraReply._modelCache) getTaraReply._modelCache = {};
-
+  getTaraReply._modelCache = getTaraReply._modelCache || {};
   let connectedModel = "";
   let lastError = "";
 
@@ -500,7 +499,6 @@ async function testGeminiKey() {
       let models = [];
       let keyInvalid = false;
 
-      // 1. Dynamically discover exact generateContent models for this API key
       try {
         const listRes = await fetchWithTimeout(
           "https://generativelanguage.googleapis.com/v1beta/models",
@@ -508,7 +506,7 @@ async function testGeminiKey() {
             method: "GET",
             headers: { "x-goog-api-key": k }
           },
-          12000
+          6000
         );
 
         if (!listRes.ok) {
@@ -530,7 +528,6 @@ async function testGeminiKey() {
           );
           models = chatModels.length ? chatModels : genModels;
 
-          // Prefer Gemini chat models, Flash models first, newest version first
           models.sort((a, b) => {
             const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
             if (ag !== bgm) return bgm - ag;
@@ -553,8 +550,7 @@ async function testGeminiKey() {
       if (keyInvalid) continue;
       if (!models.length) models = fallbackModels;
 
-      // 2. Test the discovered models in priority order
-      for (const m of models) {
+      for (const m of models.slice(0, 4)) {
         try {
           const r = await fetchWithTimeout(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
@@ -568,7 +564,7 @@ async function testGeminiKey() {
                 contents: [{ role: "user", parts: [{ text: "Hi" }] }]
               })
             },
-            12000
+            6000
           );
 
           if (!r.ok) {
@@ -584,6 +580,8 @@ async function testGeminiKey() {
           const d = await r.json();
           if (d?.candidates?.[0]?.content?.parts?.some(p => p.text)) {
             connectedModel = m;
+            // Direct cache: chat will immediately use this working model
+            getTaraReply._modelCache[k] = { models: [m], ts: Date.now() };
             break;
           }
           lastError = "HTTP 200 (empty response)";
@@ -674,7 +672,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
   }
 
   getTaraReply._modelCache = getTaraReply._modelCache || {};
-  const fallbackModels = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  const fallbackModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
   const keys = String(state.apiKey || "")
     .split(/[\n,;]+/)
     .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
@@ -695,7 +693,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
             method: "GET",
             headers: { "x-goog-api-key": k }
           },
-          12000
+          6000
         );
 
         if (!listRes.ok) {
@@ -732,8 +730,8 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
           });
 
           if (ranked.length) {
-            models = ranked;
-            getTaraReply._modelCache[k] = { models: ranked, ts: Date.now() };
+            models = ranked.slice(0, 3);
+            getTaraReply._modelCache[k] = { models, ts: Date.now() };
           }
         }
       } catch (e) {}
@@ -758,7 +756,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
               generationConfig: { responseMimeType: "application/json" }
             })
           },
-          12000
+          6000
         );
 
         if (!r.ok) {
