@@ -481,7 +481,7 @@ async function testGeminiKey() {
     return;
   }
 
-  const fallbackModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+  const priorityModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
   bt.disabled = true;
   bt.innerText = "Testing...";
   bg.style.display = "inline-block";
@@ -497,15 +497,12 @@ async function testGeminiKey() {
   try {
     for (const k of keys) {
       let models = [];
-      let keyInvalid = false;
+      let rotateKey = false;
 
       try {
         const listRes = await fetchWithTimeout(
-          "https://generativelanguage.googleapis.com/v1beta/models",
-          {
-            method: "GET",
-            headers: { "x-goog-api-key": k }
-          },
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,
+          { method: "GET" },
           15000
         );
 
@@ -513,8 +510,13 @@ async function testGeminiKey() {
           lastError = `HTTP ${listRes.status}`;
           let listErr = "";
           try { listErr = (await listRes.json())?.error?.message || ""; } catch (e) {}
-          if (listRes.status === 401 || listRes.status === 403 || (listRes.status === 400 && /api.?key/i.test(listErr))) {
-            keyInvalid = true;
+          if (
+            listRes.status === 401 ||
+            listRes.status === 403 ||
+            listRes.status === 429 ||
+            (listRes.status === 400 && /api.?key/i.test(listErr))
+          ) {
+            rotateKey = true;
           }
         } else {
           const listJson = await listRes.json();
@@ -529,6 +531,12 @@ async function testGeminiKey() {
           models = chatModels.length ? chatModels : genModels;
 
           models.sort((a, b) => {
+            const apIdx = priorityModels.indexOf(a.toLowerCase());
+            const bpIdx = priorityModels.indexOf(b.toLowerCase());
+            if (apIdx !== -1 || bpIdx !== -1) {
+              if (apIdx !== -1 && bpIdx !== -1) return apIdx - bpIdx;
+              return apIdx !== -1 ? -1 : 1;
+            }
             const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
             if (ag !== bgm) return bgm - ag;
             const af = /flash/i.test(a) ? 1 : 0, bf = /flash/i.test(b) ? 1 : 0;
@@ -547,19 +555,16 @@ async function testGeminiKey() {
         lastError = e?.name === "AbortError" ? "Timeout" : "Network error";
       }
 
-      if (keyInvalid) continue;
-      if (!models.length) models = fallbackModels;
+      if (rotateKey) continue;
+      if (!models.length) models = priorityModels.slice();
 
       for (const m of models.slice(0, 4)) {
         try {
           const r = await fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,
             {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": k
-              },
+              headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 contents: [{ role: "user", parts: [{ text: "Hi" }] }]
               })
@@ -571,7 +576,12 @@ async function testGeminiKey() {
             lastError = `HTTP ${r.status}`;
             let errMsg = "";
             try { errMsg = (await r.json())?.error?.message || ""; } catch (e) {}
-            if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(errMsg))) {
+            if (
+              r.status === 401 ||
+              r.status === 403 ||
+              r.status === 429 ||
+              (r.status === 400 && /api.?key/i.test(errMsg))
+            ) {
               break;
             }
             continue;
@@ -580,8 +590,10 @@ async function testGeminiKey() {
           const d = await r.json();
           if (d?.candidates?.[0]?.content?.parts?.some(p => p.text)) {
             connectedModel = m;
-            // Direct cache: chat will immediately use this working model
-            getTaraReply._modelCache[k] = { models: [m], ts: Date.now() };
+            getTaraReply._modelCache[k] = {
+              models: [m, ...models.filter(x => x !== m).slice(0, 2)],
+              ts: Date.now()
+            };
             break;
           }
           lastError = "HTTP 200 (empty response)";
@@ -672,7 +684,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
   }
 
   getTaraReply._modelCache = getTaraReply._modelCache || {};
-  const fallbackModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+  const priorityModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
   const keys = String(state.apiKey || "")
     .split(/[\n,;]+/)
     .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
@@ -680,7 +692,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
 
   for (const k of keys) {
     let models = null;
-    let keyInvalid = false;
+    let rotateKey = false;
 
     const cached = getTaraReply._modelCache[k];
     if (cached && (Date.now() - cached.ts) < 600000 && cached.models?.length) {
@@ -688,19 +700,22 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
     } else {
       try {
         const listRes = await fetchWithTimeout(
-          "https://generativelanguage.googleapis.com/v1beta/models",
-          {
-            method: "GET",
-            headers: { "x-goog-api-key": k }
-          },
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,
+          { method: "GET" },
           15000
         );
 
         if (!listRes.ok) {
           let listErr = "";
           try { listErr = (await listRes.json())?.error?.message || ""; } catch (e) {}
-          if (listRes.status === 401 || listRes.status === 403 || (listRes.status === 400 && /api.?key/i.test(listErr))) {
-            keyInvalid = true;
+          if (
+            listRes.status === 401 ||
+            listRes.status === 403 ||
+            listRes.status === 429 ||
+            (listRes.status === 400 && /api.?key/i.test(listErr))
+          ) {
+            if (listRes.status !== 429) delete getTaraReply._modelCache[k];
+            rotateKey = true;
           }
         } else {
           const listJson = await listRes.json();
@@ -715,6 +730,12 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
           const ranked = chatModels.length ? chatModels : genModels;
 
           ranked.sort((a, b) => {
+            const apIdx = priorityModels.indexOf(a.toLowerCase());
+            const bpIdx = priorityModels.indexOf(b.toLowerCase());
+            if (apIdx !== -1 || bpIdx !== -1) {
+              if (apIdx !== -1 && bpIdx !== -1) return apIdx - bpIdx;
+              return apIdx !== -1 ? -1 : 1;
+            }
             const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
             if (ag !== bgm) return bgm - ag;
             const af = /flash/i.test(a) ? 1 : 0, bf = /flash/i.test(b) ? 1 : 0;
@@ -737,19 +758,16 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
       } catch (e) {}
     }
 
-    if (keyInvalid) continue;
-    if (!models || !models.length) models = fallbackModels;
+    if (rotateKey) continue;
+    if (!models || !models.length) models = priorityModels.slice();
 
     for (const m of models) {
       try {
         const r = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": k
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sp }] },
               contents: hist,
@@ -764,8 +782,13 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
           if (r.status === 400) {
             try { errMsg = (await r.json())?.error?.message || ""; } catch (e) {}
           }
-          if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(errMsg))) {
-            delete getTaraReply._modelCache[k];
+          if (
+            r.status === 401 ||
+            r.status === 403 ||
+            r.status === 429 ||
+            (r.status === 400 && /api.?key/i.test(errMsg))
+          ) {
+            if (r.status !== 429) delete getTaraReply._modelCache[k];
             break;
           }
           if (r.status === 404) {
@@ -776,12 +799,22 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
 
         const d = await r.json();
         const parsed = parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text);
-        if (parsed) return parsed;
+        if (parsed) {
+          getTaraReply._modelCache[k] = {
+            models: [m, ...models.filter(x => x !== m).slice(0, 2)],
+            ts: Date.now()
+          };
+          return parsed;
+        }
       } catch (e) {}
     }
   }
 
-  return (await callPollinationsFallback(sp, lr, ut, hist)) || buildSmartContextFallback(ut, isCall);
+  try {
+    const poly = await callPollinationsFallback(sp, lr, ut, hist);
+    if (poly) return poly;
+  } catch (e) {}
+  return buildSmartContextFallback(ut, isCall);
 }
 
 
