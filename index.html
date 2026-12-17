@@ -506,7 +506,7 @@ async function testGeminiKey() {
             method: "GET",
             headers: { "x-goog-api-key": k }
           },
-          6000
+          15000
         );
 
         if (!listRes.ok) {
@@ -564,7 +564,7 @@ async function testGeminiKey() {
                 contents: [{ role: "user", parts: [{ text: "Hi" }] }]
               })
             },
-            6000
+            15000
           );
 
           if (!r.ok) {
@@ -693,7 +693,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
             method: "GET",
             headers: { "x-goog-api-key": k }
           },
-          6000
+          15000
         );
 
         if (!listRes.ok) {
@@ -756,7 +756,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
               generationConfig: { responseMimeType: "application/json" }
             })
           },
-          6000
+          15000
         );
 
         if (!r.ok) {
