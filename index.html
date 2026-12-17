@@ -464,9 +464,219 @@ async function fetchWithTimeout(u,o,ms=12000){const c=new AbortController(),t=se
 async function fetchWithRetry(u,o,ms=12000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
 function buildPollinationsUrl(p){const b="https://text.pollinations.ai/";let t=String(p||"").trim();while((b+encodeURIComponent(t)).length>=1460&&t.length>20)t=t.slice(0,Math.floor(t.length*0.8));return`${b}${encodeURIComponent(t)}?model=openai`;}
 async function callPollinationsFallback(sp,lr,ut,hist){const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-3 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...hist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text());if(p)return p;}}catch(e){}const sn=hist.slice(-12).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",url=buildPollinationsUrl(`Tara, 16yo Kolkata girl, online bestie of ${n} (different cities, never meet physically, never AI, no image links). Mood:${state.mood}. ${mr} ${lr} Reply directly to User's latest message using exact history: ${sn}. User now:${ut}`);try{const r=await fetchWithRetry(url,{method:"GET"},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text());if(p)return p;}}catch(e){}return null;}
-async function testGeminiApi(){const keys=($("apiKeyInput")?.value||state.apiKey||"").trim().split(/[\n,]+/).map(k=>k.trim()).filter(Boolean),bg=$("apiStatusBadge"),bt=$("testApiBtn");if(!bg||!bt)return;if(!keys.length){bg.style.display="inline-block";bg.style.background="rgba(155,109,255,0.16)";bg.style.border="1px solid rgba(155,109,255,0.4)";bg.style.color="#ddd6fe";bg.innerText="No key entered — Free Backup AI active";return;}bt.disabled=true;bt.innerText="Testing...";bg.style.display="inline-block";bg.style.background="rgba(255,255,255,0.08)";bg.style.border="1px solid rgba(255,255,255,0.16)";bg.style.color="var(--muted)";bg.innerText="Checking Gemini models...";let cm="";for(const k of keys){for(const m of GEMINI_MODELS){try{const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}],generationConfig:{maxOutputTokens:8}})},12000);if(!r.ok)continue;const d=await r.json();if(d?.candidates?.[0]?.content?.parts?.[0]?.text){cm=m;break;}}catch(e){}}if(cm)break;}bt.disabled=false;bt.innerText="Test API";if(cm){bg.style.background="rgba(34,197,94,0.18)";bg.style.border="1px solid rgba(34,197,94,0.48)";bg.style.color="#86efac";bg.innerText=`Connected: ${cm}`;}else{bg.style.background="rgba(242,116,107,0.16)";bg.style.border="1px solid rgba(242,116,107,0.4)";bg.style.color="#fca5a5";bg.innerText="Keys unavailable — Using Free Backup AI";}}
-async function getTaraReply(ut,isCall,media=null,ab="normal"){const det=detectUserLanguage(ut),al=resolveActiveThreeLang(ut),lr=state.chatLang==="Auto"?`Reply naturally in ${det}.`:`Reply in ${al}, or match ${det} if user switches.`,ns=state.nicknames.length?`Nicknames/inside jokes: ${state.nicknames.slice(0,6).map(n=>n.text).join(", ")}.`:"",fs=state.shortTermFacts.length?`Short-Term Chat Facts: ${state.shortTermFacts.slice(-6).join(" ; ")}`:"",sm=MOOD_DIRECTIVES[state.mood]||`Mood: ${state.mood}.`,mn=ab==="gotHurt"?"User was rude—react immediately in Angry/Pouty mood!":ab==="justForgave"?"User apologized/sent love—melt happily and forgive!":sm,sp=`${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}\nBanglish Rule: Natural 16yo Kolkata girl ("ki korchis","bol na","acha shon","bhalo achi","ki holo re"). Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last 14-16 messages. Read the full sequence! Answer the latest message directly about THAT exact subject (e.g. "suye achi"->"tarpor ki holo?"->"ki ki holo"). NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall?"Call: 1-2 warm sentences without emojis.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences.")}\nSTRICT: Never send image URLs/[IMG], never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;const raw=state.messages.filter(m=>m.type!=="call").slice(-16).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&m.text.trim())?m.text:(m.type==="image"?"[Photo]":"[Voice note]")}));let seq=isCall?[...raw.slice(-10),...callSessionMsgs.slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:m.text}))]:[...raw];const lt=seq.length?seq[seq.length-1]:null;if(!lt||lt.role!=="user"||(ut&&lt.text.trim()!==ut.trim()))seq.push({role:"user",text:ut||"Hi"});if(seq.length>16)seq=seq.slice(-16);const hist=[];for(const it of seq){if(hist.length&&hist[hist.length-1].role===it.role)hist[hist.length-1].parts[0].text+="\n"+it.text;else hist.push({role:it.role,parts:[{text:it.text}]});}if(hist.length&&hist[0].role==="model")hist.shift();if(!hist.length)hist.push({role:"user",parts:[{text:ut||"Hi"}]});if(!isCall&&media?.base64)hist[hist.length-1].parts=[{text:ut||(media.isAudio?"Listen to this voice note and reply warmly!":"Look at this photo!")},{inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}];for(const k of String(state.apiKey||"").split(/[\n,]+/).map(x=>x.trim()).filter(Boolean)){for(const m of GEMINI_MODELS){try{const r=await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sp}]},contents:hist,generationConfig:{responseMimeType:"application/json"}})},12000);if([400,401,403].includes(r.status))break;if(!r.ok)continue;const d=await r.json(),p=parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text);if(p)return p;}catch(e){}}}return(await callPollinationsFallback(sp,lr,ut,hist))||buildSmartContextFallback(ut,isCall);}
-function stripEmojisForTts(t){return String(t||"").replace(/https?:\/\/\S+/gi,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
+async function testGeminiKey() {
+  const keys = ($("apiKeyInput")?.value || state.apiKey || "")
+    .split(/[\n,;]+/)
+    .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
+    .filter(Boolean);
+  const bg = $("apiStatusBadge"), bt = $("testApiBtn");
+  if (!bg || !bt) return;
+
+  if (!keys.length) {
+    bg.style.display = "inline-block";
+    bg.style.background = "rgba(155,109,255,0.16)";
+    bg.style.border = "1px solid rgba(155,109,255,0.4)";
+    bg.style.color = "#ddd6fe";
+    bg.innerText = "No key entered — Free Backup AI active";
+    return;
+  }
+
+  const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  bt.disabled = true;
+  bt.innerText = "Testing...";
+  bg.style.display = "inline-block";
+  bg.style.background = "rgba(255,255,255,0.08)";
+  bg.style.border = "1px solid rgba(255,255,255,0.16)";
+  bg.style.color = "var(--muted)";
+  bg.innerText = "Checking Gemini models...";
+
+  let connectedModel = "";
+  let lastError = "";
+
+  try {
+    for (const k of keys) {
+      for (const m of models) {
+        try {
+          const r = await fetchWithTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": k
+              },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: "Hi" }] }]
+              })
+            },
+            12000
+          );
+
+          if (!r.ok) {
+            lastError = `HTTP ${r.status}`;
+            let errMsg = "";
+            try {
+              const errJson = await r.json();
+              errMsg = errJson?.error?.message || "";
+            } catch (e) {}
+
+            // Invalid/unauthorized key -> rotate to next key immediately
+            if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(errMsg))) {
+              break;
+            }
+            // 404 (model unavailable), 429 (rate limit), or other error -> try next model
+            continue;
+          }
+
+          const d = await r.json();
+          if (d?.candidates?.[0]?.content?.parts?.some(p => p.text)) {
+            connectedModel = m;
+            break;
+          }
+          lastError = "HTTP 200 (empty response)";
+        } catch (e) {
+          lastError = e?.name === "AbortError" ? "Timeout" : "Network error";
+        }
+      }
+      if (connectedModel) break;
+    }
+  } finally {
+    bt.disabled = false;
+    bt.innerText = "Test API";
+  }
+
+  if (connectedModel) {
+    bg.style.background = "rgba(34,197,94,0.18)";
+    bg.style.border = "1px solid rgba(34,197,94,0.48)";
+    bg.style.color = "#86efac";
+    bg.innerText = `Connected: ${connectedModel}`;
+  } else {
+    bg.style.background = "rgba(242,116,107,0.16)";
+    bg.style.border = "1px solid rgba(242,116,107,0.4)";
+    bg.style.color = "#fca5a5";
+    bg.innerText = `Failed (${lastError || "Unknown error"}) — Using Free Backup AI`;
+  }
+}
+const testGeminiApi = testGeminiKey;
+
+async function getTaraReply(ut, isCall, media = null, ab = "normal") {
+  const det = detectUserLanguage(ut);
+  const al = resolveActiveThreeLang(ut);
+  const lr = state.chatLang === "Auto"
+    ? `Reply naturally in ${det}.`
+    : `Reply in ${al}, or match ${det} if user switches.`;
+  const ns = state.nicknames.length
+    ? `Nicknames/inside jokes: ${state.nicknames.slice(0, 6).map(n => n.text).join(", ")}.`
+    : "";
+  const fs = state.shortTermFacts.length
+    ? `Short-Term Chat Facts: ${state.shortTermFacts.slice(-6).join(" ; ")}`
+    : "";
+  const sm = MOOD_DIRECTIVES[state.mood] || `Mood: ${state.mood}.`;
+  const mn = ab === "gotHurt"
+    ? "User was rude—react immediately in Angry/Pouty mood!"
+    : ab === "justForgave"
+      ? "User apologized/sent love—melt happily and forgive!"
+      : sm;
+
+  const sp = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName || "the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName || "yaar"}. Level: ${getFriendshipLevelLabel()} (Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}\nBanglish Rule: Natural 16yo Kolkata girl ("ki korchis","bol na","acha shon","bhalo achi","ki holo re"). Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last 14-16 messages. Read the full sequence! Answer the latest message directly about THAT exact subject (e.g. "suye achi"->"tarpor ki holo?"->"ki ki holo"). NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall ? "Call: 1-2 warm sentences without emojis." : (state.replyLen === "short" ? "1-3 natural texting sentences." : "2-3 natural sentences.")}\nSTRICT: Never send image URLs/[IMG], never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
+
+  const raw = state.messages
+    .filter(m => m.type !== "call")
+    .slice(-16)
+    .map(m => ({
+      role: m.sender === "user" ? "user" : "model",
+      text: (m.text && m.text.trim()) ? m.text : (m.type === "image" ? "[Photo]" : "[Voice note]")
+    }));
+
+  let seq = isCall
+    ? [...raw.slice(-10), ...callSessionMsgs.slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", text: m.text }))]
+    : [...raw];
+
+  const lt = seq.length ? seq[seq.length - 1] : null;
+  if (!lt || lt.role !== "user" || (ut && lt.text.trim() !== ut.trim())) {
+    seq.push({ role: "user", text: ut || "Hi" });
+  }
+  if (seq.length > 16) seq = seq.slice(-16);
+
+  const hist = [];
+  for (const it of seq) {
+    if (hist.length && hist[hist.length - 1].role === it.role) {
+      hist[hist.length - 1].parts[0].text += "\n" + it.text;
+    } else {
+      hist.push({ role: it.role, parts: [{ text: it.text }] });
+    }
+  }
+  if (hist.length && hist[0].role === "model") hist.shift();
+  if (!hist.length) hist.push({ role: "user", parts: [{ text: ut || "Hi" }] });
+
+  if (!isCall && media?.base64) {
+    hist[hist.length - 1].parts = [
+      { text: ut || (media.isAudio ? "Listen to this voice note and reply warmly!" : "Look at this photo!") },
+      { inlineData: { mimeType: media.mimeType || "image/jpeg", data: media.base64 } }
+    ];
+  }
+
+  // Fast offline check -> skip network requests and use varied offline pool
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return buildSmartContextFallback(ut, isCall);
+  }
+
+  const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  const keys = String(state.apiKey || "")
+    .split(/[\n,;]+/)
+    .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
+    .filter(Boolean);
+
+  for (const k of keys) {
+    for (const m of models) {
+      try {
+        const r = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": k
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sp }] },
+              contents: hist,
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          },
+          12000
+        );
+
+        if (!r.ok) {
+          let errMsg = "";
+          if (r.status === 400) {
+            try {
+              const errJson = await r.json();
+              errMsg = errJson?.error?.message || "";
+            } catch (e) {}
+          }
+          // Bad/unauthorized key -> stop trying models on this key and rotate to next key
+          if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(errMsg))) {
+            break;
+          }
+          // 404 (unavailable model) / 429 (rate limit) / 5xx -> silently fall back to next model
+          continue;
+        }
+
+        const d = await r.json();
+        const parsed = parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text);
+        if (parsed) return parsed;
+      } catch (e) {
+        // Timeout or transient network failure -> try next model/key
+      }
+    }
+  }
+
+  // Free keyless backup AI (POST full history + GET fallback, 12s timeout) -> varied offline fallback last
+  return (await callPollinationsFallback(sp, lr, ut, hist)) || buildSmartContextFallback(ut, isCall);
+}
+
+  function stripEmojisForTts(t){return String(t||"").replace(/https?:\/\/\S+/gi,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
 const mkLex=s=>Object.fromEntries(s.split(" ").map(x=>x.split(":")));
 const BN_LEX=mkLex("hello:হ্যালো hi:হাই hii:হাই hey:হেই kemon:কেমন achis:আছিস acho:আছো achi:আছি ache:আছে achhe:আছে tui:তুই tumi:তুমি ami:আমি amra:আমরা tor:তোর tomar:তোমার toke:তোকে tomake:তোমাকে amar:আমার amake:আমাকে amader:আমাদের ki:কি korchis:করছিস korcho:করছো korchi:করছি korbo:করবো korbi:করবি kore:করে kora:করা korish:করিস bolo:বলো bol:বল bolchi:বলছি bolbo:বলবো bolish:বলিস bolchis:বলছিস bhalo:ভালো valo:ভালো kharap:খারাপ khub:খুব ektu:একটু ekta:একটা ekdom:একদম onek:অনেক beshi:বেশি shon:শোন shono:শোনো shonar:শোনার shunte:শুনতে shunchi:শুনছি shune:শুনে gola:গলা golata:গলাটা jonno:জন্য opekkha:অপেক্ষা korchilam:করছিলাম acha:আচ্ছা achha:আচ্ছা thik:ঠিক na:না to:তো re:রে ar:আর kintu:কিন্তু keno:কেন kothay:কোথায় kobe:কবে kokhon:কখন aj:আজ aaj:আজ kal:কাল ekhon:এখন ekhoni:এখনি ebar:এবার etokkhon:এতক্ষণ mon:মন monta:মনটা lagche:লাগছে lage:লাগে laglo:লাগলো holo:হলো hobe:হবে hoy:হয় hoye:হয়ে geche:গেছে gelo:গেলো elo:এলো sotti:সত্যি mittha:মিথ্যে raag:রাগ obhiman:অভিমান mishti:মিষ্টি bhalobashi:ভালোবাসি valobashi:ভালোবাসি miss:মিস ghum:ঘুম ghumiye:ঘুমিয়ে por:পড় kotha:কথা din:দিন saradin:সারাদিন raat:রাত shokal:সকাল bikal:বিকাল sondhya:সন্ধ্যা chobi:ছবি pathao:পাঠাও pathalam:পাঠালাম dekhao:দেখাও dekh:দেখ dekhechi:দেখেছি bhule:ভুলে jabo:যাবো jao:যাও ashche:আসছে asho:আসো chaile:চাইলে chara:ছাড়া sathe:সাথে onno:অন্য der:দের tader:তাদের dhur:ধুর uff:উফ arey:আরে areyyy:আরে oii:ওই haa:হ্যাঁ haan:হ্যাঁ hmm:হুম ekhane:এখানে dure:দূরে thakish:থাকিস thakle:থাকলে kolkata:কলকাতা theke:থেকে city:সিটি phone:ফোন call:কল text:টেক্সট wait:ওয়েট kori:করি bose:বসে suye:শুয়ে cholo:চলো kheli:খেলি kothao:কোথাও harali:হারালি shob:সব shobshomoy:সবসময় kichu:কিছু darun:দারুণ adorer:আদরের bhebe:ভেবে haschi:হাসছি takiye:তাকিয়ে chokh:চোখ bondho:বন্ধ icche:ইচ্ছে naki:নাকি tarpor:তারপর halka:হালকা baje:বাজে pagli:পাগলি shona:সোনা yaar:ইয়ার bestie:বেস্টি"),HI_LEX=mkLex("hello:हेलो hi:हाय hii:हाय hey:हे kaise:कैसे kaisa:कैसा kaisi:कैसी ho:हो hai:है hain:हैं hoon:हूँ hu:हूँ tum:तुम tu:तू main:मैं hum:हम tumhara:तुम्हारा tumhari:तुम्हारी tumhe:तुम्हें tera:तेरा teri:तेरी mera:मेरा meri:मेरी mujhe:मुझे kya:क्या kar:कर raha:रहा rahi:रही rahe:रहे karo:करो karna:करना karti:करती karta:करता accha:अच्छा achha:अच्छा suno:सुनो sun:सुन sunne:सुनने sunna:सुनना na:ना nahi:नहीं haan:हाँ haa:हाँ theek:ठीक thik:ठीक yaar:यार bahut:बहुत bohot:बहुत gussa:गुस्सा pyaar:प्यार pyar:प्यार yaad:याद awaaz:आवाज़ awaz:आवाज़ intezar:इंतज़ार dil:दिल mann:मन aaj:आज aajkal:आजकल kal:कल raat:रात subah:सुबह neend:नींद chai:चाय coffee:कॉफ़ी pagal:पागल sach:सच sacchi:सच्ची batao:बताओ batana:बताना bolo:बोलो bol:बोल kyu:क्यूँ kyun:क्यूँ kahan:कहाँ kab:कब kaun:कौन itna:इतना itni:इतनी door:दूर paas:पास saath:साथ abhi:अभी ab:अब phir:फिर bhi:भी aur:और par:पर lekin:लेकिन toh:तो se:से mein:में ko:को ka:का ki:की ke:के ek:एक thoda:थोड़ा thodi:थोड़ी zyada:ज़्यादा sab:सब kuch:कुछ koi:कोई jab:जब tab:तब khelte:खेलते chalo:चलो mazaa:मज़ा khush:ख़ुश so:सो jao:जाओ gayab:गायब bhej:भेज bhejo:भेजो dekho:देखो dekh:देख dost:दोस्त bhai:भाई bura:बुरा naraz:नाराज़ maaf:माफ़ sorry:सॉरी miss:मिस wait:वेट text:टेक्स्ट call:कॉल phone:फ़ोन bestie:बेस्टी");
 function phoneticRomanToIndic(word,isBn){const w=word.toLowerCase(),V=isBn?{a:"অ",aa:"আ",i:"ই",ee:"ঈ",u:"উ",oo:"ঊ",e:"এ",o:"ও",ai:"ঐ",au:"ঔ"}:{a:"अ",aa:"आ",i:"इ",ee:"ई",u:"उ",oo:"ऊ",e:"ए",o:"ओ",ai:"ऐ",au:"औ"},M=isBn?{a:"",aa:"া",i:"ি",ee:"ী",u:"ু",oo:"ূ",e:"ে",o:"ো",ai:"ৈ",au:"ৌ"}:{a:"",aa:"ा",i:"ि",ee:"ी",u:"ु",oo:"ू",e:"े",o:"ो",ai:"ै",au:"ौ"},C=isBn?{kh:"খ",gh:"ঘ",ch:"চ",chh:"ছ",jh:"ঝ",th:"থ",dh:"ধ",ph:"ফ",bh:"ভ",sh:"শ",ng:"ং",k:"ক",g:"গ",c:"চ",j:"জ",t:"ত",d:"দ",n:"ন",p:"প",f:"ফ",b:"ব",m:"ম",y:"য়",r:"র",l:"ল",s:"স",h:"হ",w:"ও",v:"ভ",z:"জ"}:{kh:"ख",gh:"घ",ch:"च",chh:"छ",jh:"झ",th:"थ",dh:"ध",ph:"फ",bh:"भ",sh:"श",ng:"ं",k:"क",g:"ग",c:"च",j:"ज",t:"त",d:"द",n:"न",p:"प",f:"फ",b:"ब",m:"म",y:"य",r:"र",l:"ल",s:"स",h:"ह",w:"व",v:"व",z:"ज़"};let i=0,out="",pc=false;while(i<w.length){let mc=null;for(const l of[3,2,1])if(C[w.slice(i,i+l)]){mc=w.slice(i,i+l);break;}if(mc){out+=C[mc];i+=mc.length;pc=true;continue;}let mv=null;for(const l of[2,1])if(V[w.slice(i,i+l)]){mv=w.slice(i,i+l);break;}if(mv){out+=pc?M[mv]:V[mv];i+=mv.length;pc=false;continue;}out+=w[i++];pc=false;}return out;}
