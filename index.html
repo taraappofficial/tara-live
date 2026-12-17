@@ -481,24 +481,83 @@ async function testGeminiKey() {
     return;
   }
 
-  const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  const fallbackModels = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
   bt.disabled = true;
   bt.innerText = "Testing...";
   bg.style.display = "inline-block";
   bg.style.background = "rgba(255,255,255,0.08)";
   bg.style.border = "1px solid rgba(255,255,255,0.16)";
   bg.style.color = "var(--muted)";
-  bg.innerText = "Checking Gemini models...";
+  bg.innerText = "Discovering available models...";
+
+  if (getTaraReply._modelCache) getTaraReply._modelCache = {};
 
   let connectedModel = "";
   let lastError = "";
 
   try {
     for (const k of keys) {
+      let models = [];
+      let keyInvalid = false;
+
+      // 1. Dynamically discover exact generateContent models for this API key
+      try {
+        const listRes = await fetchWithTimeout(
+          "https://generativelanguage.googleapis.com/v1beta/models",
+          {
+            method: "GET",
+            headers: { "x-goog-api-key": k }
+          },
+          12000
+        );
+
+        if (!listRes.ok) {
+          lastError = `HTTP ${listRes.status}`;
+          let listErr = "";
+          try { listErr = (await listRes.json())?.error?.message || ""; } catch (e) {}
+          if (listRes.status === 401 || listRes.status === 403 || (listRes.status === 400 && /api.?key/i.test(listErr))) {
+            keyInvalid = true;
+          }
+        } else {
+          const listJson = await listRes.json();
+          const genModels = (Array.isArray(listJson?.models) ? listJson.models : [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => String(m.name || "").replace(/^models\//, ""))
+            .filter(Boolean);
+
+          const chatModels = genModels.filter(
+            id => !/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id)
+          );
+          models = chatModels.length ? chatModels : genModels;
+
+          // Prefer Gemini chat models, Flash models first, newest version first
+          models.sort((a, b) => {
+            const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
+            if (ag !== bgm) return bgm - ag;
+            const af = /flash/i.test(a) ? 1 : 0, bf = /flash/i.test(b) ? 1 : 0;
+            if (af !== bf) return bf - af;
+            const avm = a.match(/gemini-(\d+(?:\.\d+)?)/i), bvm = b.match(/gemini-(\d+(?:\.\d+)?)/i);
+            const av = avm ? parseFloat(avm[1]) : 0, bv = bvm ? parseFloat(bvm[1]) : 0;
+            if (av !== bv) return bv - av;
+            const al = /lite/i.test(a) ? 1 : 0, bl = /lite/i.test(b) ? 1 : 0;
+            if (al !== bl) return al - bl;
+            const ap = /(preview|exp)/i.test(a) ? 1 : 0, bp = /(preview|exp)/i.test(b) ? 1 : 0;
+            if (ap !== bp) return ap - bp;
+            return a.length - b.length;
+          });
+        }
+      } catch (e) {
+        lastError = e?.name === "AbortError" ? "Timeout" : "Network error";
+      }
+
+      if (keyInvalid) continue;
+      if (!models.length) models = fallbackModels;
+
+      // 2. Test the discovered models in priority order
       for (const m of models) {
         try {
           const r = await fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
             {
               method: "POST",
               headers: {
@@ -515,16 +574,10 @@ async function testGeminiKey() {
           if (!r.ok) {
             lastError = `HTTP ${r.status}`;
             let errMsg = "";
-            try {
-              const errJson = await r.json();
-              errMsg = errJson?.error?.message || "";
-            } catch (e) {}
-
-            // Invalid/unauthorized key -> rotate to next key immediately
+            try { errMsg = (await r.json())?.error?.message || ""; } catch (e) {}
             if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(errMsg))) {
               break;
             }
-            // 404 (model unavailable), 429 (rate limit), or other error -> try next model
             continue;
           }
 
@@ -616,22 +669,83 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
     ];
   }
 
-  // Fast offline check -> skip network requests and use varied offline pool
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return buildSmartContextFallback(ut, isCall);
   }
 
-  const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  getTaraReply._modelCache = getTaraReply._modelCache || {};
+  const fallbackModels = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
   const keys = String(state.apiKey || "")
     .split(/[\n,;]+/)
     .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
     .filter(Boolean);
 
   for (const k of keys) {
+    let models = null;
+    let keyInvalid = false;
+
+    const cached = getTaraReply._modelCache[k];
+    if (cached && (Date.now() - cached.ts) < 600000 && cached.models?.length) {
+      models = cached.models;
+    } else {
+      try {
+        const listRes = await fetchWithTimeout(
+          "https://generativelanguage.googleapis.com/v1beta/models",
+          {
+            method: "GET",
+            headers: { "x-goog-api-key": k }
+          },
+          12000
+        );
+
+        if (!listRes.ok) {
+          let listErr = "";
+          try { listErr = (await listRes.json())?.error?.message || ""; } catch (e) {}
+          if (listRes.status === 401 || listRes.status === 403 || (listRes.status === 400 && /api.?key/i.test(listErr))) {
+            keyInvalid = true;
+          }
+        } else {
+          const listJson = await listRes.json();
+          const genModels = (Array.isArray(listJson?.models) ? listJson.models : [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => String(m.name || "").replace(/^models\//, ""))
+            .filter(Boolean);
+
+          const chatModels = genModels.filter(
+            id => !/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id)
+          );
+          const ranked = chatModels.length ? chatModels : genModels;
+
+          ranked.sort((a, b) => {
+            const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
+            if (ag !== bgm) return bgm - ag;
+            const af = /flash/i.test(a) ? 1 : 0, bf = /flash/i.test(b) ? 1 : 0;
+            if (af !== bf) return bf - af;
+            const avm = a.match(/gemini-(\d+(?:\.\d+)?)/i), bvm = b.match(/gemini-(\d+(?:\.\d+)?)/i);
+            const av = avm ? parseFloat(avm[1]) : 0, bv = bvm ? parseFloat(bvm[1]) : 0;
+            if (av !== bv) return bv - av;
+            const al = /lite/i.test(a) ? 1 : 0, bl = /lite/i.test(b) ? 1 : 0;
+            if (al !== bl) return al - bl;
+            const ap = /(preview|exp)/i.test(a) ? 1 : 0, bp = /(preview|exp)/i.test(b) ? 1 : 0;
+            if (ap !== bp) return ap - bp;
+            return a.length - b.length;
+          });
+
+          if (ranked.length) {
+            models = ranked;
+            getTaraReply._modelCache[k] = { models: ranked, ts: Date.now() };
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (keyInvalid) continue;
+    if (!models || !models.length) models = fallbackModels;
+
     for (const m of models) {
       try {
         const r = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
           {
             method: "POST",
             headers: {
@@ -650,31 +764,28 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
         if (!r.ok) {
           let errMsg = "";
           if (r.status === 400) {
-            try {
-              const errJson = await r.json();
-              errMsg = errJson?.error?.message || "";
-            } catch (e) {}
+            try { errMsg = (await r.json())?.error?.message || ""; } catch (e) {}
           }
-          // Bad/unauthorized key -> stop trying models on this key and rotate to next key
           if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key/i.test(errMsg))) {
+            delete getTaraReply._modelCache[k];
             break;
           }
-          // 404 (unavailable model) / 429 (rate limit) / 5xx -> silently fall back to next model
+          if (r.status === 404) {
+            delete getTaraReply._modelCache[k];
+          }
           continue;
         }
 
         const d = await r.json();
         const parsed = parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text);
         if (parsed) return parsed;
-      } catch (e) {
-        // Timeout or transient network failure -> try next model/key
-      }
+      } catch (e) {}
     }
   }
 
-  // Free keyless backup AI (POST full history + GET fallback, 12s timeout) -> varied offline fallback last
   return (await callPollinationsFallback(sp, lr, ut, hist)) || buildSmartContextFallback(ut, isCall);
 }
+
 
   function stripEmojisForTts(t){return String(t||"").replace(/https?:\/\/\S+/gi,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
 const mkLex=s=>Object.fromEntries(s.split(" ").map(x=>x.split(":")));
