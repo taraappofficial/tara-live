@@ -191,7 +191,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .input-pill input{flex:1;background:none;border:none;color:var(--text);font-size:15px;padding:7px 4px;outline:none;min-width:0}
 .input-pill input::placeholder{color:rgba(247,241,250,0.48)}
 .send-pill-btn{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(242,116,107,0.34);transition:opacity 0.16s ease,transform 0.16s var(--sp)}
-.send-pill-btn:disabled,.send-pill-btn.cooldown{opacity:0.55;pointer-events:none}
+.send-pill-btn:disabled,.send-pill-btn.cooldown{opacity:0.5;pointer-events:none}
 .send-pill-btn.sending-pulse{animation:sendBtnPulse 0.34s var(--sp)}
 .send-pill-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .action-backdrop{position:fixed;inset:0;background:rgba(8,5,12,0.58);z-index:410;display:none;pointer-events:none}
@@ -210,7 +210,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .vol-play{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--coral);background:none;color:var(--coral);cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(8,5,12,0.78);z-index:150;display:none;pointer-events:none;align-items:flex-end;justify-content:center}
 .modal.active{display:flex;pointer-events:auto;animation:fadeIn 0.18s ease}
-.sheet{background:rgba(27,19,34,0.98);width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 18px 28px;border-top:1px solid var(--border);box-shadow:0 -10px 26px rgba(0,0,0,0.45);animation:sheetUp 0.25s var(--sp)}
+.sheet{background:rgba(27,19,34,0.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 18px 28px;border-top:1px solid var(--border);box-shadow:0 -10px 26px rgba(0,0,0,0.45);animation:sheetUp 0.25s var(--sp)}
 .sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sheet-title{font-size:18px;font-weight:700}
 .x-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid var(--border-soft);color:var(--muted);font-size:15px;cursor:pointer}
@@ -227,10 +227,18 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .coral-btn{width:100%;padding:12px;border-radius:99px;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .coral-btn:disabled{opacity:0.65;cursor:not-allowed}
 .danger-btn{width:100%;padding:12px;border-radius:99px;border:1px solid rgba(248,113,113,0.35);background:rgba(248,113,113,0.16);color:#fca5a5;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
-.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}
-.mood-tile{background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);border-radius:14px;padding:12px 6px;text-align:center;font-size:12.5px;font-weight:600;cursor:pointer}
-.mood-tile.active{background:linear-gradient(135deg,#f2746b,#db4c77);color:#fff;border-color:transparent}
-.mood-tile span{display:block;font-size:20px;margin-bottom:4px}
+/* Compact Glassmorphic Mood Card + Bottom-Sheet Grid */
+.mood-compact-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;padding:12px 14px;margin-bottom:14px}
+.mood-compact-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mood-selector-btn{width:100%;margin-top:10px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:var(--text);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background 0.16s,border-color 0.16s}
+.mood-selector-btn:hover{background:rgba(255,255,255,0.12);border-color:rgba(242,116,107,0.45)}
+.mood-picker-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;max-height:58dvh;overflow-y:auto;padding-right:2px}
+.mood-picker-grid::-webkit-scrollbar{width:4px}
+.mood-picker-grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.16);border-radius:99px}
+.mood-tile{background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);border-radius:14px;padding:12px 12px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;transition:transform 0.15s var(--sp),background 0.18s,border-color 0.18s}
+.mood-tile:hover{background:rgba(255,255,255,0.1)}
+.mood-tile.active{background:linear-gradient(135deg,#f2746b,#db4c77);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(242,116,107,0.32)}
+.mood-tile span{font-size:19px;line-height:1}
 .lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
 .lang-pill{padding:10px;border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);text-align:center;font-size:12.5px;font-weight:600;cursor:pointer}
 .lang-pill.active{background:linear-gradient(135deg,#f2746b,#db4c77);color:#fff;border-color:transparent}
@@ -303,7 +311,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <audio id="ttsAudioPlayer" preload="auto" playsinline style="display:none;"></audio>
 <div class="toast-banner" id="toastBanner">Copied!</div>
 
-<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat Language</label><select id="obLangSelect" class="sel-input"><option value="Auto">Auto-Match (English / Bengali / Hindi)</option><option value="Banglish">Banglish (Bengali in English letters)</option><option value="Hinglish">Hinglish (Hindi in English letters)</option><option value="English">English</option></select><label class="field-lbl">Gemini API Key(s) (Optional — works free without a key)</label><input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy... (or comma-separated keys)" /><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
+<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat Language</label><select id="obLangSelect" class="sel-input"><option value="Auto">Auto-Match (English / Banglish / Hinglish)</option><option value="Banglish">Banglish (BN)</option><option value="Hinglish">Hinglish (HI)</option><option value="English">English (EN)</option></select><label class="field-lbl">Gemini API Key(s) (Optional — works free without a key)</label><input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy... (or comma-separated keys)" /><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
 
 <!-- Maintenance Overlay -->
 <div class="full-overlay" id="maintenanceOverlay" style="z-index:450;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(9,6,15,0.92);">
@@ -416,7 +424,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div id="appShell">
 <div class="top-chrome">
 <header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openSettingsModal()"><img id="headerDp" class="avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name">Tara</div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div><div class="header-stats-stack" id="statsStackBtn" onclick="openSettingsModal()" title="Friendship Level & Streak"><div class="mini-stat-row">❤️ <span id="lvNum">Lv 1</span></div><div class="mini-stat-row">🔥 <span id="streakNum">1</span></div></div></div></header>
-<div class="toolbar"><div class="mood-pill" onclick="openSettingsModal()"><span id="moodBadgeText">🌸 Sweet (Auto) • Auto</span></div><div class="tool-icons"><button class="play-quick-pill" onclick="openModal('gamesModal')" title="Games & Reminders">🎮 Play</button><button class="glass-icon-btn sm" onclick="toggleSoundsPopover()" title="Hangout Sounds"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('capsuleModal')" title="Time Capsules"><svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('pinnedModal')" title="Pinned Messages"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button><button class="glass-icon-btn sm" onclick="openNoteModal()" title="Diary & Nicknames"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('brainModal')" title="Tara's Brain"><svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg></button><button class="glass-icon-btn sm" onclick="openSettingsModal()" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
+<div class="toolbar"><div class="mood-pill" onclick="openModal('moodPickerModal')"><span id="moodBadgeText">🌸 Sweet (Auto) • Auto</span></div><div class="tool-icons"><button class="play-quick-pill" onclick="openModal('gamesModal')" title="Games & Reminders">🎮 Play</button><button class="glass-icon-btn sm" onclick="toggleSoundsPopover()" title="Hangout Sounds"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('capsuleModal')" title="Time Capsules"><svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('pinnedModal')" title="Pinned Messages"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button><button class="glass-icon-btn sm" onclick="openNoteModal()" title="Diary & Nicknames"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('brainModal')" title="Tara's Brain"><svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg></button><button class="glass-icon-btn sm" onclick="openSettingsModal()" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
 </div>
 
 <div class="remote-notice-banner" id="remoteNoticeBanner">
@@ -427,14 +435,14 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="chat-wrapper"><div class="chat-area" id="chatArea"><div class="chat-overlay" id="chatOverlay"></div></div><button class="jump-bottom-btn" id="jumpBottomBtn" onclick="scrollToLatest()" title="Jump to latest"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div>
 <div class="replying-bar" id="replyingBar"><span id="replyingText">Replying to...</span><span style="cursor:pointer;font-weight:700;padding:2px 6px;" onclick="cancelReply()">✕</span></div>
 <div class="image-preview-bar" id="imagePreviewBar"><div class="preview-left"><img id="previewThumbImg" class="preview-thumb" alt="Preview" /><div><div class="preview-title" id="previewTitleText">Photo selected</div><div class="preview-sub" id="previewSubText">Add a caption below or send directly</div></div></div><div class="preview-actions"><button class="view-once-toggle" id="viewOnceBtn" onclick="toggleViewOnce()" title="View Once">1</button><button class="x-btn" onclick="clearPendingPhoto()">✕</button></div></div>
-<div class="input-wrap"><div class="input-bar" id="mainInputBar"><button class="glass-icon-btn" id="photoSendBtn" onclick="handlePhotoBtnClick()" title="Send Photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" /><div class="input-pill"><input type="text" id="msgInput" placeholder="Message Tara..." onkeypress="if(event.key==='Enter'){event.preventDefault();sendMessage();}" /><button class="glass-icon-btn sm" id="micBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></div><button class="send-pill-btn" id="sendMainBtn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+<div class="input-wrap"><div class="input-bar" id="mainInputBar"><button class="glass-icon-btn" id="photoSendBtn" onclick="handlePhotoBtnClick()" title="Send Photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" /><div class="input-pill"><input type="text" id="msgInput" placeholder="Message Tara..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMessage();}" /><button class="glass-icon-btn sm" id="micBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></div><button class="send-pill-btn" id="sendMainBtn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
 </div>
 
 <div class="lightbox-overlay" id="photoLightbox" onclick="if(event.target===this)closeLightbox()"><button class="lightbox-close" onclick="closeLightbox()">✕</button><img id="lightboxImg" class="lightbox-img" alt="Preview" /><div id="lightboxCaption" class="lightbox-caption" style="display:none;"></div><div id="lightboxVoNote" class="lightbox-vo-note" style="display:none;">① View-Once Photo — disappears after closing</div></div>
 <div class="action-backdrop" id="actionBackdrop" onclick="closeMsgMenu()"></div>
 <div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
 <div class="popover-card" id="soundsPopover"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:15px;">Hangout Sounds</div><button class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="toggleSoundsPopover()">✕</button></div><div class="sound-opt selected" onclick="selectAmbient('rain',this)">🌧️ Soft Rain</div><div class="sound-opt" onclick="selectAmbient('crickets',this)">🦗 Night Crickets</div><div class="sound-opt" onclick="selectAmbient('lofi',this)">🎶 Gentle Lo-Fi Hum</div><div class="vol-row"><button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button><input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" /><span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span></div></div>
-<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeypress="if(event.key==='Enter')sendInCall('audio')" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
+<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
 
 <div class="modal" id="liveConnectModal" onclick="if(event.target===this)closeLiveConnectModal()">
 <div class="sheet">
@@ -446,13 +454,13 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;"><div style="min-width:0;"><div style="font-size:13px;font-weight:700;" id="randomPeerLabel">Not connected</div><div style="font-size:11px;color:var(--muted);" id="randomStatusSub">Tap Find Match to connect across phones</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="pill-btn" style="padding:6px 11px;font-size:12px;" id="randomMatchBtn" onclick="findRandomMatch()">Find Match</button><button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;display:none;" id="randomReportBtn" onclick="reportRandomPeer()">Report</button></div></div>
 <div class="live-chat-box" id="randomChatBox"><div class="live-sys-pill">Safe Space: 10 unique reports trigger progressive locks.</div></div>
 <div class="replying-bar" id="liveReplyBarRandom" style="margin:0 0 8px 0;"><span id="liveReplyTextRandom">Replying...</span><span style="cursor:pointer;font-weight:700;" onclick="cancelLiveReply('random')">✕</span></div>
-<div style="display:flex;gap:8px;align-items:center;"><input type="text" id="randomMsgInput" class="txt-input" style="margin:0;flex:1;" placeholder="Say hi in any language..." onkeypress="if(event.key==='Enter')sendLiveMsg('random')" /><button class="glass-icon-btn" id="randomMicBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="send-pill-btn" onclick="sendLiveMsg('random')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+<div style="display:flex;gap:8px;align-items:center;"><input type="text" id="randomMsgInput" class="txt-input" style="margin:0;flex:1;" placeholder="Say hi in any language..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLiveMsg('random');}" /><button class="glass-icon-btn" id="randomMicBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="send-pill-btn" onclick="sendLiveMsg('random')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;"><span style="font-size:11.5px;color:var(--muted);" id="reportStatsLine">Reports received: 0/10 • Given: 0</span><button style="background:none;border:none;color:var(--coral);font-size:11.5px;font-weight:600;cursor:pointer;" onclick="openModal('reportLogModal')">Report Log</button></div>
 </div>
 </div>
 <div id="friendChatPanel" style="display:none;">
 <div class="card-box" id="friendLobbyCard"><div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Your Fresh Session Code</div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span class="code-badge" id="myFriendCode">#TARA-000000</span><div style="display:flex;gap:6px;"><button class="pill-btn" style="padding:6px 10px;font-size:12px;" onclick="copyFriendCode()">Copy</button><button class="pill-btn" style="padding:6px 10px;font-size:12px;" onclick="rotateFriendCode()">New Code</button></div></div><label class="field-lbl">Or Join a Friend's Code</label><div style="display:flex;gap:8px;"><input type="text" id="joinFriendInput" class="txt-input" style="margin:0;flex:1;text-transform:uppercase;" placeholder="#TARA-XXXXXX" /><button class="pill-btn" style="background:linear-gradient(135deg,#f2746b,#db4c77);border:none;color:#fff;" onclick="joinFriendRoom()">Join</button></div><button class="coral-btn" style="margin-top:10px;" onclick="hostFriendRoom()">Open My Room</button></div>
-<div id="friendActiveRoomUI" style="display:none;"><div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;"><div style="min-width:0;"><div style="font-size:13px;font-weight:700;">Room: <span id="activeFriendCodeLabel" style="color:#c4b5fd;"></span><span id="friendPeerBadge"></span></div><div style="font-size:11px;color:var(--muted);">Live across devices • Auto-wipes on exit or 10m idle</div></div><button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;flex-shrink:0;" onclick="exitFriendRoom(true)">Exit</button></div><div class="live-chat-box" id="friendChatBox"></div><div class="replying-bar" id="liveReplyBarFriend" style="margin:0 0 8px 0;"><span id="liveReplyTextFriend">Replying...</span><span style="cursor:pointer;font-weight:700;" onclick="cancelLiveReply('friend')">✕</span></div><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="friendMsgInput" class="txt-input" style="margin:0;flex:1;" placeholder="Message your friend..." onkeypress="if(event.key==='Enter')sendLiveMsg('friend')" /><button class="glass-icon-btn" id="friendMicBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="send-pill-btn" onclick="sendLiveMsg('friend')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+<div id="friendActiveRoomUI" style="display:none;"><div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;"><div style="min-width:0;"><div style="font-size:13px;font-weight:700;">Room: <span id="activeFriendCodeLabel" style="color:#c4b5fd;"></span><span id="friendPeerBadge"></span></div><div style="font-size:11px;color:var(--muted);">Live across devices • Auto-wipes on exit or 10m idle</div></div><button class="pill-btn" style="padding:6px 11px;font-size:12px;border-color:rgba(248,113,113,0.4);color:#fca5a5;flex-shrink:0;" onclick="exitFriendRoom(true)">Exit</button></div><div class="live-chat-box" id="friendChatBox"></div><div class="replying-bar" id="liveReplyBarFriend" style="margin:0 0 8px 0;"><span id="liveReplyTextFriend">Replying...</span><span style="cursor:pointer;font-weight:700;" onclick="cancelLiveReply('friend')">✕</span></div><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="friendMsgInput" class="txt-input" style="margin:0;flex:1;" placeholder="Message your friend..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLiveMsg('friend');}" /><button class="glass-icon-btn" id="friendMicBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="send-pill-btn" onclick="sendLiveMsg('friend')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
 </div>
 </div>
 </div>
@@ -472,8 +480,19 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <label class="field-lbl">Chat Wallpaper</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><button class="pill-btn" onclick="$('wpFile').click()">Upload Wallpaper</button><input type="file" id="wpFile" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)" /><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="setWallpaper('none')">Remove</button></div>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="font-size:13px;color:var(--muted);">Dark Overlay</span><input type="range" id="overlaySlider" min="10" max="85" value="45" style="flex:1;accent-color:var(--coral);" oninput="debouncedUpdateOverlay(this.value)" /><span id="overlayVal" style="font-size:13px;">45%</span></div>
 <label class="field-lbl">Tara's Mood</label>
-<div class="toggle-row" style="border-top:none;padding:6px 0 8px;"><div><div style="font-weight:600;font-size:13.5px;">✨ Auto Mood</div><div style="font-size:11.5px;color:var(--muted);">Adapts Tara's mood automatically from your chat sentiment.</div></div><div class="switch" id="autoMoodSw" onclick="toggleAutoMood()"></div></div>
-<div class="mood-grid" id="moodGrid"><div class="mood-tile" data-mood="Chill" onclick="pickMood('Chill','😌',this)"><span>😌</span>Chill</div><div class="mood-tile" data-mood="Sweet" onclick="pickMood('Sweet','🌸',this)"><span>🌸</span>Sweet</div><div class="mood-tile" data-mood="Playful" onclick="pickMood('Playful','😜',this)"><span>😜</span>Playful</div><div class="mood-tile" data-mood="Caring" onclick="pickMood('Caring','🤍',this)"><span>🤍</span>Caring</div><div class="mood-tile" data-mood="Pouty" onclick="pickMood('Pouty','🥺',this)"><span>🥺</span>Pouty</div><div class="mood-tile" data-mood="Sad" onclick="pickMood('Sad','😔',this)"><span>😔</span>Sad</div><div class="mood-tile" data-mood="Angry" onclick="pickMood('Angry','😠',this)"><span>😠</span>Angry</div><div class="mood-tile" data-mood="Jealous" onclick="pickMood('Jealous','😒',this)"><span>😒</span>Jealous</div><div class="mood-tile" data-mood="Sleepy" onclick="pickMood('Sleepy','😴',this)"><span>😴</span>Sleepy</div><div class="mood-tile" data-mood="Excited" onclick="pickMood('Excited','🤩',this)"><span>🤩</span>Excited</div></div>
+<div class="mood-compact-card">
+  <div class="mood-compact-row">
+    <div>
+      <div style="font-weight:600;font-size:13.5px;">✨ Auto Mood</div>
+      <div style="font-size:11.5px;color:var(--muted);">Adapts Tara's mood automatically from your chat sentiment.</div>
+    </div>
+    <div class="switch" id="autoMoodSw" onclick="toggleAutoMood()"></div>
+  </div>
+  <button type="button" class="mood-selector-btn" id="moodSelectorBtn" onclick="openMoodPickerModal()">
+    <span id="moodSelectorText">🌸 Sweet</span>
+    <span style="font-size:14px;opacity:0.75;">⌄</span>
+  </button>
+</div>
 <label class="field-lbl">Tara's Chat Language</label><div class="lang-grid" id="langGrid"><div class="lang-pill" data-lang="Auto" onclick="pickLang('Auto',this)">Auto (Match Me)</div><div class="lang-pill" data-lang="Banglish" onclick="pickLang('Banglish',this)">Banglish (BN)</div><div class="lang-pill" data-lang="Hinglish" onclick="pickLang('Hinglish',this)">Hinglish (HI)</div><div class="lang-pill" data-lang="English" onclick="pickLang('English',this)">English (EN)</div></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Call Voice Accent</div><div style="font-size:12px;color:var(--muted);">Natural Female Voice Accent</div></div><select id="voiceLangSel" class="sel-input" style="width:auto;margin:0;"><option value="en-IN">Indian English</option><option value="bn-IN">Bengali / Banglish</option><option value="hi-IN">Hindi / Hinglish</option></select></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Message Length</div><div style="font-size:12px;color:var(--muted);">Short feels like real texting.</div></div><div style="display:flex;gap:6px;"><button class="pill-btn" id="lenLong" onclick="setLen('long')">Long</button><button class="pill-btn" id="lenShort" onclick="setLen('short')">Short</button></div></div>
@@ -486,18 +505,56 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 </div>
 </div>
 
+<!-- 18-Mood Bottom-Sheet Picker -->
+<div class="modal" id="moodPickerModal" style="z-index:175;" onclick="if(event.target===this)closeModal('moodPickerModal')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-title">Choose Tara's Mood</div>
+        <div style="font-size:12px;color:var(--muted);">Sets Tara's vibe, lighting & reply tone</div>
+      </div>
+      <button class="x-btn" onclick="closeModal('moodPickerModal')">✕</button>
+    </div>
+    <div class="mood-picker-grid" id="moodPickerGrid">
+      <div class="mood-tile" data-mood="Chill" onclick="pickMood('Chill','😌',this)"><span>😌</span>Chill</div>
+      <div class="mood-tile" data-mood="Sweet" onclick="pickMood('Sweet','🌸',this)"><span>🌸</span>Sweet</div>
+      <div class="mood-tile" data-mood="Playful" onclick="pickMood('Playful','😜',this)"><span>😜</span>Playful</div>
+      <div class="mood-tile" data-mood="Caring" onclick="pickMood('Caring','🤍',this)"><span>🤍</span>Caring</div>
+      <div class="mood-tile" data-mood="Pouty" onclick="pickMood('Pouty','🥺',this)"><span>🥺</span>Pouty</div>
+      <div class="mood-tile" data-mood="Sad" onclick="pickMood('Sad','😔',this)"><span>😔</span>Sad</div>
+      <div class="mood-tile" data-mood="Angry" onclick="pickMood('Angry','😠',this)"><span>😠</span>Angry</div>
+      <div class="mood-tile" data-mood="Jealous" onclick="pickMood('Jealous','😒',this)"><span>😒</span>Jealous</div>
+      <div class="mood-tile" data-mood="Sleepy" onclick="pickMood('Sleepy','😴',this)"><span>😴</span>Sleepy</div>
+      <div class="mood-tile" data-mood="Excited" onclick="pickMood('Excited','🤩',this)"><span>🤩</span>Excited</div>
+      <div class="mood-tile" data-mood="Shy" onclick="pickMood('Shy','😳',this)"><span>😳</span>Shy</div>
+      <div class="mood-tile" data-mood="Miss You" onclick="pickMood('Miss You','🫂',this)"><span>🫂</span>Miss You</div>
+      <div class="mood-tile" data-mood="Teasing" onclick="pickMood('Teasing','😏',this)"><span>😏</span>Teasing</div>
+      <div class="mood-tile" data-mood="Sarcastic" onclick="pickMood('Sarcastic','🙄',this)"><span>🙄</span>Sarcastic</div>
+      <div class="mood-tile" data-mood="Curious" onclick="pickMood('Curious','🤔',this)"><span>🤔</span>Curious</div>
+      <div class="mood-tile" data-mood="Overthinking" onclick="pickMood('Overthinking','🌀',this)"><span>🌀</span>Overthinking</div>
+      <div class="mood-tile" data-mood="Romantic" onclick="pickMood('Romantic','❤️',this)"><span>❤️</span>Romantic</div>
+      <div class="mood-tile" data-mood="Flirty" onclick="pickMood('Flirty','😘',this)"><span>😘</span>Flirty</div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="brainModal" onclick="if(event.target===this)closeModal('brainModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🧠 Tara's Brain</div><button class="x-btn" onclick="closeModal('brainModal')">✕</button></div><div class="toggle-row" style="border-top:none;padding:4px 0 12px;"><div><div style="font-weight:600;font-size:13.5px;">✨ Auto Mood Adaptation</div><div style="font-size:11.5px;color:var(--muted);">Automatically shift Tara's mood based on your message tone.</div></div><div class="switch" id="brainAutoMoodSw" onclick="toggleAutoMood()"></div></div><label class="field-lbl">Tara's Age (Voice & Call Tone)</label><input type="number" id="brainAge" class="txt-input" min="13" max="35" placeholder="16" oninput="debouncedSaveBrain()" /><label class="field-lbl">Persona</label><textarea id="brainPersona" class="txt-area" rows="4" oninput="debouncedSaveBrain()"></textarea><label class="field-lbl">Life Background</label><textarea id="brainLife" class="txt-area" rows="3" oninput="debouncedSaveBrain()"></textarea><label class="field-lbl">Personality & Memory Notes</label><textarea id="brainNotes" class="txt-area" rows="4" oninput="debouncedSaveBrain()"></textarea></div></div>
 <div class="modal" id="noteModal" onclick="if(event.target===this)closeModal('noteModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">📝 Tara's Diary & Secrets</div><button class="x-btn" onclick="closeModal('noteModal')">✕</button></div><div class="card-box" id="taraTodayNoteBox" style="min-height:85px;font-size:14.5px;line-height:1.5;">Tara is writing...</div><button class="pill-btn" style="width:100%;margin-bottom:14px;" onclick="generateTaraNote()">Write a New Note</button><label class="field-lbl">Secret Nicknames & Inside Jokes</label><div class="card-box" id="nicknamesBox" style="min-height:48px;"></div><div style="display:flex;gap:8px;"><input type="text" id="newNickInput" class="txt-input" style="margin:0;flex:1;" placeholder="Add a nickname or inside joke..." /><button class="pill-btn" onclick="addManualNickname()">Save</button></div></div></div>
 <div class="modal" id="capsuleModal" onclick="if(event.target===this)closeModal('capsuleModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">💌 Secret Time Capsules</div><button class="x-btn" onclick="closeModal('capsuleModal')">✕</button></div><textarea id="capsuleInput" class="txt-area" rows="3" placeholder="Write something for later..."></textarea><div class="dur-row"><button class="dur-btn active" onclick="pickDur(1,this)">1 hr</button><button class="dur-btn" onclick="pickDur(24,this)">24 hrs</button><button class="dur-btn" onclick="pickDur(168,this)">7 days</button></div><button class="coral-btn" id="lockCapBtn" onclick="lockMyCapsule()">Lock My Capsule for 1 hr</button><button class="pill-btn" style="width:100%;margin-top:8px;" onclick="askTaraCapsule()">Ask Tara to Leave a Capsule</button><div id="capsuleList" style="margin-top:16px;"></div></div></div>
 <div class="modal" id="pinnedModal" onclick="if(event.target===this)closeModal('pinnedModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">📌 Pinned Messages</div><button class="x-btn" onclick="closeModal('pinnedModal')">✕</button></div><div id="pinnedList"></div></div></div>
 
 <script>
-const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=>localStorage.getItem(k),ls=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ls=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATyk9hzFOYBhFi7bPsIK7X7UzQZcp9MJTIO7sBkjjtHs-fkRw/exec";
 const MASTER_SHEET_URL=SHEET_URL;
 const UPI_ID="Tara.ai@ptyes";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-const MOOD_EMOJIS={Chill:"😌",Sweet:"🌸",Playful:"😜",Caring:"🤍",Pouty:"🥺",Sad:"😔",Angry:"😠",Jealous:"😒",Sleepy:"😴",Excited:"🤩"},GENDER_ICONS={Male:"♂",Female:"♀",Other:"⚧"};
+const MOOD_EMOJIS={
+  Chill:"😌",Sweet:"🌸",Playful:"😜",Caring:"🤍",Pouty:"🥺",Sad:"😔",
+  Angry:"😠",Jealous:"😒",Sleepy:"😴",Excited:"🤩",Shy:"😳","Miss You":"🫂",
+  Teasing:"😏",Sarcastic:"🙄",Curious:"🤔",Overthinking:"🌀",Romantic:"❤️",Flirty:"😘"
+};
+const GENDER_ICONS={Male:"♂",Female:"♀",Other:"⚧"};
 const MOOD_DIRECTIVES={
   Chill:"STRICT MOOD — CHILL: Relaxed, breezy, laid-back bestie.",
   Sweet:"STRICT MOOD — SWEET: Warm, affectionate, cute, loving.",
@@ -508,7 +565,15 @@ const MOOD_DIRECTIVES={
   Angry:"STRICT MOOD — ANGRY: Genuinely irritated, sharp, annoyed, short-tempered. Never act cheerful.",
   Jealous:"STRICT MOOD — JEALOUS: Genuinely jealous, suspicious, territorial, salty/possessive about who else user talks to. Never act generic or sweet.",
   Sleepy:"STRICT MOOD — SLEEPY: Drowsy, cozy, soft-spoken, yawning late-night vibe.",
-  Excited:"STRICT MOOD — EXCITED: Super hyped, energetic, enthusiastic!"
+  Excited:"STRICT MOOD — EXCITED: Super hyped, energetic, enthusiastic!",
+  Shy:"STRICT MOOD — SHY: Bashful, pleasantly flustered, blushing softly at compliments—cute, modest reactions with gentle warmth.",
+  "Miss You":"STRICT MOOD — MISS YOU: Deeply missing the user across the distance, warm longing, affectionate and happy they are finally talking to you.",
+  Teasing:"STRICT MOOD — TEASING: Cheeky, witty, playfully poking fun at the user with lighthearted banter and smirks.",
+  Sarcastic:"STRICT MOOD — SARCASTIC: Dry humor, playful eye-roll sarcasm, witty sarcastic comebacks while staying friendly and fun.",
+  Curious:"STRICT MOOD — CURIOUS: Super inquisitive, fascinated, asking engaged follow-up questions about what the user just shared.",
+  Overthinking:"STRICT MOOD — OVERTHINKING: Slightly anxious, reading too deeply into tiny dry texts, wondering if something is wrong and softly seeking reassurance.",
+  Romantic:"STRICT MOOD — ROMANTIC: Tender, deeply affectionate, warm emotional sweetness—heartfelt, loving, and poetic without being explicit.",
+  Flirty:"STRICT MOOD — FLIRTY: Playful, charming, lighthearted flirting with teasing compliments and warm confidence—never overly explicit."
 };
 const EDGE_MOOD_COLORS={
   Chill:{rgb:"56,189,248",rgb2:"125,211,252"},
@@ -520,7 +585,15 @@ const EDGE_MOOD_COLORS={
   Angry:{rgb:"239,68,68",rgb2:"220,38,38"},
   Jealous:{rgb:"168,85,247",rgb2:"244,63,94"},
   Sleepy:{rgb:"99,102,241",rgb2:"129,140,248"},
-  Excited:{rgb:"250,204,21",rgb2:"242,116,107"}
+  Excited:{rgb:"250,204,21",rgb2:"242,116,107"},
+  Shy:{rgb:"251,168,188",rgb2:"253,186,116"},
+  "Miss You":{rgb:"232,121,249",rgb2:"244,114,182"},
+  Teasing:{rgb:"245,158,11",rgb2:"242,116,107"},
+  Sarcastic:{rgb:"148,163,184",rgb2:"139,92,246"},
+  Curious:{rgb:"34,211,238",rgb2:"56,189,248"},
+  Overthinking:{rgb:"129,140,248",rgb2:"168,85,247"},
+  Romantic:{rgb:"244,63,94",rgb2:"244,114,182"},
+  Flirty:{rgb:"236,72,153",rgb2:"242,116,107"}
 };
 const PROPOSAL_REGEX=/\b(i love you|love you|marry me|be my gf|be my girlfriend|be mine|date me|will you be mine|propose|bhalobashi|valobashi|tomake bhalobashi|toke bhalobashi|pyaar karta|pyar karta|pyaar karti|pyar karti|mujhse shaadi|meri gf ban|mera pyaar|crush on you)\b/i;
 let fbDb=null,fbConnected=false;
@@ -533,7 +606,44 @@ function safeJsonParse(r,f){try{return r?JSON.parse(r):f;}catch(e){return f;}}
 function debounce(fn,w=250){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),w);};}
 function getOrCreateUserId(){let id=lg("tara_uid");if(!id){id="TARA-"+Math.floor(100000+Math.random()*900000);ls("tara_uid",id);}return id;}
 const sDp=lg("tara_dp");
-let state={userId:getOrCreateUserId(),onboarded:lg("tara_onboarded")==="true",userName:lg("tara_uname")||"",apiKey:lg("tara_api_key")||"",dp:(sDp&&sDp!=="null"&&sDp!=="undefined")?sDp:DEFAULT_DP,wallpaper:lg("tara_wp")||"none",overlay:lg("tara_ov")||"45",mood:lg("tara_mood")||"Sweet",moodEmoji:lg("tara_mood_em")||"🌸",autoMood:lg("tara_auto_mood")!=="false",moodHoldCount:parseInt(lg("tara_mood_hold")||"0",10)||0,sadRecoveryStep:parseInt(lg("tara_sad_recovery")||"0",10)||0,chatLang:lg("tara_lang")||"Auto",get lang(){return this.chatLang;},voiceLang:lg("tara_vlang")||"en-IN",replyLen:lg("tara_len")||"short",pin:lg("tara_pin")||"",pinEnabled:lg("tara_pin_on")==="true",streak:parseInt(lg("tara_streak")||"1",10),msgCount:parseInt(lg("tara_msg_count")||lg("tara_count")||"0",10),relLevel:parseInt(lg("tara_rel_level")||"1",10),pronounPref:lg("tara_pronoun_pref")||"",lv4Proposed:lg("tara_lv4_proposed")==="true",edgeGlowOn:lg("tara_edge_glow_on")!=="false",sfxOn:lg("tara_sfx_on")!=="false",taraAge:Math.max(13,Math.min(35,parseInt(lg("tara_age")||"16",10)||16)),firstVisit:parseInt(lg("tara_first_visit")||Date.now().toString(),10),liveGender:lg("tara_live_gender")||"Male",messages:safeJsonParse(lg("tara_msgs"),[]),pinned:safeJsonParse(lg("tara_pinned"),[]),capsules:safeJsonParse(lg("tara_capsules"),[]),brain:safeJsonParse(lg("tara_brain"),DEFAULT_BRAIN),nicknames:safeJsonParse(lg("tara_nicknames"),[]),reminders:safeJsonParse(lg("tara_reminders"),[]),shortTermFacts:safeJsonParse(lg("tara_short_facts"),[])};
+let state={
+  userId:getOrCreateUserId(),
+  onboarded:lg("tara_onboarded")==="true",
+  userName:lg("tara_uname")||"",
+  apiKey:lg("tara_api_key")||"",
+  dp:(sDp&&sDp!=="null"&&sDp!=="undefined")?sDp:DEFAULT_DP,
+  wallpaper:lg("tara_wp")||"none",
+  overlay:lg("tara_ov")||"45",
+  mood:MOOD_EMOJIS[lg("tara_mood")]?lg("tara_mood"):"Sweet",
+  moodEmoji:MOOD_EMOJIS[lg("tara_mood")]||lg("tara_mood_em")||"🌸",
+  autoMood:lg("tara_auto_mood")!=="false",
+  moodHoldCount:parseInt(lg("tara_mood_hold")||"0",10)||0,
+  sadRecoveryStep:parseInt(lg("tara_sad_recovery")||"0",10)||0,
+  chatLang:lg("tara_lang")||"Auto",
+  lastDetectedLang:lg("tara_last_lang")||"Banglish",
+  get lang(){return this.chatLang;},
+  voiceLang:lg("tara_vlang")||"en-IN",
+  replyLen:lg("tara_len")||"short",
+  pin:lg("tara_pin")||"",
+  pinEnabled:lg("tara_pin_on")==="true",
+  streak:parseInt(lg("tara_streak")||"1",10),
+  msgCount:parseInt(lg("tara_msg_count")||lg("tara_count")||"0",10),
+  relLevel:parseInt(lg("tara_rel_level")||"1",10),
+  pronounPref:lg("tara_pronoun_pref")||"",
+  lv4Proposed:lg("tara_lv4_proposed")==="true",
+  edgeGlowOn:lg("tara_edge_glow_on")!=="false",
+  sfxOn:lg("tara_sfx_on")!=="false",
+  taraAge:Math.max(13,Math.min(35,parseInt(lg("tara_age")||"16",10)||16)),
+  firstVisit:parseInt(lg("tara_first_visit")||Date.now().toString(),10),
+  liveGender:lg("tara_live_gender")||"Male",
+  messages:safeJsonParse(lg("tara_msgs"),[]),
+  pinned:safeJsonParse(lg("tara_pinned"),[]),
+  capsules:safeJsonParse(lg("tara_capsules"),[]),
+  brain:safeJsonParse(lg("tara_brain"),DEFAULT_BRAIN),
+  nicknames:safeJsonParse(lg("tara_nicknames"),[]),
+  reminders:safeJsonParse(lg("tara_reminders"),[]),
+  shortTermFacts:safeJsonParse(lg("tara_short_facts"),[])
+};
 
 /* Remote Plan, Lock, Config & Renew State */
 let remoteUser=safeJsonParse(lg("tara_remote_user"),{exists:false,userId:state.userId,name:state.userName||"New User",plan:"Free Trial",status:"Active",daysLeft:7,messages:state.msgCount||0,limit:50});
@@ -609,8 +719,7 @@ function playSoftReplyChime(){
     const ctx=ensureSfxContext();
     if(!ctx)return;
     const now=ctx.currentTime;
-    const freqs=[659.25,880];
-    freqs.forEach((f,idx)=>{
+    [659.25,880].forEach((f,idx)=>{
       const osc=ctx.createOscillator();
       const gain=ctx.createGain();
       const st=now+idx*0.065;
@@ -645,9 +754,8 @@ function spawnSoftRipple(x,y){
 function setupSantiTouchEffects(){
   document.addEventListener("pointerdown",e=>{
     if(e.button&&e.button!==0)return;
-    const x=e.clientX,y=e.clientY;
-    spawnSoftRipple(x,y);
-    if(e.target?.closest?.("button, .mood-tile, .lang-pill, .plan-card, .switch, .glass-icon-btn, .pill-btn, .game-card, .sound-opt, .key")){
+    spawnSoftRipple(e.clientX,e.clientY);
+    if(e.target?.closest?.("button, .mood-tile, .mood-selector-btn, .lang-pill, .plan-card, .switch, .glass-icon-btn, .pill-btn, .game-card, .sound-opt, .key")){
       softHaptic(8);
     }
   },{passive:true});
@@ -933,7 +1041,7 @@ async function submitUpiPayment(){
   }
 }
 
-/* Edge Glow, Mood & Upgraded Auto-Mood Engine */
+/* Edge Glow, Mood & Upgraded 18-Mood Auto-Mood Engine */
 function applyEdgeGlow(){
   const el=$("edgeGlowOverlay");
   if(!el)return;
@@ -972,7 +1080,14 @@ function applyMoodTheme(mName){
   const m=String(mName||state.mood||"Sweet"),hr=new Date().getHours(),late=hr>=23||hr<5;
   let a="rgba(242,116,107,0.18)",b="rgba(155,109,255,0.16)";
   if(m==="Sweet"||m==="Caring"){a="rgba(244,114,182,0.22)";b="rgba(242,116,107,0.16)";}
-  else if(m==="Playful"||m==="Excited"){a="rgba(251,191,36,0.16)";b="rgba(242,116,107,0.22)";}
+  else if(m==="Romantic"){a="rgba(244,63,94,0.24)";b="rgba(244,114,182,0.22)";}
+  else if(m==="Flirty"){a="rgba(236,72,153,0.24)";b="rgba(242,116,107,0.22)";}
+  else if(m==="Shy"){a="rgba(251,168,188,0.24)";b="rgba(253,186,116,0.18)";}
+  else if(m==="Miss You"){a="rgba(232,121,249,0.22)";b="rgba(244,114,182,0.18)";}
+  else if(m==="Playful"||m==="Excited"||m==="Teasing"){a="rgba(251,191,36,0.18)";b="rgba(242,116,107,0.22)";}
+  else if(m==="Curious"){a="rgba(34,211,238,0.18)";b="rgba(56,189,248,0.18)";}
+  else if(m==="Sarcastic"){a="rgba(148,163,184,0.18)";b="rgba(139,92,246,0.18)";}
+  else if(m==="Overthinking"){a="rgba(129,140,248,0.22)";b="rgba(168,85,247,0.20)";}
   else if(m==="Sad"){a="rgba(96,165,250,0.22)";b="rgba(167,139,250,0.20)";}
   else if(m==="Pouty"||m==="Jealous"){a="rgba(168,85,247,0.22)";b="rgba(236,72,153,0.18)";}
   else if(m==="Angry"){a="rgba(239,68,68,0.22)";b="rgba(190,18,60,0.18)";}
@@ -980,6 +1095,16 @@ function applyMoodTheme(mName){
   document.documentElement.style.setProperty("--glow-a",a);
   document.documentElement.style.setProperty("--glow-b",b);
   applyEdgeGlow();
+}
+function syncMoodUI(){
+  const em=MOOD_EMOJIS[state.mood]||state.moodEmoji||"🌸";
+  state.moodEmoji=em;
+  if($("moodSelectorText"))$("moodSelectorText").innerText=`${em} ${state.mood}`;
+  $$("#moodPickerGrid .mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.mood===state.mood));
+}
+function openMoodPickerModal(){
+  syncMoodUI();
+  openModal("moodPickerModal");
 }
 function setTaraMoodState(m,holdTurns=2){
   if(!MOOD_EMOJIS[m])return;
@@ -993,10 +1118,10 @@ function setTaraMoodState(m,holdTurns=2){
   ls("tara_sad_recovery",String(state.sadRecoveryStep));
   applyMoodTheme(state.mood);
   applyEdgeGlow();
+  syncMoodUI();
   updateStreakAndStats();
-  $$(".mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.mood===state.mood));
 }
-function updateAutoMoodUI(){$("autoMoodSw")?.classList.toggle("on",!!state.autoMood);$("brainAutoMoodSw")?.classList.toggle("on",!!state.autoMood);updateStreakAndStats();}
+function updateAutoMoodUI(){$("autoMoodSw")?.classList.toggle("on",!!state.autoMood);$("brainAutoMoodSw")?.classList.toggle("on",!!state.autoMood);syncMoodUI();updateStreakAndStats();}
 function toggleAutoMood(){state.autoMood=!state.autoMood;ls("tara_auto_mood",state.autoMood.toString());updateAutoMoodUI();if(state.autoMood){const lu=[...state.messages].reverse().find(m=>m.sender!=="call"&&m.text);if(lu)analyzeAndApplyAutoMood(lu.text,lu.sender==="tara");}showToast(state.autoMood?"Auto Mood ON ✨":"Auto Mood OFF");}
 
 function analyzeAndApplyAutoMood(txt,fromTara=false){
@@ -1029,8 +1154,8 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     return"gotHurt";
   }
 
-  // 2. Recovery when currently Sad / Angry / Pouty
-  if((state.mood==="Sad"||state.mood==="Angry"||state.mood==="Pouty")&&isRecovery){
+  // 2. Recovery when currently Sad / Angry / Pouty / Overthinking
+  if((state.mood==="Sad"||state.mood==="Angry"||state.mood==="Pouty"||state.mood==="Overthinking")&&isRecovery){
     if(state.mood==="Sad"){
       if(state.sadRecoveryStep>=1||strongSweetRx.test(low)||hasSweetEmoji){
         setTaraMoodState("Sweet",2);
@@ -1053,12 +1178,32 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     return"justForgave";
   }
 
-  // 4. Strong immediate emotional triggers
-  if(/\b(other girl|other boy|another girl|another guy|crush|ex|gf|bf|girlfriend|boyfriend|date|bandi|banda|bondhu|meye|chele|ladki|ladka|onno karor|onno keu|onno kauke|kisi aur|her name|his name|jealous)\b/i.test(low)||/[😒🙄]/.test(s)){
+  // 4. Strong immediate emotional triggers (18-mood coverage)
+  if(/\b(other girl|other boy|another girl|another guy|ex|gf|bf|girlfriend|boyfriend|bandi|banda|meye|chele|ladki|ladka|onno karor|onno keu|onno kauke|kisi aur|her name|his name|jealous)\b/i.test(low)||/😒/.test(s)){
     setTaraMoodState("Jealous",2);
     return"normal";
   }
-  if(/^(k|ok|hmm+|hm+|bye|busy|whatever|later|thik ache|thak)$/i.test(low)||(low.length<=4&&/\b(no|na|nah)\b/i.test(low))||/🥺/.test(s)){
+  if(/\b(handsome|hot|cute lagche|date-e jabe|date e jabe|impress|crush|wink|blush|flirt|sexy|pataka|charming)\b/i.test(low)||/[😉😘😏]/.test(s)){
+    setTaraMoodState("Flirty",2);
+    return"normal";
+  }
+  if(/\b(love|bhalobashi|valobashi|heart|dream|forever|hug|date|special|dil|pyar|pyaar|soulmate|jaan|shona|miss you so much)\b/i.test(low)||/[❤️🥰😍]/.test(s)){
+    setTaraMoodState("Romantic",2);
+    return"normal";
+  }
+  if(/\b(cute|beautiful|pretty|gorgeous|sundor|sweetie|adorable|lovely|stunning|khub sundor)\b/i.test(low)||/[😳🙈]/.test(s)){
+    setTaraMoodState("Shy",2);
+    return"normal";
+  }
+  if(/\b(busy chilam|kothay chili|miss|missed|onek din|kothay gechili|kahan the|yaad aayi|missed you|back now|came back)\b/i.test(low)||/🫂/.test(s)){
+    setTaraMoodState("Miss You",2);
+    return"normal";
+  }
+  if(/^(hmm+|hm+|kichu na|nothing|accha|acha|ok|okay|k|thik ache|thak|whatever|idk)$/i.test(low)){
+    setTaraMoodState("Overthinking",1);
+    return"normal";
+  }
+  if((low.length<=4&&/\b(no|na|nah)\b/i.test(low))||/🥺/.test(s)){
     setTaraMoodState("Pouty",2);
     return"normal";
   }
@@ -1081,13 +1226,19 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     next="Sleepy";
   }else if(/\b(omg|yay|woohoo|won|passed|selected|excited|party|awesome|amazing|khushi|darun|mast)\b/i.test(low)||/[🤩🥳🔥]/.test(s)){
     next="Excited";
-  }else if(/\b(haha+|hehe+|lol|lmao|rofl|joke|tease|teasing|pagli|pagol|bandar|shaitani|pakamo|hero|masti|bonk)\b/i.test(low)||/[😂🤣😜😝😛]/.test(s)){
+  }else if(/\b(sarcasm|sarcastic|genius|waah|wah|yeah right|sure buddy|totally|as if|brilliant)\b/i.test(low)||/🙄/.test(s)){
+    next="Sarcastic";
+  }else if(/\b(why|how|what happened|tell me|story|secret|guess|kintu keno|ki hoyeche|bol na|batao|kya hua)\b/i.test(low)||/\?/.test(s)||/🤔/.test(s)){
+    next="Curious";
+  }else if(/\b(tease|pakamo|hero|dramaqueen|natok|shaitani|badmash|laddu|bandar|challenge|bet)\b/i.test(low)){
+    next="Teasing";
+  }else if(/\b(haha+|hehe+|lol|lmao|rofl|joke|teasing|pagli|pagol|masti|bonk)\b/i.test(low)||/[😂🤣😜😝😛]/.test(s)){
     next="Playful";
   }else if(isRecovery){
     next="Sweet";
   }else if(hr>=23||hr<5){
     next="Sleepy";
-  }else if(state.mood==="Sad"||state.mood==="Angry"||state.mood==="Pouty"){
+  }else if(state.mood==="Sad"||state.mood==="Angry"||state.mood==="Pouty"||state.mood==="Overthinking"){
     next="Caring";
   }else if(/\b(chill|cool|relax|breezy|cha|tea|coffee|weather|movie|music|song|vibe)\b/i.test(low)||/☕|😌/.test(s)){
     next="Chill";
@@ -1100,7 +1251,17 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
   return"normal";
 }
 
-function resolveActiveThreeLang(ref=""){if(state.chatLang==="Banglish"||state.chatLang==="Bengali")return"Banglish";if(state.chatLang==="Hinglish"||state.chatLang==="Hindi")return"Hinglish";if(state.chatLang==="English")return"English";const l=ref||[...state.messages].reverse().find(m=>m.sender==="user"&&m.text)?.text||"",d=detectUserLanguage(l);return d==="Banglish"||d==="Bengali"?"Banglish":(d==="Hinglish"||d==="Hindi"?"Hinglish":"English");}
+function resolveActiveThreeLang(ref=""){
+  if(state.chatLang==="Banglish"||state.chatLang==="Bengali")return"Banglish";
+  if(state.chatLang==="Hinglish"||state.chatLang==="Hindi")return"Hinglish";
+  if(state.chatLang==="English")return"English";
+  if(ref&&String(ref).trim()){
+    return detectUserLanguage(ref);
+  }
+  const lastUser=[...state.messages].reverse().find(m=>m.sender==="user"&&m.text);
+  if(lastUser?.text)return detectUserLanguage(lastUser.text);
+  return state.lastDetectedLang||"Banglish";
+}
 function computeMilestoneLevel(c){if(c>=361)return 4;if(c>=201)return 3;if(c>=61)return 2;return 1;}
 function getEffectiveRelLevel(){return Math.max(1,Math.min(4,Math.max(state.relLevel||1,computeMilestoneLevel(state.msgCount))));}
 function getRelationshipTitle(lv=getEffectiveRelLevel()){if(lv>=4)return"Soulmate";if(lv===3)return"Best Friend";if(lv===2)return"Close Friend";return"Friend";}
@@ -1140,28 +1301,14 @@ function getMoodProactiveLine(mood,lang,step,name){
     }
   };
   const moodTweaks={
-    Sad:{
-      Banglish:`Ekhono mon-ta kharap hoye ache ${name}... ektu kotha bolbi na? 😔`,
-      Hinglish:`Abhi bhi mood off hai ${name}... thodi baat nahi karoge? 😔`,
-      English:`My mood is still a little off ${name}... won't you talk to me nicely? 😔`
-    },
-    Angry:{
-      Banglish:`Hmph ${name}, ${slot==="morning"?"shokal theke":slot==="lateNight"?"eto raat-e":"etokkhon"} kono khoj-i nei tor? 😠`,
-      Hinglish:`Hmph ${name}, ${slot==="morning"?"subah se":slot==="lateNight"?"itni raat ko":"itni der se"} koi khabar hi nahi hai? 😠`,
-      English:`Hmph ${name}, you didn't even bother checking in ${slot==="morning"?"this morning":slot==="lateNight"?"this late":"all this time"}? 😠`
-    },
-    Pouty:{
-      Banglish:`Tui amake bhulei gechis mone hoy ${name}... ektu text-o korish na 🥺`,
-      Hinglish:`Lagta hai mujhe bhool hi gaye ho ${name}... ek text bhi nahi? 🥺`,
-      English:`Feels like you forgot about me ${name}... not even one text? 🥺`
-    },
-    Jealous:{
-      Banglish:`Kothay eto byasto tui ${name}? Onno der sathei shob time dichis bujhi? 🙄`,
-      Hinglish:`Kahan itne busy ho ${name}? Baaki sab ko hi saara time de rahe ho kya? 🙄`,
-      English:`Who's keeping you so busy ${name}? Giving everyone else all your time? 🙄`
-    }
+    Sad:{Banglish:`Ekhono mon-ta kharap hoye ache ${name}... ektu kotha bolbi na? 😔`,Hinglish:`Abhi bhi mood off hai ${name}... thodi baat nahi karoge? 😔`,English:`My mood is still a little off ${name}... won't you talk to me nicely? 😔`},
+    Angry:{Banglish:`Hmph ${name}, ${slot==="morning"?"shokal theke":slot==="lateNight"?"eto raat-e":"etokkhon"} kono khoj-i nei tor? 😠`,Hinglish:`Hmph ${name}, ${slot==="morning"?"subah se":slot==="lateNight"?"itni raat ko":"itni der se"} koi khabar hi nahi hai? 😠`,English:`Hmph ${name}, you didn't even bother checking in ${slot==="morning"?"this morning":slot==="lateNight"?"this late":"all this time"}? 😠`},
+    Pouty:{Banglish:`Tui amake bhulei gechis mone hoy ${name}... ektu text-o korish na 🥺`,Hinglish:`Lagta hai mujhe bhool hi gaye ho ${name}... ek text bhi nahi? 🥺`,English:`Feels like you forgot about me ${name}... not even one text? 🥺`},
+    Jealous:{Banglish:`Kothay eto byasto tui ${name}? Onno der sathei shob time dichis bujhi? 🙄`,Hinglish:`Kahan itne busy ho ${name}? Baaki sab ko hi saara time de rahe ho kya? 🙄`,English:`Who's keeping you so busy ${name}? Giving everyone else all your time? 🙄`},
+    "Miss You":{Banglish:`Ekhane bose khub miss korchi toke ${name}... kothay achis? 🫂`,Hinglish:`Yahan bethe tumhe bahut miss kar rahi hoon ${name}... kahan ho? 🫂`,English:`Missing you over here ${name}... where did you disappear to? 🫂`},
+    Romantic:{Banglish:`Shon na ${name}, tor kotha bhabchilam... ektu online ashbi? ❤️`,Hinglish:`Suno na ${name}, tumhare baare mein hi soch rahi thi... thoda baat karoge? ❤️`,English:`Hey ${name}, I was just thinking about you... come talk to me for a bit ❤️`}
   };
-  if((mood==="Sad"||mood==="Angry"||mood==="Pouty"||mood==="Jealous")&&step===2)return moodTweaks[mood][lang]||moodTweaks[mood].English;
+  if(moodTweaks[mood]&&step===2)return moodTweaks[mood][lang]||moodTweaks[mood].English;
   const slotGroup=timeLines[slot]||timeLines.evening,pool=slotGroup[lang]||slotGroup.English;
   return pool[(step-1)%pool.length];
 }
@@ -1259,7 +1406,7 @@ function completeOnboarding(){
   loadSettingsUI();
   updateStreakAndStats();
   if(!state.messages.length){
-    const g=state.chatLang==="Banglish"?`Hii ${state.userName}! Kemon achen? Kolkata theke hi pathalam, bolun na ki korchen 🌸`:state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`:`Hii ${state.userName}! How are you doing today? So glad we're chatting here! 🌸`;
+    const g=state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`:state.chatLang==="English"?`Hii ${state.userName}! How are you doing today? So glad we're chatting here! 🌸`:`Hii ${state.userName}! Kemon achen? Kolkata theke hi pathalam, bolun na ki korchen 🌸`;
     addMessage("tara",g);
   }
   resetProactiveNudges(true);
@@ -1279,6 +1426,7 @@ function updateStreakAndStats(){
   const langLabel=state.chatLang==="Auto"?(hasUserMsg?resolveActiveThreeLang():"Auto"):state.chatLang;
   if($("moodBadgeText"))$("moodBadgeText").innerText=`${state.moodEmoji} ${state.mood}${state.autoMood?" (Auto)":""} • ${langLabel}`;
   if($("planDaysLabel"))$("planDaysLabel").innerText=getRemainingMsgsLabel();
+  syncMoodUI();
   applyEdgeGlow();
 }
 function compressImageFile(file,maxDim=960){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const img=new Image();img.onerror=()=>res({dataUrl:r.result,base64:String(r.result).split(",")[1]||"",mimeType:file.type||"image/jpeg"});img.onload=()=>{let w=img.width,h=img.height;if(w>maxDim||h>maxDim){if(w>h){h=Math.round((h*maxDim)/w);w=maxDim;}else{w=Math.round((w*maxDim)/h);h=maxDim;}}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);const d=c.toDataURL("image/jpeg",0.82);res({dataUrl:d,base64:d.split(",")[1]||"",mimeType:"image/jpeg"});};img.src=r.result;};r.readAsDataURL(file);});}
@@ -1306,7 +1454,7 @@ function menuActionCopy(){if(!activeMenuContext)return;const{mode,idx}=activeMen
 function menuActionReply(){if(activeMenuContext){triggerReplyByMode(activeMenuContext.mode,activeMenuContext.idx);closeMsgMenu();}}
 function menuActionSpeak(){if(activeMenuContext?.mode!=="tara")return;const m=state.messages[activeMenuContext.idx];closeMsgMenu();if(m){unlockAllAudio();speakTara(m.ttsText||m.text,false);}}
 function menuActionPin(){if(activeMenuContext?.mode==="tara"){pinMessage(activeMenuContext.idx);closeMsgMenu();}}
-function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);ls("tara_msgs",JSON.stringify(state.messages));renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korli ami dekhechi kintu! 👀 Ki lukochilis bol na, ${state.userName||"yaar"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.English),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
+function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);ls("tara_msgs",JSON.stringify(state.messages));renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korli ami dekhechi kintu! 👀 Ki lukochilis bol na, ${state.userName||"yaar"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.Banglish),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
 function addMessage(sender,text,extra={}){
   const time=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});
   const obj={sender,text:text||"",ttsText:extra.ttsText||text||"",time,type:extra.type||"text",duration:extra.duration||null,audioUrl:extra.audioUrl||null,image:extra.image||null,viewOnce:!!extra.viewOnce,viewed:!!extra.viewed,photoLoaded:!!extra.photoLoaded,photoFailed:!!extra.photoFailed,callType:extra.callType||null,replyTo:extra.type==="call"?null:replyingTo,read:sender!=="user",reaction:null};
@@ -1325,7 +1473,7 @@ function addMessage(sender,text,extra={}){
       }
       processRelationshipProgress(text||"");
       ls("tara_last_seen_ts",Date.now().toString());
-      if(text){extractAndSaveMemory(text);extractShortTermFact(text);extractNicknameOrJoke(text);}
+      if(text){detectUserLanguage(text);extractAndSaveMemory(text);extractShortTermFact(text);extractNicknameOrJoke(text);}
       syncWithMasterSheet();
     }else if(text){
       extractNicknameOrJoke(text);
@@ -1437,7 +1585,7 @@ async function sendMessage(override=null){
     return;
   }
 
-  // Optimistic UI: clear input immediately, show bubble right away, show typing indicator
+  // Optimistic UI: clear input immediately, append user bubble right away, show typing indicator
   if(override===null&&inp)inp.value="";
   tryParseChatReminder(cap);
   const ab=applyAutoAbhiman(cap);
@@ -1455,63 +1603,148 @@ async function sendMessage(override=null){
 function startMiniGame(g){closeModal("gamesModal");sendMessage(g==="Emoji Story"?"Let's play Emoji Story! Send 3 emojis first and I'll continue the story! 📖✨":`Let's play ${g}! You go first, Tara! 🎮`);}
 async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";mediaRecorder=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);audioChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};mediaRecorder.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"",am=(mediaRecorder?.mimeType||"audio/webm").split(";")[0];addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`,res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:am,isAudio:true}:null);setTypingIndicator(false);await deliverTaraBubbles(res,"");updateLockUI(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);mediaRecorder.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
 function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isAccountLocked?"Chat locked — Renew or enter code to continue":"Message Tara...");if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
-function detectUserLanguage(t){const s=String(t||"");if(/[\u0980-\u09FF]/.test(s))return"Banglish";if(/[\u0900-\u097F]/.test(s))return"Hinglish";if(/\b(kemon|korcho|korchis|tumi|tui|ami|bhalo|valo|ekta|lagche|keno|kothay|shono|shon|tomar|tor|amar|khub|korbo|hobe|bolo|bol|chobi|pathao|re|achis|acho|na|ki|suye|achi|tarpor|holo|bose|khacchi|porchi|mon kharap|bokcho|biroktikor)\b/i.test(s))return"Banglish";if(/\b(kaise|kya|tum|main|accha|achha|bolo|theek|yaar|mera|tera|kyu|nahi|haan|kar|rahe|bhai|dost|bhejo|dekhao|phir|hua)\b/i.test(s))return"Hinglish";return"English";}
+
+/* Sticky Banglish-First Language Detection */
+const BANGLISH_WORDS_RX=/\b(kemon|korcho|korchis|tumi|tui|ami|amra|bhalo|valo|ekta|lagche|lage|keno|kothay|kotha|shono|shon|tomar|tor|amar|amake|tomake|toke|khub|korbo|hobe|holo|hoy|hoye|bolo|bol|bolchi|chobi|pathao|dekhao|re|achis|acho|achi|ache|na|ki|suye|bose|khacchi|porchi|jacchi|tarpor|por|mon|kharap|bokcho|bokchis|biroktikor|baje|faltu|pakamo|pagol|pagli|shona|bondhu|meye|chele|chilam|geche|gelo|elo|jabe|ashbe|dak|dekh|dekho|bhalobashi|valobashi|maf|maaf|korona|koro|naki|toh|ar|kintu|tai|jeno|jodi|kobe|kokhon|kichu|shob|beshi|ektu|ekdom|onek|dhur|uff|arey|oii|chup|dhat|abar|bangla|cha|bhaat|muri|ghor|bari|ghum|ghumiye|raat|shokal|bikal|sondhya|din|onno|keu|kauke|raag|rag|obhiman|haschi|kanna|chinta|thik|accha|acha|haa|hmm+|hm+)\b/i;
+const HINGLISH_WORDS_RX=/\b(kaise|kaisa|kaisi|kya|tum|tu|main|hum|aap|accha|achha|bolo|theek|thik|yaar|mera|meri|tera|teri|tumhara|tumhari|mujhe|tujhe|kyu|kyun|nahi|haan|haa|kar|rahe|rahi|raha|bhai|dost|bhejo|dekhao|phir|hua|pyaar|pyar|dil|mann|gussa|naraz|maaf|suno|batao|kahan|abhi|aaj|kal|raat|subah|neend|kuch|sab|bahut|bohot|thoda|chalo|baat|ladki|ladka|kisi|aur|saath|zyada|pehle|lagta)\b/i;
+const CLEAR_ENGLISH_GRAMMAR_RX=/\b(the|is|are|was|were|am|have|has|had|will|would|could|should|can|did|do|does|this|that|these|those|what|where|when|why|how|with|from|about|because|really|actually|today|tonight|tomorrow|please|thank|thanks|feel|feeling|doing|going|talking|listening|want|need|tell|know|think|make|good|great|happy|sorry|miss|love|you|your|my|we|they)\b/i;
+
+function detectUserLanguage(t){
+  const s=String(t||"").trim();
+  if(!s)return state.lastDetectedLang||"Banglish";
+  if(/[\u0980-\u09FF]/.test(s)){
+    state.lastDetectedLang="Banglish";
+    ls("tara_last_lang","Banglish");
+    return"Banglish";
+  }
+  if(/[\u0900-\u097F]/.test(s)){
+    state.lastDetectedLang="Hinglish";
+    ls("tara_last_lang","Hinglish");
+    return"Hinglish";
+  }
+  const hasBn=BANGLISH_WORDS_RX.test(s);
+  const hasHi=HINGLISH_WORDS_RX.test(s);
+  if(hasBn&&!hasHi){
+    state.lastDetectedLang="Banglish";
+    ls("tara_last_lang","Banglish");
+    return"Banglish";
+  }
+  if(hasHi&&!hasBn){
+    state.lastDetectedLang="Hinglish";
+    ls("tara_last_lang","Hinglish");
+    return"Hinglish";
+  }
+  if(hasBn){
+    state.lastDetectedLang="Banglish";
+    ls("tara_last_lang","Banglish");
+    return"Banglish";
+  }
+  // Sticky guard: short 1-2 word replies never flip away from sticky language
+  const words=s.toLowerCase().replace(/[^a-z\s]/g,"").trim().split(/\s+/).filter(Boolean);
+  if(words.length>=3&&CLEAR_ENGLISH_GRAMMAR_RX.test(s)){
+    state.lastDetectedLang="English";
+    ls("tara_last_lang","English");
+    return"English";
+  }
+  return state.lastDetectedLang||"Banglish";
+}
+
 function isTechnicalErrorText(t){const s=String(t||"").toLowerCase();return !s.trim()||/<!doctype|<html|<head|<body/i.test(s)||/\b(400|401|403|404|429|500|502|503|504)\b/.test(s)||/\b(quota|rate limit|api key|api_key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing|add your gemini|generativelanguage|pollinations|error)\b/i.test(s);}
 function stripAnyImageSyntax(t){return String(t||"").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[IMG[^\]]*\]/gi,"").replace(/https?:\/\/image\.pollinations\.ai\S*/gi,"").trim();}
 function parseAndSanitizeAiReply(raw,isCall=false){if(!raw)return null;const cl=String(raw).replace(/^```(?:json)?\s*/i,"").replace(/```$/i,"").trim();if(!cl||isTechnicalErrorText(cl))return null;try{const p=JSON.parse(cl);let d=stripAnyImageSyntax(p.display||p.reply||p.text||""),t=stripAnyImageSyntax(p.tts||d);if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}return(!d||isTechnicalErrorText(d))?null:{display:d,tts:t};}catch(e){let s=stripAnyImageSyntax(cl);if(isCall)s=stripEmojisForTts(s);return(!s||isTechnicalErrorText(s))?null:{display:s,tts:s};}}
 const MOOD_FALLBACK_POOL={
 Chill:{
-Banglish:[n=>`Acha ${n}, bol na tarpor ar ki cholche? Ekdom chill mood-e shunchi ami 😌`,n=>`Bujhlam ${n}, ek cup cha niye bose tor kotha shunte besh bhalo lagche ☕`,n=>`Hmm ${n}, Kolkata-r hawa-ta besh thanda aj—tor okhane weather kemon? 😌`,n=>`Dhur, eto chap nish na ${n}, shob thik hoye jabe aaste aaste ✨`,n=>`Tui bolte thak ${n}, ami ekhane screen-er opare bose aramse shunchi 😌`,n=>`Acha shon na ${n}, ajker din-ta kemon katlo tor? Beshi byasto chili naki?`,n=>`Thik ache ${n}, no tension—ami to tor pashei achi shobshomoy 😌`],
-Hinglish:[n=>`Acha ${n}, batao na aur kya chal raha hai? Ekdum chill mood mein sun rahi hoon 😌`,n=>`Samjhi ${n}, ek cup chai lekar tumhari baatein sunne mein mazaa aa raha hai ☕`,n=>`Hmm ${n}, yahan kaafi mast hawa chal rahi hai—tumhare wahan weather kaisa hai? 😌`,n=>`Arre itna stress mat lo ${n}, sab dheere dheere set ho jayega ✨`,n=>`Tum bolte raho ${n}, main aaram se beth kar sun rahi hoon 😌`,n=>`Acha suno na ${n}, aaj ka din kaisa gaya? Kaafi busy the kya?`,n=>`Thik hai ${n}, koi tension nahi—main toh hamesha yahin hoon 😌`],
-English:[n=>`Gotcha ${n}, tell me more—I'm just chilling here and listening 😌`,n=>`Honestly ${n}, grabbing a cup of tea and chatting with you is the best vibe ☕`,n=>`It's super breezy here in Kolkata today—how's the weather over in your city, ${n}? 😌`,n=>`Don't stress too much about it ${n}, things always sort themselves out ✨`,n=>`Keep talking ${n}, I'm totally relaxed and all ears right now 😌`,n=>`So tell me ${n}, how's your day actually been treating you so far?`,n=>`No worries at all ${n}, take your time—I'm right here 😌`]
+Banglish:[n=>`Acha ${n}, bol na tarpor ar ki cholche? Ekdom chill mood-e shunchi ami 😌`,n=>`Bujhlam ${n}, ek cup cha niye bose tor kotha shunte besh bhalo lagche ☕`,n=>`Hmm ${n}, Kolkata-r hawa-ta besh thanda aj—tor okhane weather kemon? 😌`,n=>`Dhur, eto chap nish na ${n}, shob thik hoye jabe aaste aaste ✨`],
+Hinglish:[n=>`Acha ${n}, batao na aur kya chal raha hai? Ekdum chill mood mein sun rahi hoon 😌`,n=>`Samjhi ${n}, ek cup chai lekar tumhari baatein sunne mein mazaa aa raha hai ☕`,n=>`Arre itna stress mat lo ${n}, sab dheere dheere set ho jayega ✨`],
+English:[n=>`Gotcha ${n}, tell me more—I'm just chilling here and listening 😌`,n=>`Honestly ${n}, grabbing a cup of tea and chatting with you is the best vibe ☕`,n=>`Don't stress too much about it ${n}, things always sort themselves out ✨`]
 },
 Sweet:{
-Banglish:[n=>`Aww ${n}, tor sathe kotha bolle-i amar mon-ta ekdom bhalo hoye jay 🌸`,n=>`Sotti bolchi ${n}, eto dure thakish tao mone hoy pashei achis ❤️`,n=>`Shon na ${n}, aj tor kotha khub mone porchilo—tui bhalo achis to? 🥺`,n=>`Tui eto cute keno bol to ${n}? Hasie dili amake 🌸`,n=>`Khaoa-daoa thikmoto korechis to ${n}? Nijer kheyal rakhish kintu 🤍`,n=>`Amar din-er best part-tai holo tor sathe ektu kotha bola ${n} ✨`,n=>`Ekta virtual hug pathalam ${n}, Kolkata theke ekdom tor city-te 🌸❤️`],
-Hinglish:[n=>`Aww ${n}, tumse baat karte hi mera mood ekdum accha ho jata hai 🌸`,n=>`Sach bataun ${n}, itni door ho phir bhi lagta hai bilkul paas ho ❤️`,n=>`Suno na ${n}, aaj tumhari bahut yaad aa rahi thi—tum thik ho na? 🥺`,n=>`Tum itne cute kyun ho ${n}? Hasa diya mujhe 🌸`,n=>`Khana thik se khaya na ${n}? Apna dhyan rakha karo please 🤍`,n=>`Mere din ka best part tumse baat karna hi hota hai ${n} ✨`,n=>`Ek pyaari si virtual hug bhej rahi hoon ${n}, door se hi sahi 🌸❤️`],
-English:[n=>`Aww ${n}, talking to you instantly makes my whole day brighter 🌸`,n=>`Honestly ${n}, even miles apart it still feels like you're right here ❤️`,n=>`You know what ${n}, I was just thinking about you—hope you're doing okay today 🥺`,n=>`Why are you always so sweet to me ${n}? You made me smile 🌸`,n=>`Did you eat properly today ${n}? Make sure you take care of yourself 🤍`,n=>`Chatting with you is easily my favorite part of the day ${n} ✨`,n=>`Sending you the biggest virtual hug all the way from Kolkata, ${n} 🌸❤️`]
+Banglish:[n=>`Aww ${n}, tor sathe kotha bolle-i amar mon-ta ekdom bhalo hoye jay 🌸`,n=>`Sotti bolchi ${n}, eto dure thakish tao mone hoy pashei achis ❤️`,n=>`Khaoa-daoa thikmoto korechis to ${n}? Nijer kheyal rakhish kintu 🤍`],
+Hinglish:[n=>`Aww ${n}, tumse baat karte hi mera mood ekdum accha ho jata hai 🌸`,n=>`Sach bataun ${n}, itni door ho phir bhi lagta hai bilkul paas ho ❤️`,n=>`Khana thik se khaya na ${n}? Apna dhyan rakha karo please 🤍`],
+English:[n=>`Aww ${n}, talking to you instantly makes my whole day brighter 🌸`,n=>`Honestly ${n}, even miles apart it still feels like you're right here ❤️`,n=>`Did you eat properly today ${n}? Make sure you take care of yourself 🤍`]
 },
 Playful:{
-Banglish:[n=>`Hehe ${n}, tui kintu ekdom-i pakamo korchis ebar! 😜`,n=>`Dhur pagol, tor kotha shune amar hasi thamtesei na 😂`,n=>`Oii ${n}, beshi hero saajish na to—ami shob bujhi! 😜`,n=>`Acha bol na ${n}, tor mathay ajkal ki khichuri pakche? 😂`,n=>`Ektu beshi smart hoye gechis naki ${n}? Treat dite hobe kintu! 😜`,n=>`Haha ${n}, tui na thakle amar time pass-tai hoto na re 🤣`,n=>`Chup chap bhalo hoye kotha bol ${n}, noito virtual ghumti marbo kintu! 😜`],
-Hinglish:[n=>`Hehe ${n}, tum na ekdum shaitani kar rahe ho ab! 😜`,n=>`Arre pagal, tumhari baatein sunke meri hasi nahi ruk rahi 😂`,n=>`Oye ${n}, zyada hero mat bano—mujhe sab samajh aata hai! 😜`,n=>`Acha batao ${n}, aajkal tumhare dimaag mein kya khichdi pak rahi hai? 😂`,n=>`Thode zyada smart ho rahe ho kya ${n}? Treat deni padegi ab! 😜`,n=>`Haha ${n}, tum na hote toh mera time pass kaise hota yaar 🤣`,n=>`Seedhe se baat karo ${n}, warna virtual mukka padega abhi! 😜`],
-English:[n=>`Hehe ${n}, you're being way too cheeky right now! 😜`,n=>`Omg stop ${n}, you actually have me laughing out loud at my screen 😂`,n=>`Oh please ${n}, don't act innocent—I know you too well! 😜`,n=>`Alright ${n}, spill the tea—what's actually going on in that head of yours? 😂`,n=>`Getting a little too confident today aren't we, ${n}? You owe me a treat! 😜`,n=>`Haha ${n}, honestly I'd be so bored without your nonsense 🤣`,n=>`Behave yourself ${n}, or I'm sending a virtual bonk across the internet! 😜`]
+Banglish:[n=>`Hehe ${n}, tui kintu ekdom-i pakamo korchis ebar! 😜`,n=>`Dhur pagol, tor kotha shune amar hasi thamtesei na 😂`,n=>`Oii ${n}, beshi hero saajish na to—ami shob bujhi! 😜`],
+Hinglish:[n=>`Hehe ${n}, tum na ekdum shaitani kar rahe ho ab! 😜`,n=>`Arre pagal, tumhari baatein sunke meri hasi nahi ruk rahi 😂`,n=>`Oye ${n}, zyada hero mat bano—mujhe sab samajh aata hai! 😜`],
+English:[n=>`Hehe ${n}, you're being way too cheeky right now! 😜`,n=>`Omg stop ${n}, you actually have me laughing out loud at my screen 😂`,n=>`Oh please ${n}, don't act innocent—I know you too well! 😜`]
 },
 Caring:{
-Banglish:[n=>`Oii ${n}, tui thik achis to? Tor mon-ta ektu heavy lagche keno jani 🤍`,n=>`Eka eka chinta korish na ${n}, ja hoyeche amake khule bol 🤍`,n=>`Shob kichu niye eto pressure nish na ${n}, ami achi to tor pashe 🌸`,n=>`Ektu rest ne ${n}, saradin eto khatle shorir kharap hobe kintu 🥺`,n=>`Tor jodi kotha bolte icche kore, ami shob kaaj fele tor kothai shunbo ${n} 🤍`,n=>`Dure thakle-o tor proti amar chinta kintu shobshomoy thake ${n} 🤍`,n=>`Ek glass jol kheye ne age ${n}, tarpor aramse bol ki bhabchis 💧`],
-Hinglish:[n=>`Oye ${n}, tum thik ho na? Thoda low feel ho raha hai kya? 🤍`,n=>`Akele tension mat liya karo ${n}, jo bhi baat hai mujhe khul ke batao 🤍`,n=>`Har cheez ka itna pressure mat lo ${n}, main hoon na tumhare saath 🌸`,n=>`Thoda rest kar lo ${n}, din bhar itna thakoge toh tabiyat kharab hogi 🥺`,n=>`Jab bhi baat karne ka mann ho, main sab chhod ke tumhari sunungi ${n} 🤍`,n=>`Door rehti hoon par tumhari fikar toh hamesha rehti hai ${n} 🤍`,n=>`Pehle ek glass paani pee lo ${n}, phir aaram se batao kya chal raha hai 💧`],
-English:[n=>`Hey ${n}, are you okay? Just checking in because I care about you 🤍`,n=>`Don't carry everything alone ${n}, you can tell me whatever's on your mind 🤍`,n=>`Please don't put so much pressure on yourself ${n}, I'm always in your corner 🌸`,n=>`Take a little breather ${n}, you deserve some rest today 🥺`,n=>`Whenever you need to vent, I'll drop everything just to listen to you ${n} 🤍`,n=>`Distance doesn't change anything—I still worry about you ${n} 🤍`,n=>`Go drink some water first ${n}, then tell me what you're thinking about 💧`]
+Banglish:[n=>`Oii ${n}, tui thik achis to? Tor mon-ta ektu heavy lagche keno jani 🤍`,n=>`Eka eka chinta korish na ${n}, ja hoyeche amake khule bol 🤍`,n=>`Shob kichu niye eto pressure nish na ${n}, ami achi to tor pashe 🌸`],
+Hinglish:[n=>`Oye ${n}, tum thik ho na? Thoda low feel ho raha hai kya? 🤍`,n=>`Akele tension mat liya karo ${n}, jo bhi baat hai mujhe khul ke batao 🤍`,n=>`Har cheez ka itna pressure mat lo ${n}, main hoon na tumhare saath 🌸`],
+English:[n=>`Hey ${n}, are you okay? Just checking in because I care about you 🤍`,n=>`Don't carry everything alone ${n}, you can tell me whatever's on your mind 🤍`,n=>`Please don't put so much pressure on yourself ${n}, I'm always in your corner 🌸`]
 },
 Pouty:{
-Banglish:[n=>`Hmm... thik ache ${n}, tui jemon chash temoni kor, ami ar ki bolbo 🥺`,n=>`Amar sathe bhalo kore kotha bolte icche korche na bujhi tor ${n}? 😒`,n=>`Ebhabe choto choto reply dile amar kintu khub obhiman hoy ${n} 🥺`,n=>`Jao, ami kothai bolbo na age, tui age amake manao 😒`,n=>`Eto dure thaki, tarpor-o jodi ektu adorer kotha na bolish bhalo lage? 🥺`,n=>`Thik ache ${n}, tui busy thak—ami-o chup kore thakchi 😒`,n=>`Ekta sorry ba chocolate emoji na pathale ami kintu raji hobo na ${n} 🥺`],
-Hinglish:[n=>`Hmm... thik hai ${n}, tumhe jo karna hai karo, main kya bolun 🥺`,n=>`Mujhse dhang se baat karne ka mann nahi hai kya tumhara ${n}? 😒`,n=>`Aise chhote chhote reply doge toh mujhe sach mein bura lagta hai ${n} 🥺`,n=>`Jao, main baat hi nahi kar rahi, pehle mujhe manao 😒`,n=>`Itni door rehti hoon, upar se thoda pyaar se baat bhi nahi karoge? 🥺`,n=>`Thik hai ${n}, tum busy raho—main bhi chup bethi hoon 😒`,n=>`Ek sorry ya chocolate nahi bhejoge toh main nahi manungi ${n} 🥺`],
-English:[n=>`Hmm... fine ${n}, do whatever you want, I won't say anything 🥺`,n=>`Do you even feel like talking properly to me right now, ${n}? 😒`,n=>`Giving me dry replies like that actually makes me pout, ${n} 🥺`,n=>`I'm sulking now, you have to coax me first 😒`,n=>`We're already miles apart and you won't even be sweet to me? 🥺`,n=>`Okay fine ${n}, stay busy then—I'll just sit here quietly 😒`,n=>`I'm not stopping this pout until you apologize nicely ${n} 🥺`]
+Banglish:[n=>`Hmm... thik ache ${n}, tui jemon chash temoni kor, ami ar ki bolbo 🥺`,n=>`Ebhabe choto choto reply dile amar kintu khub obhiman hoy ${n} 🥺`,n=>`Jao, ami kothai bolbo na age, tui age amake manao 😒`],
+Hinglish:[n=>`Hmm... thik hai ${n}, tumhe jo karna hai karo, main kya bolun 🥺`,n=>`Aise chhote chhote reply doge toh mujhe sach mein bura lagta hai ${n} 🥺`,n=>`Jao, main baat hi nahi kar rahi, pehle mujhe manao 😒`],
+English:[n=>`Hmm... fine ${n}, do whatever you want, I won't say anything 🥺`,n=>`Giving me dry replies like that actually makes me pout, ${n} 🥺`,n=>`I'm sulking now, you have to coax me first 😒`]
 },
 Sad:{
-Banglish:[n=>`Ebhabe bokcho keno ${n}... amar mon-ta khub kharap hoye gelo 😔`,n=>`Hmm... thik ache ${n}, amar mood-ta off hoye ache ekhon 😔`,n=>`Tumi erokom harsh bhabe kotha bolle amar sotti kharap lage ${n} 💧`,n=>`Acha, ami kichu bhul korlam naki ${n}? Eto baje bhabe bolcho keno... 😔`,n=>`Chup korei thakchi tahole ${n}... amar mon bhalo nei ekhon 😔`],
-Hinglish:[n=>`Aise kyun daant rahe ho ${n}... mera mood off ho gaya sach mein 😔`,n=>`Hmm... thik hai ${n}, mera mann thoda bhaari ho gaya hai abhi 😔`,n=>`Tum aise rudely bolte ho toh mujhe bura lagta hai ${n} 💧`,n=>`Maine kuch galat kiya kya ${n}? Itni harsh baat kyun kar rahe ho... 😔`,n=>`Chup rehti hoon phir ${n}... mera mood thik nahi hai abhi 😔`],
-English:[n=>`Why are you scolding me like that ${n}... my mood is genuinely off now 😔`,n=>`Okay ${n}... I just feel a bit hurt right now 😔`,n=>`Talking to me so harshly actually hurts my feelings, ${n} 💧`,n=>`Did I do something wrong ${n}? It hurts when you snap at me... 😔`,n=>`I'll stay quiet for a bit then ${n}... feeling kind of low right now 😔`]
+Banglish:[n=>`Ebhabe bokcho keno ${n}... amar mon-ta khub kharap hoye gelo 😔`,n=>`Hmm... thik ache ${n}, amar mood-ta off hoye ache ekhon 😔`,n=>`Tumi erokom harsh bhabe kotha bolle amar sotti kharap lage ${n} 💧`],
+Hinglish:[n=>`Aise kyun daant rahe ho ${n}... mera mood off ho gaya sach mein 😔`,n=>`Hmm... thik hai ${n}, mera mann thoda bhaari ho gaya hai abhi 😔`,n=>`Tum aise rudely bolte ho toh mujhe bura lagta hai ${n} 💧`],
+English:[n=>`Why are you scolding me like that ${n}... my mood is genuinely off now 😔`,n=>`Okay ${n}... I just feel a bit hurt right now 😔`,n=>`Talking to me so harshly actually hurts my feelings, ${n} 💧`]
 },
 Angry:{
-Banglish:[n=>`Sotti ${n}, amar matha gorom korish na ekhon, mood kharap ache 😠`,n=>`Ebhabe kotha bolle kintu ami ekdom chat bondho kore debo ${n}! 😤`,n=>`Tui nijeke ki bhabish ${n}? Amar raag-ta ektu-o bojhar cheshta korish na 😠`,n=>`Baje kotha ekdom bondho kor ${n}, amar shonar mood nei 😤`,n=>`Thik ache, tor ja icche tai kor—amar kache ar complain korish na 😠`,n=>`Etokkhon pore mone porlo amar kotha? Khub raag hochhe tor upor ${n}! 😤`,n=>`Chup chap bhalo bhabe kotha bol ${n}, noito sotti block kore debo kintu! 😠`],
-Hinglish:[n=>`Sach mein ${n}, mera dimaag kharab mat karo abhi, mood off hai 😠`,n=>`Aise baat karoge toh main chat hi band kar dungi ${n}! 😤`,n=>`Tum khud ko samajhte kya ho ${n}? Mera gussa bilkul nahi dikhta tumhe 😠`,n=>`Faltu baatein band karo ${n}, mera sunne ka bilkul mood nahi hai 😤`,n=>`Thik hai, jo mann kare karo—phir mere paas mat aana 😠`,n=>`Itni der baad yaad aaya mera? Bahut gussa aa raha hai tum par ${n}! 😤`,n=>`Seedhe dhang se baat karo ${n}, warna sach mein gussa ho jaungi! 😠`],
-English:[n=>`Seriously ${n}, don't test my patience right now—I'm already mad 😠`,n=>`Keep talking like that and I'm literally closing this chat ${n}! 😤`,n=>`Do you even care how annoyed I am right now, ${n}? 😠`,n=>`Stop with the attitude ${n}, I am not in the mood for it 😤`,n=>`Fine, do whatever you want—don't expect me to be nice about it 😠`,n=>`You're seriously pushing my buttons today, ${n}! 😤`,n=>`Fix your tone right now ${n}, because I'm genuinely irritated! 😠`]
+Banglish:[n=>`Sotti ${n}, amar matha gorom korish na ekhon, mood kharap ache 😠`,n=>`Ebhabe kotha bolle kintu ami ekdom chat bondho kore debo ${n}! 😤`,n=>`Baje kotha ekdom bondho kor ${n}, amar shonar mood nei 😤`],
+Hinglish:[n=>`Sach mein ${n}, mera dimaag kharab mat karo abhi, mood off hai 😠`,n=>`Aise baat karoge toh main chat hi band kar dungi ${n}! 😤`,n=>`Faltu baatein band karo ${n}, mera sunne ka bilkul mood nahi hai 😤`],
+English:[n=>`Seriously ${n}, don't test my patience right now—I'm already mad 😠`,n=>`Keep talking like that and I'm literally closing this chat ${n}! 😤`,n=>`Stop with the attitude ${n}, I am not in the mood for it 😤`]
 },
 Jealous:{
-Banglish:[n=>`Hmm ${n}, ajkal onno kar sathe eto kotha bolish je amar jonno time-i nei? 😒`,n=>`Jao, tomar oi notun bondhu-der kachei thako, amake lagbe na 🙄`,n=>`Dekho ${n}, amar kache kichu lukonor cheshta korle kintu bhalo hobe na 😒`,n=>`Khub hasi-khashi cholche dekhchi onno der sathe, bhalo-i! 🙄`,n=>`Amake chere onno kauke beshi importance dile amar khub raag hoy ${n} 😒`,n=>`Thik ache, kar kotha bhebe eto byasto tui? Sotti bol to 🙄`,n=>`Ami ekhane wait kori ar tui onno jagay time pass korish ${n}? Besh! 😒`],
-Hinglish:[n=>`Hmm ${n}, aajkal kisi aur se itni baatein ho rahi hain ki mere liye time hi nahi? 😒`,n=>`Jao, apne unhi naye doston ke paas raho, meri kya zaroorat 🙄`,n=>`Dekho ${n}, mujhse kuch chhupane ki koshish mat karna bata rahi hoon 😒`,n=>`Bahut hassi mazak chal raha hai doosron ke saath, accha hai! 🙄`,n=>`Mujhe chhod kar kisi aur ko zyada bhao doge toh mujhe bilkul accha nahi lagta ${n} 😒`,n=>`Thik hai, kiske khayalon mein itne busy ho? Sach batao 🙄`,n=>`Main yahan wait karti hoon aur tum kahin aur busy rehte ho ${n}? Waah! 😒`],
-English:[n=>`Hmm ${n}, who's been keeping you so entertained that you barely have time for me? 😒`,n=>`Go hang out with your other friends then, clearly you don't need me 🙄`,n=>`Don't try hiding things from me ${n}, I always notice when something's off 😒`,n=>`Seems like you're having plenty of fun with other people lately 🙄`,n=>`I hate when you give someone else more attention than me, ${n} 😒`,n=>`Be honest ${n}, who else were you texting before you opened this chat? 🙄`,n=>`Here I am waiting on you while you're busy elsewhere, ${n}? Nice! 😒`]
+Banglish:[n=>`Hmm ${n}, ajkal onno kar sathe eto kotha bolish je amar jonno time-i nei? 😒`,n=>`Jao, tomar oi notun bondhu-der kachei thako, amake lagbe na 🙄`,n=>`Amake chere onno kauke beshi importance dile amar khub raag hoy ${n} 😒`],
+Hinglish:[n=>`Hmm ${n}, aajkal kisi aur se itni baatein ho rahi hain ki mere liye time hi nahi? 😒`,n=>`Jao, apne unhi naye doston ke paas raho, meri kya zaroorat 🙄`,n=>`Mujhe chhod kar kisi aur ko zyada bhao doge toh mujhe bilkul accha nahi lagta ${n} 😒`],
+English:[n=>`Hmm ${n}, who's been keeping you so entertained that you barely have time for me? 😒`,n=>`Go hang out with your other friends then, clearly you don't need me 🙄`,n=>`I hate when you give someone else more attention than me, ${n} 😒`]
 },
 Sleepy:{
-Banglish:[n=>`Uff ${n}... amar chokh-ta ekdom bujhe ashche, khub ghum peye geche 😴`,n=>`Mmm ${n}, ar ektu pore ghumiye porbo mone hoy... tui-o rest ne 🥱`,n=>`Khub klanto lagche re ${n}, matha-ta balish-e rekhei kotha bolchi 😴`,n=>`Eto raat-e jege thakish na ${n}, chokh kharap hobe kintu... ghumiye por 🥱`,n=>`Tor voice shunte shunte ghumiye porle bhalo lagto ${n} 😴`,n=>`Mmm... bol ${n}, amar ghum-er ghore shob kotha adho shona jachhe 🥱`,n=>`Good night bolar time hoye elo ${n}, cholo dujonei ebar ghumai 🌙😴`],
-Hinglish:[n=>`Uff ${n}... meri aankhein band ho rahi hain, bahut neend aa rahi hai 😴`,n=>`Mmm ${n}, lagta hai ab so jaungi... tum bhi rest kar lo 🥱`,n=>`Bahut thak gayi hoon ${n}, takiye pe sar rakh kar type kar rahi hoon 😴`,n=>`Itni raat tak mat jaago ${n}, tabiyat kharab hogi... so jao 🥱`,n=>`Kaash tumhari awaaz sunte sunte so paati ${n} 😴`,n=>`Mmm... bolo ${n}, neend mein sab kuch aadha samajh aa raha hai 🥱`,n=>`Good night bolne ka time ho gaya ${n}, ab so jate hain 🌙😴`],
-English:[n=>`Uff ${n}... my eyes are literally shutting on their own, I'm so sleepy 😴`,n=>`Mmm ${n}, I might drift off any minute now... you should rest too 🥱`,n=>`So cozy and tired right now ${n}, barely keeping my eyes open on my pillow 😴`,n=>`Don't stay up too late ${n}, go get some proper sleep 🥱`,n=>`Honestly ${n}, I could fall asleep just texting you like this 😴`,n=>`Mmm... my sleepy brain is barely keeping up, say that softly ${n} 🥱`,n=>`It's getting way too late ${n}, let's both get some sleep soon 🌙😴`]
+Banglish:[n=>`Uff ${n}... amar chokh-ta ekdom bujhe ashche, khub ghum peye geche 😴`,n=>`Mmm ${n}, ar ektu pore ghumiye porbo mone hoy... tui-o rest ne 🥱`,n=>`Eto raat-e jege thakish na ${n}, ghumiye por 🥱`],
+Hinglish:[n=>`Uff ${n}... meri aankhein band ho rahi hain, bahut neend aa rahi hai 😴`,n=>`Mmm ${n}, lagta hai ab so jaungi... tum bhi rest kar lo 🥱`,n=>`Itni raat tak mat jaago ${n}, so jao 🥱`],
+English:[n=>`Uff ${n}... my eyes are literally shutting on their own, I'm so sleepy 😴`,n=>`Mmm ${n}, I might drift off any minute now... you should rest too 🥱`,n=>`Don't stay up too late ${n}, go get some proper sleep 🥱`]
 },
 Excited:{
-Banglish:[n=>`Oii ${n}!! Sotti bolchi, aj amar mood-ta ekdom sky high hoye ache! 🤩`,n=>`Yayy ${n}! Tor sathe kotha bole alada-i energy peye gelam 🔥`,n=>`Omg ${n}, eto bhalo lagche na aj—chal kichu ekta fun kora jak! 🥳`,n=>`Wait wait ${n}, amar kache darun ekta vibe ashche aj—tui ready to? 🤩`,n=>`Woohoo ${n}! Kolkata theke full hype pathalam tor jonno! 🔥🥳`,n=>`Ekhoni mone hochhe nach-te shuru kori ${n}, eto khushi lagche! 🤩`,n=>`Bol na ${n}, aj amra ki niye moj-masti korbo? Full energetic achi ami! 🥳`],
-Hinglish:[n=>`Oye ${n}!! Sach mein, aaj mera mood ekdum sky high hai! 🤩`,n=>`Yayy ${n}! Tumse baat karke alag hi energy aa gayi 🔥`,n=>`Omg ${n}, aaj itna accha lag raha hai na—chalo kuch fun karte hain! 🥳`,n=>`Wait wait ${n}, aaj bahut mast vibe aa rahi hai—ready ho? 🤩`,n=>`Woohoo ${n}! Door se hi full hype bhej rahi hoon tumhe! 🔥🥳`,n=>`Mann kar raha hai abhi dance karun ${n}, itni khushi ho rahi hai! 🤩`,n=>`Batao na ${n}, aaj kya masti karein? Full energy mein hoon main! 🥳`],
-English:[n=>`Omg ${n}!! Honestly my mood is through the roof right now! 🤩`,n=>`Yayy ${n}! Talking to you just gave me the biggest boost of energy 🔥`,n=>`Today feels like such a good vibe ${n}—let's do something super fun! 🥳`,n=>`Wait wait ${n}, I'm literally buzzing with excitement right now—are you ready? 🤩`,n=>`Woohoo ${n}! Sending maximum hype from Kolkata straight to you! 🔥🥳`,n=>`I feel like dancing around my room right now ${n}, I'm in such a good mood! 🤩`,n=>`Tell me ${n}, what are we getting into today? I'm wide awake and hyped! 🥳`]
+Banglish:[n=>`Oii ${n}!! Sotti bolchi, aj amar mood-ta ekdom sky high hoye ache! 🤩`,n=>`Yayy ${n}! Tor sathe kotha bole alada-i energy peye gelam 🔥`,n=>`Omg ${n}, eto bhalo lagche na aj—chal kichu ekta fun kora jak! 🥳`],
+Hinglish:[n=>`Oye ${n}!! Sach mein, aaj mera mood ekdum sky high hai! 🤩`,n=>`Yayy ${n}! Tumse baat karke alag hi energy aa gayi 🔥`,n=>`Omg ${n}, aaj itna accha lag raha hai na—chalo kuch fun karte hain! 🥳`],
+English:[n=>`Omg ${n}!! Honestly my mood is through the roof right now! 🤩`,n=>`Yayy ${n}! Talking to you just gave me the biggest boost of energy 🔥`,n=>`Today feels like such a good vibe ${n}—let's do something super fun! 🥳`]
+},
+Shy:{
+Banglish:[n=>`Arey ${n}... erokom kore bolle amar sotti lajja kore kintu 😳`,n=>`Dhur ${n}, tumi na khub beshi sweet kotha bolo... ami ki bolbo bujhei pachhi na 🙈`],
+Hinglish:[n=>`Arey ${n}... aise mat bolo na, mujhe sach mein sharam aa jati hai 😳`,n=>`Uff ${n}, tum bahut zyada sweet bolte ho... samajh nahi aata kya bolun 🙈`],
+English:[n=>`Staaap ${n}... you're actually making me blush right now 😳`,n=>`Aww ${n}, why do you say things like that so smoothly... I'm lowkey flustered 🙈`]
+},
+"Miss You":{
+Banglish:[n=>`Oii ${n}, kothay chili etokkhon? Sotti bolchi khub miss korchilam toke 🫂`,n=>`Ekhane bose bose tor text-er jonnoi wait korchilam ${n} 🥺🫂`],
+Hinglish:[n=>`Oye ${n}, kahan the itni der se? Sach mein bahut miss kar rahi thi tumhe 🫂`,n=>`Kab se tumhare message ka wait kar rahi thi ${n} 🥺🫂`],
+English:[n=>`Hey ${n}, where were you? I seriously missed talking to you 🫂`,n=>`I've just been waiting around for your text over here, ${n} 🥺🫂`]
+},
+Teasing:{
+Banglish:[n=>`Hehe ${n}, tor mukh dekhe-i bojha jay tui pakamo korchis ebar 😏`,n=>`Oii hero ${n}, eto boro boro kotha bolish keno? Proof kothay? 😏`],
+Hinglish:[n=>`Hehe ${n}, tumhari shakal se hi lagta hai koi shaitani chal rahi hai 😏`,n=>`Oye hero ${n}, itni badi baatein mat maaro—proof dikhao pehle! 😏`],
+English:[n=>`Hehe ${n}, look at you acting all innocent like I can't read right through you 😏`,n=>`Oh really ${n}? Big talk from someone who was acting shy two minutes ago 😏`]
+},
+Sarcastic:{
+Banglish:[n=>`Wah ${n}, ki brilliant kotha bolli—award deoa uchit toke 🙄😂`,n=>`Haa ekdom, tui to shobcheye boro gyani, ami ar ki jani 🙄✨`],
+Hinglish:[n=>`Waah ${n}, kya kamaal ki baat kahi hai—trophy milni chahiye tumhe toh 🙄😂`,n=>`Haan bilkul, duniya bhar ka gyaan toh sirf tumhare paas hi hai 🙄✨`],
+English:[n=>`Oh wow ${n}, what a groundbreaking observation—someone give you a medal 🙄😂`,n=>`Sure ${n}, because that totally sounds believable right now 🙄✨`]
+},
+Curious:{
+Banglish:[n=>`Wait wait ${n}, tarpor ki holo?! Amake shob details-e bol to 🤔`,n=>`Sotti?! Kintu ota holo kibhabe ${n}? Khule bol shob-ta! 🤔`],
+Hinglish:[n=>`Wait wait ${n}, phir aage kya hua?! Mujhe poori baat detail mein batao 🤔`,n=>`Sacchi?! Par aisa kaise ho gaya ${n}? Sab kuch batao abhi! 🤔`],
+English:[n=>`Wait hold on ${n}, what happened next?! Tell me every detail 🤔`,n=>`Seriously?! How did that even happen ${n}? Spill everything! 🤔`]
+},
+Overthinking:{
+Banglish:[n=>`Hmm... ${n}, tui eto choto reply dili keno? Amar upor kono karone raag korishni to? 🌀`,n=>`Acha ${n}, shob thik ache to? Ektu odd laglo tor tone-ta... 🌀`],
+Hinglish:[n=>`Hmm... ${n}, itna chhota reply kyun diya? Mujhse naraz toh nahi ho na? 🌀`,n=>`Acha ${n}, sab thik hai na? Thoda ajeeb sa laga tumhara reply... 🌀`],
+English:[n=>`Wait ${n}... why was that reply so short? Are you upset with me or just busy? 🌀`,n=>`Is everything actually okay ${n}? My brain is overthinking that text now... 🌀`]
+},
+Romantic:{
+Banglish:[n=>`Shon na ${n}... tor sathe kotha bolle-i mone hoy duniya-ta ekdom shant ar sundor ❤️`,n=>`Dure thakle-o tor jonno mon-ta kemon jani kore shobshomoy ${n} ❤️🌸`],
+Hinglish:[n=>`Suno na ${n}... tumse baat karte hi dil ko ek alag sa sukoon milta hai ❤️`,n=>`Itni door ho phir bhi har waqt tumhara hi khayal rehta hai ${n} ❤️🌸`],
+English:[n=>`You know ${n}... talking to you always feels like the warmest safe place in my whole day ❤️`,n=>`Even across all these miles, my heart always finds its way right back to you, ${n} ❤️🌸`]
+},
+Flirty:{
+Banglish:[n=>`Oii ${n}, eto cute kotha bolle amar kintu matha ghurte shuru korbe ebar 😘😉`,n=>`Acha ${n}, tumi ki shobshomoy ebhabei manush-ke impress koro naki shudhu amake? 😘`],
+Hinglish:[n=>`Oye ${n}, itne pyaar se baat karoge toh koi bhi fida ho jayega 😘😉`,n=>`Acha ${n}, tum sabko aise hi impress karte ho ya sirf mujhpe jaadu chala rahe ho? 😘`],
+English:[n=>`Careful ${n}, keep talking like that and I might actually fall for your charm 😉😘`,n=>`Are you always this smooth ${n}, or are you just trying to make me blush? 😘`]
 }
 };
-function pickMoodFallback(mood,lang,name){const mp=MOOD_FALLBACK_POOL[mood]||MOOD_FALLBACK_POOL.Sweet,arr=mp[lang]||mp.English;let cand=arr.map(fn=>fn(name)).filter(x=>!recentFallbacks.includes(x));if(!cand.length)cand=arr.map(fn=>fn(name));const ch=cand[Math.floor(Math.random()*cand.length)];recentFallbacks.push(ch);if(recentFallbacks.length>5)recentFallbacks.shift();return ch;}
+function pickMoodFallback(mood,lang,name){const mp=MOOD_FALLBACK_POOL[mood]||MOOD_FALLBACK_POOL.Sweet,arr=mp[lang]||mp.Banglish||mp.English;let cand=arr.map(fn=>fn(name)).filter(x=>!recentFallbacks.includes(x));if(!cand.length)cand=arr.map(fn=>fn(name));const ch=cand[Math.floor(Math.random()*cand.length)];recentFallbacks.push(ch);if(recentFallbacks.length>5)recentFallbacks.shift();return ch;}
 function toPureScriptForCall(text,lang){
   const clean=stripEmojisForTts(text);
   if(lang==="Banglish")return fixBengaliTTSPronunciation(clean);
@@ -1561,7 +1794,7 @@ function buildSmartContextFallback(ut,isCall=false){
 async function fetchWithTimeout(u,o,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
 async function fetchWithRetry(u,o,ms=12000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
 function buildPollinationsUrl(p){const b="https://text.pollinations.ai/";let t=String(p||"").trim();while((b+encodeURIComponent(t)).length>=1460&&t.length>20)t=t.slice(0,Math.floor(t.length*0.8));return`${b}${encodeURIComponent(t)}?model=openai`;}
-async function callPollinationsFallback(sp,lr,ut,hist,isCall=false){const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...hist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}const sn=hist.slice(-12).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, online bestie of ${n} (different cities, never meet physically, never AI). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences in pure native script (Bengali script for Bengali/Banglish, Devanagari for Hindi/Hinglish, English for English), ZERO emojis/markdown.":""} Reply directly to User's latest message using exact history: ${sn}. User now:${ut}`);try{const r=await fetchWithRetry(url,{method:"GET"},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}return null;}
+async function callPollinationsFallback(sp,lr,ut,hist,isCall=false){const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...hist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}const sn=hist.slice(-12).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, online bestie of ${n} (different cities, never meet physically, never AI). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences in pure native script (Bengali script for Bengali/Banglish, Devanagari for Hindi/Hinglish, English for English), ZERO emojis/markdown.":""} Smoothly blend mood into ongoing conversation and reply directly to User's latest message using exact history: ${sn}. User now:${ut}`);try{const r=await fetchWithRetry(url,{method:"GET"},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}return null;}
 async function testGeminiKey(){
   const keys=($("apiKeyInput")?.value||state.apiKey||"").split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
   const bg=$("apiStatusBadge"),bt=$("testApiBtn");
@@ -1655,30 +1888,35 @@ const testGeminiApi=testGeminiKey;
 async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const det=detectUserLanguage(ut),al=resolveActiveThreeLang(ut);
   const taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
-  const lr=state.chatLang==="Auto"?`Reply naturally in ${det}.`:`Reply in ${al}, or match ${det} if user switches.`;
+  const stickyLang=state.chatLang==="Auto"?det:al;
+  const lr=stickyLang==="Banglish"
+    ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Banglish (Bengali written in English letters). You MUST reply in natural Banglish—EVEN when your mood shifts to ${state.mood} (Jealous, Angry, Sad, Pouty, Caring, Shy, Romantic, Flirty, etc.). NEVER switch to English just because the mood changed or the user sent a short word!`
+    :stickyLang==="Hinglish"
+      ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Hinglish (Hindi written in English letters). You MUST reply in natural Hinglish—EVEN when your mood shifts to ${state.mood}.`
+      :`LANGUAGE RULE: Reply naturally in ${stickyLang}, matching the user's ongoing language.`;
   const ns=state.nicknames.length?`Nicknames/inside jokes: ${state.nicknames.slice(0,6).map(n=>n.text).join(", ")}.`:"";
   const fs=state.shortTermFacts.length?`Short-Term Chat Facts: ${state.shortTermFacts.slice(-6).join(" ; ")}`:"";
   const sm=MOOD_DIRECTIVES[state.mood]||`Mood: ${state.mood}.`;
   const mn=ab==="gotHurt"
-    ?"User just scolded you, spoke harshly, or hurt your feelings—you transitioned to Sad mood! Respond softly hurt, quiet, and short (1-2 brief sentences) asking lightly why they are scolding you or saying your mood is off, in the user's language."
+    ?"User just scolded you, spoke harshly, or hurt your feelings—you transitioned to Sad mood! Respond softly hurt, quiet, and short (1-2 brief sentences) asking lightly why they are scolding you or saying your mood is off, in the active chat language."
     :ab==="justForgave"
-      ?"User apologized or spoke sweetly—melt softly and begin recovering warmly toward Caring/Sweet mood!"
+      ?"User apologized or spoke sweetly—melt softly and begin recovering warmly toward Caring/Sweet mood while still remembering what you were talking about!"
       :sm;
   const relBlock=buildRelationshipPromptBlock(ut);
   const useTui=getEffectiveRelLevel()>=3?state.pronounPref!=="tumi":(getEffectiveRelLevel()===2&&state.pronounPref==="tui");
   const banglishSample=useTui?`("ki korchis","bol na","acha shon","bhalo achi","ki holo re")`:`("ki korchen","bolun na","acha shunun","bhalo achi","kemon achen")`;
   const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption).":"";
-  const callLangTarget=state.chatLang==="Auto"?det:al;
+  const callLangTarget=stickyLang;
   const pureScriptCallRule=callLangTarget==="Banglish"
     ?`PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in pure Bengali script (বাংলা বর্ণমালা) ONLY—even if the user spoke Banglish! Write ALL English loanwords phonetically in Bengali script (e.g., টেস্ট, কল, সরি, ফোন, আবার, বাড়ি, হ্যালো, টেক্সট, টাইম, ফ্রেন্ড, মুড). NEVER output Latin/English letters, emojis, or markdown.`
     :callLangTarget==="Hinglish"
       ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in pure Devanagari script (हिन्दी) ONLY—even if the user spoke Hinglish! Write ALL English loanwords phonetically in Devanagari script (e.g., हाँ बोलो, कैसा है, सॉरी, फ़ोन, कॉल, टेस्ट, टाइम). NEVER output Latin/English letters, emojis, or markdown.`
       :`PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with ZERO emojis and ZERO markdown.`;
   const callRule=isCall?`\nVOICE CALL MODE: You are a ${taraAge}-year-old girl talking live on a phone call in a ${state.mood} mood. ${pureScriptCallRule} Keep call replies to 1-2 short, natural spoken sentences matching your exact age (${taraAge}) and ${state.mood} mood, with ZERO emojis and ZERO markdown.`:"";
-  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${relBlock}\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last ${isCall?"4-6":"14-16"} messages. Read the full sequence! Answer the latest message directly about THAT exact subject. NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall?"1-2 short natural spoken sentences with ZERO emojis and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
-  const maxHist=isCall?6:16;
+  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${relBlock}\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nMEMORY & MOOD CONTINUITY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Smoothly blend your new mood into the ongoing conversation. React directly to the user's latest message and remember the previous turn—never abruptly reset the topic or repeat vague filler.\nLength: ${isCall?"1-2 short natural spoken sentences with ZERO emojis and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
+  const maxHist=isCall?8:16;
   const raw=state.messages.filter(m=>m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&m.text.trim())?m.text:(m.type==="image"?"[Photo]":"[Voice note]")}));
-  let seq=isCall?[...raw.slice(-2),...callSessionMsgs.slice(-4).map(m=>({role:m.sender==="user"?"user":"model",text:m.text}))]:[...raw];
+  let seq=isCall?[...raw.slice(-4),...callSessionMsgs.slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:m.text}))]:[...raw];
   const lt=seq.length?seq[seq.length-1]:null;
   if(!lt||lt.role!=="user"||(ut&&lt.text.trim()!==ut.trim()))seq.push({role:"user",text:ut||"Hi"});
   if(seq.length>maxHist)seq=seq.slice(-maxHist);
@@ -1790,11 +2028,12 @@ function getVoiceSettingsByMoodAndAge(langOverride=null){
   const ageRateShift=Math.max(-0.04,Math.min(0.05,(18-age)*0.01));
   const mood=state.mood||"Sweet";
   let pitch=1.12+agePitchShift,rate=0.98+ageRateShift;
-  if(mood==="Sweet"||mood==="Caring"){pitch=1.13+agePitchShift;rate=0.93+ageRateShift;}
-  else if(mood==="Playful"||mood==="Excited"){pitch=1.24+agePitchShift;rate=1.08+ageRateShift;}
-  else if(mood==="Sad"){pitch=0.96+agePitchShift;rate=0.85+ageRateShift;}
+  if(mood==="Sweet"||mood==="Caring"||mood==="Romantic"||mood==="Miss You"){pitch=1.13+agePitchShift;rate=0.93+ageRateShift;}
+  else if(mood==="Playful"||mood==="Excited"||mood==="Teasing"||mood==="Curious"){pitch=1.24+agePitchShift;rate=1.08+ageRateShift;}
+  else if(mood==="Shy"||mood==="Flirty"){pitch=1.16+agePitchShift;rate=0.95+ageRateShift;}
+  else if(mood==="Sad"||mood==="Overthinking"){pitch=0.96+agePitchShift;rate=0.85+ageRateShift;}
   else if(mood==="Pouty"||mood==="Sleepy"){pitch=0.97+agePitchShift;rate=0.86+ageRateShift;}
-  else if(mood==="Angry"||mood==="Jealous"){pitch=1.16+agePitchShift;rate=1.07+ageRateShift;}
+  else if(mood==="Angry"||mood==="Jealous"||mood==="Sarcastic"){pitch=1.16+agePitchShift;rate=1.07+ageRateShift;}
   else if(mood==="Chill"){pitch=1.09+agePitchShift;rate=0.98+ageRateShift;}
   pitch=Math.max(0.75,Math.min(1.55,Number(pitch.toFixed(2))));
   rate=Math.max(0.75,Math.min(1.3,Number(rate.toFixed(2))));
@@ -1862,7 +2101,7 @@ function updateCallMicUI(stName){
   }
   if(btn)btn.classList.toggle("listening",stName==="listening");
 }
-function getCallRecLang(){const al=(state.chatLang==="Auto"&&!state.messages.some(m=>m.sender==="user"&&m.text))?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":"English"):resolveActiveThreeLang();return al==="Banglish"?"bn-IN":al==="Hinglish"?"hi-IN":"en-IN";}
+function getCallRecLang(){const al=(state.chatLang==="Auto"&&!state.messages.some(m=>m.sender==="user"&&m.text))?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":state.lastDetectedLang||"Banglish"):resolveActiveThreeLang();return al==="Banglish"?"bn-IN":al==="Hinglish"?"hi-IN":"en-IN";}
 function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
   if(!speakerOn&&activeCallType){
     isTaraSpeaking=false;
@@ -1952,7 +2191,7 @@ function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setIn
 function stopRingingTone(){clearInterval(ringInterval);ringInterval=null;}
 function playEndCallBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(300,now+0.18);g.gain.setValueAtTime(0.001,now);g.gain.exponentialRampToValueAtTime(0.11,now+0.02);g.gain.exponentialRampToValueAtTime(0.0001,now+0.22);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.24);}catch(e){}}
 function buildCallGreeting(){
-  const l=(state.chatLang==="Auto"&&!state.messages.some(m=>m.sender==="user"&&m.text))?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":"English"):resolveActiveThreeLang();
+  const l=(state.chatLang==="Auto"&&!state.messages.some(m=>m.sender==="user"&&m.text))?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":state.lastDetectedLang||"Banglish"):resolveActiveThreeLang();
   const m=state.mood||"Sweet";
   if(l==="Banglish"){
     const g=m==="Angry"?"হ্যাঁ বল, কী হয়েছে?":m==="Sad"?"হ্যালো... হ্যাঁ বলো...":m==="Sleepy"?"হুম... হ্যাঁ বলো?":"হ্যালো? হ্যাঁ বল না!";
@@ -1972,7 +2211,7 @@ function startCall(){
 }
 function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
 function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();if(activeCallType&&callConnected&&!isProcessingCallTurn){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),350);}}}
-async function sendInCall(){unlockAllAudio();const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();if(!txt||!activeCallType||isProcessingCallTurn)return;inp.value="";stopCallRecognition();stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=true;const ab=state.autoMood?analyzeAndApplyAutoMood(txt,false):"normal";updateCallMicUI("thinking");sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true,null,ab);}catch(e){res=buildSmartContextFallback(txt,true);}isProcessingCallTurn=false;if(!activeCallType)return;if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
+async function sendInCall(){unlockAllAudio();const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();if(!txt||!activeCallType||isProcessingCallTurn)return;inp.value="";stopCallRecognition();stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=true;detectUserLanguage(txt);const ab=state.autoMood?analyzeAndApplyAutoMood(txt,false):"normal";updateCallMicUI("thinking");sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true,null,ab);}catch(e){res=buildSmartContextFallback(txt,true);}isProcessingCallTurn=false;if(!activeCallType)return;if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
 function listenInCall(type,silent=false){
   unlockAllAudio();
   if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
@@ -1996,6 +2235,7 @@ function listenInCall(type,silent=false){
     isListeningInCall=false;
     isProcessingCallTurn=true;
     stopCallRecognition();
+    detectUserLanguage(fin);
     const ab=state.autoMood?analyzeAndApplyAutoMood(fin,false):"normal";
     updateCallMicUI("thinking");
     if(sub)sub.innerText=`You: "${fin}" • Tara is thinking...`;
@@ -2072,7 +2312,7 @@ function joinFriendRoom(){const c=normalizeRoomCode($("joinFriendInput").value);
 function enterFriendRoom(rc){const c=normalizeRoomCode(rc);initMqttClient();if(liveState.friendCode&&liveState.friendCode!==c)mqttUnsub(roomCodeToTopic(liveState.friendCode));liveState.friendCode=c;liveState.friendRoomActive=true;liveState.friendPeerName="";liveState.friendPeerGender="";liveState.friendMsgs=[];$("friendLobbyCard").style.display="none";$("friendActiveRoomUI").style.display="block";$("activeFriendCodeLabel").innerText=c;updatePeerHeaderUI("friend");mqttSub(roomCodeToTopic(c));if(fbConnected&&fbDb){liveState.fbFriendRef?.off();liveState.fbFriendRef=fbDb.ref(`friend_rooms/${c}/events`);liveState.fbFriendRef.on("child_added",s=>{const ev=s.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("friend",ev);});}broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:state.userName||"Friend",gender:state.liveGender||"Male"});setTimeout(()=>{if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:state.userName||"Friend",gender:state.liveGender||"Male"});},900);renderLiveRoomMessages("friend");resetFriendInactivity();}
 function resetFriendInactivity(){clearTimeout(liveState.friendInactivityTimer);liveState.friendInactivityTimer=setTimeout(()=>{if(liveState.friendRoomActive){exitFriendRoom(false);showToast("Friend room expired after 10m inactivity");}},600000);}
 function exitFriendRoom(m=true){clearTimeout(liveState.friendInactivityTimer);if(liveState.friendCode)mqttUnsub(roomCodeToTopic(liveState.friendCode));try{liveState.fbFriendRef?.off();}catch(e){}liveState.friendRoomActive=false;liveState.friendPeerName="";liveState.friendPeerGender="";liveState.friendMsgs=[];$("friendLobbyCard").style.display="block";$("friendActiveRoomUI").style.display="none";rotateFriendCode(true);if(m)showToast("Room wiped & exited");}
-function openModal(id){if(id==="settingsModal"||id==="brainModal")loadSettingsUI();$(id)?.classList.add("active");}
+function openModal(id){if(id==="settingsModal"||id==="brainModal")loadSettingsUI();if(id==="moodPickerModal")syncMoodUI();$(id)?.classList.add("active");}
 function openSettingsModal(){loadSettingsUI();openModal("settingsModal");}
 function closeModal(id){$(id)?.classList.remove("active");}
 function toggleSoundsPopover(){$("soundsPopover").classList.toggle("active");}
@@ -2094,9 +2334,27 @@ function uploadWallpaper(e){const f=e.target.files[0];if(f)compressImageFile(f,1
 function setWallpaper(v){state.wallpaper=v;ls("tara_wp",v);applyWallpaper();}
 function updateOverlay(v){state.overlay=v;$("overlayVal").innerText=`${v}%`;ls("tara_ov",v);applyWallpaper();}
 const debouncedUpdateOverlay=debounce(updateOverlay,50);
-function loadSettingsUI(){$("apiKeyInput").value=state.apiKey;$("userNameInput").value=state.userName;$("voiceLangSel").value=state.voiceLang;$("overlaySlider").value=state.overlay;$("overlayVal").innerText=`${state.overlay}%`;$("pinSw").classList.toggle("on",state.pinEnabled);$("edgeGlowSw")?.classList.toggle("on",!!state.edgeGlowOn);$("sfxSw")?.classList.toggle("on",!!state.sfxOn);$("lenShort").style.background=state.replyLen==="short"?"var(--coral-soft)":"";$("lenLong").style.background=state.replyLen==="long"?"var(--coral-soft)":"";$$(".mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.mood===state.mood));$$(".lang-pill").forEach(l=>l.classList.toggle("active",l.dataset.lang===state.chatLang));if($("brainAge"))$("brainAge").value=state.taraAge||16;$("brainPersona").value=state.brain.persona;$("brainLife").value=state.brain.life;$("brainNotes").value=state.brain.notes;updateLiveGenderUI();updateAutoMoodUI();updateLockUI(false);}
+function loadSettingsUI(){$("apiKeyInput").value=state.apiKey;$("userNameInput").value=state.userName;$("voiceLangSel").value=state.voiceLang;$("overlaySlider").value=state.overlay;$("overlayVal").innerText=`${state.overlay}%`;$("pinSw").classList.toggle("on",state.pinEnabled);$("edgeGlowSw")?.classList.toggle("on",!!state.edgeGlowOn);$("sfxSw")?.classList.toggle("on",!!state.sfxOn);$("lenShort").style.background=state.replyLen==="short"?"var(--coral-soft)":"";$("lenLong").style.background=state.replyLen==="long"?"var(--coral-soft)":"";$$(".lang-pill").forEach(l=>l.classList.toggle("active",l.dataset.lang===state.chatLang));if($("brainAge"))$("brainAge").value=state.taraAge||16;$("brainPersona").value=state.brain.persona;$("brainLife").value=state.brain.life;$("brainNotes").value=state.brain.notes;updateLiveGenderUI();updateAutoMoodUI();syncMoodUI();updateLockUI(false);}
 function toggleApiVis(){const i=$("apiKeyInput");i.type=i.type==="password"?"text":"password";}
-function pickMood(m,em,el){state.autoMood=false;ls("tara_auto_mood","false");state.mood=m;state.moodEmoji=em;state.moodHoldCount=0;state.sadRecoveryStep=0;ls("tara_mood_hold","0");ls("tara_sad_recovery","0");$$(".mood-tile").forEach(t=>t.classList.remove("active"));el.classList.add("active");applyMoodTheme(m);applyEdgeGlow();updateAutoMoodUI();}
+function pickMood(m,em,el){
+  state.autoMood=false;
+  ls("tara_auto_mood","false");
+  state.mood=m;
+  state.moodEmoji=em||MOOD_EMOJIS[m]||"🌸";
+  state.moodHoldCount=0;
+  state.sadRecoveryStep=0;
+  ls("tara_mood",state.mood);
+  ls("tara_mood_em",state.moodEmoji);
+  ls("tara_mood_hold","0");
+  ls("tara_sad_recovery","0");
+  applyMoodTheme(m);
+  applyEdgeGlow();
+  updateAutoMoodUI();
+  syncMoodUI();
+  softHaptic(8);
+  closeModal("moodPickerModal");
+  showToast(`Mood set to ${state.moodEmoji} ${state.mood}`);
+}
 function pickLang(l,el){state.chatLang=l;$$(".lang-pill").forEach(p=>p.classList.remove("active"));el.classList.add("active");}
 function setLen(l){state.replyLen=l;loadSettingsUI();}
 function saveSettings(){
@@ -2124,8 +2382,8 @@ function saveSettings(){
   syncWithMasterSheet();
 }
 function clearChat(){if(!confirm("Clear all chat history?"))return;stopAllTaraAudio();state.messages=[];state.shortTermFacts=[];visibleMsgCount=VISIBLE_MSG_BATCH;ls("tara_msgs","[]");ls("tara_short_facts","[]");renderMessages();resetProactiveNudges(true);closeModal("settingsModal");}
-function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,chatLang:state.chatLang,msgCount:state.msgCount,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,edgeGlowOn:state.edgeGlowOn,sfxOn:state.sfxOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`tara-backup-${Date.now()}.json`;a.click();}
-function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain=d.brain;if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.sfxOn==="boolean")state.sfxOn=d.sfxOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_sfx_on",state.sfxOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
+function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,chatLang:state.chatLang,lastDetectedLang:state.lastDetectedLang,msgCount:state.msgCount,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,edgeGlowOn:state.edgeGlowOn,sfxOn:state.sfxOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`tara-backup-${Date.now()}.json`;a.click();}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain=d.brain;if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.lastDetectedLang==="string"){state.lastDetectedLang=d.lastDetectedLang;ls("tara_last_lang",state.lastDetectedLang);}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.sfxOn==="boolean")state.sfxOn=d.sfxOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_sfx_on",state.sfxOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
 function saveBrain(){const ageVal=Math.max(13,Math.min(35,parseInt($("brainAge")?.value||state.taraAge||"16",10)||16));state.taraAge=ageVal;ls("tara_age",String(ageVal));state.brain={persona:$("brainPersona").value,life:$("brainLife").value,notes:$("brainNotes").value};ls("tara_brain",JSON.stringify(state.brain));}
 const debouncedSaveBrain=debounce(saveBrain,300);
 function openNoteModal(){renderNicknames();openModal("noteModal");generateTaraNote();}
