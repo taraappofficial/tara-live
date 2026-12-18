@@ -570,7 +570,7 @@ function playVoiceBubble(idx){unlockAllAudio();const m=state.messages[idx];if(!m
 function setReply(idx){const m=state.messages[idx];if(!m||m.type==="call")return;replyingTo=(m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note")).slice(0,42);$("replyingText").innerText=`Replying: "${replyingTo}..."`;$("replyingBar").classList.add("active");$("msgInput").focus();}
 function cancelReply(){replyingTo=null;$("replyingBar").classList.remove("active");}
 function pinMessage(idx){const m=state.messages[idx];if(!m||m.type==="call")return;state.pinned.unshift({text:m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note"),time:m.time,sender:m.sender});ls("tara_pinned",JSON.stringify(state.pinned));renderPinned();showToast("Message pinned 📌");}
-function renderPinned(){$("pinnedList").innerHTML=state.pinned.length?state.pinned.map((p,i)=>
+function renderPinned(){$("pinnedList").innerHTML=state.pinned.length?state.pinned.map((p,i)=>`
 <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:var(--coral);">${p.sender==="tara"?"Tara":escapeHtml(state.userName)} • ${p.time}</div><div style="font-size:13.5px;margin-top:3px;">${escapeHtml(p.text)}</div></div><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removePin(${i})">🗑️</button></div>`).join(""):`<p style="color:var(--muted);font-size:13px;">No pinned messages yet.</p>`;}
 function removePin(i){state.pinned.splice(i,1);ls("tara_pinned",JSON.stringify(state.pinned));renderPinned();}
 function getTimeOfDay(){const h=new Date().getHours();return h<12?"Morning":h<17?"Afternoon":h<22?"Evening":"Late Night";}
