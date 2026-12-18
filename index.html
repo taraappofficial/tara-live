@@ -659,7 +659,7 @@ const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATyk9hzFOYBhFi7bPsIK7X7UzQZcp9MJTIO7sBkjjtHs-fkRw/exec";
 const MASTER_SHEET_URL=SHEET_URL;
 const UPI_ID="Tara.ai@ptyes";
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash","gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 const MOOD_EMOJIS={
   Chill:"😌",Sweet:"🌸",Playful:"😜",Caring:"🤍",Pouty:"🥺",Sad:"😔",
   Angry:"😠",Jealous:"😒",Sleepy:"😴",Excited:"🤩",Shy:"😳","Miss You":"🫂",
@@ -1934,21 +1934,37 @@ function detectUserLanguage(t){
 
 function isTechnicalErrorText(t){const s=String(t||"").toLowerCase();return !s.trim()||/<!doctype|<html|<head|<body/i.test(s)||/\b(400|401|403|404|429|500|502|503|504)\b/.test(s)||/\b(quota|rate limit|api key|api_key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing|add your gemini|generativelanguage|pollinations|error)\b/i.test(s);}
 function stripAnyImageSyntax(t){return String(t||"").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[IMG[^\]]*\]/gi,"").replace(/https?:\/\/image\.pollinations\.ai\S*/gi,"").trim();}
-function parseAndSanitizeAiReply(raw,isCall=false){if(!raw)return null;const cl=String(raw).replace(/^```(?:json)?\s*/i,"").replace(/```$/i,"").trim();if(!cl||isTechnicalErrorText(cl))return null;try{const p=JSON.parse(cl);let d=stripAnyImageSyntax(p.display||p.reply||p.text||""),t=stripAnyImageSyntax(p.tts||d);if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}return(!d||isTechnicalErrorText(d))?null:{display:d,tts:t};}catch(e){let s=stripAnyImageSyntax(cl);if(isCall)s=stripEmojisForTts(s);return(!s||isTechnicalErrorText(s))?null:{display:s,tts:s};}}
+function extractNonThoughtText(raw){
+  if(typeof raw==="string")return raw;
+  if(Array.isArray(raw)){
+    const part=raw.find(p=>p&&!p.thought&&typeof p.text==="string"&&p.text.trim())||raw.find(p=>p&&typeof p.text==="string"&&p.text.trim());
+    return part?part.text:"";
+  }
+  if(raw&&typeof raw==="object"){
+    if(Array.isArray(raw.candidates))return extractNonThoughtText(raw.candidates[0]?.content?.parts);
+    if(raw.content&&Array.isArray(raw.content.parts))return extractNonThoughtText(raw.content.parts);
+    if(Array.isArray(raw.parts))return extractNonThoughtText(raw.parts);
+    if(!raw.thought&&typeof raw.text==="string")return raw.text;
+  }
+  return "";
+}
+function parseAndSanitizeAiReply(raw,isCall=false){const text=extractNonThoughtText(raw);if(!text)return null;const cl=String(text).replace(/^```(?:json)?\s*/i,"").replace(/```$/i,"").trim();if(!cl||isTechnicalErrorText(cl))return null;try{const p=JSON.parse(cl);let d=stripAnyImageSyntax(p.display||p.reply||p.text||""),t=stripAnyImageSyntax(p.tts||d);if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}return(!d||isTechnicalErrorText(d))?null:{display:d,tts:t};}catch(e){let s=stripAnyImageSyntax(cl);if(isCall)s=stripEmojisForTts(s);return(!s||isTechnicalErrorText(s))?null:{display:s,tts:s};}}
 function toPureScriptForCall(text,lang){
   const clean=stripEmojisForTts(text);
   if(lang==="Banglish")return fixBengaliTTSPronunciation(clean);
   if(lang==="Hinglish")return transliterateRomanToScript(clean,"hi");
   return clean;
 }
-/* Context-neutral fallback ONLY when all API calls actually fail (zero hardcoded mood replies) */
-function buildSmartContextFallback(ut,isCall=false){
+/* Context-neutral fallback ONLY when all API calls actually fail (includes real HTTP status or err.message for debugging) */
+function buildSmartContextFallback(ut,isCall=false,err=null,status=null){
   const lang=resolveActiveThreeLang(ut);
+  const detail=(err&&typeof err==="object")?(err.message||err.status||""):(err||status||"");
+  const reason=detail?` (${String(detail).slice(0,140)})`:"";
   const msg=lang==="Hinglish"
-    ?"Thoda network issue ho raha hai, phir se try karoge?"
+    ?`Thoda network issue ho raha hai${reason}, phir se try karoge?`
     :lang==="English"
-      ?"Having a little network trouble right now, could you try again?"
-      :"Ektu network problem hocche, abar try korbe?";
+      ?`Having a little network trouble right now${reason}, could you try again?`
+      :`Ektu network problem hocche${reason}, abar try korbe?`;
   if(!isCall)return{display:msg,tts:stripEmojisForTts(msg)};
   const pure=toPureScriptForCall(msg,lang);
   return{display:pure,tts:pure};
@@ -1956,7 +1972,7 @@ function buildSmartContextFallback(ut,isCall=false){
 async function fetchWithTimeout(u,o,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
 async function fetchWithRetry(u,o,ms=12000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
 function buildPollinationsUrl(p){const b="https://text.pollinations.ai/";let t=String(p||"").trim();while((b+encodeURIComponent(t)).length>=1460&&t.length>20)t=t.slice(0,Math.floor(t.length*0.8));return`${b}${encodeURIComponent(t)}?model=openai`;}
-async function callPollinationsFallback(sp,lr,ut,hist,isCall=false){const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...hist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}const sn=hist.slice(-12).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, online bestie of ${n} (different cities, never meet physically, never AI). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences in pure native script (Bengali script for Bengali/Banglish, Devanagari for Hindi/Hinglish, English for English), ZERO emojis/markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);try{const r=await fetchWithRetry(url,{method:"GET"},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}return null;}
+async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...hist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error=`Backup HTTP ${r.status}`;}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}const sn=hist.slice(-12).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, online bestie of ${n} (different cities, never meet physically, never AI). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences in pure native script (Bengali script for Bengali/Banglish, Devanagari for Hindi/Hinglish, English for English), ZERO emojis/markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);try{const r=await fetchWithRetry(url,{method:"GET"},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error=`Backup HTTP ${r.status}`;}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}return null;}
 async function testGeminiKey(){
   const keys=($("apiKeyInput")?.value||state.apiKey||"").split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
   const bg=$("apiStatusBadge"),bt=$("testApiBtn");
@@ -1969,7 +1985,7 @@ async function testGeminiKey(){
     bg.innerText="No key entered — Free Backup AI active";
     return;
   }
-  const priorityModels=["gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
+  const priorityModels=GEMINI_MODELS;
   bt.disabled=true;
   bt.innerText="Testing...";
   bg.style.display="inline-block";
@@ -1988,7 +2004,8 @@ async function testGeminiKey(){
           lastError=`HTTP ${listRes.status}`;
           let listErr="";
           try{listErr=(await listRes.json())?.error?.message||"";}catch(e){}
-          if(listRes.status===401||listRes.status===403||listRes.status===429||(listRes.status===400&&/api.?key/i.test(listErr)))rotateKey=true;
+          if(listErr)lastError=`HTTP ${listRes.status}: ${listErr}`;
+          if(listRes.status===401||listRes.status===403||(listRes.status===400&&/api.?key/i.test(listErr)))rotateKey=true;
         }else{
           const listJson=await listRes.json();
           const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
@@ -2006,27 +2023,30 @@ async function testGeminiKey(){
             return a.length-b.length;
           });
         }
-      }catch(e){lastError=e?.name==="AbortError"?"Timeout":"Network error";}
+      }catch(e){lastError=e?.name==="AbortError"?"Timeout":(e?.message||"Network error");}
       if(rotateKey)continue;
       if(!models.length)models=priorityModels.slice();
-      for(const m of models.slice(0,4)){
+      for(const m of models.slice(0,6)){
         try{
           const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}]})},15000);
           if(!r.ok){
             lastError=`HTTP ${r.status}`;
             let errMsg="";
             try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
-            if(r.status===401||r.status===403||r.status===429||(r.status===400&&/api.?key/i.test(errMsg)))break;
+            if(errMsg)lastError=`HTTP ${r.status}: ${errMsg}`;
+            if(r.status===429)continue;
+            if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg)))break;
             continue;
           }
           const d=await r.json();
-          if(d?.candidates?.[0]?.content?.parts?.some(p=>p.text)){
+          const parts=d?.candidates?.[0]?.content?.parts||[];
+          if(parts.some(p=>!p.thought&&typeof p.text==="string"&&p.text.trim())||parts.some(p=>typeof p.text==="string"&&p.text.trim())){
             connectedModel=m;
-            getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,2)],ts:Date.now()};
+            getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,5)],ts:Date.now()};
             break;
           }
           lastError="HTTP 200 (empty response)";
-        }catch(e){lastError=e?.name==="AbortError"?"Timeout":"Network error";}
+        }catch(e){lastError=e?.name==="AbortError"?"Timeout":(e?.message||"Network error");}
       }
       if(connectedModel)break;
     }
@@ -2077,21 +2097,30 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const callRule=isCall?`\nVOICE CALL MODE: You are a ${taraAge}-year-old girl talking live on a phone call in a ${state.mood} mood. ${pureScriptCallRule} Keep call replies to 1-2 short, natural spoken sentences matching your exact age (${taraAge}) and ${state.mood} mood, with ZERO emojis and ZERO markdown.`:"";
   const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${fs}\n${ns}\n${lr}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real 16-year-old best friend chatting on WhatsApp. Your current mood is only a subtle emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood. Smoothly blend any mood change into the ongoing conversation.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences with ZERO emojis and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
   const maxHist=isCall?8:16;
-  const raw=state.messages.filter(m=>m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&m.text.trim())?m.text:(m.type==="image"?"[Photo]":"[Voice note]")}));
-  let seq=isCall?[...raw.slice(-4),...callSessionMsgs.slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:m.text}))]:[...raw];
+  const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]")})).filter(it=>it.text&&(it.role==="user"||it.role==="model"));
+  const callHist=isCall?(Array.isArray(callSessionMsgs)?callSessionMsgs:[]).filter(m=>m&&(m.sender==="user"||m.sender==="tara")&&m.text&&String(m.text).trim()).slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:String(m.text).trim()})):[];
+  let seq=isCall?[...raw.slice(-4),...callHist]:[...raw];
   const lt=seq.length?seq[seq.length-1]:null;
-  if(!lt||lt.role!=="user"||(ut&&lt.text.trim()!==ut.trim()))seq.push({role:"user",text:ut||"Hi"});
+  const cleanUt=String(ut||"").trim();
+  if(!lt||lt.role!=="user"||(cleanUt&&lt.text.trim()!==cleanUt))seq.push({role:"user",text:cleanUt||"Hi"});
   if(seq.length>maxHist)seq=seq.slice(-maxHist);
   const hist=[];
-  for(const it of seq){if(hist.length&&hist[hist.length-1].role===it.role)hist[hist.length-1].parts[0].text+="\n"+it.text;else hist.push({role:it.role,parts:[{text:it.text}]});}
-  if(hist.length&&hist[0].role==="model")hist.shift();
-  if(!hist.length)hist.push({role:"user",parts:[{text:ut||"Hi"}]});
-  if(!isCall&&media?.base64)hist[hist.length-1].parts=[{text:ut||(media.isAudio?"Listen to this voice note and reply warmly!":"Look at this photo!")},{inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}];
-  if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall);pendingRelEvent=null;return fb;}
+  for(const it of seq){
+    const txt=String(it?.text||"").trim();
+    const role=(it?.role==="user"||it?.role==="model")?it.role:null;
+    if(!txt||!role)continue;
+    if(hist.length&&hist[hist.length-1].role===role)hist[hist.length-1].parts[0].text+="\n"+txt;
+    else hist.push({role,parts:[{text:txt}]});
+  }
+  while(hist.length&&hist[0].role==="model")hist.shift();
+  if(!hist.length)hist.push({role:"user",parts:[{text:cleanUt||"Hi"}]});
+  if(!isCall&&media?.base64)hist[hist.length-1].parts=[{text:cleanUt||(media.isAudio?"Listen to this voice note and reply warmly!":"Look at this photo!")},{inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}];
+  if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline");pendingRelEvent=null;return fb;}
   const reqTimeout=isCall?8000:15000;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
-  const priorityModels=["gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
+  const priorityModels=GEMINI_MODELS;
   const keys=String(state.apiKey||"").split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
+  let lastApiError=null;
   for(const k of keys){
     let models=null,rotateKey=false;
     const cached=getTaraReply._modelCache[k];
@@ -2102,7 +2131,8 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
         if(!listRes.ok){
           let listErr="";
           try{listErr=(await listRes.json())?.error?.message||"";}catch(e){}
-          if(listRes.status===401||listRes.status===403||listRes.status===429||(listRes.status===400&&/api.?key/i.test(listErr))){if(listRes.status!==429)delete getTaraReply._modelCache[k];rotateKey=true;}
+          lastApiError={status:listRes.status,message:listErr?`HTTP ${listRes.status}: ${listErr}`:`HTTP ${listRes.status}`};
+          if(listRes.status===401||listRes.status===403||(listRes.status===400&&/api.?key/i.test(listErr))){delete getTaraReply._modelCache[k];rotateKey=true;}
         }else{
           const listJson=await listRes.json();
           const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
@@ -2119,38 +2149,46 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
             const ap=/(preview|exp)/i.test(a)?1:0,bp=/(preview|exp)/i.test(b)?1:0;if(ap!==bp)return ap-bp;
             return a.length-b.length;
           });
-          if(ranked.length){models=ranked.slice(0,3);getTaraReply._modelCache[k]={models,ts:Date.now()};}
+          if(ranked.length){models=ranked.slice(0,6);getTaraReply._modelCache[k]={models,ts:Date.now()};}
         }
-      }catch(e){}
+      }catch(e){lastApiError=e;}
     }
     if(rotateKey)continue;
     if(!models||!models.length)models=priorityModels.slice();
     for(const m of models){
       try{
-        const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sp}]},contents:hist,generationConfig:{responseMimeType:"application/json"}})},reqTimeout);
+        const isGemma=/gemma/i.test(m);
+        const reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist};
+        if(!isGemma)reqBody.generationConfig={responseMimeType:"application/json"};
+        const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reqBody)},reqTimeout);
         if(!r.ok){
           let errMsg="";
-          if(r.status===400){try{errMsg=(await r.json())?.error?.message||"";}catch(e){}}
-          if(r.status===401||r.status===403||r.status===429||(r.status===400&&/api.?key/i.test(errMsg))){if(r.status!==429)delete getTaraReply._modelCache[k];break;}
+          try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
+          lastApiError={status:r.status,message:errMsg?`HTTP ${r.status}: ${errMsg}`:`HTTP ${r.status}`};
+          if(r.status===429){continue;}
+          if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg))){delete getTaraReply._modelCache[k];break;}
           if(r.status===404)delete getTaraReply._modelCache[k];
           continue;
         }
         const d=await r.json();
-        const parsed=parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text,isCall);
+        const parsed=parseAndSanitizeAiReply(d,isCall);
         if(parsed){
-          getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,2)],ts:Date.now()};
+          getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,5)],ts:Date.now()};
           pendingRelEvent=null;
           if(isCall&&(callLangTarget==="Banglish"||callLangTarget==="Hinglish")){
             parsed.display=toPureScriptForCall(parsed.display,callLangTarget);
             parsed.tts=toPureScriptForCall(parsed.tts||parsed.display,callLangTarget);
           }
           return parsed;
+        }else{
+          lastApiError={status:200,message:`Empty/invalid response from ${m}`};
         }
-      }catch(e){}
+      }catch(e){lastApiError=e;}
     }
   }
+  const polyErrOut={error:null};
   try{
-    const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall);
+    const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
     const poly=isCall?await Promise.race([polyPromise,sleep(8000).then(()=>null)]):await polyPromise;
     if(poly){
       pendingRelEvent=null;
@@ -2160,8 +2198,8 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
       }
       return poly;
     }
-  }catch(e){}
-  const fb=buildSmartContextFallback(ut,isCall);
+  }catch(e){if(!polyErrOut.error)polyErrOut.error=e;}
+  const fb=buildSmartContextFallback(ut,isCall,lastApiError||polyErrOut.error);
   pendingRelEvent=null;
   return fb;
 }
@@ -2373,7 +2411,7 @@ function startCall(){
 }
 function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
 function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();if(activeCallType&&callConnected&&!isProcessingCallTurn){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),350);}}}
-async function sendInCall(){unlockAllAudio();const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();if(!txt||!activeCallType||isProcessingCallTurn)return;inp.value="";stopCallRecognition();stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=true;detectUserLanguage(txt);const ab=state.autoMood?analyzeAndApplyAutoMood(txt,false):"normal";updateCallMicUI("thinking");sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true,null,ab);}catch(e){res=buildSmartContextFallback(txt,true);}isProcessingCallTurn=false;if(!activeCallType)return;if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
+async function sendInCall(){unlockAllAudio();const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();if(!txt||!activeCallType||isProcessingCallTurn)return;inp.value="";stopCallRecognition();stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=true;detectUserLanguage(txt);const ab=state.autoMood?analyzeAndApplyAutoMood(txt,false):"normal";updateCallMicUI("thinking");sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true,null,ab);}catch(e){res=buildSmartContextFallback(txt,true,e);}isProcessingCallTurn=false;if(!activeCallType)return;if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
 function listenInCall(type,silent=false){
   unlockAllAudio();
   if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
@@ -2403,7 +2441,7 @@ function listenInCall(type,silent=false){
     if(sub)sub.innerText=`You: "${fin}" • Tara is thinking...`;
     callSessionMsgs.push({sender:"user",text:fin});
     let res;
-    try{res=await getTaraReply(fin,true,null,ab);}catch(err){res=buildSmartContextFallback(fin,true);}
+    try{res=await getTaraReply(fin,true,null,ab);}catch(err){res=buildSmartContextFallback(fin,true,err);}
     isProcessingCallTurn=false;
     if(!activeCallType||!callConnected)return;
     if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
