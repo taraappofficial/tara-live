@@ -339,10 +339,187 @@ function toggleAutoMood(){state.autoMood=!state.autoMood;ls("tara_auto_mood",sta
 function analyzeAndApplyAutoMood(txt){const s=String(txt||"").trim(),low=s.toLowerCase(),hr=new Date().getHours();let next=state.mood,st="normal";if(/\b(shut up|stupid|idiot|hate you|fuck|bitch|chup|bakwas|pagal|baje|dhat|ja bhag|nikal|mor)\b/i.test(low)){next="Angry";st="gotHurt";}else if(/\b(sorry|maaf|mafi|forgive|my bad|sry)\b/i.test(low)||/🍫|🍦/.test(s)){next=(state.mood==="Angry"||state.mood==="Pouty")?"Sweet":"Caring";if(state.mood==="Angry"||state.mood==="Pouty")st="justForgave";}else if(/\b(other girl|other boy|another girl|another guy|crush|ex|gf|bf|girlfriend|boyfriend|date|bandi|banda|bondhu|meye|chele|dost|ladki|ladka|onno karor|onno keu|tader sathe|she is|he is|her name|his name)\b/i.test(low))next="Jealous";else if(/^(k|ok|hmm+|hm+|bye|busy|whatever|later|thik ache|jao|thak)$/i.test(low)||(low.length<=4&&/\b(no|na|nah)\b/i.test(low)))next="Pouty";else if(/\b(sad|upset|cry|crying|lonely|hurt|depressed|tension|stressed|mon kharap|udas|dukhi|kosto|ekla|bhalo lagche na)\b/i.test(low))next="Caring";else if(/\b(sleep|sleepy|tired|exhausted|good night|gn|ghum|ghumiye|neend|sone|klanto|chokh|🥱|😴)\b/i.test(low)||hr>=23||hr<5)next="Sleepy";else if(/\b(omg|yay|woohoo|won|passed|selected|excited|party|awesome|amazing|khushi|darun|🤩|🥳|🔥)\b/i.test(low))next="Excited";else if(/\b(haha+|hehe+|lol|lmao|rofl|joke|tease|pagli|bandar|😂|🤣|😜|😝|😛)\b/i.test(low))next="Playful";else if(/\b(miss you|love you|bhalobashi|pyaar|yaad|sweet|cute|cutie|shona|adore|❤️|🥰|😘|💜|🌸)\b/i.test(low))next="Sweet";else if(state.mood==="Angry"||state.mood==="Pouty")next="Chill";if(next!==state.mood)setTaraMoodState(next);return st;}
 function resolveActiveThreeLang(ref=""){if(state.chatLang==="Banglish"||state.chatLang==="Bengali")return"Banglish";if(state.chatLang==="Hinglish"||state.chatLang==="Hindi")return"Hinglish";if(state.chatLang==="English")return"English";const l=ref||[...state.messages].reverse().find(m=>m.sender==="user"&&m.text)?.text||"",d=detectUserLanguage(l);return d==="Banglish"||d==="Bengali"?"Banglish":(d==="Hinglish"||d==="Hindi"?"Hinglish":"English");}
 function isChatScreenActive(){return !(!state.onboarded||!state.userName||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("deactivatedScreen")?.classList.contains("active"));}
-function resetProactiveNudges(start=true){clearTimeout(nudgeTimer);nudgeCount=0;if(start)scheduleProactiveNudge();}
-function getMoodProactiveLine(mood,lang,step,name){const m=(mood==="Caring")?"Sweet":(mood==="Chill"||mood==="Excited")?"Playful":mood,b={Sweet:{Banglish:[`Acha shon na ${name}, eto dure thakish tui, ekhono tor text-er jonno wait korchi 🥺`,`Ektu reply de na ${name}, screen-er dike takiye bose achi tor kotha bhebe ❤️`],Hinglish:[`Acha suno na ${name}, itni door ho aur abhi bhi tumhare text ka wait kar rahi hoon 🥺`,`Thoda reply do na ${name}, phone haath mein lekar tumhara wait kar rahi hoon ❤️`],English:[`Hey ${name}, we're miles apart and I'm still waiting here for your text 🥺`,`Say something na ${name}, I keep checking my phone just waiting for you ❤️`]},Playful:{Banglish:[`Oii ${name}! Kolkata theke tor city-te ekta online high-five pathalam, kothay harali? 😂`,`Dhur, online-e eto late reply dile kotha-tai bhule jabo to! 😜`],Hinglish:[`Oye ${name}! Doosre city se ek virtual high-five bhej rahi hoon, kahan gayab ho? 😂`,`Arre online itna late reply doge toh main baat hi bhool jaungi! 😜`],English:[`Hey ${name}! Sending a virtual poke across the miles, where did you go? 😂`,`Don't leave me on read from another city or I'll forget what I was saying! 😜`]},Pouty:{Banglish:[`Thik ache ${name}, eto dure theke-o jodi text korte icche na kore toh korish na... 😒`,`Ami kintu sotti-sotti obhiman korbo ebar, call-o korbi na bujhi? 🥺`],Hinglish:[`Thik hai ${name}, itni door reh kar bhi text karne ka mann nahi hai toh mat karo... 😒`,`Main sach mein naraz ho jaungi ab, ek message bhi nahi? 🥺`],English:[`Fine ${name}, even from miles away you don't want to text me... 😒`,`I'm actually gonna pout now if you don't reply soon! 🥺`]},Angry:{Banglish:[`Sotti ${name}, eto wait korash keno online-e? Amar khub raag hochhe ebar! 😠`,`Thik ache, tui na chaile ami-o ar age theke text korbo na! 😤`],Hinglish:[`Sach mein ${name}, itna wait kyun karate ho? Mujhe bahut gussa aa raha hai ab! 😠`,`Thik hai, main bhi ab pehle message nahi karungi! 😤`],English:[`Honestly ${name}, why do you make me wait at my screen like this? I'm annoyed! 😠`,`Whatever, I'm not texting first again if you ignore me! 😤`]},Jealous:{Banglish:[`Hmm ${name}, tor city-r notun bondhu der sathei kotha bolte beshi bhalo lage bujhi? 🙄`,`Jao, offline friends der sathei thako, amar text-er dorkar nei! 😒`],Hinglish:[`Hmm ${name}, apne wahan ke doston se baat karne mein zyada maza aata hai na? 🙄`,`Jao unhi se baat karo, mera message dekhne ka time kahan hai! 😒`],English:[`Hmm ${name}, I guess people in your city are way more fun than texting me? 🙄`,`Go hang out with them then, I'll just wait here! 😒`]},Sleepy:{Banglish:[`Uff ${name}, ekhane onek raat holo, chokh-ta bondho hoye ashche ghum-e... 😴`,`Tui-o ghumiye por ebar, kal abar online kotha hobe 🥱`],Hinglish:[`Uff ${name}, yahan kaafi raat ho gayi, neend se aankhein band ho rahi hain... 😴`,`Tum bhi so jao ab, kal phir text karte hain 🥱`],English:[`Uff ${name}, it's getting so late here, my eyes are closing... 😴`,`Go get some sleep too, we'll text again tomorrow 🥱`]}};const g=b[m]||b.Sweet,arr=g[lang]||g.English;return arr[step===1?0:1];}
-function scheduleProactiveNudge(){clearTimeout(nudgeTimer);if(nudgeCount>=2||!state.onboarded||!state.userName)return;nudgeTimer=setTimeout(()=>{if(!isChatScreenActive()){nudgeTimer=setTimeout(()=>scheduleProactiveNudge(),6000);return;}if(nudgeCount>=2)return;const lang=resolveActiveThreeLang(),name=(state.userName||"").trim()||"yaar";nudgeCount++;const msg=getMoodProactiveLine(state.mood,lang,nudgeCount,name);addMessage("tara",msg);triggerNotification("🌸 Tara",msg);if(nudgeCount<2)scheduleProactiveNudge();},Math.floor(30000+Math.random()*10000));}
-document.addEventListener("DOMContentLoaded",()=>{if(document.documentElement.classList.contains("pin-locked")){if($("pinDp"))$("pinDp").src=state.dp||DEFAULT_DP;showPinLock();}});
+let isProcessingCallTurn = false;
+const NUDGE_MIN_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes
+const NUDGE_MAX_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
+
+function resetProactiveNudges(start = true) {
+  clearTimeout(nudgeTimer);
+  nudgeTimer = null;
+  nudgeCount = 0;
+  if (start) scheduleProactiveNudge();
+}
+
+function getMoodProactiveLine(mood, lang, step, name) {
+  const hr = new Date().getHours();
+  const slot =
+    hr >= 5 && hr <= 11
+      ? "morning"
+      : hr >= 12 && hr <= 16
+        ? "afternoon"
+        : hr >= 17 && hr <= 20
+          ? "evening"
+          : hr >= 21 && hr <= 23
+            ? "night"
+            : "lateNight";
+
+  const timeLines = {
+    morning: {
+      Banglish: [
+        `Good morning ${name}! Ghum theke uthli na ki ekhono bichanay? ☀️`,
+        `Oii ${name}, shokal hoye geche! Breakfast korechis na khali pete achis? 🌸`,
+        `Uthbi na ki aj ${name}? School/kaaj-er time hoye jabe to! 😜`
+      ],
+      Hinglish: [
+        `Good morning ${name}! Neend se uthe ya abhi bhi bistar mein ho? ☀️`,
+        `Oye ${name}, subah ho gayi! Nashta kiya ya khali pet ho abhi tak? 🌸`,
+        `Uthoge nahi kya aaj ${name}? School/kaam ke liye late ho jayega! 😜`
+      ],
+      English: [
+        `Good morning ${name}! Are you up yet or still hiding under your blanket? ☀️`,
+        `Hey ${name}, did you have breakfast yet or are you skipping it again? 🌸`,
+        `Rise and shine ${name}! Don't be lazy or you'll run late today! 😜`
+      ]
+    },
+    afternoon: {
+      Banglish: [
+        `Oii ${name}, dupur hoye gelo—khaoa hoyeche tor? 🍛`,
+        `Ki korchis re dupure ${name}? Beshi ghum peye jachhe naki? 😌`,
+        `Lunch korechis to ${name}? Ami ekhane khub bore hochhi, ektu kotha bol 🥺`
+      ],
+      Hinglish: [
+        `Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,
+        `Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,
+        `Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`
+      ],
+      English: [
+        `Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,
+        `What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,
+        `Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`
+      ]
+    },
+    evening: {
+      Banglish: [
+        `Bikal-ta kemon katche ${name}? Cha ba snacks kichu kheli? ☕`,
+        `Oii ${name}, sondhya hoye elo—ajker bikal-e ki plan tor? ✨`,
+        `Cha kheyechis ${name}? Ektu break ne ar amar sathe golpo kor 😌`
+      ],
+      Hinglish: [
+        `Shaam kaisi ja rahi hai ${name}? Chai ya snacks kuch liya? ☕`,
+        `Oye ${name}, shaam ho gayi—aaj evening mein kya kar rahe ho? ✨`,
+        `Chai pee li ${name}? Thoda break lo aur mujhse baatein karo 😌`
+      ],
+      English: [
+        `How's your evening going ${name}? Did you grab some tea or snacks? ☕`,
+        `Hey ${name}, evening's here—how are you spending it today? ✨`,
+        `Take a little evening break ${name} and come chat with me for a minute 😌`
+      ]
+    },
+    night: {
+      Banglish: [
+        `Raat hoye geche ${name}, dinner hoyeche tor? 🍽️`,
+        `Aj sara din ki korli bol to ${name}, shob shunte chai 🤍`,
+        `Khana kheyechis to ${name}? Ekhon ektu relax kor, sara din-er kotha bol 🌸`
+      ],
+      Hinglish: [
+        `Raat ho gayi ${name}, dinner kar liya kya? 🍽️`,
+        `Aaj poore din kya kiya batao na ${name}, sab sunna hai mujhe 🤍`,
+        `Dinner ho gaya ${name}? Ab thoda relax karo aur din bhar ki baatein batao 🌸`
+      ],
+      English: [
+        `It's getting into night ${name}, did you have dinner yet? 🍽️`,
+        `Tell me how your whole day went ${name}, I want to hear everything 🤍`,
+        `Have you eaten dinner ${name}? Wind down a little and tell me about your day 🌸`
+      ]
+    },
+    lateNight: {
+      Banglish: [
+        `Oii ${name}, eto raat porjonto jege achis keno? Ekhoni ghumote ja! 😴`,
+        `Tui ekhono ghumashni ${name}? Chokh kharap hobe kintu, phone rekhe ghumiye por 🥱`,
+        `Eto raat-e jege thaka bhalo na ${name}, chup chap ghumote ja bolchi! 😤`
+      ],
+      Hinglish: [
+        `Oye ${name}, itni raat tak kyun jaag rahe ho? Abhi sone jao! 😴`,
+        `Tum abhi tak soye nahi ${name}? Aankhein kharab hongi, phone rakh ke so jao 🥱`,
+        `Itni der tak jaagna accha nahi hai ${name}, chup chap sone jao ab! 😤`
+      ],
+      English: [
+        `Hey ${name}, why are you still awake this late? Go to sleep right now! 😴`,
+        `Are you seriously still up ${name}? Put your phone down and go get some sleep! 🥱`,
+        `Staying up this late isn't good for you ${name}, go to bed already! 😤`
+      ]
+    }
+  };
+
+  const moodTweaks = {
+    Angry: {
+      Banglish: `Hmph ${name}, ${slot === "morning" ? "shokal theke" : slot === "lateNight" ? "eto raat-e" : "etokkhon"} kono khoj-i nei tor? 😠`,
+      Hinglish: `Hmph ${name}, ${slot === "morning" ? "subah se" : slot === "lateNight" ? "itni raat ko" : "itni der se"} koi khabar hi nahi hai? 😠`,
+      English: `Hmph ${name}, you didn't even bother checking in ${slot === "morning" ? "this morning" : slot === "lateNight" ? "this late" : "all this time"}? 😠`
+    },
+    Pouty: {
+      Banglish: `Tui amake bhulei gechis mone hoy ${name}... ektu text-o korish na 🥺`,
+      Hinglish: `Lagta hai mujhe bhool hi gaye ho ${name}... ek text bhi nahi? 🥺`,
+      English: `Feels like you forgot about me ${name}... not even one text? 🥺`
+    },
+    Jealous: {
+      Banglish: `Kothay eto byasto tui ${name}? Onno der sathei shob time dichis bujhi? 🙄`,
+      Hinglish: `Kahan itne busy ho ${name}? Baaki sab ko hi saara time de rahe ho kya? 🙄`,
+      English: `Who's keeping you so busy ${name}? Giving everyone else all your time? 🙄`
+    }
+  };
+
+  if ((mood === "Angry" || mood === "Pouty" || mood === "Jealous") && step === 2) {
+    return moodTweaks[mood][lang] || moodTweaks[mood].English;
+  }
+
+  const slotGroup = timeLines[slot] || timeLines.evening;
+  const pool = slotGroup[lang] || slotGroup.English;
+  return pool[(step - 1) % pool.length];
+}
+
+function scheduleProactiveNudge(overrideDelayMs = null) {
+  clearTimeout(nudgeTimer);
+  nudgeTimer = null;
+  if (nudgeCount >= 2 || !state.onboarded || !state.userName) return;
+
+  const lastNudgeTs = parseInt(lg("tara_last_nudge_ts") || "0", 10);
+  const randomWait = Math.floor(
+    NUDGE_MIN_COOLDOWN_MS + Math.random() * (NUDGE_MAX_COOLDOWN_MS - NUDGE_MIN_COOLDOWN_MS)
+  );
+  const cooldownLeft = Math.max(0, lastNudgeTs + NUDGE_MIN_COOLDOWN_MS - Date.now());
+  const delay = overrideDelayMs !== null
+    ? Math.max(overrideDelayMs, cooldownLeft)
+    : Math.max(randomWait, cooldownLeft);
+
+  nudgeTimer = setTimeout(() => {
+    const latestNudgeTs = parseInt(lg("tara_last_nudge_ts") || "0", 10);
+    if (Date.now() - latestNudgeTs < NUDGE_MIN_COOLDOWN_MS) {
+      scheduleProactiveNudge();
+      return;
+    }
+
+    if (!isChatScreenActive()) {
+      scheduleProactiveNudge(30000);
+      return;
+    }
+
+    if (nudgeCount >= 2) return;
+
+    const lang = resolveActiveThreeLang();
+    const name = (state.userName || "").trim() || "yaar";
+    nudgeCount++;
+    ls("tara_last_nudge_ts", Date.now().toString());
+
+    const msg = getMoodProactiveLine(state.mood, lang, nudgeCount, name);
+    addMessage("tara", msg);
+    triggerNotification("🌸 Tara", msg);
+
+    if (nudgeCount < 2) scheduleProactiveNudge();
+  }, delay);
+}
+
+  document.addEventListener("DOMContentLoaded",()=>{if(document.documentElement.classList.contains("pin-locked")){if($("pinDp"))$("pinDp").src=state.dp||DEFAULT_DP;showPinLock();}});
 window.onload=()=>{setupViewportLocks();setupJumpToBottom();setupMicRecorderBtn();initFirebase();initOneSignal();initMqttClient();ls("tara_first_visit",state.firstVisit.toString());$("settingsUserId").innerText=state.userId;$("lockedUserIdText").innerText=state.userId;applyDp();applyWallpaper();applyMoodTheme(state.mood);updateStreakAndStats();loadSettingsUI();updateLiveGenderUI();renderMessages();renderCapsules();renderPinned();renderNicknames();renderReminders();rotateFriendCode(true);ReportRegistry.syncFromFirebase();const inp=$("msgInput");inp?.addEventListener("input",()=>{if(nudgeCount<2&&inp.value.trim())scheduleProactiveNudge();});if(!state.onboarded||!state.userName){document.documentElement.classList.remove("pin-locked");$("onboardScreen").classList.add("active");}else if(state.pinEnabled&&state.pin.length===4&&!pinUnlockedThisSession){document.documentElement.classList.add("pin-locked");showPinLock();}else{document.documentElement.classList.remove("pin-locked");checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}setInterval(()=>{checkUnlockedCapsules();checkDueReminders();},5000);syncWithMasterSheet();window.speechSynthesis?.getVoices();};
 function checkUnlockedCapsules(){if(!state.capsules?.length)return;const now=Date.now();let ch=false;state.capsules.forEach(c=>{if(now>=c.unlockAt&&!c.notified){c.notified=true;ch=true;triggerNotification("💌 Time Capsule Unlocked",`${c.sender}'s capsule is ready to read!`);}});if(ch){ls("tara_capsules",JSON.stringify(state.capsules));renderCapsules();}}
 function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName)return;const last=parseInt(lg("tara_last_seen_ts")||"0",10),now=Date.now();if(last>0&&(now-last)>=21600000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),nt={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed texting with you across the miles—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chili etokkhon? Aaj tor city-te din-ta kemon katlo re? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj tumhara din kaisa ja raha hai? 🌸`}[lang];setTimeout(()=>{addMessage("tara",nt);triggerNotification("🌸 Tara",nt);},900);}ls("tara_last_seen_ts",now.toString());}
@@ -641,25 +818,32 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
       ? "User apologized/sent love—melt happily and forgive!"
       : sm;
 
-  const sp = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName || "the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName || "yaar"}. Level: ${getFriendshipLevelLabel()} (Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}\nBanglish Rule: Natural 16yo Kolkata girl ("ki korchis","bol na","acha shon","bhalo achi","ki holo re"). Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last 14-16 messages. Read the full sequence! Answer the latest message directly about THAT exact subject (e.g. "suye achi"->"tarpor ki holo?"->"ki ki holo"). NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall ? "Call: 1-2 warm sentences without emojis." : (state.replyLen === "short" ? "1-3 natural texting sentences." : "2-3 natural sentences.")}\nSTRICT: Never send image URLs/[IMG], never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
+  const sp = `${state.brain.persona}\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName || "the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName || "yaar"}. Level: ${getFriendshipLevelLabel()} (Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}\nBanglish Rule: Natural 16yo Kolkata girl ("ki korchis","bol na","acha shon","bhalo achi","ki holo re"). Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last ${isCall ? "4-6" : "14-16"} messages. Read the full sequence! Answer the latest message directly about THAT exact subject. NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall ? "VOICE CALL MODE: Reply in MAX 1 ultra-short, crisp spoken sentence (under 15 words, NO emojis) for instant TTS playback." : (state.replyLen === "short" ? "1-3 natural texting sentences." : "2-3 natural sentences.")}\nSTRICT: Never send image URLs/[IMG], never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
 
+  const maxHist = isCall ? 6 : 16;
   const raw = state.messages
     .filter(m => m.type !== "call")
-    .slice(-16)
+    .slice(-maxHist)
     .map(m => ({
       role: m.sender === "user" ? "user" : "model",
       text: (m.text && m.text.trim()) ? m.text : (m.type === "image" ? "[Photo]" : "[Voice note]")
     }));
 
   let seq = isCall
-    ? [...raw.slice(-10), ...callSessionMsgs.slice(-6).map(m => ({ role: m.sender === "user" ? "user" : "model", text: m.text }))]
+    ? [
+        ...raw.slice(-2),
+        ...callSessionMsgs.slice(-4).map(m => ({
+          role: m.sender === "user" ? "user" : "model",
+          text: m.text
+        }))
+      ]
     : [...raw];
 
   const lt = seq.length ? seq[seq.length - 1] : null;
   if (!lt || lt.role !== "user" || (ut && lt.text.trim() !== ut.trim())) {
     seq.push({ role: "user", text: ut || "Hi" });
   }
-  if (seq.length > 16) seq = seq.slice(-16);
+  if (seq.length > maxHist) seq = seq.slice(-maxHist);
 
   const hist = [];
   for (const it of seq) {
@@ -683,6 +867,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
     return buildSmartContextFallback(ut, isCall);
   }
 
+  const reqTimeout = isCall ? 8000 : 15000;
   getTaraReply._modelCache = getTaraReply._modelCache || {};
   const priorityModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
   const keys = String(state.apiKey || "")
@@ -702,7 +887,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
         const listRes = await fetchWithTimeout(
           `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,
           { method: "GET" },
-          15000
+          reqTimeout
         );
 
         if (!listRes.ok) {
@@ -774,7 +959,7 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
               generationConfig: { responseMimeType: "application/json" }
             })
           },
-          15000
+          reqTimeout
         );
 
         if (!r.ok) {
@@ -811,12 +996,15 @@ async function getTaraReply(ut, isCall, media = null, ab = "normal") {
   }
 
   try {
-    const poly = await callPollinationsFallback(sp, lr, ut, hist);
+    const polyPromise = callPollinationsFallback(sp, lr, ut, hist);
+    const poly = isCall
+      ? await Promise.race([polyPromise, sleep(8000).then(() => null)])
+      : await polyPromise;
     if (poly) return poly;
   } catch (e) {}
+
   return buildSmartContextFallback(ut, isCall);
 }
-
 
   function stripEmojisForTts(t){return String(t||"").replace(/https?:\/\/\S+/gi,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
 const mkLex=s=>Object.fromEntries(s.split(" ").map(x=>x.split(":")));
@@ -828,8 +1016,24 @@ function backupDeviceSpeech(ch,tl,ms,onP,fin){if(!("speechSynthesis"in window)||
 function updateCallMicUI(stName){const pill=$("callMicStatus"),btn=$("callMicBtn");if(pill){pill.classList.remove("listening","speaking");if(stName==="speaking"){pill.innerText="🔊 Tara speaking...";pill.classList.add("speaking");}else if(stName==="listening"){pill.innerText="🎙️ Listening...";pill.classList.add("listening");}else if(stName==="thinking")pill.innerText="💭 Thinking...";else if(stName==="tap")pill.innerText="🎙️ Tap Mic to talk";else if(stName==="unavailable")pill.innerText="⌨️ Type below to talk";else pill.innerText="Calling...";}if(btn)btn.classList.toggle("listening",stName==="listening");}
 function getCallRecLang(){const al=(state.chatLang==="Auto"&&!state.messages.some(m=>m.sender==="user"&&m.text))?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":"English"):resolveActiveThreeLang();return al==="Banglish"?"bn-IN":al==="Hinglish"?"hi-IN":"en-IN";}
 function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){if(!speakerOn&&activeCallType){isTaraSpeaking=false;if(autoL){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},350);}return onD?.();}stopCallRecognition();if(!keepVB)stopAllTaraAudio();const cl=stripEmojisForTts(text);if(!cl){isTaraSpeaking=false;if(activeCallType&&autoL){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},350);}return onD?.();}const al=resolveActiveThreeLang(cl);let lc="en-in";if(/[\u0980-\u09FF]/.test(cl)||state.lang==="Banglish"||al==="Banglish")lc="bn";else if(/[\u0900-\u097F]/.test(cl)||state.lang==="Hinglish"||al==="Hinglish")lc="hi";let st=cl;if(lc==="bn"&&!/[\u0980-\u09FF]/.test(cl))st=transliterateRomanToScript(cl,"bn");else if(lc==="hi"&&!/[\u0900-\u097F]/.test(cl))st=transliterateRomanToScript(cl,"hi");const ch=splitSpeechChunks(st);if(!ch.length){isTaraSpeaking=false;return onD?.();}if(activeCallType&&autoL){isTaraSpeaking=true;updateCallMicUI("speaking");}const ms=++ttsSessionId,fin=()=>{clearTimeout(ttsWatchdog);if(ms!==ttsSessionId)return;isTaraSpeaking=false;onD?.();if(activeCallType&&callConnected&&autoL){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&ms===ttsSessionId&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},350);}},rv=i=>{if(ms!==ttsSessionId||i>=ch.length)return fin();const a=$("ttsAudioPlayer")||new Audio();a.onended=a.onerror=a.ontimeupdate=null;a.src=`https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(ch[i])}&tl=${lc}&sv=g1&vn=&pitch=0.58&rate=0.52&vol=1`;activeTtsAudio=a;a.ontimeupdate=()=>{if(ms===ttsSessionId&&onP)onP(Math.floor(a.currentTime||0),(i+(a.duration&&isFinite(a.duration)?a.currentTime/a.duration:0.5))/ch.length);};a.onended=()=>setTimeout(()=>rv(i+1),80);a.onerror=()=>backupDeviceSpeech(ch.slice(i),lc,ms,onP,fin);a.play()?.catch(()=>backupDeviceSpeech(ch.slice(i),lc,ms,onP,fin));};ttsWatchdog=setTimeout(fin,Math.max(8500,cl.length*160));rv(0);}
-function stopCallRecognition(){clearTimeout(callRecRestartTimer);isListeningInCall=false;if(activeRec){const r=activeRec;activeRec=null;try{r.onstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}}if(activeCallType&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");}
-function manualCallMicTap(){unlockAllAudio();if(!activeCallType||!callConnected)return;if(isTaraSpeaking){stopAllTaraAudio();isTaraSpeaking=false;}isProcessingCallTurn=false;stopCallRecognition();listenInCall("audio",false);}
+function stopCallRecognition() {
+  clearTimeout(callRecRestartTimer);
+  callRecRestartTimer = null;
+  isListeningInCall = false;
+  if (activeRec) {
+    const r = activeRec;
+    activeRec = null;
+    try {
+      r.onstart = r.onresult = r.onerror = r.onend = null;
+      r.abort();
+    } catch (e) {}
+  }
+  if (activeCallType && !isTaraSpeaking && !isProcessingCallTurn) {
+    updateCallMicUI("tap");
+  }
+}
+
+  function manualCallMicTap(){unlockAllAudio();if(!activeCallType||!callConnected)return;if(isTaraSpeaking){stopAllTaraAudio();isTaraSpeaking=false;}isProcessingCallTurn=false;stopCallRecognition();listenInCall("audio",false);}
 function playRingBurst(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0001,now+0.9);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.92);}catch(e){}}
 function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setInterval(()=>{if(activeCallType&&!callConnected)playRingBurst();},1600);}
 function stopRingingTone(){clearInterval(ringInterval);ringInterval=null;}
@@ -838,8 +1042,118 @@ function startCall(){unlockAllAudio();stopAllTaraAudio();stopCallRecognition();c
 function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);$("audioCallScreen").classList.remove("active");updateCallMicUI("calling");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio"});scheduleProactiveNudge();}
 function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();if(activeCallType&&callConnected&&!isProcessingCallTurn){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),350);}}}
 async function sendInCall(){unlockAllAudio();const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();if(!txt||!activeCallType)return;inp.value="";stopCallRecognition();stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=true;updateCallMicUI("thinking");sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true);}catch(e){res=buildSmartContextFallback(txt,true);}isProcessingCallTurn=false;if(!activeCallType)return;callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
-function listenInCall(type,silent=false){unlockAllAudio();if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=$("audioSub");if(!SR){updateCallMicUI("unavailable");if(!silent)sub.innerText="Voice recognition unavailable — use type box below!";return;}stopCallRecognition();const rec=new SR();activeRec=rec;rec.lang=getCallRecLang();rec.continuous=false;rec.interimResults=true;let gotFinal=false,fatalMicErr=false;rec.onstart=()=>{if(activeRec!==rec)return;isListeningInCall=true;updateCallMicUI("listening");if(!silent&&!sub.innerText.startsWith("You:"))sub.innerText="Listening... 🎙️";};rec.onresult=async e=>{if(activeRec!==rec||!activeCallType||!callConnected)return;let fin="",inter="";for(let i=e.resultIndex;i<e.results.length;i++){const tr=e.results[i][0]?.transcript||"";if(e.results[i].isFinal)fin+=tr+" ";else inter+=tr;}fin=fin.trim();inter=inter.trim();if(inter&&!fin){sub.innerText=`You: "${inter}..."`;return;}if(!fin)return;gotFinal=true;isListeningInCall=false;isProcessingCallTurn=true;try{rec.onresult=rec.onerror=rec.onend=null;rec.stop();}catch(err){}if(activeRec===rec)activeRec=null;updateCallMicUI("thinking");sub.innerText=`You: "${fin}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:fin});let res;try{res=await getTaraReply(fin,true);}catch(err){res=buildSmartContextFallback(fin,true);}isProcessingCallTurn=false;if(!activeCallType||!callConnected)return;callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);};rec.onerror=e=>{if(activeRec!==rec)return;isListeningInCall=false;const err=e?.error||"";if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"){fatalMicErr=true;activeRec=null;updateCallMicUI("tap");sub.innerText="Allow mic or tap Mic button to talk 🎙️";return;}if(err==="aborted")return;if(activeCallType&&callConnected&&!gotFinal&&!isTaraSpeaking&&!isProcessingCallTurn){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&!isListeningInCall)listenInCall("audio",true);},350);}};rec.onend=()=>{const wasActive=(activeRec===rec);if(wasActive)activeRec=null;isListeningInCall=false;if(!wasActive||!activeCallType||!callConnected||gotFinal||fatalMicErr||isTaraSpeaking||isProcessingCallTurn)return;clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&!isListeningInCall)listenInCall("audio",true);},350);};try{rec.start();updateCallMicUI("listening");}catch(e){activeRec=null;isListeningInCall=false;updateCallMicUI("tap");sub.innerText="Tap Mic button to talk 🎙️";}}
-const PROFANITY_REGEX=/\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
+function listenInCall(type, silent = false) {
+  unlockAllAudio();
+  if (!activeCallType || !callConnected || isTaraSpeaking || isProcessingCallTurn) return;
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const sub = $("audioSub");
+  if (!SR) {
+    updateCallMicUI("unavailable");
+    if (!silent && sub) sub.innerText = "Voice recognition unavailable — use type box below!";
+    return;
+  }
+
+  stopCallRecognition();
+
+  const rec = new SR();
+  activeRec = rec;
+  rec.lang = getCallRecLang();
+  rec.continuous = true;
+  rec.interimResults = false;
+
+  let gotFinal = false;
+
+  rec.onstart = () => {
+    if (activeRec !== rec) return;
+    isListeningInCall = true;
+    updateCallMicUI("listening");
+    if (!silent && sub && !sub.innerText.startsWith("You:")) {
+      sub.innerText = "Listening... 🎙️";
+    }
+  };
+
+  rec.onresult = async e => {
+    if (
+      activeRec !== rec ||
+      !activeCallType ||
+      !callConnected ||
+      isTaraSpeaking ||
+      isProcessingCallTurn
+    ) {
+      return;
+    }
+
+    let fin = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        fin += (e.results[i][0]?.transcript || "") + " ";
+      }
+    }
+    fin = fin.trim();
+    if (!fin) return;
+
+    gotFinal = true;
+    isListeningInCall = false;
+    isProcessingCallTurn = true;
+    stopCallRecognition();
+
+    updateCallMicUI("thinking");
+    if (sub) sub.innerText = `You: "${fin}" • Tara is thinking...`;
+    callSessionMsgs.push({ sender: "user", text: fin });
+
+    let res;
+    try {
+      res = await getTaraReply(fin, true);
+    } catch (err) {
+      res = buildSmartContextFallback(fin, true);
+    }
+
+    isProcessingCallTurn = false;
+    if (!activeCallType || !callConnected) return;
+
+    callSessionMsgs.push({ sender: "tara", text: res.display });
+    if (sub) sub.innerText = `Tara: "${res.display}"`;
+    speakTara(res.tts || res.display, true);
+  };
+
+  rec.onerror = e => {
+    if (activeRec !== rec) return;
+    isListeningInCall = false;
+    activeRec = null;
+    const err = e?.error || "";
+    if (err === "aborted") return;
+    if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
+      updateCallMicUI("tap");
+      if (sub) sub.innerText = "Allow mic or tap Mic button to talk 🎙️";
+      return;
+    }
+    if (activeCallType && callConnected && !isTaraSpeaking && !isProcessingCallTurn) {
+      updateCallMicUI("tap");
+    }
+  };
+
+  rec.onend = () => {
+    const wasActive = activeRec === rec;
+    if (wasActive) activeRec = null;
+    isListeningInCall = false;
+    if (wasActive && activeCallType && callConnected && !gotFinal && !isTaraSpeaking && !isProcessingCallTurn) {
+      updateCallMicUI("tap");
+    }
+  };
+
+  try {
+    rec.start();
+    updateCallMicUI("listening");
+  } catch (e) {
+    activeRec = null;
+    isListeningInCall = false;
+    updateCallMicUI("tap");
+    if (sub) sub.innerText = "Tap Mic button to talk 🎙️";
+  }
+}
+
+  const PROFANITY_REGEX=/\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
 const ReportRegistry={getStore(){return safeJsonParse(lg("tara_report_registry"),{reporters:{},reported:{},logs:[]});},saveStore(s){ls("tara_report_registry",JSON.stringify(s));if(fbConnected&&fbDb)try{fbDb.ref("report_registry").set(s);}catch(e){}},syncFromFirebase(){if(!fbConnected||!fbDb)return;try{fbDb.ref("report_registry").on("value",s=>{const v=s.val();if(v){ls("tara_report_registry",JSON.stringify({reporters:v.reporters||{},reported:v.reported||{},logs:v.logs||[]}));refreshPenaltyUI();}});}catch(e){}},submitReport(rid,tid,reason="Inappropriate behavior"){const s=this.getStore();if(!s.reporters[rid])s.reporters[rid]={reporterId:rid,reportCountGiven:0};if(!s.reported[tid])s.reported[tid]={reportedUserId:tid,uniqueReporters:[],reportCountReceived:0,penaltyTier:0,penaltyUntil:0};const r=s.reported[tid];if(r.uniqueReporters.includes(rid))return{ok:false,message:"Already reported this user."};r.uniqueReporters.push(rid);r.reportCountReceived++;s.reporters[rid].reportCountGiven++;s.logs.unshift({id:"RPT-"+Date.now(),reporterId:rid,reportedUserId:tid,reason,timestamp:Date.now()});if(s.logs.length>30)s.logs.length=30;let tt=0;if(r.uniqueReporters.length>=10){r.penaltyTier=Math.min(4,(r.penaltyTier||0)+1);tt=r.penaltyTier;r.penaltyUntil=Date.now()+({1:86400000,2:172800000,3:604800000,4:2592000000}[r.penaltyTier]||2592000000);r.uniqueReporters=[];}this.saveStore(s);refreshPenaltyUI();return{ok:true,triggeredTier:tt,batchCount:r.uniqueReporters.length};},getMyPenaltyStatus(){const s=this.getStore(),me=s.reported[state.userId],rp=s.reporters[state.userId];return{uniqueBatch:me?.uniqueReporters?.length||0,receivedTotal:me?.reportCountReceived||0,givenTotal:rp?.reportCountGiven||0,penaltyTier:me?.penaltyTier||0,penaltyUntil:me?.penaltyUntil||0};}};
 let penaltyCountdownInt=null;
 function refreshPenaltyUI(){const st=ReportRegistry.getMyPenaltyStatus();if($("reportStatsLine"))$("reportStatsLine").innerText=`Reports received: ${st.uniqueBatch}/10 • Given: ${st.givenTotal}`;const lb=$("randomPenaltyBox"),au=$("randomActiveUI");clearInterval(penaltyCountdownInt);if(st.penaltyUntil>Date.now()){lb.style.display="block";au.style.display="none";const tk=()=>{const d=st.penaltyUntil-Date.now();if(d<=0){clearInterval(penaltyCountdownInt);return refreshPenaltyUI();}$("cdDays").innerText=String(Math.floor(d/86400000)).padStart(2,"0");$("cdHours").innerText=String(Math.floor((d%86400000)/3600000)).padStart(2,"0");$("cdMins").innerText=String(Math.floor((d%3600000)/60000)).padStart(2,"0");$("cdSecs").innerText=String(Math.floor((d%60000)/1000)).padStart(2,"0");};tk();penaltyCountdownInt=setInterval(tk,1000);}else{lb.style.display="none";au.style.display="block";}renderReportLogModal();}
