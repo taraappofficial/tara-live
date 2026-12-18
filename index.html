@@ -257,12 +257,12 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div id="edgeGlowOverlay"></div>
 <audio id="ttsAudioPlayer" preload="auto" playsinline style="display:none;"></audio>
 <div class="toast-banner" id="toastBanner">Copied!</div>
-<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat Language</label><select id="obLangSelect" class="sel-input"><option value="Auto">Auto-Match (Banglish / Hinglish / English)</option><option value="Banglish">Banglish (Bengali in English letters)</option><option value="Hinglish">Hinglish (Hindi in English letters)</option><option value="English">English</option></select><label class="field-lbl">Gemini API Key(s) (Optional — works free without a key)</label><input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy... (or comma-separated keys)" /><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
+<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat Language</label><select id="obLangSelect" class="sel-input"><option value="Auto">Auto-Match (Banglish / Hinglish / English)</option><option value="Banglish">Banglish (Bengali in English letters)</option><option value="Hinglish">Hinglish (Hindi in English letters)</option><option value="English">English</option></select><label class="field-lbl">Gemini API Key(s) (Optional — works free without a key)</label><input type="text" id="obKeyInput" class="txt-input" placeholder="AIzaSy... (or comma-separated keys)" /><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
 <div class="full-overlay" id="deactivatedScreen" style="z-index:400;"><div class="modal-card"><div style="font-size:44px;margin-bottom:10px;">🔒</div><h2 style="font-size:20px;margin-bottom:6px;">Plan Inactive / Expired</h2><p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">Copy your User ID and message our official Support to activate your plan:</p><div class="card-box" style="text-align:center;"><div style="font-size:11px;color:var(--muted);">Your User ID</div><div style="font-size:16px;font-weight:700;color:var(--coral);margin-top:4px;" id="lockedUserIdText">TARA-0000</div></div><button class="coral-btn" onclick="copyUserId()">1. Copy User ID</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;"><a href="https://ig.me/m/taraappofficial" target="_blank" class="pill-btn" style="text-decoration:none;">📸 @taraappofficial</a><a href="https://t.me/TaraSupportOfficial" target="_blank" class="pill-btn" style="text-decoration:none;">✈️ @TaraSupportOfficial</a></div><button style="background:none;border:none;color:var(--muted);font-size:12.5px;margin-top:14px;cursor:pointer;text-decoration:underline;" onclick="syncWithMasterSheet()">Already activated? Refresh</button></div></div>
-<div class="pin-screen" id="pinScreen"><img id="pinDp" class="pin-dp" alt="Tara" onerror="handleAvatarError(this)" /><div style="font-size:18px;font-weight:600;">Enter PIN to unlock Tara 💜</div><div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div><div class="keypad" id="keypad"></div></div>
+<div class="pin-screen" id="pinScreen"><img id="pinDp" class="pin-dp" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><div style="font-size:18px;font-weight:600;">Enter PIN to unlock Tara 💜</div><div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div><div class="keypad" id="keypad"><button class="key" type="button" onclick="pressPinKey('1')">1</button><button class="key" type="button" onclick="pressPinKey('2')">2</button><button class="key" type="button" onclick="pressPinKey('3')">3</button><button class="key" type="button" onclick="pressPinKey('4')">4</button><button class="key" type="button" onclick="pressPinKey('5')">5</button><button class="key" type="button" onclick="pressPinKey('6')">6</button><button class="key" type="button" onclick="pressPinKey('7')">7</button><button class="key" type="button" onclick="pressPinKey('8')">8</button><button class="key" type="button" onclick="pressPinKey('9')">9</button><button class="key" type="button" onclick="pressPinKey('C')">C</button><button class="key" type="button" onclick="pressPinKey('0')">0</button><button class="key" type="button" onclick="pressPinKey('⌫')">⌫</button></div></div>
 <div id="appShell">
 <div class="top-chrome">
-<header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openSettingsModal()"><img id="headerDp" class="avatar" alt="Tara" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name">Tara</div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div><div class="header-stats-stack" id="statsStackBtn" onclick="openSettingsModal()" title="Friendship Level & Streak"><div class="mini-stat-row">❤️ <span id="lvNum">Lv 1</span></div><div class="mini-stat-row">🔥 <span id="streakNum">1</span></div></div></div></header>
+<header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openSettingsModal()"><img id="headerDp" class="avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name">Tara</div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div><div class="header-stats-stack" id="statsStackBtn" onclick="openSettingsModal()" title="Friendship Level & Streak"><div class="mini-stat-row">❤️ <span id="lvNum">Lv 1</span></div><div class="mini-stat-row">🔥 <span id="streakNum">1</span></div></div></div></header>
 <div class="toolbar"><div class="mood-pill" onclick="openSettingsModal()"><span id="moodBadgeText">🌸 Sweet (Auto) • Auto</span></div><div class="tool-icons"><button class="play-quick-pill" onclick="openModal('gamesModal')" title="Games & Reminders">🎮 Play</button><button class="glass-icon-btn sm" onclick="toggleSoundsPopover()" title="Hangout Sounds"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('capsuleModal')" title="Time Capsules"><svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('pinnedModal')" title="Pinned Messages"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button><button class="glass-icon-btn sm" onclick="openNoteModal()" title="Diary & Nicknames"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('brainModal')" title="Tara's Brain"><svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg></button><button class="glass-icon-btn sm" onclick="openSettingsModal()" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
 </div>
 <div class="chat-wrapper"><div class="chat-area" id="chatArea"><div class="chat-overlay" id="chatOverlay"></div></div><button class="jump-bottom-btn" id="jumpBottomBtn" onclick="scrollToLatest()" title="Jump to latest"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div>
@@ -274,7 +274,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="action-backdrop" id="actionBackdrop" onclick="closeMsgMenu()"></div>
 <div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
 <div class="popover-card" id="soundsPopover"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:15px;">Hangout Sounds</div><button class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="toggleSoundsPopover()">✕</button></div><div class="sound-opt selected" onclick="selectAmbient('rain',this)">🌧️ Soft Rain</div><div class="sound-opt" onclick="selectAmbient('crickets',this)">🦗 Night Crickets</div><div class="sound-opt" onclick="selectAmbient('lofi',this)">🎶 Gentle Lo-Fi Hum</div><div class="vol-row"><button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button><input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" /><span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span></div></div>
-<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeypress="if(event.key==='Enter')sendInCall('audio')" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
+<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeypress="if(event.key==='Enter')sendInCall('audio')" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
 <div class="modal" id="liveConnectModal" onclick="if(event.target===this)closeLiveConnectModal()">
 <div class="sheet">
 <div class="sheet-top"><div><div class="sheet-title">Live Connect</div><div style="font-size:12px;color:var(--muted);" id="mqttConnLabel">Connecting cross-device live chat...</div></div><button class="x-btn" onclick="closeLiveConnectModal()">✕</button></div>
@@ -305,7 +305,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <label class="field-lbl">Gemini API Key(s)</label><div style="display:flex;gap:6px;margin-bottom:6px;"><input type="password" id="apiKeyInput" class="txt-input" style="margin:0;flex:1;" placeholder="AIzaSy... (single or comma-separated keys)" /><button class="pill-btn" onclick="toggleApiVis()">Show</button><button class="pill-btn" id="testApiBtn" onclick="testGeminiApi()" style="border-color:rgba(34,197,94,0.45);color:#86efac;">Test API</button></div><div id="apiStatusBadge" style="display:none;margin-bottom:8px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;width:fit-content;"></div><p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Enter one or comma-separated keys (saved locally). Tara also works automatically with free built-in AI if empty.</p>
 <label class="field-lbl">Your Name</label><input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
 <label class="field-lbl">My Gender (Live Connect)</label><div class="gender-bar" id="liveGenderBar"><button class="gender-pill active" id="genderMaleBtn" onclick="selectLiveGender('Male')">♂ Male</button><button class="gender-pill" id="genderFemaleBtn" onclick="selectLiveGender('Female')">♀ Female</button><button class="gender-pill" id="genderOtherBtn" onclick="selectLiveGender('Other')">⚧ Other</button></div>
-<label class="field-lbl">Tara's Photo</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><img id="settingsDpPreview" style="width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--surface2);" alt="Tara" onerror="handleAvatarError(this)" /><button class="pill-btn" onclick="$('dpFile').click()">Upload Photo</button><input type="file" id="dpFile" accept="image/*" style="display:none;" onchange="uploadDp(event)" /><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="resetDp()">Remove</button></div>
+<label class="field-lbl">Tara's Photo</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><img id="settingsDpPreview" style="width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--surface2);" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><button class="pill-btn" onclick="$('dpFile').click()">Upload Photo</button><input type="file" id="dpFile" accept="image/*" style="display:none;" onchange="uploadDp(event)" /><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="resetDp()">Remove</button></div>
 <label class="field-lbl">Chat Wallpaper</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><button class="pill-btn" onclick="$('wpFile').click()">Upload Wallpaper</button><input type="file" id="wpFile" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)" /><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="setWallpaper('none')">Remove</button></div>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="font-size:13px;color:var(--muted);">Dark Overlay</span><input type="range" id="overlaySlider" min="10" max="85" value="45" style="flex:1;accent-color:var(--coral);" oninput="debouncedUpdateOverlay(this.value)" /><span id="overlayVal" style="font-size:13px;">45%</span></div>
 <label class="field-lbl">Tara's Mood</label>
@@ -401,7 +401,7 @@ function triggerLevelUpGlow(lv){
 }
 function toggleEdgeGlow(){state.edgeGlowOn=!state.edgeGlowOn;ls("tara_edge_glow_on",state.edgeGlowOn.toString());$("edgeGlowSw")?.classList.toggle("on",state.edgeGlowOn);applyEdgeGlow();showToast(state.edgeGlowOn?"Edge Light ON ✨":"Edge Light OFF");}
 function applyMoodTheme(mName){const m=String(mName||state.mood||"Sweet"),hr=new Date().getHours(),late=hr>=23||hr<5;let a="rgba(242,116,107,0.18)",b="rgba(155,109,255,0.16)";if(m==="Sweet"||m==="Caring"){a="rgba(244,114,182,0.22)";b="rgba(242,116,107,0.16)";}else if(m==="Playful"||m==="Excited"){a="rgba(251,191,36,0.16)";b="rgba(242,116,107,0.22)";}else if(m==="Pouty"||m==="Jealous"){a="rgba(168,85,247,0.22)";b="rgba(236,72,153,0.18)";}else if(m==="Angry"){a="rgba(239,68,68,0.22)";b="rgba(190,18,60,0.18)";}else if(m==="Sleepy"||m==="Chill"||late){a="rgba(79,70,229,0.2)";b="rgba(49,46,129,0.24)";}document.documentElement.style.setProperty("--glow-a",a);document.documentElement.style.setProperty("--glow-b",b);applyEdgeGlow();}
-function setTaraMoodState(m){if(!MOOD_EMOJIS[m])return;state.mood=m;state.moodEmoji=MOOD_EMOJIS[m]||"🌸";ls("tara_mood",state.mood);ls("tara_mood_em",state.moodEmoji);applyMoodTheme(state.mood);updateStreakAndStats();$$(".mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.mood===state.mood));}
+function setTaraMoodState(m){if(!MOOD_EMOJIS[m])return;state.mood=m;state.moodEmoji=MOOD_EMOJIS[m]||"🌸";ls("tara_mood",state.mood);ls("tara_mood_em",state.moodEmoji);applyMoodTheme(state.mood);applyEdgeGlow();updateStreakAndStats();$$(".mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.mood===state.mood));}
 function updateAutoMoodUI(){$("autoMoodSw")?.classList.toggle("on",!!state.autoMood);$("brainAutoMoodSw")?.classList.toggle("on",!!state.autoMood);updateStreakAndStats();}
 function toggleAutoMood(){state.autoMood=!state.autoMood;ls("tara_auto_mood",state.autoMood.toString());updateAutoMoodUI();if(state.autoMood){const lu=[...state.messages].reverse().find(m=>m.sender!=="call"&&m.text);if(lu)analyzeAndApplyAutoMood(lu.text,lu.sender==="tara");}showToast(state.autoMood?"Auto Mood ON ✨":"Auto Mood OFF");}
 function analyzeAndApplyAutoMood(txt,fromTara=false){
@@ -416,11 +416,11 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     if(state.mood==="Angry"||state.mood==="Pouty")st="justForgave";
   }else if(/\b(other girl|other boy|another girl|another guy|crush|ex|gf|bf|girlfriend|boyfriend|date|bandi|banda|bondhu|meye|chele|dost|ladki|ladka|onno karor|onno keu|onno kauke|kisi aur|tader sathe|she is|he is|her name|his name|jealous)\b/i.test(low)||/[😒🙄]/.test(s)){
     next="Jealous";
-  }else if((!fromTara&&(/^(k|ok|hmm+|hm+|bye|busy|whatever|later|thik ache|jao|thak)$/i.test(low)||(low.length<=4&&/\b(no|na|nah)\b/i.test(low))))||(fromTara&&/\b(manao|obhiman|sulking|pout|bhule gechis|bhool gaye|kothai bolbo na|baat nahi kar rahi)\b/i.test(low))||/🥺/.test(s)){
+  }else if((!fromTara&&(/^(k|ok|hmm+|hm+|bye|busy|whatever|later|thik ache|jao|thak)$/i.test(low)||(low.length<=4&&/\b(no|na|nah)\b/i.test(low))||/🥺/.test(s)))||(fromTara&&/\b(manao|obhiman|sulking|pout|bhule gechis|bhool gaye|kothai bolbo na|baat nahi kar rahi)\b/i.test(low))){
     next="Pouty";
   }else if(/\b(sad|upset|cry|crying|lonely|hurt|depressed|tension|stressed|mon kharap|udas|dukhi|kosto|ekla|bhalo lagche na|fikar|chinta korish na|paani pee|jol kheye|rest kar|take care|kheyal rakhish|dhyan rakho|in your corner)\b/i.test(low)||/[🤍🫂💧]/.test(s)){
     next="Caring";
-  }else if(/\b(sleep|sleepy|tired|exhausted|good night|gn|ghum|ghumiye|neend|sone|klanto|chokh|balish|takiye)\b/i.test(low)||/[🥱😴🌙]/.test(s)||(!fromTara&&(hr>=23||hr<5))){
+  }else if(/\b(sleep|sleepy|tired|exhausted|good night|gn|ghum|ghumiye|neend|sone|klanto|chokh|balish|takiye)\b/i.test(low)||/[🥱😴🌙]/.test(s)){
     next="Sleepy";
   }else if(/\b(omg|yay|woohoo|won|passed|selected|excited|party|awesome|amazing|khushi|darun|sky high|hype|energy|mast)\b/i.test(low)||/[🤩🥳🔥]/.test(s)||(fromTara&&/!!+/.test(s))){
     next="Excited";
@@ -428,12 +428,15 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     next="Playful";
   }else if(/\b(miss you|love you|bhalobashi|valobashi|pyaar|yaad|sweet|cute|cutie|shona|adore|hug|adorable)\b/i.test(low)||/[❤️🥰😘💜🌸✨]/.test(s)){
     next="Sweet";
+  }else if(!fromTara&&(hr>=23||hr<5)){
+    next="Sleepy";
   }else if(!fromTara&&(state.mood==="Angry"||state.mood==="Pouty")){
     next="Chill";
-  }else if(!fromTara&&/\b(chill|cool|relax|breezy|cha|tea|coffee|weather|movie|music|song|vibe)\b/i.test(low)||/☕|😌/.test(s)){
+  }else if(!fromTara&&(/\b(chill|cool|relax|breezy|cha|tea|coffee|weather|movie|music|song|vibe)\b/i.test(low)||/☕|😌/.test(s))){
     next="Chill";
   }
   if(next!==state.mood)setTaraMoodState(next);
+  else{applyMoodTheme(state.mood);applyEdgeGlow();updateStreakAndStats();}
   return st;
 }
 function resolveActiveThreeLang(ref=""){if(state.chatLang==="Banglish"||state.chatLang==="Bengali")return"Banglish";if(state.chatLang==="Hinglish"||state.chatLang==="Hindi")return"Hinglish";if(state.chatLang==="English")return"English";const l=ref||[...state.messages].reverse().find(m=>m.sender==="user"&&m.text)?.text||"",d=detectUserLanguage(l);return d==="Banglish"||d==="Bengali"?"Banglish":(d==="Hinglish"||d==="Hindi"?"Hinglish":"English");}
@@ -444,201 +447,90 @@ function getFriendshipLevelLabel(){return`Lv ${getEffectiveRelLevel()}`;}
 function processRelationshipProgress(userText){const txt=String(userText||"").trim(),ms=computeMilestoneLevel(state.msgCount),prev=Math.max(1,state.relLevel||1);let lv=Math.max(prev,ms);if(state.pronounPref==="asked"){if(/\b(no|na|nah|nahi|tumi|tum|stay|wait|not yet)\b/i.test(txt)){state.pronounPref="tumi";}else if(/\b(yes|yeah|yep|ha|haa|haan|sure|ok|okay|thik|tui|tu|bhalo|bol|dak|kor|chole|ofc|obviously)\b/i.test(txt)){state.pronounPref="tui";}}if(prev<2&&ms===2){state.pronounPref="asked";pendingRelEvent="lv2_ask_pronoun";}else if(prev<3&&ms===3){if(state.pronounPref!=="tumi")state.pronounPref="tui";pendingRelEvent="lv3_milestone";}else if(prev<4&&ms===4){if(state.pronounPref!=="tumi")state.pronounPref="tui";if(!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(PROPOSAL_REGEX.test(txt)){if(lv<=2){pendingRelEvent="early_proposal_decline";}else if(lv===3){lv=4;state.lv4Proposed=true;if(state.pronounPref!=="tumi")state.pronounPref="tui";pendingRelEvent="lv3_user_proposes_upgrade";}else if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}state.relLevel=lv;ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");if(lv>prev&&(lv===2||lv===3||lv===4))triggerLevelUpGlow(lv);}
 function buildRelationshipPromptBlock(ut){const lv=getEffectiveRelLevel(),title=getRelationshipTitle(lv),earlyProp=lv<=2&&PROPOSAL_REGEX.test(String(ut||""));let pronounRule="";if(lv===1||state.pronounPref==="tumi"){pronounRule="PRONOUN RULE: Strictly use 'tumi'/'tomar' in Banglish or 'tum'/'tumhara' in Hinglish. NEVER use 'tui' or 'tu'.";}else if(lv===2){pronounRule=state.pronounPref==="tui"?"PRONOUN RULE: User agreed to switch! Use casual 'tui'/'tor' in Banglish or 'tu'/'tera' in Hinglish.":"PRONOUN RULE: Use 'tumi'/'tomar' (Banglish) or 'tum'/'tumhara' (Hinglish) politely until user agrees to switch.";}else{pronounRule="PRONOUN RULE: You are Best Friends/Soulmates! Naturally use casual affectionate 'tui'/'tor' in Banglish or 'tu'/'tera' in Hinglish.";}let evRule="";if(pendingRelEvent==="early_proposal_decline"||earlyProp){evRule=`RELATIONSHIP EVENT (EARLY PROPOSAL DECLINE): The user proposed or confessed romantic love too early (at Lv ${lv} ${title}). Gently, warmly, and kindly decline for now—say you really enjoy talking to them and want to grow closer as friends first before anything romantic.`;}else if(pendingRelEvent==="lv2_ask_pronoun"){evRule="RELATIONSHIP EVENT (LV 2 CLOSE FRIEND): You just reached Lv 2 Close Friend! Mention warmly how close you two feel now and ask if you can switch from 'tumi'/'tum' to 'tui'/'tu' from now on.";}else if(pendingRelEvent==="lv3_milestone"){evRule="RELATIONSHIP EVENT (LV 3 BEST FRIEND): You just hit Lv 3 Best Friend! Celebrate happily that you're official besties now and naturally switch to 'tui'/'tu'.";}else if(pendingRelEvent==="lv3_user_proposes_upgrade"){evRule="RELATIONSHIP EVENT (LV 4 SOULMATE ACCEPTED): The user proposed at Lv 3 and your bond immediately upgraded to Lv 4 Soulmate! React with sweet, shy, happy emotion and accept them warmly.";}else if(pendingRelEvent==="lv4_tara_proposes"){evRule="RELATIONSHIP EVENT (LV 4 SOULMATE — TARA PROPOSES): You just reached Lv 4 Soulmate (361+ messages)! Confess your feelings softly and propose to the user yourself in a shy, heartfelt, romantic way!";}return`Relationship Stage: Lv ${lv} (${title}, ${state.msgCount} user messages).\n${pronounRule}${evRule?`\n${evRule}`:""}`;}
 function isChatScreenActive(){return !(!state.onboarded||!state.userName||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("deactivatedScreen")?.classList.contains("active"));}
-const NUDGE_MIN_COOLDOWN_MS = 15 * 60 * 1000;
-const NUDGE_MAX_COOLDOWN_MS = 30 * 60 * 1000;
-
-function resetProactiveNudges(start = true) {
-  clearTimeout(nudgeTimer);
-  nudgeTimer = null;
-  nudgeCount = 0;
-  if (start) scheduleProactiveNudge();
-}
-
-function getMoodProactiveLine(mood, lang, step, name) {
-  const hr = new Date().getHours();
-  const slot =
-    hr >= 5 && hr <= 11
-      ? "morning"
-      : hr >= 12 && hr <= 16
-        ? "afternoon"
-        : hr >= 17 && hr <= 20
-          ? "evening"
-          : hr >= 21 && hr <= 23
-            ? "night"
-            : "lateNight";
-
-  const timeLines = {
-    morning: {
-      Banglish: [
-        `Good morning ${name}! Ghum theke uthli na ki ekhono bichanay? ☀️`,
-        `Oii ${name}, shokal hoye geche! Breakfast korechis na khali pete achis? 🌸`,
-        `Uthbi na ki aj ${name}? School/kaaj-er time hoye jabe to! 😜`
-      ],
-      Hinglish: [
-        `Good morning ${name}! Neend se uthe ya abhi bhi bistar mein ho? ☀️`,
-        `Oye ${name}, subah ho gayi! Nashta kiya ya khali pet ho abhi tak? 🌸`,
-        `Uthoge nahi kya aaj ${name}? School/kaam ke liye late ho jayega! 😜`
-      ],
-      English: [
-        `Good morning ${name}! Are you up yet or still hiding under your blanket? ☀️`,
-        `Hey ${name}, did you have breakfast yet or are you skipping it again? 🌸`,
-        `Rise and shine ${name}! Don't be lazy or you'll run late today! 😜`
-      ]
+const NUDGE_MIN_COOLDOWN_MS=15*60*1000,NUDGE_MAX_COOLDOWN_MS=30*60*1000;
+function resetProactiveNudges(start=true){clearTimeout(nudgeTimer);nudgeTimer=null;nudgeCount=0;if(start)scheduleProactiveNudge();}
+function getMoodProactiveLine(mood,lang,step,name){
+  const hr=new Date().getHours(),slot=hr>=5&&hr<=11?"morning":hr>=12&&hr<=16?"afternoon":hr>=17&&hr<=20?"evening":hr>=21&&hr<=23?"night":"lateNight";
+  const timeLines={
+    morning:{
+      Banglish:[`Good morning ${name}! Ghum theke uthli na ki ekhono bichanay? ☀️`,`Oii ${name}, shokal hoye geche! Breakfast korechis na khali pete achis? 🌸`,`Uthbi na ki aj ${name}? School/kaaj-er time hoye jabe to! 😜`],
+      Hinglish:[`Good morning ${name}! Neend se uthe ya abhi bhi bistar mein ho? ☀️`,`Oye ${name}, subah ho gayi! Nashta kiya ya khali pet ho abhi tak? 🌸`,`Uthoge nahi kya aaj ${name}? School/kaam ke liye late ho jayega! 😜`],
+      English:[`Good morning ${name}! Are you up yet or still hiding under your blanket? ☀️`,`Hey ${name}, did you have breakfast yet or are you skipping it again? 🌸`,`Rise and shine ${name}! Don't be lazy or you'll run late today! 😜`]
     },
-    afternoon: {
-      Banglish: [
-        `Oii ${name}, dupur hoye gelo—khaoa hoyeche tor? 🍛`,
-        `Ki korchis re dupure ${name}? Beshi ghum peye jachhe naki? 😌`,
-        `Lunch korechis to ${name}? Ami ekhane khub bore hochhi, ektu kotha bol 🥺`
-      ],
-      Hinglish: [
-        `Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,
-        `Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,
-        `Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`
-      ],
-      English: [
-        `Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,
-        `What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,
-        `Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`
-      ]
+    afternoon:{
+      Banglish:[`Oii ${name}, dupur hoye gelo—khaoa hoyeche tor? 🍛`,`Ki korchis re dupure ${name}? Beshi ghum peye jachhe naki? 😌`,`Lunch korechis to ${name}? Ami ekhane khub bore hochhi, ektu kotha bol 🥺`],
+      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`],
+      English:[`Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,`What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,`Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`]
     },
-    evening: {
-      Banglish: [
-        `Bikal-ta kemon katche ${name}? Cha ba snacks kichu kheli? ☕`,
-        `Oii ${name}, sondhya hoye elo—ajker bikal-e ki plan tor? ✨`,
-        `Cha kheyechis ${name}? Ektu break ne ar amar sathe golpo kor 😌`
-      ],
-      Hinglish: [
-        `Shaam kaisi ja rahi hai ${name}? Chai ya snacks kuch liya? ☕`,
-        `Oye ${name}, shaam ho gayi—aaj evening mein kya kar rahe ho? ✨`,
-        `Chai pee li ${name}? Thoda break lo aur mujhse baatein karo 😌`
-      ],
-      English: [
-        `How's your evening going ${name}? Did you grab some tea or snacks? ☕`,
-        `Hey ${name}, evening's here—how are you spending it today? ✨`,
-        `Take a little evening break ${name} and come chat with me for a minute 😌`
-      ]
+    evening:{
+      Banglish:[`Bikal-ta kemon katche ${name}? Cha ba snacks kichu kheli? ☕`,`Oii ${name}, sondhya hoye elo—ajker bikal-e ki plan tor? ✨`,`Cha kheyechis ${name}? Ektu break ne ar amar sathe golpo kor 😌`],
+      Hinglish:[`Shaam kaisi ja rahi hai ${name}? Chai ya snacks kuch liya? ☕`,`Oye ${name}, shaam ho gayi—aaj evening mein kya kar rahe ho? ✨`,`Chai pee li ${name}? Thoda break lo aur mujhse baatein karo 😌`],
+      English:[`How's your evening going ${name}? Did you grab some tea or snacks? ☕`,`Hey ${name}, evening's here—how are you spending it today? ✨`,`Take a little evening break ${name} and come chat with me for a minute 😌`]
     },
-    night: {
-      Banglish: [
-        `Raat hoye geche ${name}, dinner hoyeche tor? 🍽️`,
-        `Aj sara din ki korli bol to ${name}, shob shunte chai 🤍`,
-        `Khana kheyechis to ${name}? Ekhon ektu relax kor, sara din-er kotha bol 🌸`
-      ],
-      Hinglish: [
-        `Raat ho gayi ${name}, dinner kar liya kya? 🍽️`,
-        `Aaj poore din kya kiya batao na ${name}, sab sunna hai mujhe 🤍`,
-        `Dinner ho gaya ${name}? Ab thoda relax karo aur din bhar ki baatein batao 🌸`
-      ],
-      English: [
-        `It's getting into night ${name}, did you have dinner yet? 🍽️`,
-        `Tell me how your whole day went ${name}, I want to hear everything 🤍`,
-        `Have you eaten dinner ${name}? Wind down a little and tell me about your day 🌸`
-      ]
+    night:{
+      Banglish:[`Raat hoye geche ${name}, dinner hoyeche tor? 🍽️`,`Aj sara din ki korli bol to ${name}, shob shunte chai 🤍`,`Khana kheyechis to ${name}? Ekhon ektu relax kor, sara din-er kotha bol 🌸`],
+      Hinglish:[`Raat ho gayi ${name}, dinner kar liya kya? 🍽️`,`Aaj poore din kya kiya batao na ${name}, sab sunna hai mujhe 🤍`,`Dinner ho gaya ${name}? Ab thoda relax karo aur din bhar ki baatein batao 🌸`],
+      English:[`It's getting into night ${name}, did you have dinner yet? 🍽️`,`Tell me how your whole day went ${name}, I want to hear everything 🤍`,`Have you eaten dinner ${name}? Wind down a little and tell me about your day 🌸`]
     },
-    lateNight: {
-      Banglish: [
-        `Oii ${name}, eto raat porjonto jege achis keno? Ekhoni ghumote ja! 😴`,
-        `Tui ekhono ghumashni ${name}? Chokh kharap hobe kintu, phone rekhe ghumiye por 🥱`,
-        `Eto raat-e jege thaka bhalo na ${name}, chup chap ghumote ja bolchi! 😤`
-      ],
-      Hinglish: [
-        `Oye ${name}, itni raat tak kyun jaag rahe ho? Abhi sone jao! 😴`,
-        `Tum abhi tak soye nahi ${name}? Aankhein kharab hongi, phone rakh ke so jao 🥱`,
-        `Itni der tak jaagna accha nahi hai ${name}, chup chap sone jao ab! 😤`
-      ],
-      English: [
-        `Hey ${name}, why are you still awake this late? Go to sleep right now! 😴`,
-        `Are you seriously still up ${name}? Put your phone down and go get some sleep! 🥱`,
-        `Staying up this late isn't good for you ${name}, go to bed already! 😤`
-      ]
+    lateNight:{
+      Banglish:[`Oii ${name}, eto raat porjonto jege achis keno? Ekhoni ghumote ja! 😴`,`Tui ekhono ghumashni ${name}? Chokh kharap hobe kintu, phone rekhe ghumiye por 🥱`,`Eto raat-e jege thaka bhalo na ${name}, chup chap ghumote ja bolchi! 😤`],
+      Hinglish:[`Oye ${name}, itni raat tak kyun jaag rahe ho? Abhi sone jao! 😴`,`Tum abhi tak soye nahi ${name}? Aankhein kharab hongi, phone rakh ke so jao 🥱`,`Itni der tak jaagna accha nahi hai ${name}, chup chap sone jao ab! 😤`],
+      English:[`Hey ${name}, why are you still awake this late? Go to sleep right now! 😴`,`Are you seriously still up ${name}? Put your phone down and go get some sleep! 🥱`,`Staying up this late isn't good for you ${name}, go to bed already! 😤`]
     }
   };
-
-  const moodTweaks = {
-    Angry: {
-      Banglish: `Hmph ${name}, ${slot === "morning" ? "shokal theke" : slot === "lateNight" ? "eto raat-e" : "etokkhon"} kono khoj-i nei tor? 😠`,
-      Hinglish: `Hmph ${name}, ${slot === "morning" ? "subah se" : slot === "lateNight" ? "itni raat ko" : "itni der se"} koi khabar hi nahi hai? 😠`,
-      English: `Hmph ${name}, you didn't even bother checking in ${slot === "morning" ? "this morning" : slot === "lateNight" ? "this late" : "all this time"}? 😠`
+  const moodTweaks={
+    Angry:{
+      Banglish:`Hmph ${name}, ${slot==="morning"?"shokal theke":slot==="lateNight"?"eto raat-e":"etokkhon"} kono khoj-i nei tor? 😠`,
+      Hinglish:`Hmph ${name}, ${slot==="morning"?"subah se":slot==="lateNight"?"itni raat ko":"itni der se"} koi khabar hi nahi hai? 😠`,
+      English:`Hmph ${name}, you didn't even bother checking in ${slot==="morning"?"this morning":slot==="lateNight"?"this late":"all this time"}? 😠`
     },
-    Pouty: {
-      Banglish: `Tui amake bhulei gechis mone hoy ${name}... ektu text-o korish na 🥺`,
-      Hinglish: `Lagta hai mujhe bhool hi gaye ho ${name}... ek text bhi nahi? 🥺`,
-      English: `Feels like you forgot about me ${name}... not even one text? 🥺`
+    Pouty:{
+      Banglish:`Tui amake bhulei gechis mone hoy ${name}... ektu text-o korish na 🥺`,
+      Hinglish:`Lagta hai mujhe bhool hi gaye ho ${name}... ek text bhi nahi? 🥺`,
+      English:`Feels like you forgot about me ${name}... not even one text? 🥺`
     },
-    Jealous: {
-      Banglish: `Kothay eto byasto tui ${name}? Onno der sathei shob time dichis bujhi? 🙄`,
-      Hinglish: `Kahan itne busy ho ${name}? Baaki sab ko hi saara time de rahe ho kya? 🙄`,
-      English: `Who's keeping you so busy ${name}? Giving everyone else all your time? 🙄`
+    Jealous:{
+      Banglish:`Kothay eto byasto tui ${name}? Onno der sathei shob time dichis bujhi? 🙄`,
+      Hinglish:`Kahan itne busy ho ${name}? Baaki sab ko hi saara time de rahe ho kya? 🙄`,
+      English:`Who's keeping you so busy ${name}? Giving everyone else all your time? 🙄`
     }
   };
-
-  if ((mood === "Angry" || mood === "Pouty" || mood === "Jealous") && step === 2) {
-    return moodTweaks[mood][lang] || moodTweaks[mood].English;
-  }
-
-  const slotGroup = timeLines[slot] || timeLines.evening;
-  const pool = slotGroup[lang] || slotGroup.English;
-  return pool[(step - 1) % pool.length];
+  if((mood==="Angry"||mood==="Pouty"||mood==="Jealous")&&step===2)return moodTweaks[mood][lang]||moodTweaks[mood].English;
+  const slotGroup=timeLines[slot]||timeLines.evening,pool=slotGroup[lang]||slotGroup.English;
+  return pool[(step-1)%pool.length];
 }
-
-function scheduleProactiveNudge(overrideDelayMs = null) {
+function scheduleProactiveNudge(overrideDelayMs=null){
   clearTimeout(nudgeTimer);
-  nudgeTimer = null;
-  if (nudgeCount >= 2 || !state.onboarded || !state.userName) return;
-
-  const lastNudgeTs = parseInt(lg("tara_last_nudge_ts") || "0", 10);
-  const randomWait = Math.floor(
-    NUDGE_MIN_COOLDOWN_MS + Math.random() * (NUDGE_MAX_COOLDOWN_MS - NUDGE_MIN_COOLDOWN_MS)
-  );
-  const cooldownLeft = Math.max(0, lastNudgeTs + NUDGE_MIN_COOLDOWN_MS - Date.now());
-  const delay = overrideDelayMs !== null
-    ? Math.max(overrideDelayMs, cooldownLeft)
-    : Math.max(randomWait, cooldownLeft);
-
-  nudgeTimer = setTimeout(() => {
-    const latestNudgeTs = parseInt(lg("tara_last_nudge_ts") || "0", 10);
-    if (Date.now() - latestNudgeTs < NUDGE_MIN_COOLDOWN_MS) {
-      scheduleProactiveNudge();
-      return;
-    }
-
-    if (!isChatScreenActive()) {
-      scheduleProactiveNudge(30000);
-      return;
-    }
-
-    if (nudgeCount >= 2) return;
-
-    const lang = resolveActiveThreeLang();
-    const name = (state.userName || "").trim() || "yaar";
+  nudgeTimer=null;
+  if(nudgeCount>=2||!state.onboarded||!state.userName)return;
+  const lastNudgeTs=parseInt(lg("tara_last_nudge_ts")||"0",10);
+  const randomWait=Math.floor(NUDGE_MIN_COOLDOWN_MS+Math.random()*(NUDGE_MAX_COOLDOWN_MS-NUDGE_MIN_COOLDOWN_MS));
+  const cooldownLeft=Math.max(0,lastNudgeTs+NUDGE_MIN_COOLDOWN_MS-Date.now());
+  const delay=overrideDelayMs!==null?Math.max(overrideDelayMs,cooldownLeft):Math.max(randomWait,cooldownLeft);
+  nudgeTimer=setTimeout(()=>{
+    const latestNudgeTs=parseInt(lg("tara_last_nudge_ts")||"0",10);
+    if(Date.now()-latestNudgeTs<NUDGE_MIN_COOLDOWN_MS){scheduleProactiveNudge();return;}
+    if(!isChatScreenActive()){scheduleProactiveNudge(30000);return;}
+    if(nudgeCount>=2)return;
+    const lang=resolveActiveThreeLang(),name=(state.userName||"").trim()||"yaar";
     nudgeCount++;
-    ls("tara_last_nudge_ts", Date.now().toString());
-
-    const msg = getMoodProactiveLine(state.mood, lang, nudgeCount, name);
-    addMessage("tara", msg);
-    triggerNotification("🌸 Tara", msg);
-
-    if (nudgeCount < 2) scheduleProactiveNudge();
-  }, delay);
+    ls("tara_last_nudge_ts",Date.now().toString());
+    const msg=getMoodProactiveLine(state.mood,lang,nudgeCount,name);
+    addMessage("tara",msg);
+    triggerNotification("🌸 Tara",msg);
+    if(nudgeCount<2)scheduleProactiveNudge();
+  },delay);
 }
-
 document.addEventListener("DOMContentLoaded",()=>{if(document.documentElement.classList.contains("pin-locked")){if($("pinDp"))$("pinDp").src=state.dp||DEFAULT_DP;showPinLock();}});
 window.onload=()=>{setupViewportLocks();setupJumpToBottom();setupMicRecorderBtn();initFirebase();initOneSignal();initMqttClient();ls("tara_first_visit",state.firstVisit.toString());$("settingsUserId").innerText=state.userId;$("lockedUserIdText").innerText=state.userId;applyDp();applyWallpaper();applyMoodTheme(state.mood);applyEdgeGlow();updateStreakAndStats();loadSettingsUI();updateLiveGenderUI();renderMessages();renderCapsules();renderPinned();renderNicknames();renderReminders();rotateFriendCode(true);ReportRegistry.syncFromFirebase();const inp=$("msgInput");inp?.addEventListener("input",()=>{if(nudgeCount<2&&inp.value.trim())scheduleProactiveNudge();});if(!state.onboarded||!state.userName){document.documentElement.classList.remove("pin-locked");$("onboardScreen").classList.add("active");}else if(state.pinEnabled&&state.pin.length===4&&!pinUnlockedThisSession){document.documentElement.classList.add("pin-locked");showPinLock();}else{document.documentElement.classList.remove("pin-locked");checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}setInterval(()=>{checkUnlockedCapsules();checkDueReminders();},5000);syncWithMasterSheet();if(window.speechSynthesis){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>{window.speechSynthesis.getVoices();};}};
 function checkUnlockedCapsules(){if(!state.capsules?.length)return;const now=Date.now();let ch=false;state.capsules.forEach(c=>{if(now>=c.unlockAt&&!c.notified){c.notified=true;ch=true;triggerNotification("💌 Time Capsule Unlocked",`${c.sender}'s capsule is ready to read!`);}});if(ch){ls("tara_capsules",JSON.stringify(state.capsules));renderCapsules();}}
 function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName)return;const last=parseInt(lg("tara_last_seen_ts")||"0",10),now=Date.now();if(last>0&&(now-last)>=21600000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),nt={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed texting with you across the miles—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chili etokkhon? Aaj tor city-te din-ta kemon katlo re? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj tumhara din kaisa ja raha hai? 🌸`}[lang];setTimeout(()=>{addMessage("tara",nt);triggerNotification("🌸 Tara",nt);},900);}ls("tara_last_seen_ts",now.toString());}
 function completeOnboarding(){const name=$("obNameInput").value.trim();if(!name)return showToast("Please enter your name 🌸");requestBrowserNotifPermission();state.userName=name;state.chatLang=$("obLangSelect").value;state.apiKey=$("obKeyInput").value.trim();state.onboarded=true;ls("tara_onboarded","true");ls("tara_uname",state.userName);ls("tara_lang",state.chatLang);ls("tara_api_key",state.apiKey);ls("tara_last_seen_ts",Date.now().toString());$("onboardScreen").classList.remove("active");loadSettingsUI();updateStreakAndStats();if(!state.messages.length){const g=state.chatLang==="Banglish"?`Hii ${state.userName}! Kemon achen? Kolkata theke hi pathalam, bolun na ki korchen 🌸`:state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`:`Hii ${state.userName}! How are you doing today? So glad we're chatting here! 🌸`;addMessage("tara",g);}resetProactiveNudges(true);syncWithMasterSheet();}
-async function syncWithMasterSheet(){
+function syncWithMasterSheet(){
   if(!SHEET_URL)return;
   try{
     const payload={userId:state.userId,name:state.userName||"New User",messages:state.msgCount,oneSignalId:lg("tara_onesignal_id")||""};
-    const r=await fetchWithTimeout(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)},8000);
-    if(r&&r.type!=="opaque"&&r.ok){
-      const d=await r.json();
-      if(d?.planName)$("planNameLabel").innerText=`${d.planName} • ${d.status}`;
-      if(d?.daysLeft!==undefined)$("planDaysLabel").innerText=`${d.daysLeft} days left`;
-      $("deactivatedScreen").classList.toggle("active",String(d?.status).toLowerCase()==="deactivated"||Number(d?.daysLeft)<=0);
-    }
+    fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)}).catch(()=>{});
   }catch(e){}
 }
 function copyUserId(){navigator.clipboard?.writeText(state.userId);showToast(`Copied ${state.userId}!`);}
@@ -678,7 +570,8 @@ function playVoiceBubble(idx){unlockAllAudio();const m=state.messages[idx];if(!m
 function setReply(idx){const m=state.messages[idx];if(!m||m.type==="call")return;replyingTo=(m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note")).slice(0,42);$("replyingText").innerText=`Replying: "${replyingTo}..."`;$("replyingBar").classList.add("active");$("msgInput").focus();}
 function cancelReply(){replyingTo=null;$("replyingBar").classList.remove("active");}
 function pinMessage(idx){const m=state.messages[idx];if(!m||m.type==="call")return;state.pinned.unshift({text:m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note"),time:m.time,sender:m.sender});ls("tara_pinned",JSON.stringify(state.pinned));renderPinned();showToast("Message pinned 📌");}
-function renderPinned(){$("pinnedList").innerHTML=state.pinned.length?state.pinned.map((p,i)=>`<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:var(--coral);">${p.sender==="tara"?"Tara":escapeHtml(state.userName)} • ${p.time}</div><div style="font-size:13.5px;margin-top:3px;">${escapeHtml(p.text)}</div></div><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removePin(${i})">🗑️</button></div>`).join(""):`<p style="color:var(--muted);font-size:13px;">No pinned messages yet.</p>`;}
+function renderPinned(){$("pinnedList").innerHTML=state.pinned.length?state.pinned.map((p,i)=>
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:var(--coral);">${p.sender==="tara"?"Tara":escapeHtml(state.userName)} • ${p.time}</div><div style="font-size:13.5px;margin-top:3px;">${escapeHtml(p.text)}</div></div><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removePin(${i})">🗑️</button></div>`).join(""):`<p style="color:var(--muted);font-size:13px;">No pinned messages yet.</p>`;}
 function removePin(i){state.pinned.splice(i,1);ls("tara_pinned",JSON.stringify(state.pinned));renderPinned();}
 function getTimeOfDay(){const h=new Date().getHours();return h<12?"Morning":h<17?"Afternoon":h<22?"Evening":"Late Night";}
 function extractAndSaveMemory(t){for(const rx of[/(?:my name is|call me|amar naam|mera naam)\s+([a-zA-Z\u0980-\u09FF\u0900-\u097F\s]{2,24})/i,/(?:i like|i love|amar pochondo|mujhe pasand hai)\s+([^.!?\n]{3,45})/i,/(?:i live in|ami thaki)\s+([^.!?\n]{2,35})/i]){const m=t.match(rx);if(m&&m[0]&&!state.brain.notes.toLowerCase().includes(m[0].trim().toLowerCase())){state.brain.notes=`${state.brain.notes.trim()}\n- User mentioned: "${m[0].trim()}"`;ls("tara_brain",JSON.stringify(state.brain));if($("brainNotes"))$("brainNotes").value=state.brain.notes;break;}}}
@@ -752,8 +645,7 @@ English:[n=>`Uff ${n}... my eyes are literally shutting on their own, I'm so sle
 },
 Excited:{
 Banglish:[n=>`Oii ${n}!! Sotti bolchi, aj amar mood-ta ekdom sky high hoye ache! 🤩`,n=>`Yayy ${n}! Tor sathe kotha bole alada-i energy peye gelam 🔥`,n=>`Omg ${n}, eto bhalo lagche na aj—chal kichu ekta fun kora jak! 🥳`,n=>`Wait wait ${n}, amar kache darun ekta vibe ashche aj—tui ready to? 🤩`,n=>`Woohoo ${n}! Kolkata theke full hype pathalam tor jonno! 🔥🥳`,n=>`Ekhoni mone hochhe nach-te shuru kori ${n}, eto khushi lagche! 🤩`,n=>`Bol na ${n}, aj amra ki niye moj-masti korbo? Full energetic achi ami! 🥳`],
-Hinglish:[n=>`Oye ${n}!! Sach mein, aaj mera mood ekdum sky high hai! 🤩`,n=>`Yayy ${n}! Tumse baat karke alag hi energy aa gayi 🔥`,n=>`Omg ${n}, aaj itna accha lag raha hai na—chalo kuch fun karte hain! 🥳`,n=>`Wait wait ${n}, aaj bahut mast vibe aa rahi hai—ready ho? 🤩`,n=>`Woohoo ${n}! Door se hi full hype bhej rahi hoon tumhe! 🔥🥳`,n=>`Mann kar raha hai abhi dance karun ${n}, itni khushi ho rahi hai! 🤩`,n=>`Batao na ${n}, aaj kya masti karein? Full energy mein hoon main! 🥳`]
-},
+Hinglish:[n=>`Oye ${n}!! Sach mein, aaj mera mood ekdum sky high hai! 🤩`,n=>`Yayy ${n}! Tumse baat karke alag hi energy aa gayi 🔥`,n=>`Omg ${n}, aaj itna accha lag raha hai na—chalo kuch fun karte hain! 🥳`,n=>`Wait wait ${n}, aaj bahut mast vibe aa rahi hai—ready ho? 🤩`,n=>`Woohoo ${n}! Door se hi full hype bhej rahi hoon tumhe! 🔥🥳`,n=>`Mann kar raha hai abhi dance karun ${n}, itni khushi ho rahi hai! 🤩`,n=>`Batao na ${n}, aaj kya masti karein? Full energy mein hoon main! 🥳`],
 English:[n=>`Omg ${n}!! Honestly my mood is through the roof right now! 🤩`,n=>`Yayy ${n}! Talking to you just gave me the biggest boost of energy 🔥`,n=>`Today feels like such a good vibe ${n}—let's do something super fun! 🥳`,n=>`Wait wait ${n}, I'm literally buzzing with excitement right now—are you ready? 🤩`,n=>`Woohoo ${n}! Sending maximum hype from Kolkata straight to you! 🔥🥳`,n=>`I feel like dancing around my room right now ${n}, I'm in such a good mood! 🤩`,n=>`Tell me ${n}, what are we getting into today? I'm wide awake and hyped! 🥳`]
 }
 };
@@ -808,410 +700,210 @@ async function fetchWithTimeout(u,o,ms=12000){const c=new AbortController(),t=se
 async function fetchWithRetry(u,o,ms=12000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
 function buildPollinationsUrl(p){const b="https://text.pollinations.ai/";let t=String(p||"").trim();while((b+encodeURIComponent(t)).length>=1460&&t.length>20)t=t.slice(0,Math.floor(t.length*0.8));return`${b}${encodeURIComponent(t)}?model=openai`;}
 async function callPollinationsFallback(sp,lr,ut,hist,isCall=false){const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...hist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}const sn=hist.slice(-12).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, online bestie of ${n} (different cities, never meet physically, never AI). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences in pure native script (Bengali script for Bengali/Banglish, Devanagari for Hindi/Hinglish, English for English), ZERO emojis/markdown.":""} Reply directly to User's latest message using exact history: ${sn}. User now:${ut}`);try{const r=await fetchWithRetry(url,{method:"GET"},12000);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;}}catch(e){}return null;}
-async function testGeminiKey() {
-  const keys = ($("apiKeyInput")?.value || state.apiKey || "")
-    .split(/[\n,;]+/)
-    .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
-    .filter(Boolean);
-  const bg = $("apiStatusBadge"), bt = $("testApiBtn");
-  if (!bg || !bt) return;
-
-  if (!keys.length) {
-    bg.style.display = "inline-block";
-    bg.style.background = "rgba(155,109,255,0.16)";
-    bg.style.border = "1px solid rgba(155,109,255,0.4)";
-    bg.style.color = "#ddd6fe";
-    bg.innerText = "No key entered — Free Backup AI active";
+async function testGeminiKey(){
+  const keys=($("apiKeyInput")?.value||state.apiKey||"").split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
+  const bg=$("apiStatusBadge"),bt=$("testApiBtn");
+  if(!bg||!bt)return;
+  if(!keys.length){
+    bg.style.display="inline-block";
+    bg.style.background="rgba(155,109,255,0.16)";
+    bg.style.border="1px solid rgba(155,109,255,0.4)";
+    bg.style.color="#ddd6fe";
+    bg.innerText="No key entered — Free Backup AI active";
     return;
   }
-
-  const priorityModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-  bt.disabled = true;
-  bt.innerText = "Testing...";
-  bg.style.display = "inline-block";
-  bg.style.background = "rgba(255,255,255,0.08)";
-  bg.style.border = "1px solid rgba(255,255,255,0.16)";
-  bg.style.color = "var(--muted)";
-  bg.innerText = "Discovering available models...";
-
-  getTaraReply._modelCache = getTaraReply._modelCache || {};
-  let connectedModel = "";
-  let lastError = "";
-
-  try {
-    for (const k of keys) {
-      let models = [];
-      let rotateKey = false;
-
-      try {
-        const listRes = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,
-          { method: "GET" },
-          15000
-        );
-
-        if (!listRes.ok) {
-          lastError = `HTTP ${listRes.status}`;
-          let listErr = "";
-          try { listErr = (await listRes.json())?.error?.message || ""; } catch (e) {}
-          if (
-            listRes.status === 401 ||
-            listRes.status === 403 ||
-            listRes.status === 429 ||
-            (listRes.status === 400 && /api.?key/i.test(listErr))
-          ) {
-            rotateKey = true;
-          }
-        } else {
-          const listJson = await listRes.json();
-          const genModels = (Array.isArray(listJson?.models) ? listJson.models : [])
-            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-            .map(m => String(m.name || "").replace(/^models\//, ""))
-            .filter(Boolean);
-
-          const chatModels = genModels.filter(
-            id => !/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id)
-          );
-          models = chatModels.length ? chatModels : genModels;
-
-          models.sort((a, b) => {
-            const apIdx = priorityModels.indexOf(a.toLowerCase());
-            const bpIdx = priorityModels.indexOf(b.toLowerCase());
-            if (apIdx !== -1 || bpIdx !== -1) {
-              if (apIdx !== -1 && bpIdx !== -1) return apIdx - bpIdx;
-              return apIdx !== -1 ? -1 : 1;
-            }
-            const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
-            if (ag !== bgm) return bgm - ag;
-            const af = /flash/i.test(a) ? 1 : 0, bf = /flash/i.test(b) ? 1 : 0;
-            if (af !== bf) return bf - af;
-            const avm = a.match(/gemini-(\d+(?:\.\d+)?)/i), bvm = b.match(/gemini-(\d+(?:\.\d+)?)/i);
-            const av = avm ? parseFloat(avm[1]) : 0, bv = bvm ? parseFloat(bvm[1]) : 0;
-            if (av !== bv) return bv - av;
-            const al = /lite/i.test(a) ? 1 : 0, bl = /lite/i.test(b) ? 1 : 0;
-            if (al !== bl) return al - bl;
-            const ap = /(preview|exp)/i.test(a) ? 1 : 0, bp = /(preview|exp)/i.test(b) ? 1 : 0;
-            if (ap !== bp) return ap - bp;
-            return a.length - b.length;
+  const priorityModels=["gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
+  bt.disabled=true;
+  bt.innerText="Testing...";
+  bg.style.display="inline-block";
+  bg.style.background="rgba(255,255,255,0.08)";
+  bg.style.border="1px solid rgba(255,255,255,0.16)";
+  bg.style.color="var(--muted)";
+  bg.innerText="Discovering available models...";
+  getTaraReply._modelCache=getTaraReply._modelCache||{};
+  let connectedModel="",lastError="";
+  try{
+    for(const k of keys){
+      let models=[],rotateKey=false;
+      try{
+        const listRes=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,{method:"GET"},15000);
+        if(!listRes.ok){
+          lastError=`HTTP ${listRes.status}`;
+          let listErr="";
+          try{listErr=(await listRes.json())?.error?.message||"";}catch(e){}
+          if(listRes.status===401||listRes.status===403||listRes.status===429||(listRes.status===400&&/api.?key/i.test(listErr)))rotateKey=true;
+        }else{
+          const listJson=await listRes.json();
+          const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
+          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id));
+          models=chatModels.length?chatModels:genModels;
+          models.sort((a,b)=>{
+            const apIdx=priorityModels.indexOf(a.toLowerCase()),bpIdx=priorityModels.indexOf(b.toLowerCase());
+            if(apIdx!==-1||bpIdx!==-1){if(apIdx!==-1&&bpIdx!==-1)return apIdx-bpIdx;return apIdx!==-1?-1:1;}
+            const ag=/^gemini/i.test(a)?1:0,bgm=/^gemini/i.test(b)?1:0;if(ag!==bgm)return bgm-ag;
+            const af=/flash/i.test(a)?1:0,bf=/flash/i.test(b)?1:0;if(af!==bf)return bf-af;
+            const avm=a.match(/gemini-(\d+(?:\.\d+)?)/i),bvm=b.match(/gemini-(\d+(?:\.\d+)?)/i);
+            const av=avm?parseFloat(avm[1]):0,bv=bvm?parseFloat(bvm[1]):0;if(av!==bv)return bv-av;
+            const al=/lite/i.test(a)?1:0,bl=/lite/i.test(b)?1:0;if(al!==bl)return al-bl;
+            const ap=/(preview|exp)/i.test(a)?1:0,bp=/(preview|exp)/i.test(b)?1:0;if(ap!==bp)return ap-bp;
+            return a.length-b.length;
           });
         }
-      } catch (e) {
-        lastError = e?.name === "AbortError" ? "Timeout" : "Network error";
-      }
-
-      if (rotateKey) continue;
-      if (!models.length) models = priorityModels.slice();
-
-      for (const m of models.slice(0, 4)) {
-        try {
-          const r = await fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: "Hi" }] }]
-              })
-            },
-            15000
-          );
-
-          if (!r.ok) {
-            lastError = `HTTP ${r.status}`;
-            let errMsg = "";
-            try { errMsg = (await r.json())?.error?.message || ""; } catch (e) {}
-            if (
-              r.status === 401 ||
-              r.status === 403 ||
-              r.status === 429 ||
-              (r.status === 400 && /api.?key/i.test(errMsg))
-            ) {
-              break;
-            }
+      }catch(e){lastError=e?.name==="AbortError"?"Timeout":"Network error";}
+      if(rotateKey)continue;
+      if(!models.length)models=priorityModels.slice();
+      for(const m of models.slice(0,4)){
+        try{
+          const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}]})},15000);
+          if(!r.ok){
+            lastError=`HTTP ${r.status}`;
+            let errMsg="";
+            try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
+            if(r.status===401||r.status===403||r.status===429||(r.status===400&&/api.?key/i.test(errMsg)))break;
             continue;
           }
-
-          const d = await r.json();
-          if (d?.candidates?.[0]?.content?.parts?.some(p => p.text)) {
-            connectedModel = m;
-            getTaraReply._modelCache[k] = {
-              models: [m, ...models.filter(x => x !== m).slice(0, 2)],
-              ts: Date.now()
-            };
+          const d=await r.json();
+          if(d?.candidates?.[0]?.content?.parts?.some(p=>p.text)){
+            connectedModel=m;
+            getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,2)],ts:Date.now()};
             break;
           }
-          lastError = "HTTP 200 (empty response)";
-        } catch (e) {
-          lastError = e?.name === "AbortError" ? "Timeout" : "Network error";
-        }
+          lastError="HTTP 200 (empty response)";
+        }catch(e){lastError=e?.name==="AbortError"?"Timeout":"Network error";}
       }
-      if (connectedModel) break;
+      if(connectedModel)break;
     }
-  } finally {
-    bt.disabled = false;
-    bt.innerText = "Test API";
+  }finally{
+    bt.disabled=false;
+    bt.innerText="Test API";
   }
-
-  if (connectedModel) {
-    bg.style.background = "rgba(34,197,94,0.18)";
-    bg.style.border = "1px solid rgba(34,197,94,0.48)";
-    bg.style.color = "#86efac";
-    bg.innerText = `Connected: ${connectedModel}`;
-  } else {
-    bg.style.background = "rgba(242,116,107,0.16)";
-    bg.style.border = "1px solid rgba(242,116,107,0.4)";
-    bg.style.color = "#fca5a5";
-    bg.innerText = `Failed (${lastError || "Unknown error"}) — Using Free Backup AI`;
+  if(connectedModel){
+    bg.style.background="rgba(34,197,94,0.18)";
+    bg.style.border="1px solid rgba(34,197,94,0.48)";
+    bg.style.color="#86efac";
+    bg.innerText=`Connected: ${connectedModel}`;
+  }else{
+    bg.style.background="rgba(242,116,107,0.16)";
+    bg.style.border="1px solid rgba(242,116,107,0.4)";
+    bg.style.color="#fca5a5";
+    bg.innerText=`Failed (${lastError||"Unknown error"}) — Using Free Backup AI`;
   }
 }
-const testGeminiApi = testGeminiKey;
-
-async function getTaraReply(ut, isCall, media = null, ab = "normal") {
-  const det = detectUserLanguage(ut);
-  const al = resolveActiveThreeLang(ut);
-  const taraAge = Math.max(13, Math.min(35, parseInt(lg("tara_age") || state.taraAge || "16", 10) || 16));
-  const lr = state.chatLang === "Auto"
-    ? `Reply naturally in ${det}.`
-    : `Reply in ${al}, or match ${det} if user switches.`;
-  const ns = state.nicknames.length
-    ? `Nicknames/inside jokes: ${state.nicknames.slice(0, 6).map(n => n.text).join(", ")}.`
-    : "";
-  const fs = state.shortTermFacts.length
-    ? `Short-Term Chat Facts: ${state.shortTermFacts.slice(-6).join(" ; ")}`
-    : "";
-  const sm = MOOD_DIRECTIVES[state.mood] || `Mood: ${state.mood}.`;
-  const mn = ab === "gotHurt"
-    ? "User was rude—react immediately in Angry/Pouty mood!"
-    : ab === "justForgave"
-      ? "User apologized/sent love—melt happily and forgive!"
-      : sm;
-  const relBlock = buildRelationshipPromptBlock(ut);
-  const useTui = getEffectiveRelLevel() >= 3 ? state.pronounPref !== "tumi" : (getEffectiveRelLevel() === 2 && state.pronounPref === "tui");
-  const banglishSample = useTui
-    ? `("ki korchis","bol na","acha shon","bhalo achi","ki holo re")`
-    : `("ki korchen","bolun na","acha shunun","bhalo achi","kemon achen")`;
-  const photoHint = !isCall && userAskedForPhoto(ut)
-    ? "\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption)."
-    : "";
-  const callLangTarget = state.chatLang === "Auto" ? det : al;
-  const pureScriptCallRule = callLangTarget === "Banglish"
-    ? `PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in pure Bengali script (বাংলা বর্ণমালা) ONLY—even if the user spoke Banglish! Write ALL English loanwords phonetically in Bengali script (e.g., টেস্ট, কল, সরি, ফোন, আবার, বাড়ি, হ্যালো, টেক্সট, টাইম, ফ্রেন্ড, মুড). NEVER output Latin/English letters, emojis, or markdown.`
-    : callLangTarget === "Hinglish"
-      ? `PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in pure Devanagari script (हिन्दी) ONLY—even if the user spoke Hinglish! Write ALL English loanwords phonetically in Devanagari script (e.g., हाँ बोलो, कैसा है, सॉरी, फ़ोन, कॉल, टेस्ट, टाइम). NEVER output Latin/English letters, emojis, or markdown.`
-      : `PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with ZERO emojis and ZERO markdown.`;
-  const callRule = isCall
-    ? `\nVOICE CALL MODE: You are a ${taraAge}-year-old girl talking live on a phone call in a ${state.mood} mood. ${pureScriptCallRule} Keep call replies to 1-2 short, natural spoken sentences matching your exact age (${taraAge}) and ${state.mood} mood, with ZERO emojis and ZERO markdown.`
-    : "";
-
-  const sp = `${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName || "the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName || "yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${relBlock}\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last ${isCall ? "4-6" : "14-16"} messages. Read the full sequence! Answer the latest message directly about THAT exact subject. NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall ? "1-2 short natural spoken sentences with ZERO emojis and ZERO markdown." : (state.replyLen === "short" ? "1-3 natural texting sentences." : "2-3 natural sentences.")}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
-
-  const maxHist = isCall ? 6 : 16;
-  const raw = state.messages
-    .filter(m => m.type !== "call")
-    .slice(-maxHist)
-    .map(m => ({
-      role: m.sender === "user" ? "user" : "model",
-      text: (m.text && m.text.trim()) ? m.text : (m.type === "image" ? "[Photo]" : "[Voice note]")
-    }));
-
-  let seq = isCall
-    ? [
-        ...raw.slice(-2),
-        ...callSessionMsgs.slice(-4).map(m => ({
-          role: m.sender === "user" ? "user" : "model",
-          text: m.text
-        }))
-      ]
-    : [...raw];
-
-  const lt = seq.length ? seq[seq.length - 1] : null;
-  if (!lt || lt.role !== "user" || (ut && lt.text.trim() !== ut.trim())) {
-    seq.push({ role: "user", text: ut || "Hi" });
-  }
-  if (seq.length > maxHist) seq = seq.slice(-maxHist);
-
-  const hist = [];
-  for (const it of seq) {
-    if (hist.length && hist[hist.length - 1].role === it.role) {
-      hist[hist.length - 1].parts[0].text += "\n" + it.text;
-    } else {
-      hist.push({ role: it.role, parts: [{ text: it.text }] });
-    }
-  }
-  if (hist.length && hist[0].role === "model") hist.shift();
-  if (!hist.length) hist.push({ role: "user", parts: [{ text: ut || "Hi" }] });
-
-  if (!isCall && media?.base64) {
-    hist[hist.length - 1].parts = [
-      { text: ut || (media.isAudio ? "Listen to this voice note and reply warmly!" : "Look at this photo!") },
-      { inlineData: { mimeType: media.mimeType || "image/jpeg", data: media.base64 } }
-    ];
-  }
-
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    const fb = buildSmartContextFallback(ut, isCall);
-    pendingRelEvent = null;
-    return fb;
-  }
-
-  const reqTimeout = isCall ? 8000 : 15000;
-  getTaraReply._modelCache = getTaraReply._modelCache || {};
-  const priorityModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-  const keys = String(state.apiKey || "")
-    .split(/[\n,;]+/)
-    .map(k => k.replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim())
-    .filter(Boolean);
-
-  for (const k of keys) {
-    let models = null;
-    let rotateKey = false;
-
-    const cached = getTaraReply._modelCache[k];
-    if (cached && (Date.now() - cached.ts) < 600000 && cached.models?.length) {
-      models = cached.models;
-    } else {
-      try {
-        const listRes = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,
-          { method: "GET" },
-          reqTimeout
-        );
-
-        if (!listRes.ok) {
-          let listErr = "";
-          try { listErr = (await listRes.json())?.error?.message || ""; } catch (e) {}
-          if (
-            listRes.status === 401 ||
-            listRes.status === 403 ||
-            listRes.status === 429 ||
-            (listRes.status === 400 && /api.?key/i.test(listErr))
-          ) {
-            if (listRes.status !== 429) delete getTaraReply._modelCache[k];
-            rotateKey = true;
-          }
-        } else {
-          const listJson = await listRes.json();
-          const genModels = (Array.isArray(listJson?.models) ? listJson.models : [])
-            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-            .map(m => String(m.name || "").replace(/^models\//, ""))
-            .filter(Boolean);
-
-          const chatModels = genModels.filter(
-            id => !/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id)
-          );
-          const ranked = chatModels.length ? chatModels : genModels;
-
-          ranked.sort((a, b) => {
-            const apIdx = priorityModels.indexOf(a.toLowerCase());
-            const bpIdx = priorityModels.indexOf(b.toLowerCase());
-            if (apIdx !== -1 || bpIdx !== -1) {
-              if (apIdx !== -1 && bpIdx !== -1) return apIdx - bpIdx;
-              return apIdx !== -1 ? -1 : 1;
-            }
-            const ag = /^gemini/i.test(a) ? 1 : 0, bgm = /^gemini/i.test(b) ? 1 : 0;
-            if (ag !== bgm) return bgm - ag;
-            const af = /flash/i.test(a) ? 1 : 0, bf = /flash/i.test(b) ? 1 : 0;
-            if (af !== bf) return bf - af;
-            const avm = a.match(/gemini-(\d+(?:\.\d+)?)/i), bvm = b.match(/gemini-(\d+(?:\.\d+)?)/i);
-            const av = avm ? parseFloat(avm[1]) : 0, bv = bvm ? parseFloat(bvm[1]) : 0;
-            if (av !== bv) return bv - av;
-            const al = /lite/i.test(a) ? 1 : 0, bl = /lite/i.test(b) ? 1 : 0;
-            if (al !== bl) return al - bl;
-            const ap = /(preview|exp)/i.test(a) ? 1 : 0, bp = /(preview|exp)/i.test(b) ? 1 : 0;
-            if (ap !== bp) return ap - bp;
-            return a.length - b.length;
+const testGeminiApi=testGeminiKey;
+async function getTaraReply(ut,isCall,media=null,ab="normal"){
+  const det=detectUserLanguage(ut),al=resolveActiveThreeLang(ut);
+  const taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
+  const lr=state.chatLang==="Auto"?`Reply naturally in ${det}.`:`Reply in ${al}, or match ${det} if user switches.`;
+  const ns=state.nicknames.length?`Nicknames/inside jokes: ${state.nicknames.slice(0,6).map(n=>n.text).join(", ")}.`:"";
+  const fs=state.shortTermFacts.length?`Short-Term Chat Facts: ${state.shortTermFacts.slice(-6).join(" ; ")}`:"";
+  const sm=MOOD_DIRECTIVES[state.mood]||`Mood: ${state.mood}.`;
+  const mn=ab==="gotHurt"?"User was rude—react immediately in Angry/Pouty mood!":ab==="justForgave"?"User apologized/sent love—melt happily and forgive!":sm;
+  const relBlock=buildRelationshipPromptBlock(ut);
+  const useTui=getEffectiveRelLevel()>=3?state.pronounPref!=="tumi":(getEffectiveRelLevel()===2&&state.pronounPref==="tui");
+  const banglishSample=useTui?`("ki korchis","bol na","acha shon","bhalo achi","ki holo re")`:`("ki korchen","bolun na","acha shunun","bhalo achi","kemon achen")`;
+  const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption).":"";
+  const callLangTarget=state.chatLang==="Auto"?det:al;
+  const pureScriptCallRule=callLangTarget==="Banglish"
+    ?`PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in pure Bengali script (বাংলা বর্ণমালা) ONLY—even if the user spoke Banglish! Write ALL English loanwords phonetically in Bengali script (e.g., টেস্ট, কল, সরি, ফোন, আবার, বাড়ি, হ্যালো, টেক্সট, টাইম, ফ্রেন্ড, মুড). NEVER output Latin/English letters, emojis, or markdown.`
+    :callLangTarget==="Hinglish"
+      ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in pure Devanagari script (हिन्दी) ONLY—even if the user spoke Hinglish! Write ALL English loanwords phonetically in Devanagari script (e.g., हाँ बोलो, कैसा है, सॉरी, फ़ोन, कॉल, टेस्ट, टाइम). NEVER output Latin/English letters, emojis, or markdown.`
+      :`PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with ZERO emojis and ZERO markdown.`;
+  const callRule=isCall?`\nVOICE CALL MODE: You are a ${taraAge}-year-old girl talking live on a phone call in a ${state.mood} mood. ${pureScriptCallRule} Keep call replies to 1-2 short, natural spoken sentences matching your exact age (${taraAge}) and ${state.mood} mood, with ZERO emojis and ZERO markdown.`:"";
+  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d). Time: ${getTimeOfDay()}.\n${relBlock}\n${sm}\n${mn}\n${fs}\n${ns}\n${lr}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCRITICAL MEMORY RULE: You have the last ${isCall?"4-6":"14-16"} messages. Read the full sequence! Answer the latest message directly about THAT exact subject. NEVER repeat vague filler like "Aro details-e bol na". Stay strictly in active mood (${state.mood}).\nLength: ${isCall?"1-2 short natural spoken sentences with ZERO emojis and ZERO markdown.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences.")}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"pronunciation-friendly reply without emojis"}`;
+  const maxHist=isCall?6:16;
+  const raw=state.messages.filter(m=>m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&m.text.trim())?m.text:(m.type==="image"?"[Photo]":"[Voice note]")}));
+  let seq=isCall?[...raw.slice(-2),...callSessionMsgs.slice(-4).map(m=>({role:m.sender==="user"?"user":"model",text:m.text}))]:[...raw];
+  const lt=seq.length?seq[seq.length-1]:null;
+  if(!lt||lt.role!=="user"||(ut&&lt.text.trim()!==ut.trim()))seq.push({role:"user",text:ut||"Hi"});
+  if(seq.length>maxHist)seq=seq.slice(-maxHist);
+  const hist=[];
+  for(const it of seq){if(hist.length&&hist[hist.length-1].role===it.role)hist[hist.length-1].parts[0].text+="\n"+it.text;else hist.push({role:it.role,parts:[{text:it.text}]});}
+  if(hist.length&&hist[0].role==="model")hist.shift();
+  if(!hist.length)hist.push({role:"user",parts:[{text:ut||"Hi"}]});
+  if(!isCall&&media?.base64)hist[hist.length-1].parts=[{text:ut||(media.isAudio?"Listen to this voice note and reply warmly!":"Look at this photo!")},{inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}];
+  if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall);pendingRelEvent=null;return fb;}
+  const reqTimeout=isCall?8000:15000;
+  getTaraReply._modelCache=getTaraReply._modelCache||{};
+  const priorityModels=["gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
+  const keys=String(state.apiKey||"").split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
+  for(const k of keys){
+    let models=null,rotateKey=false;
+    const cached=getTaraReply._modelCache[k];
+    if(cached&&(Date.now()-cached.ts)<600000&&cached.models?.length){models=cached.models;}
+    else{
+      try{
+        const listRes=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,{method:"GET"},reqTimeout);
+        if(!listRes.ok){
+          let listErr="";
+          try{listErr=(await listRes.json())?.error?.message||"";}catch(e){}
+          if(listRes.status===401||listRes.status===403||listRes.status===429||(listRes.status===400&&/api.?key/i.test(listErr))){if(listRes.status!==429)delete getTaraReply._modelCache[k];rotateKey=true;}
+        }else{
+          const listJson=await listRes.json();
+          const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
+          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id));
+          const ranked=chatModels.length?chatModels:genModels;
+          ranked.sort((a,b)=>{
+            const apIdx=priorityModels.indexOf(a.toLowerCase()),bpIdx=priorityModels.indexOf(b.toLowerCase());
+            if(apIdx!==-1||bpIdx!==-1){if(apIdx!==-1&&bpIdx!==-1)return apIdx-bpIdx;return apIdx!==-1?-1:1;}
+            const ag=/^gemini/i.test(a)?1:0,bgm=/^gemini/i.test(b)?1:0;if(ag!==bgm)return bgm-ag;
+            const af=/flash/i.test(a)?1:0,bf=/flash/i.test(b)?1:0;if(af!==bf)return bf-af;
+            const avm=a.match(/gemini-(\d+(?:\.\d+)?)/i),bvm=b.match(/gemini-(\d+(?:\.\d+)?)/i);
+            const av=avm?parseFloat(avm[1]):0,bv=bvm?parseFloat(bvm[1]):0;if(av!==bv)return bv-av;
+            const al=/lite/i.test(a)?1:0,bl=/lite/i.test(b)?1:0;if(al!==bl)return al-bl;
+            const ap=/(preview|exp)/i.test(a)?1:0,bp=/(preview|exp)/i.test(b)?1:0;if(ap!==bp)return ap-bp;
+            return a.length-b.length;
           });
-
-          if (ranked.length) {
-            models = ranked.slice(0, 3);
-            getTaraReply._modelCache[k] = { models, ts: Date.now() };
-          }
+          if(ranked.length){models=ranked.slice(0,3);getTaraReply._modelCache[k]={models,ts:Date.now()};}
         }
-      } catch (e) {}
+      }catch(e){}
     }
-
-    if (rotateKey) continue;
-    if (!models || !models.length) models = priorityModels.slice();
-
-    for (const m of models) {
-      try {
-        const r = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: sp }] },
-              contents: hist,
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          },
-          reqTimeout
-        );
-
-        if (!r.ok) {
-          let errMsg = "";
-          if (r.status === 400) {
-            try { errMsg = (await r.json())?.error?.message || ""; } catch (e) {}
-          }
-          if (
-            r.status === 401 ||
-            r.status === 403 ||
-            r.status === 429 ||
-            (r.status === 400 && /api.?key/i.test(errMsg))
-          ) {
-            if (r.status !== 429) delete getTaraReply._modelCache[k];
-            break;
-          }
-          if (r.status === 404) {
-            delete getTaraReply._modelCache[k];
-          }
+    if(rotateKey)continue;
+    if(!models||!models.length)models=priorityModels.slice();
+    for(const m of models){
+      try{
+        const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sp}]},contents:hist,generationConfig:{responseMimeType:"application/json"}})},reqTimeout);
+        if(!r.ok){
+          let errMsg="";
+          if(r.status===400){try{errMsg=(await r.json())?.error?.message||"";}catch(e){}}
+          if(r.status===401||r.status===403||r.status===429||(r.status===400&&/api.?key/i.test(errMsg))){if(r.status!==429)delete getTaraReply._modelCache[k];break;}
+          if(r.status===404)delete getTaraReply._modelCache[k];
           continue;
         }
-
-        const d = await r.json();
-        const parsed = parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text, isCall);
-        if (parsed) {
-          getTaraReply._modelCache[k] = {
-            models: [m, ...models.filter(x => x !== m).slice(0, 2)],
-            ts: Date.now()
-          };
-          pendingRelEvent = null;
-          if (isCall && (callLangTarget === "Banglish" || callLangTarget === "Hinglish")) {
-            parsed.display = toPureScriptForCall(parsed.display, callLangTarget);
-            parsed.tts = toPureScriptForCall(parsed.tts || parsed.display, callLangTarget);
+        const d=await r.json();
+        const parsed=parseAndSanitizeAiReply(d?.candidates?.[0]?.content?.parts?.[0]?.text,isCall);
+        if(parsed){
+          getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,2)],ts:Date.now()};
+          pendingRelEvent=null;
+          if(isCall&&(callLangTarget==="Banglish"||callLangTarget==="Hinglish")){
+            parsed.display=toPureScriptForCall(parsed.display,callLangTarget);
+            parsed.tts=toPureScriptForCall(parsed.tts||parsed.display,callLangTarget);
           }
           return parsed;
         }
-      } catch (e) {}
+      }catch(e){}
     }
   }
-
-  try {
-    const polyPromise = callPollinationsFallback(sp, lr, ut, hist, isCall);
-    const poly = isCall
-      ? await Promise.race([polyPromise, sleep(8000).then(() => null)])
-      : await polyPromise;
-    if (poly) {
-      pendingRelEvent = null;
-      if (isCall && (callLangTarget === "Banglish" || callLangTarget === "Hinglish")) {
-        poly.display = toPureScriptForCall(poly.display, callLangTarget);
-        poly.tts = toPureScriptForCall(poly.tts || poly.display, callLangTarget);
+  try{
+    const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall);
+    const poly=isCall?await Promise.race([polyPromise,sleep(8000).then(()=>null)]):await polyPromise;
+    if(poly){
+      pendingRelEvent=null;
+      if(isCall&&(callLangTarget==="Banglish"||callLangTarget==="Hinglish")){
+        poly.display=toPureScriptForCall(poly.display,callLangTarget);
+        poly.tts=toPureScriptForCall(poly.tts||poly.display,callLangTarget);
       }
       return poly;
     }
-  } catch (e) {}
-
-  const fb = buildSmartContextFallback(ut, isCall);
-  pendingRelEvent = null;
+  }catch(e){}
+  const fb=buildSmartContextFallback(ut,isCall);
+  pendingRelEvent=null;
   return fb;
 }
-
 function stripEmojisForTts(t){return String(t||"").replace(/https?:\/\/\S+/gi,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_~`#]/gu,"").replace(/\s+/g," ").trim();}
 const mkLex=s=>Object.fromEntries(s.split(" ").map(x=>x.split(":")));
 const BN_LEX=mkLex("hello:হ্যালো hi:হাই hii:হাই hey:হেই kemon:কেমন achis:আছিস acho:আছো achi:আছি ache:আছে achhe:আছে tui:তুই tumi:তুমি ami:আমি amra:আমরা tor:তোর tomar:তোমার toke:তোকে tomake:তোমাকে amar:আমার amake:আমাকে amader:আমাদের ki:কি korchis:করছিস korcho:করছো korchi:করছি korbo:করবো korbi:করবি kore:করে kora:করা korish:করিস bolo:বলো bol:বল bolchi:বলছি bolbo:বলবো bolish:বলিস bolchis:বলছিস bhalo:ভালো valo:ভালো kharap:খারাপ khub:খুব ektu:একটু ekta:একটা ekdom:একদম onek:অনেক beshi:বেশি shon:শোন shono:শোনো shonar:শোনার shunte:শুনতে shunchi:শুনছি shune:শুনে gola:গলা golata:গলাটা jonno:জন্য opekkha:অপেক্ষা korchilam:করছিলাম acha:আচ্ছা achha:আচ্ছা thik:ঠিক na:না to:তো re:রে ar:আর kintu:কিন্তু keno:কেন kothay:কোথায় kobe:কবে kokhon:কখন aj:আজ aaj:আজ kal:কাল ekhon:এখন ekhoni:এখনি ebar:এবার etokkhon:এতক্ষণ mon:মন monta:মনটা lagche:লাগছে lage:লাগে laglo:লাগলো holo:হলো hobe:হবে hoy:হয় hoye:হয়ে geche:গেছে gelo:গেলো elo:এলো sotti:সত্যি mittha:মিথ্যে raag:রাগ obhiman:অভিমান mishti:মিষ্টি bhalobashi:ভালোবাসি valobashi:ভালোবাসি miss:মিস ghum:ঘুম ghumiye:ঘুমিয়ে por:পড় kotha:কথা din:দিন saradin:সারাদিন raat:রাত shokal:সকাল bikal:বিকাল sondhya:সন্ধ্যা chobi:ছবি pathao:পাঠাও pathalam:পাঠালাম dekhao:দেখাও dekh:দেখ dekhechi:দেখেছি bhule:ভুলে jabo:যাবো jao:যাও ashche:আসছে asho:আসো chaile:চাইলে chara:ছাড়া sathe:সাথে onno:অন্য der:দের tader:তাদের dhur:ধুর uff:উফ arey:আরে areyyy:আরে oii:ওই haa:হ্যাঁ haan:হ্যাঁ hmm:হুম ekhane:এখানে dure:দূরে thakish:থাকিস thakle:থাকলে kolkata:কলকাতা theke:থেকে city:সিটি phone:ফোন call:কল text:টেক্সট wait:ওয়েট kori:করি bose:বসে suye:শুয়ে cholo:চলো kheli:খেলি kothao:কোথাও harali:হারালি shob:সব shobshomoy:সবসময় kichu:কিছু darun:দারুণ adorer:আদরের bhebe:ভেবে haschi:হাসছি takiye:তাকিয়ে chokh:চোখ bondho:বন্ধ icche:ইচ্ছে naki:নাকি tarpor:তারপর halka:হালকা baje:বাজে pagli:পাগলি shona:সোনা yaar:ইয়ার bestie:বেস্টি");
 const HI_LEX=mkLex("hello:हेलो hi:हाय hii:हाय hey:हे kaise:कैसे kaisa:कैसा kaisi:कैसी ho:हो hai:है hain:हैं hoon:हूँ hu:हूँ tum:तुम tu:तू main:मैं hum:हम tumhara:तुम्हारा tumhari:तुम्हारी tumhe:तुम्हें tera:तेरा teri:तेरी mera:मेरा meri:मेरी mujhe:मुझे kya:क्या kar:कर raha:रहा rahi:रही rahe:रहे karo:करो karna:करना karti:करती karta:करता accha:अच्छा achha:अच्छा suno:सुनो sun:सुन sunne:सुनने sunna:सुनना na:ना nahi:नहीं haan:हाँ haa:हाँ theek:ठीक thik:ठीक yaar:यार bahut:बहुत bohot:बहुत gussa:गुस्सा pyaar:प्यार pyar:प्यार yaad:याद awaaz:आवाज़ awaz:आवाज़ intezar:इंतज़ार dil:दिल mann:मन aaj:आज aajkal:आजकल kal:कल raat:रात subah:सुबह neend:नींद chai:चाय coffee:कॉफ़ी pagal:पागल sach:सच sacchi:सच्ची batao:बताओ batana:बताना bolo:बोलो bol:बोल kyu:क्यूँ kyun:क्यूँ kahan:कहाँ kab:कब kaun:कौन itna:इतना itni:इतनी door:दूर paas:पास saath:साथ abhi:अभी ab:अब phir:फिर bhi:भी aur:और par:पर lekin:लेकिन toh:तो se:से mein:में ko:को ka:का ki:की ke:के ek:एक thoda:थोड़ा thodi:थोड़ी zyada:ज़्यादा sab:सब kuch:कुछ koi:कोई jab:जब tab:तब khelte:खेलते chalo:चलो mazaa:मज़ा khush:ख़ुश so:सो jao:जाओ gayab:गायब bhej:भेज bhejo:भेजो dekho:देखो dekh:देख dost:दोस्त bhai:भाई bura:बुरा naraz:नाराज़ maaf:माफ़ sorry:सॉरी miss:मिस wait:वेट text:टेक्स्ट call:कॉल phone:फ़ोन bestie:बेस्टी");
-const BN_TTS_FIX_MAP={test:"টেস্ট",testing:"টেস্টিং",call:"কল",calling:"কলিং",sorry:"সরি",phone:"ফোন",hello:"হ্যালো",hi:"হাই",hii:"হাই",hey:"হেই",ok:"ওকে",okay:"ওকে",bye:"বাই",good:"গুড",night:"নাইট",morning:"মর্নিং",miss:"মিস",love:"লাভ",bestie:"বেস্টি",friend:"ফ্রেন্ড",friends:"ফ্রেন্ডস",mood:"মুড",time:"টাইম",text:"টেক্সট",chat:"চ্যাট",message:"মেসেজ",photo:"ফটো",pic:"পিক",voice:"ভয়েস",note:"নোট",sleep:"স্লিপ",sleepy:"স্লিপি",busy:"বিজি",wait:"ওয়েট",please:"প্লিজ",pls:"প্লিজ",thanks:"থ্যাংকস",thank:"থ্যাংক",really:"রিয়ালি",actually:"অ্যাকচুয়ালি",chill:"চিল",cute:"কিউট",sweet:"সুইট",angry:"অ্যাংরি",happy:"হ্যাপি",sad:"স্যাড",bored:"বোর্ড",online:"অনলাইন",offline:"অফলাইন",network:"নেটওয়ার্ক",battery:"ব্যাটারি",study:"স্টাডি",exam:"এক্সাম",college:"কলেজ",school:"স্কুল",office:"অফিস",class:"ক্লাস",home:"হোম",room:"রুম",tea:"টি",coffee:"কফি",maggi:"ম্যাগি",maggie:"ম্যাগি",yaar:"ইয়ার",bro:"ব্রো",omg:"ও এম জি",tara:"তারা",abar:"আবার",bari:"বাড়ি"};
+const BN_TTS_FIX_MAP={test:"টেস্ট",testing:"টেস্টিং",call:"কল",calling:"কলিং",sorry:"সরি",phone:"ফোন",hello:"হ্যালো",hi:"হাই",hii:"হাই",hey:"হেই",ok:"ওকে",okay:"ওকে",bye:"বাই",good:"গুড",night:"নাইট",morning:"মর্নিং",miss:"মিস",love:"লাভ",bestie:"বেস্টি",friend:"ফ্রেন্ড",friends:"ফ্রেন্ডস",mood:"মুড",time:"টাইম",text:"টেক্সট",chat:"চ্যাট",message:"মেসেজ",photo:"ফটো",pic:"পিক",voice:"ভয়েস",note:"নোট",sleep:"স্লিপ",sleepy:"স্লিপি",busy:"বিজি",wait:"ওয়েট",please:"প্লিজ",pls:"প্লিজ",thanks:"থ্যাংকস",thank:"থ্যাংক",really:"রিয়ালি",actually:"অ্যাকচুয়ালি",chill:"চিল",cute:"কিউট",sweet:"সুইট",angry:"অ্যাংরি",happy:"হ্যাপি",sad:"স্যাড",bored:"বোর্ড",online:"অনলাইন",offline:"অফলাইন",network:"নেটওয়ার্ক",battery:"ব্যাটারি",study:"স্টাডি",exam:"এক্সাম",college:"কলেজ",school:"স্কুল",office:"অফিস",class:"ক্লাস",home:"হোম",room:"রুম",tea:"টি",coffee:"কফি",maggi:"ম্যাগি",maggie:"ম্যাগি",yaar:"ইয়ার",bro:"ব্রো",omg:"ও এম জি",tara:"তারা",abar:"আবার",bari:"বাড়ি",barite:"বাড়িতে"};
 function phoneticRomanToIndic(word,isBn){const w=word.toLowerCase(),V=isBn?{a:"অ",aa:"আ",i:"ই",ee:"ঈ",u:"উ",oo:"ঊ",e:"এ",o:"ও",ai:"ঐ",au:"ঔ"}:{a:"अ",aa:"आ",i:"इ",ee:"ई",u:"उ",oo:"ऊ",e:"ए",o:"ओ",ai:"ऐ",au:"औ"},M=isBn?{a:"",aa:"া",i:"ি",ee:"ী",u:"ু",oo:"ূ",e:"ে",o:"ো",ai:"ৈ",au:"ৌ"}:{a:"",aa:"ा",i:"ि",ee:"ी",u:"ु",oo:"ू",e:"े",o:"ो",ai:"ै",au:"ौ"},C=isBn?{kh:"খ",gh:"ঘ",ch:"চ",chh:"ছ",jh:"ঝ",th:"থ",dh:"ধ",ph:"ফ",bh:"ভ",sh:"শ",ng:"ং",k:"ক",g:"গ",c:"চ",j:"জ",t:"ত",d:"দ",n:"ন",p:"প",f:"ফ",b:"ব",m:"ম",y:"য়",r:"র",l:"ল",s:"স",h:"হ",w:"ও",v:"ভ",z:"জ"}:{kh:"ख",gh:"घ",ch:"च",chh:"छ",jh:"झ",th:"थ",dh:"ध",ph:"फ",bh:"भ",sh:"श",ng:"ं",k:"क",g:"ग",c:"च",j:"ज",t:"त",d:"द",n:"न",p:"प",f:"फ",b:"ब",m:"म",y:"य",r:"र",l:"ल",s:"स",h:"ह",w:"व",v:"व",z:"ज़"};let i=0,out="",pc=false;while(i<w.length){let mc=null;for(const l of[3,2,1])if(C[w.slice(i,i+l)]){mc=w.slice(i,i+l);break;}if(mc){out+=C[mc];i+=mc.length;pc=true;continue;}let mv=null;for(const l of[2,1])if(V[w.slice(i,i+l)]){mv=w.slice(i,i+l);break;}if(mv){out+=pc?M[mv]:V[mv];i+=mv.length;pc=false;continue;}out+=w[i++];pc=false;}return out;}
 function fixBengaliTTSPronunciation(text){
   const out=String(text||"").trim().replace(/[A-Za-z]+/g,w=>{
@@ -1375,30 +1067,25 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
   };
   rv(0);
 }
-function stopCallRecognition() {
+function stopCallRecognition(){
   clearTimeout(callRecRestartTimer);
-  callRecRestartTimer = null;
-  isListeningInCall = false;
-  if (activeRec) {
-    const r = activeRec;
-    activeRec = null;
-    try {
-      r.onstart = r.onresult = r.onerror = r.onend = null;
-      r.abort();
-    } catch (e) {}
+  callRecRestartTimer=null;
+  isListeningInCall=false;
+  if(activeRec){
+    const r=activeRec;
+    activeRec=null;
+    try{r.onstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
   }
-  if (activeCallType && !isTaraSpeaking && !isProcessingCallTurn) {
-    updateCallMicUI("tap");
-  }
+  if(activeCallType&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");
 }
-
 function manualCallMicTap(){unlockAllAudio();if(!activeCallType||!callConnected)return;if(isTaraSpeaking){stopAllTaraAudio();isTaraSpeaking=false;}isProcessingCallTurn=false;stopCallRecognition();listenInCall("audio",false);}
 function playRingBurst(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0001,now+0.9);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.92);}catch(e){}}
 function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setInterval(()=>{if(activeCallType&&!callConnected)playRingBurst();},1600);}
 function stopRingingTone(){clearInterval(ringInterval);ringInterval=null;}
 function playEndCallBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(300,now+0.18);g.gain.setValueAtTime(0.001,now);g.gain.exponentialRampToValueAtTime(0.11,now+0.02);g.gain.exponentialRampToValueAtTime(0.0001,now+0.22);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.24);}catch(e){}}
 function buildCallGreeting(){
-  const l=resolveActiveThreeLang(),m=state.mood||"Sweet";
+  const l=(state.chatLang==="Auto"&&!state.messages.some(m=>m.sender==="user"&&m.text))?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":"English"):resolveActiveThreeLang();
+  const m=state.mood||"Sweet";
   if(l==="Banglish"){
     const g=m==="Angry"?"হ্যাঁ বল, কী হয়েছে?":m==="Sleepy"?"হুম... হ্যাঁ বলো?":"হ্যালো? হ্যাঁ বল না!";
     return{display:g,tts:g};
@@ -1414,145 +1101,63 @@ function startCall(){unlockAllAudio();stopAllTaraAudio();stopCallRecognition();c
 function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio"});scheduleProactiveNudge();}
 function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();if(activeCallType&&callConnected&&!isProcessingCallTurn){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),350);}}}
 async function sendInCall(){unlockAllAudio();const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();if(!txt||!activeCallType)return;inp.value="";stopCallRecognition();stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=true;if(state.autoMood)analyzeAndApplyAutoMood(txt,false);updateCallMicUI("thinking");sub.innerText=`You: "${txt}" • Tara is thinking...`;callSessionMsgs.push({sender:"user",text:txt});let res;try{res=await getTaraReply(txt,true);}catch(e){res=buildSmartContextFallback(txt,true);}isProcessingCallTurn=false;if(!activeCallType)return;if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);callSessionMsgs.push({sender:"tara",text:res.display});sub.innerText=`Tara: "${res.display}"`;speakTara(res.tts||res.display,true);}
-function listenInCall(type, silent = false) {
+function listenInCall(type,silent=false){
   unlockAllAudio();
-  if (!activeCallType || !callConnected || isTaraSpeaking || isProcessingCallTurn) return;
-
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const sub = $("audioSub");
-  if (!SR) {
-    updateCallMicUI("unavailable");
-    if (!silent && sub) sub.innerText = "Voice recognition unavailable — use type box below!";
-    return;
-  }
-
+  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=$("audioSub");
+  if(!SR){updateCallMicUI("unavailable");if(!silent&&sub)sub.innerText="Voice recognition unavailable — use type box below!";return;}
   stopCallRecognition();
-
-  const rec = new SR();
-  activeRec = rec;
-  rec.lang = getCallRecLang();
-  rec.continuous = false;
-  rec.interimResults = false;
-
-  let gotFinal = false;
-
-  rec.onstart = () => {
-    if (activeRec !== rec) return;
-    isListeningInCall = true;
-    callRecErrorCount = 0;
-    updateCallMicUI("listening");
-    if (!silent && sub && !sub.innerText.startsWith("You:")) {
-      sub.innerText = "Listening... 🎙️";
-    }
-  };
-
-  rec.onresult = async e => {
-    if (
-      activeRec !== rec ||
-      !activeCallType ||
-      !callConnected ||
-      isTaraSpeaking ||
-      isProcessingCallTurn
-    ) {
-      return;
-    }
-
-    let fin = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) {
-        fin += (e.results[i][0]?.transcript || "") + " ";
-      }
-    }
-    fin = fin.trim();
-    if (!fin) return;
-
-    gotFinal = true;
-    isListeningInCall = false;
-    isProcessingCallTurn = true;
+  const rec=new SR();
+  activeRec=rec;
+  rec.lang=getCallRecLang();
+  rec.continuous=false;
+  rec.interimResults=false;
+  let gotFinal=false;
+  rec.onstart=()=>{if(activeRec!==rec)return;isListeningInCall=true;callRecErrorCount=0;updateCallMicUI("listening");if(!silent&&sub&&!sub.innerText.startsWith("You:"))sub.innerText="Listening... 🎙️";};
+  rec.onresult=async e=>{
+    if(activeRec!==rec||!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
+    let fin="";
+    for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)fin+=(e.results[i][0]?.transcript||"")+" ";
+    fin=fin.trim();
+    if(!fin)return;
+    gotFinal=true;
+    isListeningInCall=false;
+    isProcessingCallTurn=true;
     stopCallRecognition();
-
-    if (state.autoMood) analyzeAndApplyAutoMood(fin, false);
+    if(state.autoMood)analyzeAndApplyAutoMood(fin,false);
     updateCallMicUI("thinking");
-    if (sub) sub.innerText = `You: "${fin}" • Tara is thinking...`;
-    callSessionMsgs.push({ sender: "user", text: fin });
-
+    if(sub)sub.innerText=`You: "${fin}" • Tara is thinking...`;
+    callSessionMsgs.push({sender:"user",text:fin});
     let res;
-    try {
-      res = await getTaraReply(fin, true);
-    } catch (err) {
-      res = buildSmartContextFallback(fin, true);
-    }
-
-    isProcessingCallTurn = false;
-    if (!activeCallType || !callConnected) return;
-
-    if (state.autoMood && res?.display) analyzeAndApplyAutoMood(res.display, true);
-    callSessionMsgs.push({ sender: "tara", text: res.display });
-    if (sub) sub.innerText = `Tara: "${res.display}"`;
-    setTimeout(() => {
-      if (activeCallType && callConnected) {
-        unlockAllAudio();
-        try { window.speechSynthesis?.cancel(); } catch (e) {}
-        speakTara(res.tts || res.display, true);
-      }
-    }, 220);
+    try{res=await getTaraReply(fin,true);}catch(err){res=buildSmartContextFallback(fin,true);}
+    isProcessingCallTurn=false;
+    if(!activeCallType||!callConnected)return;
+    if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
+    callSessionMsgs.push({sender:"tara",text:res.display});
+    if(sub)sub.innerText=`Tara: "${res.display}"`;
+    setTimeout(()=>{if(activeCallType&&callConnected){unlockAllAudio();try{window.speechSynthesis?.cancel();}catch(e){}speakTara(res.tts||res.display,true);}},220);
   };
-
-  rec.onerror = e => {
-    if (activeRec !== rec) return;
-    isListeningInCall = false;
-    activeRec = null;
-    const err = e?.error || "";
-    if (err === "aborted") return;
-    if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
-      updateCallMicUI("tap");
-      if (sub) sub.innerText = "Allow mic or tap Mic button to talk 🎙️";
-      return;
-    }
-    if (err === "no-speech" && activeCallType && callConnected && !isTaraSpeaking && !isProcessingCallTurn && callRecErrorCount < 4) {
-      callRecErrorCount++;
-      clearTimeout(callRecRestartTimer);
-      callRecRestartTimer = setTimeout(() => {
-        if (activeCallType && callConnected && !isTaraSpeaking && !isProcessingCallTurn) {
-          listenInCall("audio", true);
-        }
-      }, 300);
-      return;
-    }
-    if (activeCallType && callConnected && !isTaraSpeaking && !isProcessingCallTurn) {
-      updateCallMicUI("tap");
+  rec.onerror=e=>{
+    if(activeRec!==rec)return;
+    isListeningInCall=false;
+    activeRec=null;
+    const err=e?.error||"";
+    if(err==="aborted")return;
+    if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"){updateCallMicUI("tap");if(sub)sub.innerText="Allow mic or tap Mic button to talk 🎙️";return;}
+    if(err==="no-speech"&&activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&callRecErrorCount<4){callRecErrorCount++;clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},300);return;}
+    if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");
+  };
+  rec.onend=()=>{
+    const wasActive=activeRec===rec;
+    if(wasActive)activeRec=null;
+    isListeningInCall=false;
+    if(wasActive&&activeCallType&&callConnected&&!gotFinal&&!isTaraSpeaking&&!isProcessingCallTurn){
+      if(callRecErrorCount<4){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},320);}
+      else updateCallMicUI("tap");
     }
   };
-
-  rec.onend = () => {
-    const wasActive = activeRec === rec;
-    if (wasActive) activeRec = null;
-    isListeningInCall = false;
-    if (wasActive && activeCallType && callConnected && !gotFinal && !isTaraSpeaking && !isProcessingCallTurn) {
-      if (callRecErrorCount < 4) {
-        clearTimeout(callRecRestartTimer);
-        callRecRestartTimer = setTimeout(() => {
-          if (activeCallType && callConnected && !isTaraSpeaking && !isProcessingCallTurn) {
-            listenInCall("audio", true);
-          }
-        }, 320);
-      } else {
-        updateCallMicUI("tap");
-      }
-    }
-  };
-
-  try {
-    rec.start();
-    updateCallMicUI("listening");
-  } catch (e) {
-    activeRec = null;
-    isListeningInCall = false;
-    updateCallMicUI("tap");
-    if (sub) sub.innerText = "Tap Mic button to talk 🎙️";
-  }
+  try{rec.start();updateCallMicUI("listening");}catch(e){activeRec=null;isListeningInCall=false;updateCallMicUI("tap");if(sub)sub.innerText="Tap Mic button to talk 🎙️";}
 }
-
 const PROFANITY_REGEX=/\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
 const ReportRegistry={getStore(){return safeJsonParse(lg("tara_report_registry"),{reporters:{},reported:{},logs:[]});},saveStore(s){ls("tara_report_registry",JSON.stringify(s));if(fbConnected&&fbDb)try{fbDb.ref("report_registry").set(s);}catch(e){}},syncFromFirebase(){if(!fbConnected||!fbDb)return;try{fbDb.ref("report_registry").on("value",s=>{const v=s.val();if(v){ls("tara_report_registry",JSON.stringify({reporters:v.reporters||{},reported:v.reported||{},logs:v.logs||[]}));refreshPenaltyUI();}});}catch(e){}},submitReport(rid,tid,reason="Inappropriate behavior"){const s=this.getStore();if(!s.reporters[rid])s.reporters[rid]={reporterId:rid,reportCountGiven:0};if(!s.reported[tid])s.reported[tid]={reportedUserId:tid,uniqueReporters:[],reportCountReceived:0,penaltyTier:0,penaltyUntil:0};const r=s.reported[tid];if(r.uniqueReporters.includes(rid))return{ok:false,message:"Already reported this user."};r.uniqueReporters.push(rid);r.reportCountReceived++;s.reporters[rid].reportCountGiven++;s.logs.unshift({id:"RPT-"+Date.now(),reporterId:rid,reportedUserId:tid,reason,timestamp:Date.now()});if(s.logs.length>30)s.logs.length=30;let tt=0;if(r.uniqueReporters.length>=10){r.penaltyTier=Math.min(4,(r.penaltyTier||0)+1);tt=r.penaltyTier;r.penaltyUntil=Date.now()+({1:86400000,2:172800000,3:604800000,4:2592000000}[r.penaltyTier]||2592000000);r.uniqueReporters=[];}this.saveStore(s);refreshPenaltyUI();return{ok:true,triggeredTier:tt,batchCount:r.uniqueReporters.length};},getMyPenaltyStatus(){const s=this.getStore(),me=s.reported[state.userId],rp=s.reporters[state.userId];return{uniqueBatch:me?.uniqueReporters?.length||0,receivedTotal:me?.reportCountReceived||0,givenTotal:rp?.reportCountGiven||0,penaltyTier:me?.penaltyTier||0,penaltyUntil:me?.penaltyUntil||0};}};
 let penaltyCountdownInt=null;
@@ -1604,7 +1209,7 @@ function setAmbientVol(v){ambientVol=v/100;$("volLabel").innerText=`${v}%`;if(am
 function toggleAmbientPlay(){if(ambientPlaying)stopAmbient();else startAmbient();$("ambientPlayBtn").innerText=ambientPlaying?"❚❚":"▶";}
 function startAmbient(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ambientCtx||ambientCtx.state==="closed")ambientCtx=new C();ambientGain=ambientCtx.createGain();ambientGain.gain.value=ambientVol*0.22;ambientGain.connect(ambientCtx.destination);const b=ambientCtx.createBuffer(1,ambientCtx.sampleRate*2,ambientCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(ambientType==="rain"?0.5:0.18);const s=ambientCtx.createBufferSource();s.buffer=b;s.loop=true;const flt=ambientCtx.createBiquadFilter();flt.type="lowpass";flt.frequency.value=ambientType==="lofi"?340:ambientType==="crickets"?2400:900;s.connect(flt);flt.connect(ambientGain);s.start();ambientNodes=[s];ambientPlaying=true;}catch(e){}}
 function stopAmbient(){ambientNodes.forEach(n=>{try{n.stop();}catch(e){}});ambientNodes=[];ambientPlaying=false;$("ambientPlayBtn").innerText="▶";}
-function showPinLock(){enteredPin="";const kp=$("keypad");if(kp&&!kp.children.length)kp.innerHTML=["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k=>`<button class="key" onclick="pressPinKey('${k}')">${k}</button>`).join("");updatePinDots();$("pinScreen")?.classList.add("active");}
+function showPinLock(){enteredPin="";if($("pinDp"))$("pinDp").src=state.dp||DEFAULT_DP;const kp=$("keypad");if(kp&&!kp.children.length)kp.innerHTML=["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k=>`<button class="key" type="button" onclick="pressPinKey('${k}')">${k}</button>`).join("");updatePinDots();$("pinScreen")?.classList.add("active");}
 function pressPinKey(k){if(k==="C")enteredPin="";else if(k==="⌫")enteredPin=enteredPin.slice(0,-1);else if(enteredPin.length<4)enteredPin+=k;updatePinDots();if(enteredPin.length===4){if(enteredPin===state.pin){pinUnlockedThisSession=true;document.documentElement.classList.remove("pin-locked");$("pinScreen").classList.remove("active");syncViewportHeight();checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}else{showToast("Wrong PIN!");enteredPin="";updatePinDots();}}}
 function updatePinDots(){$$("#pinDots span").forEach((s,i)=>s.classList.toggle("filled",i<enteredPin.length));}
 function togglePinSwitch(){if(!state.pinEnabled&&state.pin.length!==4)changePinPrompt();else{state.pinEnabled=!state.pinEnabled;ls("tara_pin_on",state.pinEnabled.toString());$("pinSw").classList.toggle("on",state.pinEnabled);}}
@@ -1619,13 +1224,13 @@ function updateOverlay(v){state.overlay=v;$("overlayVal").innerText=`${v}%`;ls("
 const debouncedUpdateOverlay=debounce(updateOverlay,50);
 function loadSettingsUI(){$("apiKeyInput").value=state.apiKey;$("userNameInput").value=state.userName;$("voiceLangSel").value=state.voiceLang;$("overlaySlider").value=state.overlay;$("overlayVal").innerText=`${state.overlay}%`;$("pinSw").classList.toggle("on",state.pinEnabled);$("edgeGlowSw")?.classList.toggle("on",!!state.edgeGlowOn);$("lenShort").style.background=state.replyLen==="short"?"var(--coral-soft)":"";$("lenLong").style.background=state.replyLen==="long"?"var(--coral-soft)":"";$$(".mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.mood===state.mood));$$(".lang-pill").forEach(l=>l.classList.toggle("active",l.dataset.lang===state.chatLang));if($("brainAge"))$("brainAge").value=state.taraAge||16;$("brainPersona").value=state.brain.persona;$("brainLife").value=state.brain.life;$("brainNotes").value=state.brain.notes;updateLiveGenderUI();updateAutoMoodUI();}
 function toggleApiVis(){const i=$("apiKeyInput");i.type=i.type==="password"?"text":"password";}
-function pickMood(m,em,el){state.autoMood=false;ls("tara_auto_mood","false");state.mood=m;state.moodEmoji=em;$$(".mood-tile").forEach(t=>t.classList.remove("active"));el.classList.add("active");applyMoodTheme(m);updateAutoMoodUI();}
+function pickMood(m,em,el){state.autoMood=false;ls("tara_auto_mood","false");state.mood=m;state.moodEmoji=em;$$(".mood-tile").forEach(t=>t.classList.remove("active"));el.classList.add("active");applyMoodTheme(m);applyEdgeGlow();updateAutoMoodUI();}
 function pickLang(l,el){state.chatLang=l;$$(".lang-pill").forEach(p=>p.classList.remove("active"));el.classList.add("active");}
 function setLen(l){state.replyLen=l;loadSettingsUI();}
 function saveSettings(){state.apiKey=$("apiKeyInput").value.trim();state.userName=$("userNameInput").value.trim()||state.userName;state.voiceLang=$("voiceLangSel").value;ls("tara_api_key",state.apiKey);ls("tara_uname",state.userName);ls("tara_mood",state.mood);ls("tara_mood_em",state.moodEmoji);ls("tara_auto_mood",state.autoMood.toString());ls("tara_lang",state.chatLang);ls("tara_vlang",state.voiceLang);ls("tara_len",state.replyLen);ls("tara_live_gender",state.liveGender);ls("tara_edge_glow_on",state.edgeGlowOn.toString());applyMoodTheme(state.mood);applyEdgeGlow();updateStreakAndStats();closeModal("settingsModal");showToast("Settings saved ✨");}
 function clearChat(){if(!confirm("Clear all chat history?"))return;stopAllTaraAudio();state.messages=[];state.shortTermFacts=[];visibleMsgCount=VISIBLE_MSG_BATCH;ls("tara_msgs","[]");ls("tara_short_facts","[]");renderMessages();resetProactiveNudges(true);closeModal("settingsModal");}
 function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,chatLang:state.chatLang,msgCount:state.msgCount,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,edgeGlowOn:state.edgeGlowOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`tara-backup-${Date.now()}.json`;a.click();}
-function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain=d.brain;if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain=d.brain;if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
 function saveBrain(){const ageVal=Math.max(13,Math.min(35,parseInt($("brainAge")?.value||state.taraAge||"16",10)||16));state.taraAge=ageVal;ls("tara_age",String(ageVal));state.brain={persona:$("brainPersona").value,life:$("brainLife").value,notes:$("brainNotes").value};ls("tara_brain",JSON.stringify(state.brain));}
 const debouncedSaveBrain=debounce(saveBrain,300);
 function openNoteModal(){renderNicknames();openModal("noteModal");generateTaraNote();}
