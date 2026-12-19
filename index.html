@@ -15,7 +15,7 @@ html.pin-locked #appShell{display:none!important}
 html.pin-locked #pinScreen{display:flex!important;pointer-events:auto!important}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.5s ease}
+html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.5s ease}
 #edgeGlowOverlay{--edge-rgb:244,114,182;--edge-rgb-2:242,116,107;position:fixed;inset:0;pointer-events:none;z-index:9999;border:2px solid transparent;border-radius:18px;opacity:0;transition:opacity 0.35s ease,box-shadow 0.45s ease,border-color 0.45s ease,border-width 0.35s ease}
 #edgeGlowOverlay.active{opacity:1}
 #edgeGlowOverlay.lv-1{border-width:2px;border-color:rgba(var(--edge-rgb),0.45);box-shadow:inset 0 0 14px rgba(var(--edge-rgb),0.26),inset 0 0 4px rgba(var(--edge-rgb),0.32)}
@@ -29,7 +29,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 @keyframes levelUpBurst{0%{border-color:rgba(253,224,71,0.96);box-shadow:inset 0 0 42px rgba(253,224,71,0.75),inset 0 0 16px rgba(244,114,182,0.88)}40%{border-color:rgba(244,114,182,0.96);box-shadow:inset 0 0 56px rgba(244,114,182,0.8),inset 0 0 22px rgba(253,224,71,0.82)}100%{border-color:rgba(244,114,182,0);box-shadow:inset 0 0 12px rgba(244,114,182,0)}}
 .santi-ripple{position:fixed;width:28px;height:28px;margin-left:-14px;margin-top:-14px;border-radius:50%;pointer-events:none;z-index:9998;transform:translate3d(0,0,0) scale(0.3);opacity:0.9;animation:santiRippleOut 550ms cubic-bezier(0.22,1,0.36,1) forwards;will-change:transform,opacity}
 @keyframes santiRippleOut{0%{transform:translate3d(0,0,0) scale(0.32);opacity:0.88}100%{transform:translate3d(0,0,0) scale(4);opacity:0}}
-#appShell{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;z-index:10}
+#appShell{position:fixed;top:var(--vvt,0px);left:0;right:0;height:var(--vvh,100dvh);display:flex;flex-direction:column;overflow:hidden;z-index:10}
 .glass-icon-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.18s var(--sp),background 0.15s;flex-shrink:0}
 .glass-icon-btn:hover{background:rgba(255,255,255,0.15)}
 .glass-icon-btn:active,button:active{transform:scale(0.93)}
@@ -116,7 +116,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .keypad{display:grid;grid-template-columns:repeat(3,72px);gap:16px}
 .key{height:72px;border-radius:50%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:var(--text);font-size:24px;font-weight:500;cursor:pointer}
 .key:active{background:var(--coral);color:#130e16}
-.top-chrome{margin:10px 10px 0;border-radius:22px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--gs);z-index:50;flex-shrink:0;overflow:hidden}
+.top-chrome{position:relative;flex-shrink:0;margin:10px 10px 0;border-radius:22px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--gs);z-index:50;overflow:hidden}
 .header{padding:9px 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .avatar-wrap{position:relative;width:42px;height:42px;cursor:pointer;flex-shrink:0;padding:2px;border-radius:50%;background:linear-gradient(135deg,#f2746b,#9b6dff)}
@@ -198,9 +198,9 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .bars i.played{opacity:1}
 .show-text-link{font-size:11.5px;text-decoration:underline;cursor:pointer;margin-top:6px;display:inline-block;opacity:0.88}
 .transcript-box{font-size:13px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.16);display:none}
-.replying-bar{margin:0 12px 6px;border-radius:14px;background:rgba(39,28,50,0.94);padding:7px 14px;font-size:12px;color:var(--muted);display:none;pointer-events:none;justify-content:space-between;align-items:center;border:1px solid var(--border);z-index:30;flex-shrink:0;transition:transform 0.14s ease-out;will-change:transform}
+.replying-bar{margin:0 12px 6px;border-radius:14px;background:rgba(39,28,50,0.94);padding:7px 14px;font-size:12px;color:var(--muted);display:none;pointer-events:none;justify-content:space-between;align-items:center;border:1px solid var(--border);z-index:30;flex-shrink:0}
 .replying-bar.active{display:flex;pointer-events:auto}
-.image-preview-bar{margin:0 12px 6px;border-radius:18px;background:rgba(32,23,42,0.95);border:1px solid var(--border);box-shadow:var(--gs);padding:8px 10px;display:none;pointer-events:none;align-items:center;justify-content:space-between;gap:10px;z-index:35;flex-shrink:0;transition:transform 0.14s ease-out;will-change:transform}
+.image-preview-bar{margin:0 12px 6px;border-radius:18px;background:rgba(32,23,42,0.95);border:1px solid var(--border);box-shadow:var(--gs);padding:8px 10px;display:none;pointer-events:none;align-items:center;justify-content:space-between;gap:10px;z-index:35;flex-shrink:0}
 .image-preview-bar.active{display:flex;pointer-events:auto}
 .preview-left{display:flex;align-items:center;gap:10px;min-width:0}
 .preview-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,0.2);flex-shrink:0}
@@ -215,7 +215,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .lightbox-img{max-width:94%;max-height:76dvh;max-height:calc(var(--vvh,100dvh) * 0.76);border-radius:18px;object-fit:contain;border:1px solid rgba(255,255,255,0.16)}
 .lightbox-caption{margin-top:14px;font-size:14px;text-align:center;max-width:90%}
 .lightbox-vo-note{margin-top:8px;font-size:12px;color:#fca5a5;background:rgba(242,116,107,0.16);padding:4px 12px;border-radius:99px;border:1px solid rgba(242,116,107,0.3)}
-.input-wrap{padding:4px 0 env(safe-area-inset-bottom,0px);z-index:40;flex-shrink:0;transition:transform 0.14s ease-out;will-change:transform}
+.input-wrap{padding:4px 0 env(safe-area-inset-bottom,0px);z-index:40;flex-shrink:0}
 .input-bar{margin:0 12px 12px 12px;border-radius:28px;padding:6px 8px 6px 12px;background:rgba(24,20,38,0.68);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 30px rgba(0,0,0,0.35);display:flex;align-items:center;gap:8px;transition:border-color 0.25s ease,box-shadow 0.25s ease}
 .input-bar:focus-within{border-color:rgba(244,114,182,0.55);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 16px rgba(244,114,182,0.18)}
 .input-bar.locked{opacity:0.65;border-color:rgba(242,116,107,0.38)}
@@ -696,8 +696,8 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
   </div>
 </div>
 
-<div class="modal" id="reportLogModal" style="z-index:180;" onclick="if(event.target===this)closeModal('reportLogModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">Safety & Report Log</div><button class="x-btn" onclick="closeModal('reportLogModal')">✕</button></div><div id="reportLogSummary" class="card-box"></div><div id="reportLogEntries"></div></div></div>
-<div class="modal" id="gamesModal" onclick="if(event.target===this)closeModal('gamesModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🎮 Mini Games & Reminders</div><button class="x-btn" onclick="closeModal('gamesModal')">✕</button></div><div class="game-grid"><button class="game-card" onclick="startMiniGame('Truth or Dare')"><div><div style="font-weight:700;">🔥 Truth or Dare</div><div style="font-size:12px;color:var(--muted);">Fun questions & mini dares</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('20 Questions')"><div><div style="font-weight:700;">🕵️ 20 Questions</div><div style="font-size:12px;color:var(--muted);">Guess what Tara is thinking of</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('Emoji Story')"><div><div style="font-weight:700;">📖 Emoji Story</div><div style="font-size:12px;color:var(--muted);">Build a fun story using emojis together</div></div><span>Play →</span></button></div><div class="card-box" style="margin-top:14px;"><div style="font-weight:700;font-size:14px;margin-bottom:8px;">⏰ Quick In-App Reminder</div><input type="text" id="remTextInput" class="txt-input" style="margin-bottom:8px;" placeholder="e.g., Drink water / Study / Call back" /><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;"><button class="dur-btn rem-dur active" onclick="pickRemMins(1,this)">1m</button><button class="dur-btn rem-dur" onclick="pickRemMins(5,this)">5m</button><button class="dur-btn rem-dur" onclick="pickRemMins(15,this)">15m</button><button class="dur-btn rem-dur" onclick="pickRemMins(30,this)">30m</button></div><button class="coral-btn" onclick="addTimedReminder()">Set Reminder ⏰</button><div id="reminderList" style="margin-top:10px;"></div></div></div></div>
+<div class="modal" id="reportLogModal" style="z-index:180;" onclick="if(event.target===this)closeModal('reportLogModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">Safety &amp; Report Log</div><button class="x-btn" onclick="closeModal('reportLogModal')">✕</button></div><div id="reportLogSummary" class="card-box"></div><div id="reportLogEntries"></div></div></div>
+<div class="modal" id="gamesModal" onclick="if(event.target===this)closeModal('gamesModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🎮 Mini Games &amp; Reminders</div><button class="x-btn" onclick="closeModal('gamesModal')">✕</button></div><div class="game-grid"><button class="game-card" onclick="startMiniGame('Truth or Dare')"><div><div style="font-weight:700;">🔥 Truth or Dare</div><div style="font-size:12px;color:var(--muted);">Fun questions &amp; mini dares</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('20 Questions')"><div><div style="font-weight:700;">🕵️ 20 Questions</div><div style="font-size:12px;color:var(--muted);">Guess what Tara is thinking of</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('Emoji Story')"><div><div style="font-weight:700;">📖 Emoji Story</div><div style="font-size:12px;color:var(--muted);">Build a fun story using emojis together</div></div><span>Play →</span></button></div><div class="card-box" style="margin-top:14px;"><div style="font-weight:700;font-size:14px;margin-bottom:8px;">⏰ Quick In-App Reminder</div><input type="text" id="remTextInput" class="txt-input" style="margin-bottom:8px;" placeholder="e.g., Drink water / Study / Call back" /><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;"><button class="dur-btn rem-dur active" onclick="pickRemMins(1,this)">1m</button><button class="dur-btn rem-dur" onclick="pickRemMins(5,this)">5m</button><button class="dur-btn rem-dur" onclick="pickRemMins(15,this)">15m</button><button class="dur-btn rem-dur" onclick="pickRemMins(30,this)">30m</button></div><button class="coral-btn" onclick="addTimedReminder()">Set Reminder ⏰</button><div id="reminderList" style="margin-top:10px;"></div></div></div></div>
 
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
 <div class="sheet">
@@ -817,7 +817,7 @@ const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATy
 const MASTER_SHEET_URL=SHEET_URL;
 const UPI_ID="Tara.ai@ptyes";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash","gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
 const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
 
@@ -1143,41 +1143,37 @@ function requestBrowserNotifPermission(){try{if("Notification"in window&&Notific
 function triggerNotification(t,b){const ct=String(t||"Tara 🌸"),cb=String(b||"").trim();if(!cb)return;showToast(t?`${ct}: ${cb}`:cb);try{if("Notification"in window&&Notification.permission==="granted")new Notification(ct,{body:cb,icon:(state.dp&&!state.dp.startsWith("data:"))?state.dp:undefined});}catch(e){}}
 function setTaraStatus(t,rec=false){const s=$("onlineSub");if(s){s.innerText=t;s.classList.toggle("recording-status",rec);}}
 
-/* Bulletproof Android WebView Keyboard Fix (visualViewport + translateY fallback) */
+/* Bulletproof Android WebView Keyboard Fix: Resize #appShell directly to visualViewport height so .top-chrome stays pinned at the top */
 function syncViewportHeight(){
   const vv=window.visualViewport;
   const vh=Math.round(vv?vv.height:window.innerHeight);
   const offsetTop=Math.round(vv?(vv.offsetTop||0):0);
-  const kbHeight=vv?Math.max(0,window.innerHeight-vv.height-(vv.offsetTop||0)):0;
   if(vh>baseViewportHeight)baseViewportHeight=vh;
   if(vh<=100)return;
   const root=document.documentElement;
   root.style.setProperty("--vvh",`${vh}px`);
   root.style.setProperty("--vvt",`${offsetTop}px`);
-  root.style.setProperty("--kb-offset",`${kbHeight}px`);
+  root.style.setProperty("--kb-offset","0px");
+
+  const shell=$("appShell");
+  if(shell){
+    shell.style.height=`${vh}px`;
+    shell.style.top=`${offsetTop}px`;
+  }
 
   const inputWrap=$("inputWrap");
   const chatArea=$("chatArea");
   const replyingBar=$("replyingBar");
   const previewBar=$("imagePreviewBar");
   const jumpBtn=$("jumpBottomBtn");
+  if(inputWrap)inputWrap.style.transform="";
+  if(replyingBar)replyingBar.style.transform="";
+  if(previewBar)previewBar.style.transform="";
+  if(jumpBtn)jumpBtn.style.bottom="";
+  if(chatArea)chatArea.style.paddingBottom="";
 
-  if(kbHeight>50){
-    const ty=`translateY(-${kbHeight}px)`;
-    if(inputWrap)inputWrap.style.transform=ty;
-    if(replyingBar)replyingBar.style.transform=ty;
-    if(previewBar)previewBar.style.transform=ty;
-    if(jumpBtn)jumpBtn.style.bottom=`${kbHeight+12}px`;
-    if(chatArea){
-      chatArea.style.paddingBottom=`${kbHeight+80}px`;
-      chatArea.scrollTop=chatArea.scrollHeight;
-    }
-  }else{
-    if(inputWrap)inputWrap.style.transform="";
-    if(replyingBar)replyingBar.style.transform="";
-    if(previewBar)previewBar.style.transform="";
-    if(jumpBtn)jumpBtn.style.bottom="";
-    if(chatArea)chatArea.style.paddingBottom="";
+  if(window.scrollY!==0||window.scrollX!==0){
+    try{window.scrollTo(0,0);}catch(e){}
   }
 
   document.querySelectorAll(".modal,.full-overlay,.renew-overlay,.pin-screen,.call-screen,.lightbox-overlay").forEach(el=>{
@@ -1187,7 +1183,7 @@ function syncViewportHeight(){
     const sheet=el.querySelector?.(".sheet");
     if(sheet)sheet.style.maxHeight=`${Math.max(220,vh-12)}px`;
   });
-  const kbOpen=kbHeight>50||(baseViewportHeight>0?(vh<baseViewportHeight-120):(vh<520));
+  const kbOpen=(baseViewportHeight>0?(vh<baseViewportHeight-120):(vh<520));
   const lcModal=$("liveConnectModal");
   const lcOpen=!!lcModal?.classList.contains("active");
   ["randomChatBox","friendChatBox"].forEach(id=>{
@@ -1214,12 +1210,18 @@ function setupViewportLocks(){
     window.visualViewport.addEventListener("scroll",syncViewportHeight);
   }
   window.addEventListener("resize",syncViewportHeight);
+  window.addEventListener("scroll",()=>{
+    if(window.scrollY!==0||window.scrollX!==0){try{window.scrollTo(0,0);}catch(e){}}
+    syncViewportHeight();
+  },{passive:true});
   window.addEventListener("orientationchange",()=>{baseViewportHeight=0;setTimeout(syncViewportHeight,250);});
   const onInputFocus=t=>{
     syncViewportHeight();
     setTimeout(()=>{
       syncViewportHeight();
-      try{t?.scrollIntoView({behavior:"smooth",block:"end"});}catch(err){}
+      if(t&&t.id!=="msgInput"){
+        try{t.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(err){}
+      }
       const chat=$("chatArea");
       if(chat)chat.scrollTop=chat.scrollHeight;
       ["randomChatBox","friendChatBox"].forEach(id=>{
@@ -2702,8 +2704,8 @@ function buildSmartContextFallback(ut,isCall=false,err=null,status=null){
           :`Ektu problem hocche (${shortReason}), abar try korbe?`;
   return{display:msg,tts:stripEmojisForTts(msg),error:shortReason,isError:true};
 }
-async function fetchWithTimeout(u,o,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
-async function fetchWithRetry(u,o,ms=12000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
+async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
+async function fetchWithRetry(u,o,ms=8000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
 function buildPollinationsUrl(p){const b="https://text.pollinations.ai/";let t=String(p||"").trim();while((b+encodeURIComponent(t)).length>=1460&&t.length>20)t=t.slice(0,Math.floor(t.length*0.8));return`${b}${encodeURIComponent(t)}?model=openai`;}
 async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const now=new Date(),hour=now.getHours();
@@ -2712,11 +2714,50 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const localDateStr=now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const trimmedHist=isCall?hist.slice(-7):hist;
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
-  const reqMs=isCall?9000:12000;
-  try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
+  const reqMs=8000;
+  try{const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
-  try{const r=await fetchWithRetry(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
+  try{const r=await fetchWithTimeout(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   return null;
+}
+function getKeyCacheId(k){
+  const s=String(k||"").trim();
+  if(!s)return"";
+  return`${s.slice(0,8)}_${s.slice(-6)}_${s.length}`;
+}
+function getCachedGeminiModels(k){
+  const id=getKeyCacheId(k);
+  if(!id)return null;
+  try{
+    const store=safeJsonParse(lg("tara_gemini_model_cache"),{});
+    const entry=store[id];
+    if(entry&&entry.model&&(Date.now()-(entry.ts||0))<86400000){
+      return Array.isArray(entry.models)&&entry.models.length?entry.models:[entry.model];
+    }
+  }catch(e){}
+  return null;
+}
+function saveCachedGeminiModel(k,m){
+  const id=getKeyCacheId(k);
+  if(!id||!m)return;
+  try{
+    const store=safeJsonParse(lg("tara_gemini_model_cache"),{});
+    const list=[m,...GEMINI_MODELS.filter(x=>x!==m)];
+    store[id]={model:m,models:list,ts:Date.now()};
+    ls("tara_gemini_model_cache",JSON.stringify(store));
+    getTaraReply._modelCache=getTaraReply._modelCache||{};
+    getTaraReply._modelCache[k]={models:list,ts:Date.now()};
+  }catch(e){}
+}
+function clearCachedGeminiModel(k){
+  const id=getKeyCacheId(k);
+  try{
+    if(getTaraReply._modelCache)delete getTaraReply._modelCache[k];
+    if(id){
+      const store=safeJsonParse(lg("tara_gemini_model_cache"),{});
+      if(store[id]){delete store[id];ls("tara_gemini_model_cache",JSON.stringify(store));}
+    }
+  }catch(e){}
 }
 async function testGeminiKey(){
   const rawInput=($("apiKeyInput")?.value||state.apiKey||"").trim();
@@ -2739,62 +2780,59 @@ async function testGeminiKey(){
   bg.style.background="rgba(255,255,255,0.08)";
   bg.style.border="1px solid rgba(255,255,255,0.16)";
   bg.style.color="var(--muted)";
-  bg.innerText="Discovering available models...";
+  bg.innerText="Testing fast Gemini models...";
   getTaraReply._modelCache=getTaraReply._modelCache||{};
   let connectedModel="",lastError="";
   try{
     for(const k of keys){
-      let models=[],rotateKey=false;
-      try{
-        const listRes=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,{method:"GET"},15000);
-        if(!listRes.ok){
-          lastError=`HTTP ${listRes.status}`;
-          let listErr="";
-          try{listErr=(await listRes.json())?.error?.message||"";}catch(e){}
-          if(listErr)lastError=`HTTP ${listRes.status}: ${listErr}`;
-          if(listRes.status===401||listRes.status===403||(listRes.status===400&&/api.?key/i.test(listErr)))rotateKey=true;
-        }else{
-          const listJson=await listRes.json();
-          const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
-          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id));
-          models=chatModels.length?chatModels:genModels;
-          models.sort((a,b)=>{
-            const apIdx=priorityModels.indexOf(a.toLowerCase()),bpIdx=priorityModels.indexOf(b.toLowerCase());
-            if(apIdx!==-1||bpIdx!==-1){if(apIdx!==-1&&bpIdx!==-1)return apIdx-bpIdx;return apIdx!==-1?-1:1;}
-            const ag=/^gemini/i.test(a)?1:0,bgm=/^gemini/i.test(b)?1:0;if(ag!==bgm)return bgm-ag;
-            const af=/flash/i.test(a)?1:0,bf=/flash/i.test(b)?1:0;if(af!==bf)return bf-af;
-            const avm=a.match(/gemini-(\d+(?:\.\d+)?)/i),bvm=b.match(/gemini-(\d+(?:\.\d+)?)/i);
-            const av=avm?parseFloat(avm[1]):0,bv=bvm?parseFloat(bvm[1]):0;if(av!==bv)return bv-av;
-            const al=/lite/i.test(a)?1:0,bl=/lite/i.test(b)?1:0;if(al!==bl)return al-bl;
-            const ap=/(preview|exp)/i.test(a)?1:0,bp=/(preview|exp)/i.test(b)?1:0;if(ap!==bp)return ap-bp;
-            return a.length-b.length;
-          });
-        }
-      }catch(e){lastError=e?.name==="AbortError"?"Timeout":(e?.message||"Network error");}
-      if(rotateKey)continue;
-      if(!models.length)models=priorityModels.slice();
-      for(const m of models.slice(0,6)){
+      const cached=getCachedGeminiModels(k);
+      const fastList=cached?Array.from(new Set([...cached,...priorityModels])):priorityModels.slice();
+      let keyInvalid=false;
+      for(const m of fastList){
         try{
-          const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}]})},15000);
+          const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}]})},8000);
           if(!r.ok){
             lastError=`HTTP ${r.status}`;
             let errMsg="";
             try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
             if(errMsg)lastError=`HTTP ${r.status}: ${errMsg}`;
-            if(r.status===429)continue;
-            if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg)))break;
+            if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg))){clearCachedGeminiModel(k);keyInvalid=true;break;}
             continue;
           }
           const d=await r.json();
           const parts=d?.candidates?.[0]?.content?.parts||[];
           if(parts.some(p=>!p.thought&&typeof p.text==="string"&&p.text.trim())||parts.some(p=>typeof p.text==="string"&&p.text.trim())){
             connectedModel=m;
-            getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,5)],ts:Date.now()};
+            saveCachedGeminiModel(k,m);
             break;
           }
           lastError="HTTP 200 (empty response)";
         }catch(e){lastError=e?.name==="AbortError"?"Timeout":(e?.message||"Network error");}
       }
+      if(connectedModel)break;
+      if(keyInvalid)continue;
+      try{
+        const listRes=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,{method:"GET"},8000);
+        if(listRes.ok){
+          const listJson=await listRes.json();
+          const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
+          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id)&&!fastList.includes(id));
+          for(const m of chatModels.slice(0,3)){
+            try{
+              const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}]})},8000);
+              if(r.ok){
+                const d=await r.json();
+                const parts=d?.candidates?.[0]?.content?.parts||[];
+                if(parts.some(p=>typeof p.text==="string"&&p.text.trim())){
+                  connectedModel=m;
+                  saveCachedGeminiModel(k,m);
+                  break;
+                }
+              }
+            }catch(e){}
+          }
+        }
+      }catch(e){}
       if(connectedModel)break;
     }
   }finally{
@@ -2904,46 +2942,18 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     ];
   }
   if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection");pendingRelEvent=null;return fb;}
-  const reqTimeout=isCall?12000:15000;
+  const reqTimeout=8000;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
   const priorityModels=GEMINI_MODELS;
   const savedKey=lg("tara_api_key")||state.apiKey||"";
   const keys=String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
   let lastApiError=keys.length?null:{status:401,message:"API Key missing"};
   for(const k of keys){
-    let models=null,rotateKey=false;
-    const cached=getTaraReply._modelCache[k];
-    if(cached&&(Date.now()-cached.ts)<600000&&cached.models?.length){models=cached.models;}
-    else{
-      try{
-        const listRes=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,{method:"GET"},reqTimeout);
-        if(!listRes.ok){
-          let listErr="";
-          try{listErr=(await listRes.json())?.error?.message||"";}catch(e){}
-          lastApiError={status:listRes.status,message:listErr?`HTTP ${listRes.status}: ${listErr}`:`HTTP ${listRes.status}`};
-          if(listRes.status===401||listRes.status===403||(listRes.status===400&&/api.?key/i.test(listErr))){delete getTaraReply._modelCache[k];rotateKey=true;}
-        }else{
-          const listJson=await listRes.json();
-          const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
-          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id));
-          const ranked=chatModels.length?chatModels:genModels;
-          ranked.sort((a,b)=>{
-            const apIdx=priorityModels.indexOf(a.toLowerCase()),bpIdx=priorityModels.indexOf(b.toLowerCase());
-            if(apIdx!==-1||bpIdx!==-1){if(apIdx!==-1&&bpIdx!==-1)return apIdx-bpIdx;return apIdx!==-1?-1:1;}
-            const ag=/^gemini/i.test(a)?1:0,bgm=/^gemini/i.test(b)?1:0;if(ag!==bgm)return bgm-ag;
-            const af=/flash/i.test(a)?1:0,bf=/flash/i.test(b)?1:0;if(af!==bf)return bf-af;
-            const avm=a.match(/gemini-(\d+(?:\.\d+)?)/i),bvm=b.match(/gemini-(\d+(?:\.\d+)?)/i);
-            const av=avm?parseFloat(avm[1]):0,bv=bvm?parseFloat(bvm[1]):0;if(av!==bv)return bv-av;
-            const al=/lite/i.test(a)?1:0,bl=/lite/i.test(b)?1:0;if(al!==bl)return al-bl;
-            const ap=/(preview|exp)/i.test(a)?1:0,bp=/(preview|exp)/i.test(b)?1:0;if(ap!==bp)return ap-bp;
-            return a.length-b.length;
-          });
-          if(ranked.length){models=ranked.slice(0,6);getTaraReply._modelCache[k]={models,ts:Date.now()};}
-        }
-      }catch(e){lastApiError=e;}
-    }
-    if(rotateKey)continue;
-    if(!models||!models.length)models=priorityModels.slice();
+    const memCached=getTaraReply._modelCache[k];
+    const lsCached=(!memCached||(Date.now()-memCached.ts)>=86400000)?getCachedGeminiModels(k):memCached.models;
+    const models=Array.isArray(lsCached)&&lsCached.length
+      ?Array.from(new Set([...lsCached,...priorityModels]))
+      :priorityModels.slice();
     for(const m of models){
       try{
         const isGemma=/gemma/i.test(m);
@@ -2955,14 +2965,14 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
           lastApiError={status:r.status,message:errMsg?`HTTP ${r.status}: ${errMsg}`:`HTTP ${r.status}`};
           if(r.status===429){continue;}
-          if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg))){delete getTaraReply._modelCache[k];break;}
-          if(r.status===404)delete getTaraReply._modelCache[k];
+          if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg))){clearCachedGeminiModel(k);break;}
+          if(r.status===404){clearCachedGeminiModel(k);}
           continue;
         }
         const d=await r.json();
         const parsed=parseAndSanitizeAiReply(d,isCall);
         if(parsed){
-          getTaraReply._modelCache[k]={models:[m,...models.filter(x=>x!==m).slice(0,5)],ts:Date.now()};
+          saveCachedGeminiModel(k,m);
           pendingRelEvent=null;
           return parsed;
         }else{
@@ -2975,7 +2985,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
   if(!(isCall&&media?.isAudio)){
     try{
       const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
-      const poly=isCall?await Promise.race([polyPromise,sleep(9000).then(()=>null)]):await polyPromise;
+      const poly=await Promise.race([polyPromise,sleep(8000).then(()=>null)]);
       if(poly){
         pendingRelEvent=null;
         return poly;
