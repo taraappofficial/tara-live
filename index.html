@@ -81,6 +81,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .plan-card.lifetime .plan-price{color:#fde047}
 .plan-desc{font-size:11px;color:var(--muted);line-height:1.35}
 .renew-section{background:rgba(255,255,255,0.04);border:1px solid var(--border-soft);border-radius:16px;padding:12px;margin-bottom:12px}
+.renew-ad-section{background:linear-gradient(135deg,rgba(250,204,21,0.11),rgba(242,116,107,0.12));border:1px solid rgba(250,204,21,0.34);border-radius:16px;padding:12px;margin-bottom:12px}
 .renew-sec-title{font-size:12.5px;font-weight:700;color:#f3e8ff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
 .upi-box-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(15,10,20,0.65);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px 10px;margin-bottom:10px}
 .upi-id-code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;font-weight:700;color:#86efac;letter-spacing:0.2px;user-select:all;-webkit-user-select:all}
@@ -89,7 +90,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .renew-feedback.err{display:block;background:rgba(248,113,113,0.16);border:1px solid rgba(248,113,113,0.4);color:#fca5a5}
 .renew-warn-box{background:linear-gradient(135deg,rgba(245,158,11,0.14),rgba(239,68,68,0.12));border:1px solid rgba(251,191,36,0.38);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.42;color:#fde68a;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
 /* Trial Ended Modal */
-.trial-countdown-box{margin:12px 0;padding:10px 12px;border-radius:14px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.38);color:#fde047;font-size:13px;font-weight:700;text-align:center;display:none}
+.trial-countdown-box{margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.38);color:#fde047;font-size:13px;font-weight:700;text-align:center;display:none}
 .trial-countdown-box.active{display:block;animation:fadeIn 0.2s ease}
 /* Customize Tara & Chat Modal */
 .customize-sec-hdr{font-size:13px;font-weight:700;color:#f3e8ff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
@@ -263,7 +264,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .sel-input option{background:#1d1524;color:var(--text)}
 .pill-btn{padding:9px 14px;border-radius:99px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .coral-btn{width:100%;padding:12px;border-radius:99px;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
-.coral-btn:disabled{opacity:0.65;cursor:not-allowed}
+.coral-btn:disabled,.pill-btn:disabled{opacity:0.65;cursor:not-allowed}
 .danger-btn{width:100%;padding:12px;border-radius:99px;border:1px solid rgba(248,113,113,0.35);background:rgba(248,113,113,0.16);color:#fca5a5;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
 .mood-compact-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;padding:12px 14px;margin-bottom:14px}
 .mood-compact-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -417,15 +418,15 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     </div>
     <div style="font-size:42px;margin-bottom:8px;">⚡</div>
     <div class="renew-title" style="font-size:21px;margin-bottom:8px;">Free Trial Ended</div>
-    <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">You've used all 50 free messages! Watch a short ad to earn +10 messages, or upgrade for unlimited ad-free chat.</p>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">You've used all free messages! Watch a short ad to earn +10 messages, or upgrade for unlimited ad-free chat.</p>
     <div class="trial-countdown-box" id="rewardAdCountdown">Unlocking +10 messages in 15s...</div>
     <button type="button" class="coral-btn" id="watchAdBtn" style="margin-bottom:10px;" onclick="startRewardAdCountdown()">Watch Ad to Earn +10 Messages</button>
-    <button type="button" class="pill-btn" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;" onclick="openUpgradeFromTrialModal()">Upgrade Plan</button>
+    <button type="button" class="pill-btn" id="trialUpgradeBtn" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;" onclick="openUpgradeFromTrialModal()">Upgrade Plan</button>
   </div>
 </div>
 
 <!-- Renew / Activation Code / Pricing Modal -->
-<div class="renew-overlay" id="renewOverlay">
+<div class="renew-overlay" id="renewOverlay" onclick="if(event.target===this&&!rewardAdTimer&&!isAccountLocked)closeRenewOverlay()">
   <div class="renew-card">
     <div class="renew-header">
       <div class="renew-title-wrap">
@@ -450,17 +451,38 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     </div>
 
     <div class="plan-grid-2" id="renewPlanGrid">
-      <div class="plan-card" data-plan="Mini Pack" onclick="selectRenewPlan('Mini Pack')">
-        <div class="plan-name">Mini Pack</div>
-        <div class="plan-price" id="priceMiniPack">₹29</div>
-        <div class="plan-desc">1,500 Messages<br/>Ad-free until messages run out</div>
+      <div class="plan-card" data-plan="Starter" onclick="selectRenewPlan('Starter')">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price" id="priceStarter">₹29</div>
+        <div class="plan-desc">15 Days • 300 Messages</div>
       </div>
-      <div class="plan-card lifetime selected" data-plan="Founder Pass" onclick="selectRenewPlan('Founder Pass')">
-        <span class="plan-badge gold">Best Value</span>
-        <div class="plan-name" style="color:#fde047;">Founder Pass</div>
-        <div class="plan-price" id="priceFounderPass">₹99</div>
-        <div class="plan-desc">Unlimited Messages<br/>100% Ad-free forever</div>
+      <div class="plan-card selected" data-plan="Pro" onclick="selectRenewPlan('Pro')">
+        <span class="plan-badge">POPULAR</span>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price" id="pricePro">₹49</div>
+        <div class="plan-desc">30 Days • Unlimited + Voice Call</div>
       </div>
+      <div class="plan-card" data-plan="VIP" onclick="selectRenewPlan('VIP')">
+        <div class="plan-name">VIP</div>
+        <div class="plan-price" id="priceVip">₹99</div>
+        <div class="plan-desc">90 Days • Everything Unlimited</div>
+      </div>
+      <div class="plan-card lifetime" data-plan="Lifetime" onclick="selectRenewPlan('Lifetime')">
+        <span class="plan-badge gold">BEST VALUE</span>
+        <div class="plan-name" style="color:#fde047;">Lifetime</div>
+        <div class="plan-price" id="priceLifetime">₹199</div>
+        <div class="plan-desc">One-Time • Unlimited + Future Updates</div>
+      </div>
+    </div>
+
+    <div class="renew-ad-section" id="renewAdSection">
+      <div class="renew-sec-title" style="margin-bottom:4px;">
+        <span style="color:#fde047;">⚡ Need Free Messages?</span>
+        <span style="font-size:11px;color:#ffd1cc;font-weight:700;">+10 Messages</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35;">Watch a short 15s ad to earn +10 messages and keep chatting right away.</div>
+      <div class="trial-countdown-box" id="renewAdCountdown">Unlocking +10 messages in 15s...</div>
+      <button type="button" class="coral-btn" id="renewWatchAdBtn" onclick="startRewardAdCountdown()">Watch Ad to Earn +10 Messages</button>
     </div>
 
     <div class="renew-section">
@@ -473,7 +495,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     <div class="renew-section">
       <div class="renew-sec-title">
         <span>💳 UPI Payment + UTR</span>
-        <span style="font-size:12px;color:#ffd1cc;font-weight:800;"><span id="selectedPlanLabel">Founder Pass</span> • <span id="selectedAmountLabel">₹99</span></span>
+        <span style="font-size:12px;color:#ffd1cc;font-weight:800;"><span id="selectedPlanLabel">Pro</span> • <span id="selectedAmountLabel">₹49</span></span>
       </div>
       <div class="upi-box-row">
         <div style="min-width:0;">
@@ -702,7 +724,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
 <div class="sheet">
 <div class="sheet-top"><div class="sheet-title">Settings</div><button class="x-btn" onclick="closeModal('settingsModal')">✕</button></div>
-<div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:var(--muted);">Your Plan • ID: <span id="settingsUserId" style="color:var(--coral);font-weight:700;"></span></div><div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="planUsageLabel">50 free messages remaining</div></div><span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">⚡ 50 left</span></div><button class="pill-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.2));border-color:rgba(242,116,107,0.42);color:#ffd1cc;" onclick="closeModal('settingsModal');openRenewOverlay(false)">👑 Upgrade / Renew Plan</button></div>
+<div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:var(--muted);">Your Plan • ID: <span id="settingsUserId" style="color:var(--coral);font-weight:700;"></span></div><div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="planUsageLabel">50 free messages remaining</div></div><span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">⚡ 50 left</span></div><button class="pill-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.2));border-color:rgba(242,116,107,0.42);color:#ffd1cc;" onclick="closeModal('settingsModal');openRenewOverlay(false)">👑 Upgrade / Renew Plan</button><button type="button" class="pill-btn" id="settingsWatchAdBtn" style="width:100%;margin-top:8px;background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.38);color:#fde047;" onclick="openRewardAdFromSettings()">⚡ Watch Ad to Earn +10 Messages</button></div>
 <div class="support-btn-row"><a href="https://t.me/TaraSupportOfficial" target="_blank" rel="noopener noreferrer" class="support-big-btn tg-btn"><svg viewBox="0 0 24 24"><path d="M21.9 3.6a1.1 1.1 0 0 0-1.15-.18L2.5 10.6a1.05 1.05 0 0 0 .06 1.98l4.52 1.47 1.73 5.45a1 1 0 0 0 1.66.41l2.53-2.46 4.74 3.5a1.1 1.1 0 0 0 1.72-.65l3.08-15.46a1.1 1.1 0 0 0-.64-1.24ZM9.4 13.7l8.36-5.2-5.73 6.45-.25 3.18-1.38-4.43Z"/></svg><span>Telegram</span></a><a href="https://instagram.com/taraappofficial" target="_blank" rel="noopener noreferrer" class="support-big-btn ig-btn"><svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9Zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>Instagram</span></a></div>
 <label class="field-lbl">Gemini API Key(s)</label><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="password" id="apiKeyInput" class="txt-input" style="margin:0;flex:1;" placeholder="AIzaSy... (single or comma-separated keys)" oninput="state.apiKey=this.value.trim();ls('tara_api_key',state.apiKey);" /><button class="pill-btn" onclick="toggleApiVis()">Show</button><button class="pill-btn" id="testApiBtn" onclick="testGeminiApi()" style="border-color:rgba(34,197,94,0.45);color:#86efac;">Test API</button></div><div id="apiStatusBadge" style="display:none;margin-bottom:8px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;width:fit-content;"></div><div class="byok-actions"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="byok-btn primary">🔑 Get API Key</a><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p>
 <label class="field-lbl">Your Name</label><input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
@@ -814,7 +836,6 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ls=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}};
 const REWARD_AD_URL="https://uplcm.com/4/12526569";
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATyk9hzFOYBhFi7bPsIK7X7UzQZcp9MJTIO7sBkjjtHs-fkRw/exec";
-const MASTER_SHEET_URL=SHEET_URL;
 const UPI_ID="Tara.ai@ptyes";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-1.5-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-2.5-flash-lite"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
@@ -1075,7 +1096,6 @@ function safeJsonParse(r,f){try{return r?JSON.parse(r):f;}catch(e){return f;}}
 function debounce(fn,w=250){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),w);};}
 function getOrCreateUserId(){let id=lg("tara_uid");if(!id){id="TARA-"+Math.floor(100000+Math.random()*900000);ls("tara_uid",id);}return id;}
 function getTodayYMD(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
-function openGetApiKeyLink(){window.open("https://aistudio.google.com/app/apikey","_blank","noopener,noreferrer");}
 function openApiGuideVideo(){window.open(API_GUIDE_VIDEO_URL,"_blank","noopener,noreferrer");}
 
 function initStoredMsgCredits(){
@@ -1143,9 +1163,9 @@ let state={
 
 /* Remote Plan, Lock, Config & Renew State */
 let remoteUser=safeJsonParse(lg("tara_remote_user"),{exists:false,userId:state.userId,name:state.userName||"New User",plan:"Free Trial",status:"Active",daysLeft:7,messages:state.msgCount||0,limit:50});
-let remoteConfig=safeJsonParse(lg("tara_remote_config"),{MAINTENANCE:"OFF",NOTICE:"",LAST_VERSION:"",VOICE_CALL:"ON",EDGE_LIGHT:"ON",AUTO_MOOD:"ON",PLAN_MINI_PRICE:29,PLAN_FOUNDER_PRICE:99});
+let remoteConfig=safeJsonParse(lg("tara_remote_config"),{MAINTENANCE:"OFF",NOTICE:"",LAST_VERSION:"",VOICE_CALL:"ON",EDGE_LIGHT:"ON",AUTO_MOOD:"ON",PLAN_STARTER_PRICE:29,PLAN_PRO_PRICE:49,PLAN_VIP_PRICE:99,PLAN_LIFETIME_PRICE:199});
 let remoteState={maintenance:String(remoteConfig?.MAINTENANCE||"").trim().toUpperCase()==="ON",locked:false};
-let selectedRenewPlan="Founder Pass";
+let selectedRenewPlan="Pro";
 let isAccountLocked=false;
 let dismissedNoticeText="";
 let rewardAdTimer=null;
@@ -1169,7 +1189,7 @@ function requestBrowserNotifPermission(){try{if("Notification"in window&&Notific
 function triggerNotification(t,b){const ct=String(t||"Tara 🌸"),cb=String(b||"").trim();if(!cb)return;showToast(t?`${ct}: ${cb}`:cb);try{if("Notification"in window&&Notification.permission==="granted")new Notification(ct,{body:cb,icon:(state.dp&&!state.dp.startsWith("data:"))?state.dp:undefined});}catch(e){}}
 function setTaraStatus(t,rec=false){const s=$("onlineSub");if(s){s.innerText=t;s.classList.toggle("recording-status",rec);}}
 
-/* Bulletproof Android WebView Keyboard Fix: Resize #appShell directly to visualViewport height so .top-chrome stays pinned at the top */
+/* Android WebView Keyboard Fix: Resize #appShell directly to visualViewport height so .top-chrome stays pinned */
 function syncViewportHeight(){
   const vv=window.visualViewport;
   const vh=Math.round(vv?vv.height:window.innerHeight);
@@ -1227,7 +1247,9 @@ function syncViewportHeight(){
     const sheet=lcModal.querySelector(".sheet");
     if(sheet)sheet.scrollTop=sheet.scrollHeight;
   }
-  if(chatArea)chatArea.scrollTop=chatArea.scrollHeight;
+  if(chatArea&&(kbOpen||(chatArea.scrollHeight-chatArea.scrollTop-chatArea.clientHeight)<140)){
+    chatArea.scrollTop=chatArea.scrollHeight;
+  }
 }
 function setupViewportLocks(){
   baseViewportHeight=Math.round(window.visualViewport?window.visualViewport.height:window.innerHeight);
@@ -1264,14 +1286,13 @@ function setupViewportLocks(){
     }
   });
   document.addEventListener("focusout",()=>{setTimeout(syncViewportHeight,120);});
-  $("msgInput")?.addEventListener("focus",e=>onInputFocus(e.target));
   document.addEventListener("touchmove",e=>{if(e.touches?.length>1)e.preventDefault();},{passive:false});
   syncViewportHeight();
 }
 function setupJumpToBottom(){const a=$("chatArea"),b=$("jumpBottomBtn");if(a&&b)a.addEventListener("scroll",()=>b.classList.toggle("visible",a.scrollHeight-a.scrollTop-a.clientHeight>110),{passive:true});}
 function scrollToLatest(){$("chatArea")?.scrollTo({top:$("chatArea").scrollHeight,behavior:"smooth"});}
 
-/* Soothing Touch, Haptic & Web Audio Pop/Chime Engine ("Santi" Vibe) */
+/* Soothing Touch, Haptic & Web Audio Pop/Chime Engine */
 function softHaptic(pattern=8){
   try{
     if(typeof navigator!=="undefined"&&typeof navigator.vibrate==="function"){
@@ -1372,23 +1393,27 @@ function unlockSpeechSynthesis(){try{if("speechSynthesis"in window){window.speec
 function setupMicRecorderBtn(){const btn=$("micBtn");if(btn){btn.addEventListener("contextmenu",e=>e.preventDefault());btn.addEventListener("pointerdown",e=>{e.preventDefault();if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}unlockAllAudio();if(isRecordingVoice||recRequested||micHolding)return;micHolding=true;discardVoice=false;recStartTime=Date.now();try{btn.setPointerCapture(e.pointerId);}catch(err){}startVoiceRecording();});const rel=e=>{if(!micHolding)return;micHolding=false;try{if(e.pointerId!==undefined&&btn.hasPointerCapture(e.pointerId))btn.releasePointerCapture(e.pointerId);}catch(err){}if((Date.now()-recStartTime)<700){discardVoice=true;stopVoiceRecording();showToast("Hold to record voice note");}else{discardVoice=false;stopVoiceRecording();}};btn.addEventListener("pointerup",rel);btn.addEventListener("pointercancel",rel);}setupLiveHoldMicBtn("random");setupLiveHoldMicBtn("friend");}
 function handlePhotoBtnClick(){if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}$("photoSendInput")?.click();}
 
-/* Remote Config, Paid Plans, Message Credits & Rewarded Ad Flow */
+/* Remote Config, 4 Paid Plans, Message Credits & Monetag Rewarded Ad Flow */
 function parsePrice(val,def){const n=parseInt(String(val??"").replace(/[^\d]/g,""),10);return Number.isFinite(n)&&n>0?n:def;}
 function getPlanPrices(){
   return{
-    "Mini Pack":parsePrice(remoteConfig?.PLAN_MINI_PRICE??remoteConfig?.PLAN_STARTER_PRICE,29),
-    "Founder Pass":parsePrice(remoteConfig?.PLAN_FOUNDER_PRICE??remoteConfig?.PLAN_PRO_PRICE,99)
+    "Starter":parsePrice(remoteConfig?.PLAN_STARTER_PRICE,29),
+    "Pro":parsePrice(remoteConfig?.PLAN_PRO_PRICE,49),
+    "VIP":parsePrice(remoteConfig?.PLAN_VIP_PRICE,99),
+    "Lifetime":parsePrice(remoteConfig?.PLAN_LIFETIME_PRICE,199)
   };
 }
 function renderPlanPrices(){
   const p=getPlanPrices();
-  if($("priceMiniPack"))$("priceMiniPack").innerText=`₹${p["Mini Pack"]}`;
-  if($("priceFounderPass"))$("priceFounderPass").innerText=`₹${p["Founder Pass"]}`;
+  if($("priceStarter"))$("priceStarter").innerText=`₹${p["Starter"]}`;
+  if($("pricePro"))$("pricePro").innerText=`₹${p["Pro"]}`;
+  if($("priceVip"))$("priceVip").innerText=`₹${p["VIP"]}`;
+  if($("priceLifetime"))$("priceLifetime").innerText=`₹${p["Lifetime"]}`;
   if($("selectedPlanLabel"))$("selectedPlanLabel").innerText=selectedRenewPlan;
-  if($("selectedAmountLabel"))$("selectedAmountLabel").innerText=`₹${p[selectedRenewPlan]||p["Founder Pass"]}`;
+  if($("selectedAmountLabel"))$("selectedAmountLabel").innerText=`₹${p[selectedRenewPlan]||p["Pro"]}`;
 }
 function selectRenewPlan(planKey){
-  if(!["Mini Pack","Founder Pass"].includes(planKey))planKey="Founder Pass";
+  if(!["Starter","Pro","VIP","Lifetime"].includes(planKey))planKey="Pro";
   selectedRenewPlan=planKey;
   $$("#renewPlanGrid .plan-card").forEach(c=>c.classList.toggle("selected",c.dataset.plan===planKey));
   renderPlanPrices();
@@ -1419,36 +1444,39 @@ function applyRemoteConfigUI(){
   }
   renderPlanPrices();
 }
-function parseRemoteLimit(rawLimit){
+function parseRemoteLimit(rawLimit,planName=""){
   const s=String(rawLimit??"").trim().toLowerCase();
   if(s.includes("unlimit")||Number(rawLimit)<0)return Infinity;
   const n=parseInt(s,10);
-  return Number.isFinite(n)&&n>0?n:50;
+  if(Number.isFinite(n)&&n>0)return n;
+  const pl=String(planName||"").toLowerCase();
+  if(pl.includes("pro")||pl.includes("vip")||pl.includes("lifetime")||pl.includes("founder"))return Infinity;
+  if(pl.includes("starter"))return 300;
+  return 50;
+}
+function getPlanFlags(){
+  const u=remoteUser||{};
+  const st=String(u.status||"Active").trim().toLowerCase();
+  const statusLocked=st.includes("deactiv")||st.includes("block")||st.includes("inactive")||st.includes("expir");
+  const plan=String(u.plan||"Free Trial").trim();
+  const planLow=plan.toLowerCase();
+  const isPaidPlan=!!(planLow&&planLow!=="free trial"&&planLow!=="free");
+  const limit=parseRemoteLimit(u.limit,plan);
+  const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
+  const paidLimitLocked=isPaidPlan&&limit!==Infinity&&used>=limit;
+  const hasNumericDays=u.exists&&u.daysLeft!==undefined&&u.daysLeft!==null&&u.daysLeft!==""&&!isNaN(Number(u.daysLeft));
+  const paidExpired=isPaidPlan&&!planLow.includes("lifetime")&&!planLow.includes("founder")&&hasNumericDays&&Number(u.daysLeft)<=0;
+  const paidBlocked=isPaidPlan&&(statusLocked||paidLimitLocked||paidExpired);
+  return{u,st,statusLocked,plan,planLow,isPaidPlan,limit,used,paidLimitLocked,paidExpired,paidBlocked};
 }
 function isPaidUser(){
-  const u=remoteUser||{};
-  const st=String(u.status||"Active").toLowerCase();
-  if(st.includes("deactiv")||st.includes("block")||st.includes("inactive"))return false;
-  const plan=String(u.plan||"Free Trial").trim().toLowerCase();
-  const isPaidPlan=!!(plan&&plan!=="free trial"&&plan!=="free");
-  if(!isPaidPlan)return false;
-  const limit=parseRemoteLimit(u.limit);
-  const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
-  if(limit===Infinity)return true;
-  return used<limit;
+  const f=getPlanFlags();
+  return f.isPaidPlan&&!f.paidBlocked;
 }
 function isAccountStatusBlocked(){
-  const u=remoteUser||{};
-  const st=String(u.status||"Active").toLowerCase();
-  if(st.includes("deactiv")||st.includes("block")||st.includes("inactive"))return true;
-  const plan=String(u.plan||"Free Trial").trim().toLowerCase();
-  const isPaidPlan=!!(plan&&plan!=="free trial"&&plan!=="free");
-  if(isPaidPlan){
-    const limit=parseRemoteLimit(u.limit);
-    const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
-    if(limit!==Infinity&&used>=limit)return true;
-  }
-  return false;
+  const f=getPlanFlags();
+  if(f.isPaidPlan)return f.paidBlocked;
+  return f.statusLocked&&state.msgCredits<=0;
 }
 function hasMessageCredits(){
   if(isAccountStatusBlocked())return false;
@@ -1469,22 +1497,27 @@ function updateCreditsBadge(){
   const info=computeUserLockStatus();
   const limStr=info.limit===Infinity?"∞":String(info.limit);
   if($("planUsageLabel")){
-    $("planUsageLabel").innerText=info.isPaid?`${info.used}/${limStr} messages used`:`${state.msgCredits} free messages remaining`;
+    $("planUsageLabel").innerText=info.isPaid?`${info.used}/${limStr} messages used`:`${state.msgCredits} free/ad messages remaining`;
   }
   if($("planDaysLabel")){
     $("planDaysLabel").innerText=getRemainingMsgsLabel(info);
   }
 }
 function computeUserLockStatus(){
-  const u=remoteUser||{};
-  const st=String(u.status||"Active").toLowerCase();
-  const statusLocked=st.includes("deactiv")||st.includes("block")||st.includes("inactive");
-  const limit=parseRemoteLimit(u.limit);
-  const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
-  const plan=String(u.plan||"Free Trial").trim();
-  const isPaidPlan=!!(plan&&plan.toLowerCase()!=="free trial"&&plan.toLowerCase()!=="free");
-  const paidLimitLocked=isPaidPlan&&limit!==Infinity&&used>=limit;
-  return{locked:statusLocked||paidLimitLocked,statusLocked,limitLocked:paidLimitLocked,used,limit,statusText:u.status||"Active",planText:plan||"Free Trial",isPaid:isPaidUser()};
+  const f=getPlanFlags();
+  const locked=f.isPaidPlan?f.paidBlocked:(f.statusLocked&&state.msgCredits<=0);
+  return{
+    locked,
+    statusLocked:f.statusLocked,
+    limitLocked:f.paidLimitLocked,
+    paidExpired:f.paidExpired,
+    used:f.used,
+    limit:f.limit,
+    statusText:f.u.status||"Active",
+    planText:f.plan||"Free Trial",
+    isPaid:f.isPaidPlan&&!f.paidBlocked,
+    isPaidPlan:f.isPaidPlan
+  };
 }
 function getRemainingMsgsLabel(info=computeUserLockStatus()){
   if(info.isPaid){
@@ -1500,45 +1533,64 @@ function updateLockUI(autoOpen=false){
   const inp=$("msgInput"),bar=$("mainInputBar");
   if(inp){
     inp.disabled=isAccountLocked;
-    inp.placeholder=isAccountLocked?"Account requires renewal — Tap Upgrade":"Message Tara...";
+    inp.placeholder=isAccountLocked?"Watch an Ad or Upgrade Plan to continue":"Message Tara...";
   }
   bar?.classList.toggle("locked",isAccountLocked);
   const limStr=info.limit===Infinity?"∞":String(info.limit);
   const sub=$("renewSubtitle");
   if(sub){
-    if(info.statusLocked){
-      sub.innerText=`Status: ${info.statusText} • Upgrade or activate code`;
-    }else if(info.limitLocked){
-      sub.innerText=`${info.used}/${limStr} ${info.planText} messages used`;
-    }else if(info.isPaid){
+    if(info.isPaid){
       sub.innerText=`${info.planText} (${info.statusText}) • ${info.used}/${limStr} messages`;
+    }else if(info.isPaidPlan&&(info.limitLocked||info.paidExpired||info.statusLocked)){
+      sub.innerText=`${info.planText} ended • Renew or watch ad`;
+    }else if(info.statusLocked&&state.msgCredits>0){
+      sub.innerText=`Ad Credits Active • ⚡ ${state.msgCredits} messages left`;
+    }else if(info.statusLocked){
+      sub.innerText=`Free Trial ended • Watch ad (+10) or upgrade`;
     }else{
       sub.innerText=`Free Trial • ⚡ ${state.msgCredits} messages left`;
     }
   }
-  if($("planNameLabel"))$("planNameLabel").innerText=`${info.planText} • ${info.statusText}`;
-  if($("renewCloseBtn"))$("renewCloseBtn").style.display=isAccountLocked?"none":"inline-flex";
+  if($("planNameLabel")){
+    const dispStatus=(!info.isPaidPlan&&info.statusLocked&&state.msgCredits>0)?"Ad Credits Active":info.statusText;
+    $("planNameLabel").innerText=`${info.planText} • ${dispStatus}`;
+  }
+  if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||!!rewardAdTimer)?"none":"inline-flex";
   updateCreditsBadge();
   if(isAccountLocked&&autoOpen){
     openRenewOverlay(true);
-  }else if(!isAccountLocked&&$("renewOverlay")?.classList.contains("active")&&$("renewOverlay").dataset.autoLocked==="1"){
+  }else if(!isAccountLocked&&$("renewOverlay")?.classList.contains("active")&&$("renewOverlay").dataset.autoLocked==="1"&&!rewardAdTimer){
     closeRenewOverlay();
   }
+}
+function syncRewardAdUI(running,remSecs=15){
+  const msg=running?`Unlocking +10 messages in ${remSecs}s...`:"Unlocking +10 messages in 15s...";
+  const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn"),upBtn=$("trialUpgradeBtn");
+  const rBtn=$("renewWatchAdBtn"),rCd=$("renewAdCountdown"),rCb=$("renewCloseBtn");
+  const sBtn=$("settingsWatchAdBtn");
+  if(btn){btn.disabled=running;btn.innerText=running?`Watching Ad (${remSecs}s)...`:"Watch Ad to Earn +10 Messages";}
+  if(cd){cd.classList.toggle("active",running);cd.innerText=msg;}
+  if(cb)cb.style.display=running?"none":"inline-flex";
+  if(upBtn)upBtn.disabled=running;
+  if(rBtn){rBtn.disabled=running;rBtn.innerText=running?`Watching Ad (${remSecs}s)...`:"Watch Ad to Earn +10 Messages";}
+  if(rCd){rCd.classList.toggle("active",running);rCd.innerText=msg;}
+  if(rCb)rCb.style.display=(running||isAccountLocked)?"none":"inline-flex";
+  if(sBtn){sBtn.disabled=running;}
 }
 function openTrialEndedModal(){
   const m=$("trialEndedModal");
   if(!m)return;
-  if(!rewardAdTimer){
-    const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
-    if(btn){btn.disabled=false;btn.innerText="Watch Ad to Earn +10 Messages";}
-    if(cd){cd.classList.remove("active");cd.innerText="Unlocking +10 messages in 15s...";}
-    if(cb)cb.style.display="inline-flex";
-  }
+  if(!rewardAdTimer)syncRewardAdUI(false,15);
   m.classList.add("active");
 }
 function closeTrialEndedModal(){
   if(rewardAdTimer)return;
   $("trialEndedModal")?.classList.remove("active");
+}
+function openRewardAdFromSettings(){
+  closeModal("settingsModal");
+  openTrialEndedModal();
+  startRewardAdCountdown();
 }
 function finishRewardAdCountdown(){
   clearInterval(rewardAdTimer);
@@ -1547,46 +1599,36 @@ function finishRewardAdCountdown(){
   document.removeEventListener("visibilitychange",onRewardAdVisibility);
   state.msgCredits+=10;
   ls("tara_msg_credits",String(state.msgCredits));
+  syncRewardAdUI(false,15);
   updateLockUI(false);
   updateCreditsBadge();
-  const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
-  if(btn){btn.disabled=false;btn.innerText="Watch Ad to Earn +10 Messages";}
-  if(cd){cd.classList.remove("active");}
-  if(cb)cb.style.display="inline-flex";
   $("trialEndedModal")?.classList.remove("active");
-  showToast("🎉 +10 messages earned!");
+  if(!isAccountLocked)$("renewOverlay")?.classList.remove("active");
+  showToast("🎉 +10 messages earned! Chat unlocked.");
 }
 function onRewardAdVisibility(){
   if(!rewardAdTimer||!rewardAdEndAt)return;
   const rem=Math.ceil((rewardAdEndAt-Date.now())/1000);
   if(rem<=0)finishRewardAdCountdown();
-  else if($("rewardAdCountdown"))$("rewardAdCountdown").innerText=`Unlocking +10 messages in ${rem}s...`;
+  else syncRewardAdUI(true,rem);
 }
 function startRewardAdCountdown(){
   if(rewardAdTimer)return;
   try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
-  const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
   rewardAdEndAt=Date.now()+15000;
-  if(btn){btn.disabled=true;btn.innerText="Watching Ad...";}
-  if(cb)cb.style.display="none";
-  if(cd){cd.classList.add("active");cd.innerText="Unlocking +10 messages in 15s...";}
+  syncRewardAdUI(true,15);
   document.addEventListener("visibilitychange",onRewardAdVisibility);
   rewardAdTimer=setInterval(()=>{
     const rem=Math.ceil((rewardAdEndAt-Date.now())/1000);
     if(rem>0){
-      if(cd)cd.innerText=`Unlocking +10 messages in ${rem}s...`;
+      syncRewardAdUI(true,rem);
     }else{
       finishRewardAdCountdown();
     }
   },250);
 }
 function openUpgradeFromTrialModal(){
-  if(rewardAdTimer){clearInterval(rewardAdTimer);rewardAdTimer=null;rewardAdEndAt=0;}
-  document.removeEventListener("visibilitychange",onRewardAdVisibility);
-  const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
-  if(btn){btn.disabled=false;btn.innerText="Watch Ad to Earn +10 Messages";}
-  if(cd){cd.classList.remove("active");}
-  if(cb)cb.style.display="inline-flex";
+  if(rewardAdTimer)return;
   $("trialEndedModal")?.classList.remove("active");
   openRenewOverlay(false);
 }
@@ -1596,12 +1638,12 @@ function openRenewOverlay(lockedMode=true){
   const ov=$("renewOverlay");
   if(ov){
     ov.dataset.autoLocked=lockedMode?"1":"0";
-    if($("renewCloseBtn"))$("renewCloseBtn").style.display=isAccountLocked?"none":"inline-flex";
+    if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||!!rewardAdTimer)?"none":"inline-flex";
     ov.classList.add("active");
   }
 }
 function closeRenewOverlay(){
-  if(isAccountLocked)return;
+  if(isAccountLocked||rewardAdTimer)return;
   $("renewOverlay")?.classList.remove("active");
 }
 function showRenewFeedback(elId,msg,isOk){
@@ -1635,7 +1677,7 @@ async function fetchRemoteStatusAndConfig(showFeedbackToast=false,timeoutMs=6500
       updateLockUI(true);
       updateStreakAndStats();
       if(showFeedbackToast){
-        showToast(isAccountLocked?"Status refreshed — Plan requires renewal":(isPaidUser()?"Paid Plan Active ✨":"Synced with server ✨"));
+        showToast(isAccountLocked?"Plan limit reached — Upgrade or Watch Ad":(isPaidUser()?"Paid Plan Active ✨":"Synced with server ✨"));
       }
       return data;
     }
@@ -1700,7 +1742,7 @@ async function redeemActivationCode(){
         remoteUser={...remoteUser,...data.user,exists:true,status:data.user.status||"Active"};
         ls("tara_remote_user",JSON.stringify(remoteUser));
       }else{
-        remoteUser={...remoteUser,plan:selectedRenewPlan||"Founder Pass",limit:selectedRenewPlan==="Mini Pack"?1500:"Unlimited",status:"Active",exists:true};
+        remoteUser={...remoteUser,plan:selectedRenewPlan||"Pro",limit:selectedRenewPlan==="Starter"?300:"Unlimited",status:"Active",exists:true};
         ls("tara_remote_user",JSON.stringify(remoteUser));
       }
       if(inp)inp.value="";
@@ -1724,7 +1766,7 @@ async function submitUpiPayment(){
   const utrInp=$("utrInput"),btn=$("submitPayBtn");
   const utr=(utrInp?.value||"").trim();
   const prices=getPlanPrices();
-  const amount=prices[selectedRenewPlan]||prices["Founder Pass"]||99;
+  const amount=prices[selectedRenewPlan]||prices["Pro"]||49;
   if(!/^[A-Za-z0-9]{8,24}$/.test(utr)){
     showRenewFeedback("paymentFeedback","Please enter a valid 12-digit UTR / Transaction ID.",false);
     return;
@@ -2401,9 +2443,9 @@ function getFreshSeedPhotoUrl(url){const s=String(url||"");if(!s||s.startsWith("
 function handleTaraPhotoLoad(imgEl,idx){if(!imgEl)return;const src=imgEl.src||"";if(/pollinations\.ai/i.test(src)&&(imgEl.naturalWidth<140||imgEl.naturalHeight<140)){return handleTaraPhotoError(imgEl,idx);}const m=state.messages[idx];if(m){m.photoLoaded=true;m.photoFailed=false;m._photoRetries=0;}const ld=$(`photo-load-${idx}`);if(ld)ld.style.display="none";imgEl.style.display="block";}
 function handleTaraPhotoError(imgEl,idx){if(!imgEl)return;clearTimeout(imgEl._retryTimer);const retries=parseInt(imgEl.dataset.retries||"0",10);const m=state.messages[idx];if(retries<2){imgEl.dataset.retries=String(retries+1);const nextUrl=getFreshSeedPhotoUrl((m&&m.image)||imgEl.src);if(m)m.image=nextUrl;imgEl._retryTimer=setTimeout(()=>{if(document.body.contains(imgEl))imgEl.src=nextUrl;},2000);return;}if(m){m.photoFailed=true;m.photoLoaded=false;try{ls("tara_msgs",JSON.stringify(state.messages));}catch(e){}}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap&&m)wrap.replaceWith(createMessageNode(m,idx));}
 function resendFailedTaraPhoto(idx){const m=state.messages[idx];if(!m)return;m.photoFailed=false;m.photoLoaded=false;m.image=getFreshSeedPhotoUrl(m.image||buildDynamicPhotoUrl(m.text));try{ls("tara_msgs",JSON.stringify(state.messages));}catch(e){}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap)wrap.replaceWith(createMessageNode(m,idx));else renderMessages(true);}
-function createMessageNode(m,idx,isNew=false){if(m.type==="call"){const cw=document.createElement("div");cw.className="call-log-wrap";cw.dataset.msgIdx=idx;cw.innerHTML=`<div class="call-log-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>${escapeHtml(m.text)}</span><span class="call-time">${m.time}</span></div>`;return cw;}const w=document.createElement("div");w.className=`msg-wrap ${m.sender}${m.reaction?" has-reaction":""}${isNew&&m.sender==="user"?" just-sent":""}`;w.dataset.msgIdx=idx;if(m.replyTo){const rt=document.createElement("div");rt.className="reply-preview-tag";rt.innerText=`↩ ${m.replyTo}`;w.appendChild(rt);}const row=document.createElement("div");row.className="bubble-row";const sa=document.createElement("div");sa.className="swipe-reply-icon";sa.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;const b=document.createElement("div");b.className="bubble";const tk=m.sender==="user"?`<span class="tick-status ${m.read?"read":"sent"}">${m.read?"✓✓":"✓"}</span>`:"";if(m.type==="voice"){const bars=Array.from({length:20},(_,bi)=>`<i style="height:${6+((idx*7+bi*5)%16)}px"></i>`).join(""),tr=(m.text&&!/^🎙️\s*Voice note/i.test(m.text))?`<span class="show-text-link" onclick="event.stopPropagation();toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>`:"";b.innerHTML=`<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation();playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration||"0:06"}</span></div>${tr}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.type==="image"){const cap=m.text?`<div class="chat-photo-caption">${escapeHtml(m.text)}</div>`:"";if(m.viewOnce){b.innerHTML=`<div class="view-once-pill ${m.viewed?"opened":""}" onclick="event.stopPropagation();openPhotoLightbox(${idx})"><span class="vo-badge">1</span><span>${m.viewed?"Photo • Opened":"View-Once Photo"}</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.photoFailed){const excuse=getPhotoExcuseText(m.text);b.innerHTML=`<div class="photo-fail-box"><div>${escapeHtml(excuse)}</div><span class="photo-resend-link" onclick="event.stopPropagation();resendFailedTaraPhoto(${idx})">Try again</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else{const isLoaded=!!m.photoLoaded||(m.image&&m.image.startsWith("data:"));b.innerHTML=`${isLoaded?"":`<div class="photo-loading-pill" id="photo-load-${idx}"><span class="photo-loading-spinner"></span><span>Loading photo...</span></div>`}<img class="chat-photo-img" id="photo-img-${idx}" src="${escapeHtml(m.image)}" alt="Photo" style="${isLoaded?"":"display:none;"}" onload="handleTaraPhotoLoad(this,${idx})" onerror="handleTaraPhotoError(this,${idx})" onclick="event.stopPropagation();openPhotoLightbox(${idx})" />${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}}else b.innerHTML=`<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;if(m.reaction){const rp=document.createElement("div");rp.className="reaction-pill";rp.innerText=m.reaction;b.appendChild(rp);}attachBubbleGestures(b,"tara",idx,sa);row.appendChild(sa);if(m.sender==="tara"){const av=document.createElement("img");av.className="msg-tara-avatar";av.alt="Tara";av.loading="eager";av.decoding="async";av.onerror=function(){handleAvatarError(this);};av.src=state.dp||DEFAULT_DP;row.appendChild(av);}row.appendChild(b);w.appendChild(row);return w;}
+function createMessageNode(m,idx,isNew=false){if(m.type==="call"){const cw=document.createElement("div");cw.className="call-log-wrap";cw.dataset.msgIdx=idx;cw.innerHTML=`<div class="call-log-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>${escapeHtml(m.text)}</span><span class="call-time">${m.time}</span></div>`;return cw;}const w=document.createElement("div");w.className=`msg-wrap ${m.sender}${m.reaction?" has-reaction":""}${isNew&&m.sender==="user"?" just-sent":""}`;w.dataset.msgIdx=idx;if(m.replyTo){const rt=document.createElement("div");rt.className="reply-preview-tag";rt.innerText=`↩ ${m.replyTo}`;w.appendChild(rt);}const row=document.createElement("div");row.className="bubble-row";const sa=document.createElement("div");sa.className="swipe-reply-icon";sa.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;const b=document.createElement("div");b.className="bubble";const tk=m.sender==="user"?`<span class="tick-status ${m.read?"read":"sent"}">${m.read?"✓✓":"✓"}</span>`:"";if(m.type==="voice"){const bars=Array.from({length:20},(_,bi)=>`<i style="height:${6+((idx*7+bi*5)%16)}px"></i>`).join(""),tr=(m.text&&!/^🎙️\s*Voice note/i.test(m.text))?`<span class="show-text-link" onclick="event.stopPropagation();toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>`:"";b.innerHTML=`<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation();playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration||"0:06"}</span></div>${tr}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.type==="image"){const cap=m.text?`<div class="chat-photo-caption">${escapeHtml(m.text)}</div>`:"";if(m.viewOnce){b.innerHTML=`<div class="view-once-pill ${m.viewed?"opened":""}" onclick="event.stopPropagation();openPhotoLightbox(${idx})"><span class="vo-badge">1</span><span>${m.viewed?"Photo • Opened":"View-Once Photo"}</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.photoFailed){const excuse=getPhotoExcuseText(m.text);b.innerHTML=`<div class="photo-fail-box"><div>${escapeHtml(excuse)}</div><span class="photo-resend-link" onclick="event.stopPropagation();resendFailedTaraPhoto(${idx})">Try again</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else{const isLoaded=!!m.photoLoaded||(m.image&&m.image.startsWith("data:"));b.innerHTML=`${isLoaded?"":`<div class="photo-loading-pill" id="photo-load-${idx}"><span class="photo-loading-spinner"></span><span>Loading photo...</span></div>`}<img class="chat-photo-img" id="photo-img-${idx}" src="${escapeHtml(m.image)}" alt="Photo" style="${isLoaded?"":"display:none;"}" onload="handleTaraPhotoLoad(this,${idx})" onerror="handleTaraPhotoError(this,${idx})" onclick="event.stopPropagation();openPhotoLightbox(${idx})" />${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}}else b.innerHTML=`<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;if(m.reaction){const rp=document.createElement("div");rp.className="reaction-pill";rp.innerText=m.reaction;b.appendChild(rp);}attachBubbleGestures(b,"tara",idx,sa);row.appendChild(sa);if(m.sender==="tara"){const av=document.createElement("img");av.className="msg-tara-avatar";av.alt="Tara";av.loading="eager";av.decoding="sync";av.onerror=function(){handleAvatarError(this);};av.src=state.dp||DEFAULT_DP;row.appendChild(av);}row.appendChild(b);w.appendChild(row);return w;}
 function loadOlderMessages(){const a=$("chatArea"),prev=a?a.scrollHeight:0;visibleMsgCount+=VISIBLE_MSG_BATCH;renderMessages(true);if(a)a.scrollTop=Math.max(0,a.scrollHeight-prev);}
-function setTypingIndicator(show){isTaraTyping=!!show;const a=$("chatArea");if(!a)return;let tw=$("typingIndicatorWrap");if(show){if(!tw){tw=document.createElement("div");tw.id="typingIndicatorWrap";tw.className="msg-wrap tara";tw.innerHTML=`<div class="bubble-row"><img class="msg-tara-avatar" alt="Tara" loading="eager" decoding="async" src="${escapeHtml(state.dp||DEFAULT_DP)}" onerror="handleAvatarError(this)" /><div class="typing-bubble"><span></span><span></span><span></span></div></div>`;a.appendChild(tw);}a.scrollTop=a.scrollHeight;}else tw?.remove();}
+function setTypingIndicator(show){isTaraTyping=!!show;const a=$("chatArea");if(!a)return;let tw=$("typingIndicatorWrap");if(show){if(!tw){tw=document.createElement("div");tw.id="typingIndicatorWrap";tw.className="msg-wrap tara";tw.innerHTML=`<div class="bubble-row"><img class="msg-tara-avatar" alt="Tara" loading="eager" decoding="sync" src="${escapeHtml(state.dp||DEFAULT_DP)}" onerror="handleAvatarError(this)" /><div class="typing-bubble"><span></span><span></span><span></span></div></div>`;a.appendChild(tw);}a.scrollTop=a.scrollHeight;}else tw?.remove();}
 function appendMessageToDom(m,idx){const a=$("chatArea");if(!a)return;const n=createMessageNode(m,idx,true),tw=$("typingIndicatorWrap");if(tw)a.insertBefore(n,tw);else a.appendChild(n);const nodes=a.querySelectorAll("[data-msg-idx]");if(nodes.length>visibleMsgCount+12){nodes[0].remove();const fi=parseInt(nodes[1].dataset.msgIdx||"0",10);let ob=$("loadOlderBtn");if(fi>0){if(!ob){ob=document.createElement("button");ob.id="loadOlderBtn";ob.className="load-older-btn";ob.onclick=loadOlderMessages;a.insertBefore(ob,a.firstChild);}ob.innerText=`Load older messages (${fi} more)`;}}a.scrollTop=a.scrollHeight;}
 function renderMessages(preserve=false){const a=$("chatArea");if(!a)return;a.innerHTML="";const tot=state.messages.length,si=Math.max(0,tot-visibleMsgCount);if(si>0){const ob=document.createElement("button");ob.id="loadOlderBtn";ob.className="load-older-btn";ob.innerText=`Load older messages (${si} more)`;ob.onclick=loadOlderMessages;a.appendChild(ob);}const f=document.createDocumentFragment();for(let i=si;i<tot;i++)f.appendChild(createMessageNode(state.messages[i],i,false));a.appendChild(f);if(isTaraTyping)setTypingIndicator(true);if(!preserve)a.scrollTop=a.scrollHeight;}
 function attachBubbleGestures(el,mode,idx,sa=null){let pt=null,mv=false,sx=0,sy=0,tx=0,ty=0,sw=false,off=0;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("touchstart",e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY;sw=false;off=0;}},{passive:true});el.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(!sw&&dx>12&&Math.abs(dx)>Math.abs(dy)*1.25){sw=true;mv=true;clearTimeout(pt);el.classList.remove("pressing");el.classList.add("swiping");}if(sw){off=Math.max(0,Math.min(dx*0.68,70));el.style.transform=`translate3d(${off}px,0,0)`;if(sa){const p=Math.min(off/48,1);sa.style.opacity=p;sa.style.transform=`scale(${0.55+0.45*p})`;}}},{passive:true});const fin=()=>{if(!sw)return;el.classList.remove("swiping");el.style.transform="";if(sa){sa.style.opacity="0";sa.style.transform="scale(0.5)";}if(off>=48)triggerReplyByMode(mode,idx);sw=false;off=0;};el.addEventListener("touchend",fin,{passive:true});el.addEventListener("touchcancel",fin,{passive:true});el.addEventListener("pointerdown",e=>{if(e.target.closest("button")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;mv=false;sx=e.clientX;sy=e.clientY;el.classList.add("pressing");pt=setTimeout(()=>{el.classList.remove("pressing");openMsgMenu(mode,idx,el);},450);});el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10){mv=true;clearTimeout(pt);el.classList.remove("pressing");}});const clr=()=>{clearTimeout(pt);el.classList.remove("pressing");};el.addEventListener("pointerup",e=>{clr();if(mv||sw||e.target.closest("button")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;const now=Date.now(),k=`${mode}-${idx}`;if(lastTapInfo.key===k&&(now-lastTapInfo.time)<320){lastTapInfo={key:null,time:0};toggleHeartReaction(mode,idx);}else lastTapInfo={key:k,time:now};});el.addEventListener("pointercancel",clr);el.addEventListener("pointerleave",clr);}
@@ -2549,9 +2591,16 @@ async function sendMessage(override=null){
     setTypingIndicator(true);
     setTaraStatus("typing...");
     const pt=cap||"I just sent you a photo! React to what you see sweetly.";
-    const res=await getTaraReply(pt,false,{base64:ph.base64,mimeType:ph.mimeType});
-    setTypingIndicator(false);
+    let res;
+    try{
+      res=await getTaraReply(pt,false,{base64:ph.base64,mimeType:ph.mimeType});
+    }catch(e){
+      res=buildSmartContextFallback(pt,false,e);
+    }finally{
+      setTypingIndicator(false);
+    }
     await deliverTaraBubbles(res,cap);
+    setTaraStatus("online",false);
     updateLockUI(false);
     return;
   }
@@ -2564,15 +2613,22 @@ async function sendMessage(override=null){
   setTypingIndicator(true);
   setTaraStatus(userAskedForVoiceNote(cap)?"recording audio...":"typing...",userAskedForVoiceNote(cap));
 
-  const res=await getTaraReply(cap,false,null,ab);
-  setTypingIndicator(false);
+  let res;
+  try{
+    res=await getTaraReply(cap,false,null,ab);
+  }catch(e){
+    res=buildSmartContextFallback(cap,false,e);
+  }finally{
+    setTypingIndicator(false);
+  }
   await deliverTaraBubbles(res,cap);
+  setTaraStatus("online",false);
   updateLockUI(false);
 }
 
 function startMiniGame(g){closeModal("gamesModal");sendMessage(g==="Emoji Story"?"Let's play Emoji Story! Send 3 emojis first and I'll continue the story! 📖✨":`Let's play ${g}! You go first, Tara! 🎮`);}
-async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";const rec=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);mediaRecorder=rec;audioChunks=[];const usedMime=(rec.mimeType||mt||"audio/webm").split(";")[0];rec.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};rec.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:usedMime||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"";addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`,res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:usedMime||"audio/webm",isAudio:true}:null);setTypingIndicator(false);await deliverTaraBubbles(res,"");updateLockUI(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);rec.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
-function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isAccountLocked?"Account requires renewal — Tap Upgrade":"Message Tara...");if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
+async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";const rec=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);mediaRecorder=rec;audioChunks=[];const usedMime=(rec.mimeType||mt||"audio/webm").split(";")[0];rec.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};rec.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:usedMime||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"";addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`;let res;try{res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:usedMime||"audio/webm",isAudio:true}:null);}catch(err){res=buildSmartContextFallback(pt,false,err);}finally{setTypingIndicator(false);}await deliverTaraBubbles(res,"");setTaraStatus("online",false);updateLockUI(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);rec.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
+function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isAccountLocked?"Watch an Ad or Upgrade Plan to continue":"Message Tara...");if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
 
 /* Language Detection (supports Banglish, Bengali, Hinglish, Hindi, English) */
 const BANGLISH_WORDS_RX=/\b(kemon|korcho|korchis|tumi|tui|ami|amra|bhalo|valo|ekta|lagche|lage|keno|kothay|kotha|shono|shon|tomar|tor|amar|amake|tomake|toke|khub|korbo|hobe|holo|hoy|hoye|bolo|bol|bolchi|chobi|pathao|dekhao|re|achis|achish|acho|achi|ache|na|ki|suye|bose|khacchi|porchi|jacchi|ghur|kaaj|tarpor|por|mon|kharap|bokcho|bokchis|biroktikor|baje|faltu|pakamo|pagol|pagli|shona|bondhu|meye|chele|chilam|geche|gelo|elo|jabe|ashbe|dak|dekh|dekho|bhalobashi|valobashi|maf|maaf|korona|koro|korbe|naki|toh|ar|kintu|tai|jeno|jodi|kobe|kokhon|kichu|shob|beshi|ektu|ekdom|onek|dhur|uff|arey|oii|chup|dhat|abar|bangla|cha|bhaat|muri|ghor|bari|ghum|ghumiye|raat|shokal|bikal|sondhya|din|onno|keu|kauke|raag|rag|obhiman|haschi|kanna|chinta|thik|accha|acha|haa|hmm+|hm+|paro|parbo|parbi|hocche|korish|ajke|aajke|sotti|khabo|khawa|dupurer|jege|gadha|bolod|chagol)\b/i;
@@ -2624,7 +2680,7 @@ function isTechnicalErrorText(t){
   if(/<!doctype|<html|<head|<body/i.test(s))return true;
   if(/(?:^|\b)(?:http|status|error|code)\s*[:=]?\s*(?:400|401|403|404|429|500|502|503|504)\b/i.test(s))return true;
   if(/^\s*(?:400|401|403|404|429|500|502|503|504)\b/i.test(s))return true;
-  if(/\b(quota|rate limit|api[_ ]?key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing|add your gemini|generativelanguage|pollinations)\b/i.test(s))return true;
+  if(/\b(quota|rate limit|api[_ ]?key|exceeded|unauthorized|invalid key|resource_exhausted|bad gateway|internal server error|billing|add your gemini|generativelanguage|pollinations|cloudflare|service unavailable|too many requests)\b/i.test(s))return true;
   return false;
 }
 function stripAnyImageSyntax(t){return String(t||"").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[IMG[^\]]*\]/gi,"").replace(/https?:\/\/image\.pollinations\.ai\S*/gi,"").trim();}
@@ -2727,20 +2783,7 @@ function parseAndSanitizeAiReply(raw,isCall=false){
   if(isCall)s=stripEmojisForTts(s);
   return(!s||isTechnicalErrorText(s))?null:{display:s,tts:stripEmojisForTts(s)||s};
 }
-function formatShortApiError(err){
-  if(!err)return"Network error — check internet";
-  if(typeof err==="string")return err.slice(0,95);
-  if(err.name==="AbortError")return"Request timed out — check network";
-  const st=err.status;
-  const rawMsg=String(err.message||"").replace(/^HTTP\s*\d+\s*:\s*/i,"").trim();
-  if(/api\s*key\s*missing/i.test(rawMsg))return"API Key missing — add key in Settings";
-  if(st===401||st===403)return rawMsg?`Error ${st}: ${rawMsg.slice(0,70)}`:"Error 403: Invalid or unauthorized API key";
-  if(st===404)return rawMsg?`Error ${st}: ${rawMsg.slice(0,70)}`:"Error 404: Model not found";
-  if(st===429)return"Error 429: API quota/rate limit exceeded";
-  if(st)return rawMsg?`Error ${st}: ${rawMsg.slice(0,70)}`:`Error ${st}`;
-  return rawMsg?rawMsg.slice(0,90):"Network error";
-}
-function buildSmartContextFallback(ut,isCall=false,err=null,status=null){
+function buildSmartContextFallback(ut,isCall=false,err=null){
   const lang=resolveActiveThreeLang(ut);
   const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
   if(isCall){
@@ -2763,7 +2806,6 @@ function buildSmartContextFallback(ut,isCall=false,err=null,status=null){
   return{display:msg,tts:stripEmojisForTts(msg),isError:false};
 }
 async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
-async function fetchWithRetry(u,o,ms=8000){const dl=Date.now()+ms;try{const r=await fetchWithTimeout(u,o,ms);if(r.ok||[400,401,403,404].includes(r.status))return r;const rem=dl-Date.now();if(rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}return r;}catch(e){const rem=dl-Date.now();if(e?.name!=="AbortError"&&rem>2000){await sleep(300);return await fetchWithTimeout(u,o,dl-Date.now());}throw e;}}
 function safeEncodeURIComponent(str){
   try{return encodeURIComponent(str);}catch(e){return encodeURIComponent(Array.from(String(str||"")).join(""));}
 }
@@ -2782,7 +2824,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const localDateStr=now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const trimmedHist=isCall?hist.slice(-7):hist;
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
-  const reqMs=5200;
+  const reqMs=5500;
   try{const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{const r=await fetchWithTimeout(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
@@ -3001,7 +3043,7 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
     :(callLangTarget==="Hinglish"||callLangTarget==="Hindi")
       ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in natural Devanagari script (हिंदी) ONLY in BOTH "display" and "tts" fields—even if the user spoke Hinglish! Use casual everyday fillers naturally (like "अरे", "अच्छा", "सुनो ना", "सच में?", "रुको", "हम्म") and ALWAYS use 'तुम/तुम्हारा/तुम्हें' with natural punctuation (, ? ! । ...). NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
       :`PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with natural punctuation (, ? ! . ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
-  const callRule=isCall?`\nVOICE CALL MODE (16-YEAR-OLD BESTIE ON A LIVE PHONE CALL):
+  const callRule=isCall?`\nVOICE CALL MODE (${taraAge}-YEAR-OLD BESTIE ON A LIVE PHONE CALL):
 You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talking live on a phone call in a ${state.mood} mood.
 - React to emotions naturally (teasing, caring, cute pouty, or excited) depending on what the user says.
 - Keep replies short and snappy for real phone call pacing: 1–2 short spoken sentences max (around 10–20 words total) with natural commas and sentence punctuation so there are no awkward robotic monologues.
@@ -4433,7 +4475,7 @@ function applyDp(){
   });
   $$(".msg-tara-avatar").forEach(img=>{
     img.loading="eager";
-    img.decoding="async";
+    img.decoding="sync";
     setImgSrcIfChanged(img,target);
   });
 }
@@ -4454,7 +4496,7 @@ function updateOverlay(v){state.overlay=v;$("overlayVal").innerText=`${v}%`;ls("
 const debouncedUpdateOverlay=debounce(updateOverlay,50);
 function loadSettingsUI(){$("apiKeyInput").value=lg("tara_api_key")||state.apiKey||"";$("userNameInput").value=state.userName;$("voiceLangSel").value=state.voiceLang;$("overlaySlider").value=state.overlay;$("overlayVal").innerText=`${state.overlay}%`;$("pinSw").classList.toggle("on",state.pinEnabled);$("edgeGlowSw")?.classList.toggle("on",!!state.edgeGlowOn);$("sfxSw")?.classList.toggle("on",!!state.sfxOn);$("lenShort").style.background=state.replyLen==="short"?"var(--coral-soft)":"";$("lenLong").style.background=state.replyLen==="long"?"var(--coral-soft)":"";if($("brainAge"))$("brainAge").value=state.taraAge||16;$("brainPersona").value=state.brain?.persona??DEFAULT_BRAIN.persona;$("brainLife").value=state.brain?.life??DEFAULT_BRAIN.life;$("brainNotes").value=state.brain?.notes??DEFAULT_BRAIN.notes;updateLiveGenderUI();updateAutoMoodUI();syncMoodUI();syncLangUI();updateLockUI(false);}
 function toggleApiVis(){const i=$("apiKeyInput");i.type=i.type==="password"?"text":"password";}
-function pickMood(m,em,el){
+function pickMood(m,em){
   state.autoMood=false;
   ls("tara_auto_mood","false");
   state.mood=m;
@@ -4473,7 +4515,7 @@ function pickMood(m,em,el){
   closeModal("moodPickerModal");
   showToast(`Mood set to ${state.moodEmoji} ${state.mood}`);
 }
-function pickLang(l,el){
+function pickLang(l){
   state.chatLang=l;
   ls("tara_lang",l);
   if(l==="Bengali"||l==="Banglish")state.voiceLang="bn-IN";
