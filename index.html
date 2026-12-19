@@ -51,9 +51,9 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .full-overlay.active{display:flex;pointer-events:auto;animation:fadeIn 0.22s ease}
 .modal-card{background:rgba(29,21,36,0.95);border:1px solid var(--border);border-radius:26px;padding:24px 20px;width:100%;max-width:390px;max-height:calc(var(--vvh,100dvh) - 24px);overflow-y:auto;box-shadow:0 12px 28px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.14)}
 .byok-actions{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.byok-btn{flex:1;min-width:130px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#f3e8ff;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:background 0.15s,border-color 0.15s}
+.byok-btn{flex:1;min-width:130px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#f3e8ff;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform 0.15s var(--sp),background 0.15s,border-color 0.15s}
 .byok-btn:hover{background:rgba(255,255,255,0.13)}
-.byok-btn.primary{background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.22));border-color:rgba(242,116,107,0.42);color:#ffd1cc}
+.byok-btn.primary{background:linear-gradient(135deg,rgba(242,116,107,0.28),rgba(155,109,255,0.28));border-color:rgba(242,116,107,0.58);color:#ffe4e1;box-shadow:0 3px 12px rgba(242,116,107,0.22)}
 .byok-note{font-size:11.5px;color:#86efac;margin-bottom:14px;text-align:left;line-height:1.35}
 /* Renew & Trial Ended Overlays */
 .renew-overlay{position:fixed;top:var(--vvt,0px);left:0;right:0;bottom:auto;height:100dvh;height:var(--vvh,100dvh);background:rgba(7,4,12,0.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:400;display:none;pointer-events:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
@@ -393,7 +393,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <audio id="ttsAudioPlayer" preload="auto" playsinline style="display:none;"></audio>
 <div class="toast-banner" id="toastBanner">Copied!</div>
 
-<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat &amp; Call Language</label><select id="obLangSelect" class="sel-input"><option value="Banglish">Banglish (Bengali in English)</option><option value="Hinglish">Hinglish (Hindi in English)</option><option value="English">English (Natural Casual)</option><option value="Bengali">Bengali (বাংলা লিপি)</option><option value="Hindi">Hindi (हिंदी / Devanagari)</option><option value="Auto">Auto-Match (Detect Automatically)</option></select><label class="field-lbl">Gemini API Key(s) (Recommended for Best Chat)</label><input type="text" id="obKeyInput" class="txt-input" style="margin-bottom:8px;" placeholder="AIzaSy... (single or comma-separated keys)" /><div class="byok-actions"><button type="button" class="byok-btn primary" onclick="openGetApiKeyLink()">🔑 Get Free API Key</button><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
+<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat &amp; Call Language</label><select id="obLangSelect" class="sel-input"><option value="Banglish">Banglish (Bengali in English)</option><option value="Hinglish">Hinglish (Hindi in English)</option><option value="English">English (Natural Casual)</option><option value="Bengali">Bengali (বাংলা লিপি)</option><option value="Hindi">Hindi (हिंदी / Devanagari)</option><option value="Auto">Auto-Match (Detect Automatically)</option></select><label class="field-lbl">Gemini API Key(s) (Recommended for Best Chat)</label><input type="text" id="obKeyInput" class="txt-input" style="margin-bottom:8px;" placeholder="AIzaSy... (single or comma-separated keys)" /><div class="byok-actions"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="byok-btn primary">🔑 Get API Key</a><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
 
 <!-- Maintenance Overlay -->
 <div class="full-overlay" id="maintenanceOverlay" style="z-index:450;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(9,6,15,0.92);">
@@ -704,7 +704,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="sheet-top"><div class="sheet-title">Settings</div><button class="x-btn" onclick="closeModal('settingsModal')">✕</button></div>
 <div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:var(--muted);">Your Plan • ID: <span id="settingsUserId" style="color:var(--coral);font-weight:700;"></span></div><div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="planUsageLabel">50 free messages remaining</div></div><span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">⚡ 50 left</span></div><button class="pill-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.2));border-color:rgba(242,116,107,0.42);color:#ffd1cc;" onclick="closeModal('settingsModal');openRenewOverlay(false)">👑 Upgrade / Renew Plan</button></div>
 <div class="support-btn-row"><a href="https://t.me/TaraSupportOfficial" target="_blank" rel="noopener noreferrer" class="support-big-btn tg-btn"><svg viewBox="0 0 24 24"><path d="M21.9 3.6a1.1 1.1 0 0 0-1.15-.18L2.5 10.6a1.05 1.05 0 0 0 .06 1.98l4.52 1.47 1.73 5.45a1 1 0 0 0 1.66.41l2.53-2.46 4.74 3.5a1.1 1.1 0 0 0 1.72-.65l3.08-15.46a1.1 1.1 0 0 0-.64-1.24ZM9.4 13.7l8.36-5.2-5.73 6.45-.25 3.18-1.38-4.43Z"/></svg><span>Telegram</span></a><a href="https://instagram.com/taraappofficial" target="_blank" rel="noopener noreferrer" class="support-big-btn ig-btn"><svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9Zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>Instagram</span></a></div>
-<label class="field-lbl">Gemini API Key(s)</label><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="password" id="apiKeyInput" class="txt-input" style="margin:0;flex:1;" placeholder="AIzaSy... (single or comma-separated keys)" oninput="state.apiKey=this.value.trim();ls('tara_api_key',state.apiKey);" /><button class="pill-btn" onclick="toggleApiVis()">Show</button><button class="pill-btn" id="testApiBtn" onclick="testGeminiApi()" style="border-color:rgba(34,197,94,0.45);color:#86efac;">Test API</button></div><div id="apiStatusBadge" style="display:none;margin-bottom:8px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;width:fit-content;"></div><div class="byok-actions"><button type="button" class="byok-btn primary" onclick="openGetApiKeyLink()">🔑 Get Free API Key</button><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p>
+<label class="field-lbl">Gemini API Key(s)</label><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="password" id="apiKeyInput" class="txt-input" style="margin:0;flex:1;" placeholder="AIzaSy... (single or comma-separated keys)" oninput="state.apiKey=this.value.trim();ls('tara_api_key',state.apiKey);" /><button class="pill-btn" onclick="toggleApiVis()">Show</button><button class="pill-btn" id="testApiBtn" onclick="testGeminiApi()" style="border-color:rgba(34,197,94,0.45);color:#86efac;">Test API</button></div><div id="apiStatusBadge" style="display:none;margin-bottom:8px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;width:fit-content;"></div><div class="byok-actions"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="byok-btn primary">🔑 Get API Key</a><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p>
 <label class="field-lbl">Your Name</label><input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
 <label class="field-lbl">My Gender (Live Connect)</label><div class="gender-bar" id="liveGenderBar"><button class="gender-pill active" id="genderMaleBtn" onclick="selectLiveGender('Male')">♂ Male</button><button class="gender-pill" id="genderFemaleBtn" onclick="selectLiveGender('Female')">♀ Female</button><button class="gender-pill" id="genderOtherBtn" onclick="selectLiveGender('Other')">⚧ Other</button></div>
 <label class="field-lbl">Customize Tara &amp; Chat</label>
@@ -817,7 +817,7 @@ const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATy
 const MASTER_SHEET_URL=SHEET_URL;
 const UPI_ID="Tara.ai@ptyes";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-2.5-flash-lite"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
 const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
 
@@ -1049,7 +1049,7 @@ function safeJsonParse(r,f){try{return r?JSON.parse(r):f;}catch(e){return f;}}
 function debounce(fn,w=250){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),w);};}
 function getOrCreateUserId(){let id=lg("tara_uid");if(!id){id="TARA-"+Math.floor(100000+Math.random()*900000);ls("tara_uid",id);}return id;}
 function getTodayYMD(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
-function openGetApiKeyLink(){window.open("https://aistudio.google.com/api-keys","_blank","noopener,noreferrer");}
+function openGetApiKeyLink(){window.open("https://aistudio.google.com/app/apikey","_blank","noopener,noreferrer");}
 function openApiGuideVideo(){window.open(API_GUIDE_VIDEO_URL,"_blank","noopener,noreferrer");}
 
 function initStoredMsgCredits(){
@@ -2732,7 +2732,9 @@ function getCachedGeminiModels(k){
     const store=safeJsonParse(lg("tara_gemini_model_cache"),{});
     const entry=store[id];
     if(entry&&entry.model&&(Date.now()-(entry.ts||0))<86400000){
-      return Array.isArray(entry.models)&&entry.models.length?entry.models:[entry.model];
+      const rawList=Array.isArray(entry.models)&&entry.models.length?entry.models:[entry.model];
+      const cleanList=rawList.filter(m=>m&&!/gemini-1\.5/i.test(m));
+      return cleanList.length?cleanList:null;
     }
   }catch(e){}
   return null;
@@ -2770,7 +2772,7 @@ async function testGeminiKey(){
     bg.style.background="rgba(155,109,255,0.16)";
     bg.style.border="1px solid rgba(155,109,255,0.4)";
     bg.style.color="#ddd6fe";
-    bg.innerText="No key entered — Tap 'Get Free API Key' above";
+    bg.innerText="No key entered — Tap '🔑 Get API Key' below";
     return;
   }
   const priorityModels=GEMINI_MODELS;
@@ -2796,6 +2798,7 @@ async function testGeminiKey(){
             let errMsg="";
             try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
             if(errMsg)lastError=`HTTP ${r.status}: ${errMsg}`;
+            if(r.status===404){clearCachedGeminiModel(k);continue;}
             if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg))){clearCachedGeminiModel(k);keyInvalid=true;break;}
             continue;
           }
@@ -2816,7 +2819,7 @@ async function testGeminiKey(){
         if(listRes.ok){
           const listJson=await listRes.json();
           const genModels=(Array.isArray(listJson?.models)?listJson.models:[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
-          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research)/i.test(id)&&!fastList.includes(id));
+          const chatModels=genModels.filter(id=>!/(tts|image|imagen|veo|lyria|embedding|aqa|native-audio|robotics|computer-use|deep-research|gemini-1\.5)/i.test(id)&&!fastList.includes(id));
           for(const m of chatModels.slice(0,3)){
             try{
               const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}]})},8000);
@@ -2952,7 +2955,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     const memCached=getTaraReply._modelCache[k];
     const lsCached=(!memCached||(Date.now()-memCached.ts)>=86400000)?getCachedGeminiModels(k):memCached.models;
     const models=Array.isArray(lsCached)&&lsCached.length
-      ?Array.from(new Set([...lsCached,...priorityModels]))
+      ?Array.from(new Set([...lsCached.filter(x=>x&&!/gemini-1\.5/i.test(x)),...priorityModels]))
       :priorityModels.slice();
     for(const m of models){
       try{
@@ -2964,9 +2967,9 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           let errMsg="";
           try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
           lastApiError={status:r.status,message:errMsg?`HTTP ${r.status}: ${errMsg}`:`HTTP ${r.status}`};
+          if(r.status===404){clearCachedGeminiModel(k);continue;}
           if(r.status===429){continue;}
           if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(errMsg))){clearCachedGeminiModel(k);break;}
-          if(r.status===404){clearCachedGeminiModel(k);}
           continue;
         }
         const d=await r.json();
