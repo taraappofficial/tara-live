@@ -42,7 +42,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .glass-icon-btn.burn-on{color:#fbbf24;background:rgba(245,158,11,0.22);border-color:rgba(251,191,36,0.55);box-shadow:0 0 12px rgba(245,158,11,0.3)}
 #micBtn,#randomMicBtn,#friendMicBtn{touch-action:none}
 .play-quick-pill{height:30px;padding:0 10px;border-radius:99px;background:rgba(242,116,107,0.16);border:1px solid rgba(242,116,107,0.34);color:#ffd1cc;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;white-space:nowrap}
-.toast-banner{position:fixed;top:74px;left:50%;transform:translate3d(-50%,-14px,0) scale(0.94);background:rgba(29,21,36,0.96);border:1px solid rgba(255,255,255,0.16);box-shadow:0 6px 18px rgba(0,0,0,0.42);color:var(--text);padding:8px 16px;border-radius:99px;font-size:12.5px;font-weight:600;z-index:500;opacity:0;pointer-events:none;transition:transform 0.25s var(--sp),opacity 0.2s;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast-banner{position:fixed;top:74px;left:50%;transform:translate3d(-50%,-14px,0) scale(0.94);background:rgba(29,21,36,0.96);border:1px solid rgba(255,255,255,0.16);box-shadow:0 6px 18px rgba(0,0,0,0.42);color:var(--text);padding:8px 16px;border-radius:99px;font-size:12.5px;font-weight:600;z-index:550;opacity:0;pointer-events:none;transition:transform 0.25s var(--sp),opacity 0.2s;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast-banner.show{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
 .remote-notice-banner{margin:8px 10px 0;padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(242,116,107,0.18),rgba(155,109,255,0.18));border:1px solid rgba(242,116,107,0.35);display:none;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.35;color:#fdf2f8;z-index:45;flex-shrink:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .remote-notice-banner.active{display:flex;animation:fadeIn 0.2s ease}
@@ -55,7 +55,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .byok-btn:hover{background:rgba(255,255,255,0.13)}
 .byok-btn.primary{background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.22));border-color:rgba(242,116,107,0.42);color:#ffd1cc}
 .byok-note{font-size:11.5px;color:#86efac;margin-bottom:14px;text-align:left;line-height:1.35}
-/* Renew Overlay */
+/* Renew & Trial Ended Overlays */
 .renew-overlay{position:fixed;top:var(--vvt,0px);left:0;right:0;bottom:auto;height:100dvh;height:var(--vvh,100dvh);background:rgba(7,4,12,0.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:400;display:none;pointer-events:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .renew-overlay.active{display:flex;pointer-events:auto;animation:fadeIn 0.24s ease}
 .renew-card{position:relative;width:100%;max-width:430px;max-height:92dvh;max-height:calc(var(--vvh,100dvh) - 28px);overflow-y:auto;background:linear-gradient(160deg,rgba(32,22,43,0.94) 0%,rgba(19,12,26,0.96) 100%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;padding:20px 16px 18px;border:1px solid rgba(255,255,255,0.14);box-shadow:0 20px 48px rgba(0,0,0,0.65),0 0 36px rgba(242,116,107,0.14),inset 0 1px 0 rgba(255,255,255,0.16);text-align:left}
@@ -68,18 +68,18 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .renew-title{font-size:18.5px;font-weight:800;letter-spacing:-0.2px;background:linear-gradient(90deg,#fff,#ffd1cc,#ddd6fe);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .renew-sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
 .renew-id-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border-soft);border-radius:14px;padding:8px 11px;margin-bottom:14px}
-.plan-grid-2x2{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
-.plan-card{position:relative;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.11);border-radius:16px;padding:12px 10px;cursor:pointer;transition:transform 0.16s var(--sp),border-color 0.2s,background 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;gap:3px}
+.plan-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.plan-card{position:relative;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.11);border-radius:16px;padding:14px 11px;cursor:pointer;transition:transform 0.16s var(--sp),border-color 0.2s,background 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;gap:4px}
 .plan-card:hover{background:rgba(255,255,255,0.08)}
 .plan-card.selected{background:linear-gradient(145deg,rgba(242,116,107,0.2),rgba(155,109,255,0.16));border-color:#f2746b;box-shadow:0 6px 20px rgba(242,116,107,0.24),inset 0 1px 0 rgba(255,255,255,0.2)}
 .plan-card.lifetime{border-color:rgba(250,204,21,0.34);background:linear-gradient(145deg,rgba(250,204,21,0.1),rgba(245,158,11,0.06))}
 .plan-card.lifetime.selected{border-color:#facc15;background:linear-gradient(145deg,rgba(250,204,21,0.22),rgba(245,158,11,0.14));box-shadow:0 6px 20px rgba(250,204,21,0.24)}
 .plan-badge{position:absolute;top:-8px;right:10px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;padding:2px 8px;border-radius:99px;background:linear-gradient(135deg,#f2746b,#ec4899);color:#fff;box-shadow:0 2px 10px rgba(242,116,107,0.55)}
 .plan-badge.gold{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1f1304;box-shadow:0 2px 10px rgba(250,204,21,0.45)}
-.plan-name{font-size:13px;font-weight:700;color:var(--text)}
-.plan-price{font-size:19px;font-weight:800;color:#fff;line-height:1.15}
+.plan-name{font-size:13.5px;font-weight:700;color:var(--text)}
+.plan-price{font-size:21px;font-weight:800;color:#fff;line-height:1.15}
 .plan-card.lifetime .plan-price{color:#fde047}
-.plan-desc{font-size:11px;color:var(--muted);line-height:1.3}
+.plan-desc{font-size:11px;color:var(--muted);line-height:1.35}
 .renew-section{background:rgba(255,255,255,0.04);border:1px solid var(--border-soft);border-radius:16px;padding:12px;margin-bottom:12px}
 .renew-sec-title{font-size:12.5px;font-weight:700;color:#f3e8ff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
 .upi-box-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(15,10,20,0.65);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px 10px;margin-bottom:10px}
@@ -88,6 +88,27 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .renew-feedback.ok{display:block;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.4);color:#86efac}
 .renew-feedback.err{display:block;background:rgba(248,113,113,0.16);border:1px solid rgba(248,113,113,0.4);color:#fca5a5}
 .renew-warn-box{background:linear-gradient(135deg,rgba(245,158,11,0.14),rgba(239,68,68,0.12));border:1px solid rgba(251,191,36,0.38);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.42;color:#fde68a;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+/* Trial Ended Modal */
+.trial-countdown-box{margin:12px 0;padding:10px 12px;border-radius:14px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.38);color:#fde047;font-size:13px;font-weight:700;text-align:center;display:none}
+.trial-countdown-box.active{display:block;animation:fadeIn 0.2s ease}
+.credits-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.36);color:#fde047;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:5px;cursor:pointer;white-space:nowrap}
+.credits-pill.low{background:rgba(242,116,107,0.2);border-color:rgba(242,116,107,0.5);color:#fca5a5}
+/* Customize Tara & Chat Modal */
+.customize-sec-hdr{font-size:13px;font-weight:700;color:#f3e8ff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.dp-preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.dp-preset-tile{background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform 0.15s var(--sp),border-color 0.18s,background 0.18s}
+.dp-preset-tile:hover{background:rgba(255,255,255,0.09)}
+.dp-preset-tile.active{border-color:#f2746b;background:rgba(242,116,107,0.18);box-shadow:0 4px 14px rgba(242,116,107,0.25)}
+.dp-preset-tile img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface2);border:1.5px solid rgba(255,255,255,0.18)}
+.dp-preset-tile span{font-size:10.5px;font-weight:600;text-align:center;line-height:1.2;color:var(--text)}
+.wp-preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.wp-preset-tile{position:relative;height:78px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.14);background:rgba(15,10,20,0.8);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:5px;transition:transform 0.15s var(--sp),border-color 0.18s}
+.wp-preset-tile.active{border-color:#f2746b;box-shadow:0 0 0 1px #f2746b,0 4px 14px rgba(242,116,107,0.28)}
+.wp-preset-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.86}
+.wp-preset-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,10,20,0.12) 20%,rgba(15,10,20,0.82) 100%)}
+.wp-preset-tile span{position:relative;z-index:2;font-size:10.5px;font-weight:700;color:#fff;text-align:center;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,0.85)}
+.custom-action-row{display:flex;gap:8px;margin-bottom:4px}
+.custom-action-row .pill-btn{flex:1;padding:8px 10px;font-size:12px}
 .ob-avatar,.pin-dp{width:82px;height:82px;border-radius:50%;object-fit:cover;border:2.5px solid var(--coral);margin-bottom:12px;box-shadow:0 4px 14px rgba(242,116,107,0.3);background:var(--surface2)}
 .pin-screen{position:fixed;top:var(--vvt,0px);left:0;right:0;bottom:auto;height:100dvh;height:var(--vvh,100dvh);background:var(--bg);z-index:320;display:none;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 .pin-screen.active{display:flex;pointer-events:auto;animation:fadeIn 0.2s ease}
@@ -103,7 +124,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .avatar-wrap{position:relative;width:42px;height:42px;cursor:pointer;flex-shrink:0;padding:2px;border-radius:50%;background:linear-gradient(135deg,#f2746b,#9b6dff)}
 .avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--surface2);border:2px solid #191220;display:block}
 .online-dot{position:absolute;bottom:0;right:0;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid #191220}
-.tara-name{font-size:16px;font-weight:700;line-height:1.15}
+.tara-name{font-size:16px;font-weight:700;line-height:1.15;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 .tara-sub{font-size:12px;color:#8be2a8;margin-top:1px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tara-sub.recording-status{color:#ff9c94}
 .header-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
@@ -134,15 +155,18 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .call-log-pill svg{width:14px;height:14px;stroke:#ff9c94;fill:none;stroke-width:1.8}
 .call-log-pill .call-time{font-size:11px;color:var(--muted)}
 .reply-preview-tag{font-size:11px;color:var(--muted);background:rgba(39,28,50,0.86);padding:4px 10px;border-radius:10px;margin-bottom:4px;border-left:2px solid var(--coral);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-wrap.tara .reply-preview-tag{margin-left:33px}
 .bubble-row{display:flex;align-items:center;gap:6px;position:relative}
+.msg-wrap.tara .bubble-row{align-items:flex-end;gap:7px}
 .msg-wrap.user .bubble-row{flex-direction:row-reverse}
+.msg-tara-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(242,116,107,0.55);background:var(--surface2);flex-shrink:0;margin-bottom:2px;box-shadow:0 2px 6px rgba(0,0,0,0.28)}
 .swipe-reply-icon{position:absolute;left:-34px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.2);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0.5);pointer-events:none;transition:opacity 0.12s,transform 0.12s}
 .swipe-reply-icon svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.1}
 .bubble{padding:10px 14px;font-size:14.5px;line-height:1.46;position:relative;word-wrap:break-word;min-width:88px;cursor:pointer}
 .bubble.swiping{transition:none}
 .bubble.pressing{transform:scale(0.96);transition:transform 0.14s ease}
-.msg-wrap.tara .bubble{background:rgba(39,28,50,0.9);border:1px solid var(--border);color:var(--text);border-radius:20px 20px 20px 6px;box-shadow:0 3px 10px rgba(0,0,0,0.2)}
-.msg-wrap.user .bubble{background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:20px 20px 6px 20px;box-shadow:0 3px 12px rgba(224,87,128,0.24)}
+.msg-wrap.tara .bubble{background:rgba(39,28,50,0.92);border:1px solid var(--border);color:var(--text);border-radius:20px 20px 20px 6px;box-shadow:0 3px 10px rgba(0,0,0,0.24)}
+.msg-wrap.user .bubble{background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:20px 20px 6px 20px;box-shadow:0 3px 12px rgba(224,87,128,0.26)}
 .chat-photo-img{width:224px;max-width:100%;max-height:270px;object-fit:cover;border-radius:14px;display:block;border:1px solid rgba(255,255,255,0.16)}
 .chat-photo-caption{margin-top:7px;font-size:14px;line-height:1.42}
 .photo-loading-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);font-size:13px;color:var(--muted)}
@@ -161,7 +185,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .reaction-pill{position:absolute;bottom:-10px;background:rgba(29,21,36,0.96);border:1px solid rgba(255,255,255,0.18);box-shadow:0 2px 8px rgba(0,0,0,0.35);border-radius:99px;padding:2px 7px;font-size:12px;line-height:1.2;z-index:3}
 .msg-wrap.tara .reaction-pill{right:8px}
 .msg-wrap.user .reaction-pill{left:8px}
-.typing-bubble{display:inline-flex;align-items:center;gap:5px;padding:12px 16px;background:rgba(39,28,50,0.9);border:1px solid var(--border);border-radius:20px 20px 20px 6px}
+.typing-bubble{display:inline-flex;align-items:center;gap:5px;padding:12px 16px;background:rgba(39,28,50,0.92);border:1px solid var(--border);border-radius:20px 20px 20px 6px}
 .typing-bubble span{width:7px;height:7px;border-radius:50%;background:#e9d5ff;opacity:0.75;animation:dotBounce 1.2s infinite ease-in-out}
 .typing-bubble span:nth-child(2){animation-delay:0.16s}
 .typing-bubble span:nth-child(3){animation-delay:0.32s}
@@ -369,7 +393,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 <audio id="ttsAudioPlayer" preload="auto" playsinline style="display:none;"></audio>
 <div class="toast-banner" id="toastBanner">Copied!</div>
 
-<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat Language</label><select id="obLangSelect" class="sel-input"><option value="Auto">Auto-Match (Banglish / Hinglish / English)</option><option value="Banglish">Banglish (BN)</option><option value="Hinglish">Hinglish (HI)</option><option value="English">English (EN)</option></select><label class="field-lbl">Gemini API Key(s) (Recommended for Best Chat)</label><input type="text" id="obKeyInput" class="txt-input" style="margin-bottom:8px;" placeholder="AIzaSy... (single or comma-separated keys)" /><div class="byok-actions"><button type="button" class="byok-btn primary" onclick="openGetApiKeyLink()">🔑 Get Free API Key</button><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
+<div class="full-overlay" id="onboardScreen"><div class="modal-card"><img id="obDp" class="ob-avatar" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><h2 style="font-size:21px;margin-bottom:4px;">Hi, I'm Tara 🌸</h2><p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Your personal AI best friend. Let's set up your profile!</p><label class="field-lbl">What should I call you?</label><input type="text" id="obNameInput" class="txt-input" placeholder="Enter your name..." /><label class="field-lbl">Preferred Chat Language</label><select id="obLangSelect" class="sel-input"><option value="Auto">Auto-Match (Banglish / Hinglish / English)</option><option value="Banglish">Banglish (BN)</option><option value="Hinglish">Hinglish (HI)</option><option value="English">English (EN)</option></select><label class="field-lbl">Gemini API Key(s) (Recommended for Best Chat)</label><input type="text" id="obKeyInput" class="txt-input" style="margin-bottom:8px;" placeholder="AIzaSy... (single or comma-separated keys)" /><div class="byok-actions"><button type="button" class="byok-btn primary" onclick="openGetApiKeyLink()">🔑 Get Free API Key</button><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p><button class="coral-btn" onclick="completeOnboarding()">Start Chatting with Tara 💜</button></div></div>
 
 <!-- Maintenance Overlay -->
 <div class="full-overlay" id="maintenanceOverlay" style="z-index:450;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(9,6,15,0.92);">
@@ -385,15 +409,30 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
   </div>
 </div>
 
-<!-- Renew / Activation Code Overlay -->
+<!-- Free Trial Ended (Rewarded Ad Credits) Modal -->
+<div class="renew-overlay" id="trialEndedModal" style="z-index:420;" onclick="if(event.target===this&&!rewardAdTimer)closeTrialEndedModal()">
+  <div class="renew-card" style="max-width:390px;text-align:center;">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:-6px;">
+      <button class="x-btn" id="trialEndedCloseBtn" onclick="closeTrialEndedModal()">✕</button>
+    </div>
+    <div style="font-size:42px;margin-bottom:8px;">⚡</div>
+    <div class="renew-title" style="font-size:21px;margin-bottom:8px;">Free Trial Ended</div>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">You've used all 50 free messages! Watch a short ad to earn +10 messages, or upgrade for unlimited ad-free chat.</p>
+    <div class="trial-countdown-box" id="rewardAdCountdown">Unlocking +10 messages in 15s...</div>
+    <button type="button" class="coral-btn" id="watchAdBtn" style="margin-bottom:10px;" onclick="startRewardAdCountdown()">Watch Ad to Earn +10 Messages</button>
+    <button type="button" class="pill-btn" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;" onclick="openUpgradeFromTrialModal()">Upgrade Plan</button>
+  </div>
+</div>
+
+<!-- Renew / Activation Code / Pricing Modal -->
 <div class="renew-overlay" id="renewOverlay">
   <div class="renew-card">
     <div class="renew-header">
       <div class="renew-title-wrap">
         <div class="renew-crown-badge">👑</div>
         <div>
-          <div class="renew-title">Tara Pro Renew</div>
-          <div class="renew-sub" id="renewSubtitle">50/50 free messages used</div>
+          <div class="renew-title">Tara Pro Upgrade</div>
+          <div class="renew-sub" id="renewSubtitle">50 free trial messages</div>
         </div>
       </div>
       <button class="x-btn" id="renewCloseBtn" onclick="closeRenewOverlay()" style="display:none;">✕</button>
@@ -410,28 +449,17 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
       </div>
     </div>
 
-    <div class="plan-grid-2x2" id="renewPlanGrid">
-      <div class="plan-card" data-plan="Starter" onclick="selectRenewPlan('Starter')">
-        <div class="plan-name">Starter</div>
-        <div class="plan-price" id="priceStarter">₹29</div>
-        <div class="plan-desc">15 Days • 300 Messages</div>
+    <div class="plan-grid-2" id="renewPlanGrid">
+      <div class="plan-card" data-plan="Mini Pack" onclick="selectRenewPlan('Mini Pack')">
+        <div class="plan-name">Mini Pack</div>
+        <div class="plan-price" id="priceMiniPack">₹29</div>
+        <div class="plan-desc">1,500 Messages<br/>Ad-free until messages run out</div>
       </div>
-      <div class="plan-card selected" data-plan="Pro" onclick="selectRenewPlan('Pro')">
-        <span class="plan-badge">Popular</span>
-        <div class="plan-name">Pro</div>
-        <div class="plan-price" id="pricePro">₹49</div>
-        <div class="plan-desc">30 Days • Unlimited + Voice Call</div>
-      </div>
-      <div class="plan-card" data-plan="VIP" onclick="selectRenewPlan('VIP')">
-        <div class="plan-name">VIP</div>
-        <div class="plan-price" id="priceVip">₹99</div>
-        <div class="plan-desc">90 Days • Everything Unlimited</div>
-      </div>
-      <div class="plan-card lifetime" data-plan="Lifetime" onclick="selectRenewPlan('Lifetime')">
+      <div class="plan-card lifetime selected" data-plan="Founder Pass" onclick="selectRenewPlan('Founder Pass')">
         <span class="plan-badge gold">Best Value</span>
-        <div class="plan-name" style="color:#fde047;">Lifetime</div>
-        <div class="plan-price" id="priceLifetime">₹199</div>
-        <div class="plan-desc">One-Time • Unlimited + Future Updates</div>
+        <div class="plan-name" style="color:#fde047;">Founder Pass</div>
+        <div class="plan-price" id="priceFounderPass">₹99</div>
+        <div class="plan-desc">Unlimited Messages<br/>100% Ad-free forever</div>
       </div>
     </div>
 
@@ -445,7 +473,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
     <div class="renew-section">
       <div class="renew-sec-title">
         <span>💳 UPI Payment + UTR</span>
-        <span style="font-size:12px;color:#ffd1cc;font-weight:800;"><span id="selectedPlanLabel">Pro</span> • <span id="selectedAmountLabel">₹49</span></span>
+        <span style="font-size:12px;color:#ffd1cc;font-weight:800;"><span id="selectedPlanLabel">Founder Pass</span> • <span id="selectedAmountLabel">₹99</span></span>
       </div>
       <div class="upi-box-row">
         <div style="min-width:0;">
@@ -477,11 +505,11 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
   </div>
 </div>
 
-<div class="pin-screen" id="pinScreen"><img id="pinDp" class="pin-dp" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><div style="font-size:18px;font-weight:600;">Enter PIN to unlock Tara 💜</div><div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div><div class="keypad" id="keypad"><button class="key" type="button" onclick="pressPinKey('1')">1</button><button class="key" type="button" onclick="pressPinKey('2')">2</button><button class="key" type="button" onclick="pressPinKey('3')">3</button><button class="key" type="button" onclick="pressPinKey('4')">4</button><button class="key" type="button" onclick="pressPinKey('5')">5</button><button class="key" type="button" onclick="pressPinKey('6')">6</button><button class="key" type="button" onclick="pressPinKey('7')">7</button><button class="key" type="button" onclick="pressPinKey('8')">8</button><button class="key" type="button" onclick="pressPinKey('9')">9</button><button class="key" type="button" onclick="pressPinKey('C')">C</button><button class="key" type="button" onclick="pressPinKey('0')">0</button><button class="key" type="button" onclick="pressPinKey('⌫')">⌫</button></div></div>
+<div class="pin-screen" id="pinScreen"><img id="pinDp" class="pin-dp" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><div style="font-size:18px;font-weight:600;">Enter PIN to unlock Tara 💜</div><div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div><div class="keypad" id="keypad"><button class="key" type="button" onclick="pressPinKey('1')">1</button><button class="key" type="button" onclick="pressPinKey('2')">2</button><button class="key" type="button" onclick="pressPinKey('3')">3</button><button class="key" type="button" onclick="pressPinKey('4')">4</button><button class="key" type="button" onclick="pressPinKey('5')">5</button><button class="key" type="button" onclick="pressPinKey('6')">6</button><button class="key" type="button" onclick="pressPinKey('7')">7</button><button class="key" type="button" onclick="pressPinKey('8')">8</button><button class="key" type="button" onclick="pressPinKey('9')">9</button><button class="key" type="button" onclick="pressPinKey('C')">C</button><button class="key" type="button" onclick="pressPinKey('0')">0</button><button class="key" type="button" onclick="pressPinKey('⌫')">⌫</button></div></div>
 
 <div id="appShell">
 <div class="top-chrome">
-<header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openSettingsModal()"><img id="headerDp" class="avatar" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name">Tara</div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div><div class="header-stats-stack" id="statsStackBtn" onclick="openSettingsModal()" title="Friendship Level & Streak"><div class="mini-stat-row">❤️ <span id="lvNum">Lv 1</span></div><div class="mini-stat-row">🔥 <span id="streakNum">1</span></div></div></div></header>
+<header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openCustomizeModal()" title="Customize Tara's DP & Wallpaper"><img id="headerDp" class="avatar" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name"><span>Tara</span><span class="credits-pill" id="creditsPillBadge" onclick="openRenewOverlay(false)" title="Free trial messages remaining">⚡ 50 left</span></div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div><div class="header-stats-stack" id="statsStackBtn" onclick="openSettingsModal()" title="Friendship Level & Streak"><div class="mini-stat-row">❤️ <span id="lvNum">Lv 1</span></div><div class="mini-stat-row">🔥 <span id="streakNum">1</span></div></div></div></header>
 <div class="toolbar"><div class="mood-pill" onclick="openMoodPickerModal()"><span id="moodBadgeText">🌸 Sweet (Auto) • Auto</span></div><div class="tool-icons"><button class="play-quick-pill" onclick="openModal('gamesModal')" title="Games & Reminders">🎮 Play</button><button class="glass-icon-btn sm" onclick="toggleSoundsPopover()" title="Hangout Sounds"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('capsuleModal')" title="Time Capsules"><svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('pinnedModal')" title="Pinned Messages"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button><button class="glass-icon-btn sm" onclick="openNoteModal()" title="Diary & Nicknames"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('brainModal')" title="Tara's Brain"><svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg></button><button class="glass-icon-btn sm" onclick="openSettingsModal()" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
 </div>
 
@@ -496,11 +524,50 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 <div class="input-wrap" id="inputWrap"><div class="input-bar" id="mainInputBar"><button class="glass-icon-btn" id="photoSendBtn" onclick="handlePhotoBtnClick()" title="Send Photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" /><div class="input-pill"><input type="text" id="msgInput" placeholder="Message Tara..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMessage();}" /><button class="glass-icon-btn sm" id="micBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></div><button class="send-pill-btn" id="sendMainBtn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
 </div>
 
+<!-- Customize Tara & Chat (DP + Wallpaper) Modal -->
+<div class="modal" id="customizeModal" style="z-index:175;" onclick="if(event.target===this)closeModal('customizeModal')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-title">🎨 Customize Tara &amp; Chat</div>
+        <div style="font-size:12px;color:var(--muted);">Personalize Tara's avatar and your chat background</div>
+      </div>
+      <button class="x-btn" onclick="closeModal('customizeModal')">✕</button>
+    </div>
+
+    <div class="card-box">
+      <div class="customize-sec-hdr">
+        <span>👩 Tara's Profile Photo (DP)</span>
+        <span style="font-size:11px;color:var(--muted);">4 Presets + Gallery</span>
+      </div>
+      <div class="dp-preset-grid" id="dpPresetGrid"></div>
+      <input type="file" id="customDpFile" accept="image/*" style="display:none;" onchange="uploadCustomDp(event)" />
+      <div class="custom-action-row">
+        <button type="button" class="pill-btn" onclick="$('customDpFile').click()">📷 Upload Custom DP</button>
+        <button type="button" class="pill-btn" onclick="resetDp()">↺ Reset to Default DP</button>
+      </div>
+    </div>
+
+    <div class="card-box" style="margin-bottom:0;">
+      <div class="customize-sec-hdr">
+        <span>🖼️ Chat Wallpaper</span>
+        <span style="font-size:11px;color:var(--muted);">Auto Dark Veil</span>
+      </div>
+      <div class="wp-preset-grid" id="wpPresetGrid"></div>
+      <input type="file" id="customWpFile" accept="image/*" style="display:none;" onchange="uploadCustomWallpaper(event)" />
+      <div class="custom-action-row">
+        <button type="button" class="pill-btn" onclick="$('customWpFile').click()">🖼️ Upload Wallpaper from Gallery</button>
+        <button type="button" class="pill-btn" onclick="resetWallpaper()">↺ Reset Wallpaper</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="lightbox-overlay" id="photoLightbox" onclick="if(event.target===this)closeLightbox()"><button class="lightbox-close" onclick="closeLightbox()">✕</button><img id="lightboxImg" class="lightbox-img" alt="Preview" /><div id="lightboxCaption" class="lightbox-caption" style="display:none;"></div><div id="lightboxVoNote" class="lightbox-vo-note" style="display:none;">① View-Once Photo — disappears after closing</div></div>
 <div class="action-backdrop" id="actionBackdrop" onclick="closeMsgMenu()"></div>
 <div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
 <div class="popover-card" id="soundsPopover"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:15px;">Hangout Sounds</div><button class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="toggleSoundsPopover()">✕</button></div><div class="sound-opt selected" onclick="selectAmbient('rain',this)">🌧️ Soft Rain</div><div class="sound-opt" onclick="selectAmbient('crickets',this)">🦗 Night Crickets</div><div class="sound-opt" onclick="selectAmbient('lofi',this)">🎶 Gentle Lo-Fi Hum</div><div class="vol-row"><button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button><input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" /><span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span></div></div>
-<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
+<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
 
 <div class="modal" id="liveConnectModal" onclick="if(event.target===this)closeLiveConnectModal()">
 <div class="sheet">
@@ -635,14 +702,29 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
 <div class="sheet">
 <div class="sheet-top"><div class="sheet-title">Settings</div><button class="x-btn" onclick="closeModal('settingsModal')">✕</button></div>
-<div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:var(--muted);">Your Plan • ID: <span id="settingsUserId" style="color:var(--coral);font-weight:700;"></span></div><div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="planUsageLabel">0/50 messages used</div></div><span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">50 msgs left</span></div><button class="pill-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.2));border-color:rgba(242,116,107,0.42);color:#ffd1cc;" onclick="closeModal('settingsModal');openRenewOverlay(false)">👑 Upgrade / Renew Plan</button></div>
+<div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:var(--muted);">Your Plan • ID: <span id="settingsUserId" style="color:var(--coral);font-weight:700;"></span></div><div style="font-weight:700;font-size:15px;margin-top:2px;" id="planNameLabel">Free Trial • Active</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="planUsageLabel">50 free credits remaining</div></div><span style="background:var(--coral);color:#1b1116;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;" id="planDaysLabel">50 left</span></div><button class="pill-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.2));border-color:rgba(242,116,107,0.42);color:#ffd1cc;" onclick="closeModal('settingsModal');openRenewOverlay(false)">👑 Upgrade / Renew Plan</button></div>
 <div class="support-btn-row"><a href="https://t.me/TaraSupportOfficial" target="_blank" rel="noopener noreferrer" class="support-big-btn tg-btn"><svg viewBox="0 0 24 24"><path d="M21.9 3.6a1.1 1.1 0 0 0-1.15-.18L2.5 10.6a1.05 1.05 0 0 0 .06 1.98l4.52 1.47 1.73 5.45a1 1 0 0 0 1.66.41l2.53-2.46 4.74 3.5a1.1 1.1 0 0 0 1.72-.65l3.08-15.46a1.1 1.1 0 0 0-.64-1.24ZM9.4 13.7l8.36-5.2-5.73 6.45-.25 3.18-1.38-4.43Z"/></svg><span>Telegram</span></a><a href="https://instagram.com/taraappofficial" target="_blank" rel="noopener noreferrer" class="support-big-btn ig-btn"><svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9Zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>Instagram</span></a></div>
 <label class="field-lbl">Gemini API Key(s)</label><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="password" id="apiKeyInput" class="txt-input" style="margin:0;flex:1;" placeholder="AIzaSy... (single or comma-separated keys)" oninput="state.apiKey=this.value.trim();ls('tara_api_key',state.apiKey);" /><button class="pill-btn" onclick="toggleApiVis()">Show</button><button class="pill-btn" id="testApiBtn" onclick="testGeminiApi()" style="border-color:rgba(34,197,94,0.45);color:#86efac;">Test API</button></div><div id="apiStatusBadge" style="display:none;margin-bottom:8px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;width:fit-content;"></div><div class="byok-actions"><button type="button" class="byok-btn primary" onclick="openGetApiKeyLink()">🔑 Get Free API Key</button><button type="button" class="byok-btn" onclick="openApiGuideVideo()">🎥 How to get API Key? (Watch Video)</button></div><p class="byok-note">Your API key is 100% free and stored only on your device.</p>
 <label class="field-lbl">Your Name</label><input type="text" id="userNameInput" class="txt-input" placeholder="Your name" />
 <label class="field-lbl">My Gender (Live Connect)</label><div class="gender-bar" id="liveGenderBar"><button class="gender-pill active" id="genderMaleBtn" onclick="selectLiveGender('Male')">♂ Male</button><button class="gender-pill" id="genderFemaleBtn" onclick="selectLiveGender('Female')">♀ Female</button><button class="gender-pill" id="genderOtherBtn" onclick="selectLiveGender('Other')">⚧ Other</button></div>
-<label class="field-lbl">Tara's Photo</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><img id="settingsDpPreview" style="width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--surface2);" alt="Tara" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f2746b%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23d946ef%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2280%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M36%2092%20C36%2046%2C52%2028%2C80%2028%20C108%2028%2C124%2046%2C124%2092%20L120%20124%20C112%20134%2C48%20134%2C40%20124%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M36%20148%20C42%20118%2C58%20108%2C80%20108%20C102%20108%2C118%20118%2C124%20148%20Z%22%20fill%3D%22%23fda4af%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%2229%22%20fill%3D%22%23ffe7dd%22%2F%3E%3Cpath%20d%3D%22M51%2066%20C53%2040%2C74%2033%2C84%2035%20C100%2035%2C110%2047%2C109%2067%20C101%2055%2C92%2049%2C80%2051%20C69%2050%2C59%2056%2C51%2066%20Z%22%20fill%3D%22%232d1936%22%2F%3E%3Cpath%20d%3D%22M64%2068%20Q68%2063%2072%2068%20M88%2068%20Q92%2063%2096%2068%22%20fill%3D%22none%22%20stroke%3D%22%233b1d45%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cellipse%20cx%3D%2298%22%20cy%3D%2276%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M74%2081%20Q80%2087%2086%2081%22%20fill%3D%22none%22%20stroke%3D%22%23be123c%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" onerror="handleAvatarError(this)" /><button class="pill-btn" onclick="$('dpFile').click()">Upload Photo</button><input type="file" id="dpFile" accept="image/*" style="display:none;" onchange="uploadDp(event)" /><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="resetDp()">Remove</button></div>
-<label class="field-lbl">Chat Wallpaper</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><button class="pill-btn" onclick="$('wpFile').click()">Upload Wallpaper</button><input type="file" id="wpFile" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)" /><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="setWallpaper('none')">Remove</button></div>
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="font-size:13px;color:var(--muted);">Dark Overlay</span><input type="range" id="overlaySlider" min="10" max="85" value="45" style="flex:1;accent-color:var(--coral);" oninput="debouncedUpdateOverlay(this.value)" /><span id="overlayVal" style="font-size:13px;">45%</span></div>
+<label class="field-lbl">Customize Tara &amp; Chat</label>
+<div class="card-box" style="padding:12px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img id="settingsDpPreview" style="width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface2);border:1.5px solid var(--coral);" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" />
+      <div>
+        <div style="font-size:13.5px;font-weight:700;">DP &amp; Chat Wallpapers</div>
+        <div style="font-size:11.5px;color:var(--muted);">Choose presets or upload custom</div>
+      </div>
+    </div>
+    <button type="button" class="pill-btn" style="padding:7px 12px;font-size:12px;background:rgba(242,116,107,0.18);border-color:rgba(242,116,107,0.4);" onclick="closeModal('settingsModal');openCustomizeModal()">🎨 Customize</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:12.5px;color:var(--muted);">Dark Overlay</span>
+    <input type="range" id="overlaySlider" min="10" max="85" value="45" style="flex:1;accent-color:var(--coral);" oninput="debouncedUpdateOverlay(this.value)" />
+    <span id="overlayVal" style="font-size:12.5px;">45%</span>
+  </div>
+</div>
 <label class="field-lbl">Tara's Mood</label>
 <div class="mood-compact-card">
   <div class="mood-compact-row">
@@ -661,7 +743,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Call Voice Accent</div><div style="font-size:12px;color:var(--muted);">Natural Female Voice Accent</div></div><select id="voiceLangSel" class="sel-input" style="width:auto;margin:0;"><option value="en-IN">Indian English</option><option value="bn-IN">Bengali / Banglish</option><option value="hi-IN">Hindi / Hinglish</option></select></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Message Length</div><div style="font-size:12px;color:var(--muted);">Short feels like real texting.</div></div><div style="display:flex;gap:6px;"><button class="pill-btn" id="lenLong" onclick="setLen('long')">Long</button><button class="pill-btn" id="lenShort" onclick="setLen('short')">Short</button></div></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Edge Light</div><div style="font-size:12px;color:var(--muted);">Mood-reactive ambient lighting that evolves with your level.</div></div><div class="switch" id="edgeGlowSw" onclick="toggleEdgeGlow()"></div></div>
-<div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Soft Sound Effects</div><div style="font-size:12px;color:var(--muted);">Calming water-drop pop & chime on send and reply.</div></div><div class="switch" id="sfxSw" onclick="toggleSfx()"></div></div>
+<div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Soft Sound Effects</div><div style="font-size:12px;color:var(--muted);">Calming water-drop pop &amp; chime on send and reply.</div></div><div class="switch" id="sfxSw" onclick="toggleSfx()"></div></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">App Lock (4-Digit PIN)</div><div style="font-size:12px;color:var(--muted);">Ask for PIN when app opens.</div></div><div style="display:flex;align-items:center;gap:8px;"><button class="pill-btn" onclick="changePinPrompt()">Set PIN</button><div class="switch" id="pinSw" onclick="togglePinSwitch()"></div></div></div>
 <label class="field-lbl" style="margin-top:12px;">Backup</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"><button class="pill-btn" onclick="exportBackup()">Export JSON</button><button class="pill-btn" onclick="$('importFile').click()">Import JSON</button><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" /></div>
 <button class="coral-btn" onclick="saveSettings()">Save Settings</button><button class="danger-btn" onclick="clearChat()">Clear Chat</button>
@@ -675,7 +757,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
     <div class="sheet-top">
       <div>
         <div class="sheet-title">Choose Tara's Mood</div>
-        <div style="font-size:12px;color:var(--muted);">Sets Tara's vibe, lighting & reply tone</div>
+        <div style="font-size:12px;color:var(--muted);">Sets Tara's vibe, lighting &amp; reply tone</div>
       </div>
       <button class="x-btn" onclick="closeModal('moodPickerModal')">✕</button>
     </div>
@@ -703,18 +785,36 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
   </div>
 </div>
 
-<div class="modal" id="brainModal" onclick="if(event.target===this)closeModal('brainModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🧠 Tara's Brain</div><button class="x-btn" onclick="closeModal('brainModal')">✕</button></div><div class="toggle-row" style="border-top:none;padding:4px 0 12px;"><div><div style="font-weight:600;font-size:13.5px;">✨ Auto Mood Adaptation</div><div style="font-size:11.5px;color:var(--muted);">Automatically shift Tara's mood based on your message tone.</div></div><div class="switch" id="brainAutoMoodSw" onclick="toggleAutoMood()"></div></div><label class="field-lbl">Tara's Age (Voice & Call Tone)</label><input type="number" id="brainAge" class="txt-input" min="13" max="35" placeholder="16" oninput="debouncedSaveBrain()" /><label class="field-lbl">Persona</label><textarea id="brainPersona" class="txt-area" rows="4" oninput="debouncedSaveBrain()"></textarea><label class="field-lbl">Life Background</label><textarea id="brainLife" class="txt-area" rows="3" oninput="debouncedSaveBrain()"></textarea><label class="field-lbl">Personality & Memory Notes</label><textarea id="brainNotes" class="txt-area" rows="4" oninput="debouncedSaveBrain()"></textarea></div></div>
-<div class="modal" id="noteModal" onclick="if(event.target===this)closeModal('noteModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">📝 Tara's Diary & Secrets</div><button class="x-btn" onclick="closeModal('noteModal')">✕</button></div><div class="card-box" id="taraTodayNoteBox" style="min-height:85px;font-size:14.5px;line-height:1.5;">Tara is writing...</div><button class="pill-btn" style="width:100%;margin-bottom:14px;" onclick="generateTaraNote()">Write a New Note</button><label class="field-lbl">Secret Nicknames & Inside Jokes</label><div class="card-box" id="nicknamesBox" style="min-height:48px;"></div><div style="display:flex;gap:8px;"><input type="text" id="newNickInput" class="txt-input" style="margin:0;flex:1;" placeholder="Add a nickname or inside joke..." /><button class="pill-btn" onclick="addManualNickname()">Save</button></div></div></div>
+<div class="modal" id="brainModal" onclick="if(event.target===this)closeModal('brainModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🧠 Tara's Brain</div><button class="x-btn" onclick="closeModal('brainModal')">✕</button></div><div class="toggle-row" style="border-top:none;padding:4px 0 12px;"><div><div style="font-weight:600;font-size:13.5px;">✨ Auto Mood Adaptation</div><div style="font-size:11.5px;color:var(--muted);">Automatically shift Tara's mood based on your message tone.</div></div><div class="switch" id="brainAutoMoodSw" onclick="toggleAutoMood()"></div></div><label class="field-lbl">Tara's Age (Voice &amp; Call Tone)</label><input type="number" id="brainAge" class="txt-input" min="13" max="35" placeholder="16" oninput="debouncedSaveBrain()" /><label class="field-lbl">Persona</label><textarea id="brainPersona" class="txt-area" rows="4" oninput="debouncedSaveBrain()"></textarea><label class="field-lbl">Life Background</label><textarea id="brainLife" class="txt-area" rows="3" oninput="debouncedSaveBrain()"></textarea><label class="field-lbl">Personality &amp; Memory Notes</label><textarea id="brainNotes" class="txt-area" rows="4" oninput="debouncedSaveBrain()"></textarea></div></div>
+<div class="modal" id="noteModal" onclick="if(event.target===this)closeModal('noteModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">📝 Tara's Diary &amp; Secrets</div><button class="x-btn" onclick="closeModal('noteModal')">✕</button></div><div class="card-box" id="taraTodayNoteBox" style="min-height:85px;font-size:14.5px;line-height:1.5;">Tara is writing...</div><button class="pill-btn" style="width:100%;margin-bottom:14px;" onclick="generateTaraNote()">Write a New Note</button><label class="field-lbl">Secret Nicknames &amp; Inside Jokes</label><div class="card-box" id="nicknamesBox" style="min-height:48px;"></div><div style="display:flex;gap:8px;"><input type="text" id="newNickInput" class="txt-input" style="margin:0;flex:1;" placeholder="Add a nickname or inside joke..." /><button class="pill-btn" onclick="addManualNickname()">Save</button></div></div></div>
 <div class="modal" id="capsuleModal" onclick="if(event.target===this)closeModal('capsuleModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">💌 Secret Time Capsules</div><button class="x-btn" onclick="closeModal('capsuleModal')">✕</button></div><textarea id="capsuleInput" class="txt-area" rows="3" placeholder="Write something for later..."></textarea><div class="dur-row"><button class="dur-btn active" onclick="pickDur(1,this)">1 hr</button><button class="dur-btn" onclick="pickDur(24,this)">24 hrs</button><button class="dur-btn" onclick="pickDur(168,this)">7 days</button></div><button class="coral-btn" id="lockCapBtn" onclick="lockMyCapsule()">Lock My Capsule for 1 hr</button><button class="pill-btn" style="width:100%;margin-top:8px;" onclick="askTaraCapsule()">Ask Tara to Leave a Capsule</button><div id="capsuleList" style="margin-top:16px;"></div></div></div>
 <div class="modal" id="pinnedModal" onclick="if(event.target===this)closeModal('pinnedModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">📌 Pinned Messages</div><button class="x-btn" onclick="closeModal('pinnedModal')">✕</button></div><div id="pinnedList"></div></div></div>
 
 <script>
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ls=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}};
+const REWARD_AD_URL="https://example.com";
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATyk9hzFOYBhFi7bPsIK7X7UzQZcp9MJTIO7sBkjjtHs-fkRw/exec";
 const MASTER_SHEET_URL=SHEET_URL;
 const UPI_ID="Tara.ai@ptyes";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash","gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+const DP_PRESETS=[
+  {id:"dp1",name:"Cute Selfie",url:"https://taraappofficial.github.io/tara-live/dp-1.png.png"},
+  {id:"dp2",name:"Traditional Floral",url:"https://taraappofficial.github.io/tara-live/dp-2.jpg.jpg"},
+  {id:"dp3",name:"Cozy Coffee",url:"https://taraappofficial.github.io/tara-live/dp-3.jpg.jpg"},
+  {id:"dp4",name:"Evening Red",url:"https://taraappofficial.github.io/tara-live/dp-4.jpg.jpg"}
+];
+const WP_PRESETS=[
+  {id:"wp1",name:"Bunny & Bear",url:"https://taraappofficial.github.io/tara-live/wp-1.png.png"},
+  {id:"wp2",name:"Space Cats",url:"https://taraappofficial.github.io/tara-live/wp-2.jpg.jpg"},
+  {id:"wp3",name:"Puppies & Bakery",url:"https://taraappofficial.github.io/tara-live/wp-3.jpg.jpg"},
+  {id:"wp4",name:"Rainy Frogs",url:"https://taraappofficial.github.io/tara-live/wp-4.jpg.jpg"}
+];
+const DEFAULT_DP=DP_PRESETS[0].url;
+const FALLBACK_DP_SVG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2746b"/><stop offset="55%" stop-color="#d946ef"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="160" height="160" rx="80" fill="url(#bg)"/><path d="M36 92 C36 46,52 28,80 28 C108 28,124 46,124 92 L120 124 C112 134,48 134,40 124 Z" fill="#2d1936"/><path d="M36 148 C42 118,58 108,80 108 C102 108,118 118,124 148 Z" fill="#fda4af"/><circle cx="80" cy="68" r="29" fill="#ffe7dd"/><path d="M51 66 C53 40,74 33,84 35 C100 35,110 47,109 67 C101 55,92 49,80 51 C69 50,59 56,51 66 Z" fill="#2d1936"/><path d="M64 68 Q68 63 72 68 M88 68 Q92 63 96 68" fill="none" stroke="#3b1d45" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="62" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><ellipse cx="98" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><path d="M74 81 Q80 87 86 81" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/></svg>`);
+function handleAvatarError(el){if(!el)return;el.onerror=null;el.src=FALLBACK_DP_SVG;}
+
 const MOOD_EMOJIS={
   Chill:"😌",Sweet:"🌸",Playful:"😜",Caring:"🤍",Pouty:"🥺",Sad:"😔",
   Angry:"😠",Strict:"😤",Jealous:"😒",Sleepy:"😴",Excited:"🤩",Shy:"😳","Miss You":"🫂",
@@ -922,23 +1022,43 @@ const LIVE_NICKNAMES=["Night Owl","Silent Panda","Velvet Fox","Starry Koala","Mi
 let fbDb=null,fbConnected=false;
 function initFirebase(){try{if(window.firebase&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fbDb=firebase.database();fbConnected=true;}}catch(e){fbConnected=false;}}
 function initOneSignal(){try{window.OneSignalDeferred=window.OneSignalDeferred||[];if(!ONESIGNAL_APP_ID)return;window.OneSignalDeferred.push(async function(OS){try{await OS.init({appId:ONESIGNAL_APP_ID,allowLocalhostAsSecureOrigin:true});await OS.login(state.userId);const s=OS.User?.PushSubscription?.id;if(s)ls("tara_onesignal_id",s);}catch(e){}});}catch(e){}}
-const DEFAULT_DP="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2746b"/><stop offset="55%" stop-color="#d946ef"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="160" height="160" rx="80" fill="url(#bg)"/><path d="M36 92 C36 46,52 28,80 28 C108 28,124 46,124 92 L120 124 C112 134,48 134,40 124 Z" fill="#2d1936"/><path d="M36 148 C42 118,58 108,80 108 C102 108,118 118,124 148 Z" fill="#fda4af"/><circle cx="80" cy="68" r="29" fill="#ffe7dd"/><path d="M51 66 C53 40,74 33,84 35 C100 35,110 47,109 67 C101 55,92 49,80 51 C69 50,59 56,51 66 Z" fill="#2d1936"/><path d="M64 68 Q68 63 72 68 M88 68 Q92 63 96 68" fill="none" stroke="#3b1d45" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="62" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><ellipse cx="98" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><path d="M74 81 Q80 87 86 81" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/></svg>`);
-function handleAvatarError(el){if(!el)return;el.onerror=null;el.src=DEFAULT_DP;}
-const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
 function safeJsonParse(r,f){try{return r?JSON.parse(r):f;}catch(e){return f;}}
 function debounce(fn,w=250){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),w);};}
 function getOrCreateUserId(){let id=lg("tara_uid");if(!id){id="TARA-"+Math.floor(100000+Math.random()*900000);ls("tara_uid",id);}return id;}
 function getTodayYMD(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function openGetApiKeyLink(){window.open("https://aistudio.google.com/api-keys","_blank","noopener,noreferrer");}
 function openApiGuideVideo(){window.open(API_GUIDE_VIDEO_URL,"_blank","noopener,noreferrer");}
-const sDp=lg("tara_dp");
+
+function initStoredMsgCredits(){
+  const raw=lg("tara_msg_credits");
+  if(raw===null||raw===undefined||raw===""||isNaN(parseInt(raw,10))){
+    ls("tara_msg_credits","50");
+    return 50;
+  }
+  return Math.max(0,parseInt(raw,10));
+}
+function loadStoredDp(){
+  const c=lg("tara_custom_dp");
+  if(c&&c!=="null"&&c!=="undefined")return c;
+  const legacy=lg("tara_dp");
+  if(legacy&&legacy!=="null"&&legacy!=="undefined"&&!legacy.startsWith("data:image/svg+xml"))return legacy;
+  return DEFAULT_DP;
+}
+function loadStoredWallpaper(){
+  const cw=lg("tara_chat_wallpaper");
+  if(cw&&cw!=="null"&&cw!=="undefined")return cw;
+  const legacy=lg("tara_wp");
+  if(legacy&&legacy!=="null"&&legacy!=="undefined")return legacy;
+  return"none";
+}
+
 let state={
   userId:getOrCreateUserId(),
   onboarded:lg("tara_onboarded")==="true",
   userName:lg("tara_uname")||"",
   apiKey:lg("tara_api_key")||"",
-  dp:(sDp&&sDp!=="null"&&sDp!=="undefined")?sDp:DEFAULT_DP,
-  wallpaper:lg("tara_wp")||"none",
+  dp:loadStoredDp(),
+  wallpaper:loadStoredWallpaper(),
   overlay:lg("tara_ov")||"45",
   mood:MOOD_EMOJIS[lg("tara_mood")]?lg("tara_mood"):"Sweet",
   moodEmoji:MOOD_EMOJIS[lg("tara_mood")]||lg("tara_mood_em")||"🌸",
@@ -954,6 +1074,7 @@ let state={
   pinEnabled:lg("tara_pin_on")==="true",
   streak:parseInt(lg("tara_streak")||"1",10),
   msgCount:parseInt(lg("tara_msg_count")||lg("tara_count")||"0",10),
+  msgCredits:initStoredMsgCredits(),
   relLevel:parseInt(lg("tara_rel_level")||"1",10),
   pronounPref:lg("tara_pronoun_pref")||"",
   lv4Proposed:lg("tara_lv4_proposed")==="true",
@@ -973,11 +1094,13 @@ let state={
 
 /* Remote Plan, Lock, Config & Renew State */
 let remoteUser=safeJsonParse(lg("tara_remote_user"),{exists:false,userId:state.userId,name:state.userName||"New User",plan:"Free Trial",status:"Active",daysLeft:7,messages:state.msgCount||0,limit:50});
-let remoteConfig=safeJsonParse(lg("tara_remote_config"),{MAINTENANCE:"OFF",NOTICE:"",LAST_VERSION:"",VOICE_CALL:"ON",EDGE_LIGHT:"ON",AUTO_MOOD:"ON",PLAN_STARTER_PRICE:29,PLAN_PRO_PRICE:49,PLAN_VIP_PRICE:99,PLAN_LIFETIME_PRICE:199});
+let remoteConfig=safeJsonParse(lg("tara_remote_config"),{MAINTENANCE:"OFF",NOTICE:"",LAST_VERSION:"",VOICE_CALL:"ON",EDGE_LIGHT:"ON",AUTO_MOOD:"ON",PLAN_MINI_PRICE:29,PLAN_FOUNDER_PRICE:99});
 let remoteState={maintenance:String(remoteConfig?.MAINTENANCE||"").trim().toUpperCase()==="ON",locked:false};
-let selectedRenewPlan="Pro";
+let selectedRenewPlan="Founder Pass";
 let isAccountLocked=false;
 let dismissedNoticeText="";
+let rewardAdTimer=null;
+let rewardAdSecs=0;
 
 /* Anti-Duplicate Send State */
 let isSendingMessage=false;
@@ -1176,7 +1299,7 @@ function setupSantiTouchEffects(){
   document.addEventListener("pointerdown",e=>{
     if(e.button&&e.button!==0)return;
     spawnSoftRipple(e.clientX,e.clientY);
-    if(e.target?.closest?.("button, .mood-tile, .mood-selector-btn, .lang-pill, .plan-card, .switch, .glass-icon-btn, .pill-btn, .game-card, .sound-opt, .key, .fun-pill-btn, .ttt-cell, .wyr-opt-btn, .vibe-opt-btn, .byok-btn")){
+    if(e.target?.closest?.("button, .mood-tile, .mood-selector-btn, .lang-pill, .plan-card, .switch, .glass-icon-btn, .pill-btn, .game-card, .sound-opt, .key, .fun-pill-btn, .ttt-cell, .wyr-opt-btn, .vibe-opt-btn, .byok-btn, .dp-preset-tile, .wp-preset-tile")){
       softHaptic(8);
     }
   },{passive:true});
@@ -1191,30 +1314,26 @@ function toggleSfx(){
 
 function unlockAllAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const bf=ringAudioCtx.createBuffer(1,1,22050),sr=ringAudioCtx.createBufferSource();sr.buffer=bf;sr.connect(ringAudioCtx.destination);sr.start(0);}}catch(e){}ensureSfxContext();try{const pl=$("ttsAudioPlayer");if(pl&&!pl.dataset.unlocked){pl.src=SILENT_WAV;pl.play()?.then(()=>{pl.pause();pl.currentTime=0;pl.dataset.unlocked="1";}).catch(()=>{});}}catch(e){}unlockSpeechSynthesis();}
 function unlockSpeechSynthesis(){try{if("speechSynthesis"in window){window.speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance("");u.volume=0;window.speechSynthesis.speak(u);}}catch(e){}}
-function setupMicRecorderBtn(){const btn=$("micBtn");if(btn){btn.addEventListener("contextmenu",e=>e.preventDefault());btn.addEventListener("pointerdown",e=>{e.preventDefault();if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}unlockAllAudio();if(isRecordingVoice||recRequested||micHolding)return;micHolding=true;discardVoice=false;recStartTime=Date.now();try{btn.setPointerCapture(e.pointerId);}catch(err){}startVoiceRecording();});const rel=e=>{if(!micHolding)return;micHolding=false;try{if(e.pointerId!==undefined&&btn.hasPointerCapture(e.pointerId))btn.releasePointerCapture(e.pointerId);}catch(err){}if((Date.now()-recStartTime)<700){discardVoice=true;stopVoiceRecording();showToast("Hold to record voice note");}else{discardVoice=false;stopVoiceRecording();}};btn.addEventListener("pointerup",rel);btn.addEventListener("pointercancel",rel);}setupLiveHoldMicBtn("random");setupLiveHoldMicBtn("friend");}
-function handlePhotoBtnClick(){if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}$("photoSendInput")?.click();}
+function setupMicRecorderBtn(){const btn=$("micBtn");if(btn){btn.addEventListener("contextmenu",e=>e.preventDefault());btn.addEventListener("pointerdown",e=>{e.preventDefault();if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}unlockAllAudio();if(isRecordingVoice||recRequested||micHolding)return;micHolding=true;discardVoice=false;recStartTime=Date.now();try{btn.setPointerCapture(e.pointerId);}catch(err){}startVoiceRecording();});const rel=e=>{if(!micHolding)return;micHolding=false;try{if(e.pointerId!==undefined&&btn.hasPointerCapture(e.pointerId))btn.releasePointerCapture(e.pointerId);}catch(err){}if((Date.now()-recStartTime)<700){discardVoice=true;stopVoiceRecording();showToast("Hold to record voice note");}else{discardVoice=false;stopVoiceRecording();}};btn.addEventListener("pointerup",rel);btn.addEventListener("pointercancel",rel);}setupLiveHoldMicBtn("random");setupLiveHoldMicBtn("friend");}
+function handlePhotoBtnClick(){if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}$("photoSendInput")?.click();}
 
-/* Remote Config, Lock & Renew Logic */
+/* Remote Config, Paid Plans, Message Credits & Rewarded Ad Flow */
 function parsePrice(val,def){const n=parseInt(String(val??"").replace(/[^\d]/g,""),10);return Number.isFinite(n)&&n>0?n:def;}
 function getPlanPrices(){
   return{
-    Starter:parsePrice(remoteConfig?.PLAN_STARTER_PRICE,29),
-    Pro:parsePrice(remoteConfig?.PLAN_PRO_PRICE,49),
-    VIP:parsePrice(remoteConfig?.PLAN_VIP_PRICE,99),
-    Lifetime:parsePrice(remoteConfig?.PLAN_LIFETIME_PRICE,199)
+    "Mini Pack":parsePrice(remoteConfig?.PLAN_MINI_PRICE??remoteConfig?.PLAN_STARTER_PRICE,29),
+    "Founder Pass":parsePrice(remoteConfig?.PLAN_FOUNDER_PRICE??remoteConfig?.PLAN_PRO_PRICE,99)
   };
 }
 function renderPlanPrices(){
   const p=getPlanPrices();
-  if($("priceStarter"))$("priceStarter").innerText=`₹${p.Starter}`;
-  if($("pricePro"))$("pricePro").innerText=`₹${p.Pro}`;
-  if($("priceVip"))$("priceVip").innerText=`₹${p.VIP}`;
-  if($("priceLifetime"))$("priceLifetime").innerText=`₹${p.Lifetime}`;
+  if($("priceMiniPack"))$("priceMiniPack").innerText=`₹${p["Mini Pack"]}`;
+  if($("priceFounderPass"))$("priceFounderPass").innerText=`₹${p["Founder Pass"]}`;
   if($("selectedPlanLabel"))$("selectedPlanLabel").innerText=selectedRenewPlan;
-  if($("selectedAmountLabel"))$("selectedAmountLabel").innerText=`₹${p[selectedRenewPlan]||p.Pro}`;
+  if($("selectedAmountLabel"))$("selectedAmountLabel").innerText=`₹${p[selectedRenewPlan]||p["Founder Pass"]}`;
 }
 function selectRenewPlan(planKey){
-  if(!["Starter","Pro","VIP","Lifetime"].includes(planKey))planKey="Pro";
+  if(!["Mini Pack","Founder Pass"].includes(planKey))planKey="Founder Pass";
   selectedRenewPlan=planKey;
   $$("#renewPlanGrid .plan-card").forEach(c=>c.classList.toggle("selected",c.dataset.plan===planKey));
   renderPlanPrices();
@@ -1251,18 +1370,64 @@ function parseRemoteLimit(rawLimit){
   const n=parseInt(s,10);
   return Number.isFinite(n)&&n>0?n:50;
 }
+function isPaidUser(){
+  const u=remoteUser||{};
+  const st=String(u.status||"Active").toLowerCase();
+  if(st.includes("deactiv")||st.includes("block")||st.includes("inactive"))return false;
+  const plan=String(u.plan||"Free Trial").trim().toLowerCase();
+  const isPaidPlan=!!(plan&&plan!=="free trial"&&plan!=="free");
+  if(!isPaidPlan)return false;
+  const limit=parseRemoteLimit(u.limit);
+  const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
+  if(limit===Infinity)return true;
+  return used<limit;
+}
+function isAccountStatusBlocked(){
+  const u=remoteUser||{};
+  const st=String(u.status||"Active").toLowerCase();
+  if(st.includes("deactiv")||st.includes("block")||st.includes("inactive"))return true;
+  const plan=String(u.plan||"Free Trial").trim().toLowerCase();
+  const isPaidPlan=!!(plan&&plan!=="free trial"&&plan!=="free");
+  if(isPaidPlan){
+    const limit=parseRemoteLimit(u.limit);
+    const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
+    if(limit!==Infinity&&used>=limit)return true;
+  }
+  return false;
+}
+function hasMessageCredits(){
+  if(isAccountStatusBlocked())return false;
+  if(isPaidUser())return true;
+  return state.msgCredits>0;
+}
+function updateCreditsBadge(){
+  const pill=$("creditsPillBadge");
+  if(!pill)return;
+  if(isPaidUser()){
+    pill.style.display="none";
+    return;
+  }
+  pill.style.display="inline-flex";
+  pill.innerText=`⚡ ${state.msgCredits} left`;
+  pill.classList.toggle("low",state.msgCredits<=5);
+}
 function computeUserLockStatus(){
   const u=remoteUser||{};
   const st=String(u.status||"Active").toLowerCase();
   const statusLocked=st.includes("deactiv")||st.includes("block")||st.includes("inactive");
   const limit=parseRemoteLimit(u.limit);
   const used=u.exists?Number(u.messages??state.msgCount??0):Number(state.msgCount||0);
-  const limitLocked=limit!==Infinity&&used>=limit;
-  return{locked:statusLocked||limitLocked,statusLocked,limitLocked,used,limit,statusText:u.status||"Active",planText:u.plan||"Free Trial"};
+  const plan=String(u.plan||"Free Trial").trim();
+  const isPaidPlan=!!(plan&&plan.toLowerCase()!=="free trial"&&plan.toLowerCase()!=="free");
+  const paidLimitLocked=isPaidPlan&&limit!==Infinity&&used>=limit;
+  return{locked:statusLocked||paidLimitLocked,statusLocked,limitLocked:paidLimitLocked,used,limit,statusText:u.status||"Active",planText:plan||"Free Trial",isPaid:isPaidUser()};
 }
 function getRemainingMsgsLabel(info=computeUserLockStatus()){
-  if(info.limit===Infinity)return"Unlimited";
-  return`${Math.max(0,info.limit-info.used)} msgs left`;
+  if(info.isPaid){
+    if(info.limit===Infinity)return"Unlimited";
+    return`${Math.max(0,info.limit-info.used)} left`;
+  }
+  return`⚡ ${state.msgCredits} left`;
 }
 function updateLockUI(autoOpen=false){
   const info=computeUserLockStatus();
@@ -1271,29 +1436,85 @@ function updateLockUI(autoOpen=false){
   const inp=$("msgInput"),bar=$("mainInputBar");
   if(inp){
     inp.disabled=isAccountLocked;
-    inp.placeholder=isAccountLocked?"Chat locked — Renew or enter code to continue":"Message Tara...";
+    inp.placeholder=isAccountLocked?"Account requires renewal — Tap Upgrade":"Message Tara...";
   }
   bar?.classList.toggle("locked",isAccountLocked);
   const limStr=info.limit===Infinity?"∞":String(info.limit);
   const sub=$("renewSubtitle");
   if(sub){
     if(info.statusLocked){
-      sub.innerText=`Status: ${info.statusText} • ${info.used}/${limStr} messages used`;
+      sub.innerText=`Status: ${info.statusText} • Upgrade or activate code`;
     }else if(info.limitLocked){
-      sub.innerText=`${info.used}/${limStr} ${info.planText.toLowerCase()} messages used`;
-    }else{
+      sub.innerText=`${info.used}/${limStr} ${info.planText} messages used`;
+    }else if(info.isPaid){
       sub.innerText=`${info.planText} (${info.statusText}) • ${info.used}/${limStr} messages`;
+    }else{
+      sub.innerText=`Free Trial • ⚡ ${state.msgCredits} messages left`;
     }
   }
   if($("planNameLabel"))$("planNameLabel").innerText=`${info.planText} • ${info.statusText}`;
-  if($("planUsageLabel"))$("planUsageLabel").innerText=`${info.used}/${limStr} messages used`;
+  if($("planUsageLabel")){
+    $("planUsageLabel").innerText=info.isPaid?`${info.used}/${limStr} messages used`:`${state.msgCredits} free trial messages remaining`;
+  }
   if($("planDaysLabel"))$("planDaysLabel").innerText=getRemainingMsgsLabel(info);
   if($("renewCloseBtn"))$("renewCloseBtn").style.display=isAccountLocked?"none":"inline-flex";
+  updateCreditsBadge();
   if(isAccountLocked&&autoOpen){
     openRenewOverlay(true);
   }else if(!isAccountLocked&&$("renewOverlay")?.classList.contains("active")&&$("renewOverlay").dataset.autoLocked==="1"){
     closeRenewOverlay();
   }
+}
+function openTrialEndedModal(){
+  const m=$("trialEndedModal");
+  if(!m)return;
+  if(!rewardAdTimer){
+    const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
+    if(btn){btn.disabled=false;btn.innerText="Watch Ad to Earn +10 Messages";}
+    if(cd){cd.classList.remove("active");cd.innerText="Unlocking +10 messages in 15s...";}
+    if(cb)cb.style.display="inline-flex";
+  }
+  m.classList.add("active");
+}
+function closeTrialEndedModal(){
+  if(rewardAdTimer)return;
+  $("trialEndedModal")?.classList.remove("active");
+}
+function startRewardAdCountdown(){
+  if(rewardAdTimer)return;
+  try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
+  const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
+  rewardAdSecs=15;
+  if(btn){btn.disabled=true;btn.innerText="Watching Ad...";}
+  if(cb)cb.style.display="none";
+  if(cd){cd.classList.add("active");cd.innerText=`Unlocking +10 messages in ${rewardAdSecs}s...`;}
+  rewardAdTimer=setInterval(()=>{
+    rewardAdSecs--;
+    if(rewardAdSecs>0){
+      if(cd)cd.innerText=`Unlocking +10 messages in ${rewardAdSecs}s...`;
+    }else{
+      clearInterval(rewardAdTimer);
+      rewardAdTimer=null;
+      state.msgCredits+=10;
+      ls("tara_msg_credits",String(state.msgCredits));
+      updateLockUI(false);
+      updateCreditsBadge();
+      if(btn){btn.disabled=false;btn.innerText="Watch Ad to Earn +10 Messages";}
+      if(cd){cd.classList.remove("active");}
+      if(cb)cb.style.display="inline-flex";
+      $("trialEndedModal")?.classList.remove("active");
+      showToast("🎉 +10 messages earned!");
+    }
+  },1000);
+}
+function openUpgradeFromTrialModal(){
+  if(rewardAdTimer){clearInterval(rewardAdTimer);rewardAdTimer=null;}
+  const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn");
+  if(btn){btn.disabled=false;btn.innerText="Watch Ad to Earn +10 Messages";}
+  if(cd){cd.classList.remove("active");}
+  if(cb)cb.style.display="inline-flex";
+  $("trialEndedModal")?.classList.remove("active");
+  openRenewOverlay(false);
 }
 function openRenewOverlay(lockedMode=true){
   if($("lockedUserIdText"))$("lockedUserIdText").innerText=state.userId;
@@ -1340,7 +1561,7 @@ async function fetchRemoteStatusAndConfig(showFeedbackToast=false,timeoutMs=6500
       updateLockUI(true);
       updateStreakAndStats();
       if(showFeedbackToast){
-        showToast(isAccountLocked?"Status refreshed — Plan requires renewal":"Plan active & synced ✨");
+        showToast(isAccountLocked?"Status refreshed — Plan requires renewal":(isPaidUser()?"Paid Plan Active ✨":"Synced with server ✨"));
       }
       return data;
     }
@@ -1405,7 +1626,8 @@ async function redeemActivationCode(){
         remoteUser={...remoteUser,...data.user,exists:true,status:data.user.status||"Active"};
         ls("tara_remote_user",JSON.stringify(remoteUser));
       }else{
-        remoteUser={...remoteUser,status:"Active",exists:true};
+        remoteUser={...remoteUser,plan:selectedRenewPlan||"Founder Pass",limit:selectedRenewPlan==="Mini Pack"?1500:"Unlimited",status:"Active",exists:true};
+        ls("tara_remote_user",JSON.stringify(remoteUser));
       }
       if(inp)inp.value="";
       showRenewFeedback("redeemFeedback","Code activated! Unlocking Tara...",true);
@@ -1413,7 +1635,7 @@ async function redeemActivationCode(){
       updateLockUI(false);
       if(!isAccountLocked){
         closeRenewOverlay();
-        showToast("Tara Pro unlocked! Enjoy chatting 💜");
+        showToast("Tara Pro unlocked! Enjoy ad-free chatting 💜");
       }
     }else{
       showRenewFeedback("redeemFeedback","Invalid or already used activation code. Please check and try again.",false);
@@ -1428,7 +1650,7 @@ async function submitUpiPayment(){
   const utrInp=$("utrInput"),btn=$("submitPayBtn");
   const utr=(utrInp?.value||"").trim();
   const prices=getPlanPrices();
-  const amount=prices[selectedRenewPlan]||prices.Pro||49;
+  const amount=prices[selectedRenewPlan]||prices["Founder Pass"]||99;
   if(!/^[A-Za-z0-9]{8,24}$/.test(utr)){
     showRenewFeedback("paymentFeedback","Please enter a valid 12-digit UTR / Transaction ID.",false);
     return;
@@ -1460,6 +1682,80 @@ async function submitUpiPayment(){
   }finally{
     if(btn){btn.disabled=false;btn.innerText="Submit Payment";}
   }
+}
+
+/* Customize Tara (4 Preset DPs + Upload) & Chat Wallpaper (4 Presets + Default Dark + Upload) */
+function renderCustomizeModal(){
+  const dpGrid=$("dpPresetGrid");
+  if(dpGrid){
+    dpGrid.innerHTML=DP_PRESETS.map(p=>{
+      const act=state.dp===p.url;
+      return`<div class="dp-preset-tile ${act?"active":""}" onclick="selectPresetDp('${p.url}')"><img src="${p.url}" alt="${escapeHtml(p.name)}" onerror="handleAvatarError(this)" /><span>${escapeHtml(p.name)}</span></div>`;
+    }).join("");
+  }
+  const wpGrid=$("wpPresetGrid");
+  if(wpGrid){
+    const defAct=!state.wallpaper||state.wallpaper==="none";
+    const defTile=`<div class="wp-preset-tile ${defAct?"active":""}" style="background:radial-gradient(circle at top,#2b1c36,#0f0a14);" onclick="setWallpaper('none')"><span>Default Dark</span></div>`;
+    const presetTiles=WP_PRESETS.map(w=>{
+      const act=state.wallpaper===w.url;
+      return`<div class="wp-preset-tile ${act?"active":""}" onclick="setWallpaper('${w.url}')"><img src="${w.url}" alt="${escapeHtml(w.name)}" loading="lazy" /><span>${escapeHtml(w.name)}</span></div>`;
+    }).join("");
+    wpGrid.innerHTML=defTile+presetTiles;
+  }
+}
+function openCustomizeModal(){
+  renderCustomizeModal();
+  openModal("customizeModal");
+}
+function selectPresetDp(url){
+  state.dp=url||DEFAULT_DP;
+  ls("tara_custom_dp",state.dp);
+  ls("tara_dp",state.dp);
+  applyDp();
+  renderCustomizeModal();
+  showToast("Tara's photo updated ✨");
+}
+function uploadCustomDp(e){
+  const input=e.target,f=input?.files?.[0];
+  if(input)input.value="";
+  if(!f)return;
+  compressImageFile(f,256,0.75,false).then(r=>{
+    state.dp=r.dataUrl;
+    const saved=ls("tara_custom_dp",state.dp);
+    ls("tara_dp",state.dp);
+    applyDp();
+    renderCustomizeModal();
+    showToast(saved?"Custom DP updated ✨":"DP applied (storage full for saving)");
+  }).catch(()=>showToast("Couldn't load photo"));
+}
+function resetDp(){
+  state.dp=DEFAULT_DP;
+  ls("tara_custom_dp",DEFAULT_DP);
+  ls("tara_dp",DEFAULT_DP);
+  applyDp();
+  renderCustomizeModal();
+  showToast("Reset to Default DP 🌸");
+}
+function uploadCustomWallpaper(e){
+  const input=e.target,f=input?.files?.[0];
+  if(input)input.value="";
+  if(!f)return;
+  compressImageFile(f,900,0.7,true).then(r=>{
+    setWallpaper(r.dataUrl);
+  }).catch(()=>showToast("Couldn't load wallpaper"));
+}
+function setWallpaper(v){
+  state.wallpaper=v||"none";
+  const saved=ls("tara_chat_wallpaper",state.wallpaper);
+  ls("tara_wp",state.wallpaper);
+  applyWallpaper();
+  renderCustomizeModal();
+  if(state.wallpaper!=="none")showToast(saved?"Wallpaper updated ✨":"Wallpaper applied (storage full for saving)");
+  else showToast("Wallpaper set to Default Dark");
+}
+function resetWallpaper(){
+  setWallpaper("none");
 }
 
 /* Edge Glow, Mood & Upgraded 19-Mood Auto-Mood Engine */
@@ -1568,7 +1864,6 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
   const isRecovery=recoveryRx.test(low)||hasSweetEmoji;
   const isScolded=scoldHurtRx.test(sanitizedForScold)||hasHarshEmoji;
 
-  // 1. Scolding / Harsh / Anger triggers -> Sad
   if(isScolded&&!isRecovery){
     state.sadRecoveryStep=0;
     ls("tara_sad_recovery","0");
@@ -1576,7 +1871,6 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     return"gotHurt";
   }
 
-  // 2. Recovery when currently Sad / Angry / Strict / Pouty / Overthinking
   if((state.mood==="Sad"||state.mood==="Angry"||state.mood==="Strict"||state.mood==="Pouty"||state.mood==="Overthinking")&&isRecovery){
     if(state.mood==="Sad"||state.mood==="Strict"){
       if(state.sadRecoveryStep>=1||strongSweetRx.test(low)||hasSweetEmoji){
@@ -1594,13 +1888,11 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     }
   }
 
-  // 3. Gradual recovery if already Caring after Sad/Strict
   if(state.mood==="Caring"&&state.sadRecoveryStep>=1&&isRecovery){
     setTaraMoodState("Sweet",2);
     return"justForgave";
   }
 
-  // 4. Specific keyword triggers MUST run BEFORE `?` check
   if(/\b(other girl|other boy|another girl|another guy|ex|gf|bf|girlfriend|boyfriend|bandi|banda|meye|chele|ladki|ladka|onno karor|onno keu|onno kauke|kisi aur|her name|his name|jealous)\b/i.test(low)||/😒/.test(s)){
     setTaraMoodState("Jealous",2);
     return"normal";
@@ -1630,7 +1922,6 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     return"normal";
   }
 
-  // 5. Mood Cooldown / Persistence (1-2 replies)
   if(state.moodHoldCount>0){
     state.moodHoldCount--;
     ls("tara_mood_hold",String(state.moodHoldCount));
@@ -1640,7 +1931,6 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
     return"normal";
   }
 
-  // 6. Gentle tone-based shifts when cooldown elapsed
   let next=state.mood;
   if(/\b(sad|upset|cry|crying|lonely|hurt|depressed|tension|stressed|mon kharap|udas|dukhi|kosto|ekla|bhalo lagche na|fikar|sick|headache|pain|fever)\b/i.test(low)||/[🤍🫂💧]/.test(s)){
     next="Caring";
@@ -1690,7 +1980,7 @@ function getRelationshipTitle(lv=getEffectiveRelLevel()){if(lv>=4)return"Soulmat
 function getFriendshipLevelLabel(){return`Lv ${getEffectiveRelLevel()}`;}
 function processRelationshipProgress(userText){const txt=String(userText||"").trim(),ms=computeMilestoneLevel(state.msgCount),prev=Math.max(1,state.relLevel||1);let lv=Math.max(prev,ms);if(state.pronounPref==="asked"){if(/\b(no|na|nah|nahi|tumi|tum|stay|wait|not yet)\b/i.test(txt)){state.pronounPref="tumi";}else if(/\b(yes|yeah|yep|ha|haa|haan|sure|ok|okay|thik|tui|tu|bhalo|bol|dak|kor|chole|ofc|obviously)\b/i.test(txt)){state.pronounPref="tui";}}if(prev<2&&ms===2){state.pronounPref="asked";pendingRelEvent="lv2_ask_pronoun";}else if(prev<3&&ms===3){if(state.pronounPref!=="tumi")state.pronounPref="tui";pendingRelEvent="lv3_milestone";}else if(prev<4&&ms===4){if(state.pronounPref!=="tumi")state.pronounPref="tui";if(!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(PROPOSAL_REGEX.test(txt)){if(lv<=2){pendingRelEvent="early_proposal_decline";}else if(lv===3){lv=4;state.lv4Proposed=true;if(state.pronounPref!=="tumi")state.pronounPref="tui";pendingRelEvent="lv3_user_proposes_upgrade";}else if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}state.relLevel=lv;ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");if(lv>prev&&(lv===2||lv===3||lv===4))triggerLevelUpGlow(lv);}
 function buildRelationshipPromptBlock(ut){const lv=getEffectiveRelLevel(),title=getRelationshipTitle(lv),earlyProp=lv<=2&&PROPOSAL_REGEX.test(String(ut||""));let pronounRule="";if(lv===1||state.pronounPref==="tumi"){pronounRule="PRONOUN RULE: Strictly use 'tumi'/'tomar' in Banglish or 'tum'/'tumhara' in Hinglish. NEVER use 'tui' or 'tu'.";}else if(lv===2){pronounRule=state.pronounPref==="tui"?"PRONOUN RULE: User agreed to switch! Use casual 'tui'/'tor' in Banglish or 'tu'/'tera' in Hinglish.":"PRONOUN RULE: Use 'tumi'/'tomar' (Banglish) or 'tum'/'tumhara' (Hinglish) politely until user agrees to switch.";}else{pronounRule="PRONOUN RULE: You are Best Friends/Soulmates! Naturally use casual affectionate 'tui'/'tor' in Banglish or 'tu'/'tera' in Hinglish.";}let evRule="";if(pendingRelEvent==="early_proposal_decline"||earlyProp){evRule=`RELATIONSHIP EVENT (EARLY PROPOSAL DECLINE): The user proposed or confessed romantic love too early (at Lv ${lv} ${title}). Gently, warmly, and kindly decline for now—say you really enjoy talking to them and want to grow closer as friends first before anything romantic.`;}else if(pendingRelEvent==="lv2_ask_pronoun"){evRule="RELATIONSHIP EVENT (LV 2 CLOSE FRIEND): You just reached Lv 2 Close Friend! Mention warmly how close you two feel now and ask if you can switch from 'tumi'/'tum' to 'tui'/'tu' from now on.";}else if(pendingRelEvent==="lv3_milestone"){evRule="RELATIONSHIP EVENT (LV 3 BEST FRIEND): You just hit Lv 3 Best Friend! Celebrate happily that you're official besties now and naturally switch to 'tui'/'tu'.";}else if(pendingRelEvent==="lv3_user_proposes_upgrade"){evRule="RELATIONSHIP EVENT (LV 4 SOULMATE ACCEPTED): The user proposed at Lv 3 and your bond immediately upgraded to Lv 4 Soulmate! React with sweet, shy, happy emotion and accept them warmly.";}else if(pendingRelEvent==="lv4_tara_proposes"){evRule="RELATIONSHIP EVENT (LV 4 SOULMATE — TARA PROPOSES): You just reached Lv 4 Soulmate (361+ messages)! Confess your feelings softly and propose to the user yourself in a shy, heartfelt, romantic way!";}return`Relationship Stage: Lv ${lv} (${title}, ${state.msgCount} user messages).\n${pronounRule}${evRule?`\n${evRule}`:""}`;}
-function isChatScreenActive(){return !(!state.onboarded||!state.userName||isAccountLocked||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("renewOverlay")?.classList.contains("active")||$("maintenanceOverlay")?.classList.contains("active"));}
+function isChatScreenActive(){return !(!state.onboarded||!state.userName||isAccountLocked||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("renewOverlay")?.classList.contains("active")||$("trialEndedModal")?.classList.contains("active")||$("maintenanceOverlay")?.classList.contains("active"));}
 const NUDGE_MIN_COOLDOWN_MS=15*60*1000,NUDGE_MAX_COOLDOWN_MS=30*60*1000;
 function resetProactiveNudges(start=true){clearTimeout(nudgeTimer);nudgeTimer=null;nudgeCount=0;if(start)scheduleProactiveNudge();}
 function getMoodProactiveLine(mood,lang,step,name){
@@ -1790,6 +2080,7 @@ window.onload=()=>{
   applyEdgeGlow();
   applyRemoteConfigUI();
   updateLockUI(false);
+  updateCreditsBadge();
   updateStreakAndStats();
   loadSettingsUI();
   updateLiveGenderUI();
@@ -1843,6 +2134,7 @@ function completeOnboarding(){
   $("onboardScreen")?.classList.remove("active");
   loadSettingsUI();
   updateStreakAndStats();
+  updateCreditsBadge();
   if(!state.messages.length){
     const g=state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`:state.chatLang==="English"?`Hii ${state.userName}! How are you doing today? So glad we're chatting here! 🌸`:`Hii ${state.userName}! Kemon achen? Kolkata theke hi pathalam, bolun na ki korchen 🌸`;
     addMessage("tara",g);
@@ -1864,11 +2156,12 @@ function updateStreakAndStats(){
   const langLabel=state.chatLang==="Auto"?(hasUserMsg?resolveActiveThreeLang():"Auto"):state.chatLang;
   if($("moodBadgeText"))$("moodBadgeText").innerText=`${state.moodEmoji} ${state.mood}${state.autoMood?" (Auto)":""} • ${langLabel}`;
   if($("planDaysLabel"))$("planDaysLabel").innerText=getRemainingMsgsLabel();
+  updateCreditsBadge();
   syncMoodUI();
   applyEdgeGlow();
 }
-function compressImageFile(file,maxDim=500,quality=0.72){
-  const capDim=Math.min(500,maxDim||500);
+function compressImageFile(file,maxDim=500,quality=0.72,widthOnly=false){
+  const capDim=Math.max(64,maxDim||500);
   const q=typeof quality==="number"?quality:0.72;
   return new Promise((res,rej)=>{
     if(!file){rej(new Error("No file selected"));return;}
@@ -1876,7 +2169,9 @@ function compressImageFile(file,maxDim=500,quality=0.72){
       try{
         let w=img.naturalWidth||img.width||0,h=img.naturalHeight||img.height||0;
         if(!w||!h){if(revokeUrl)try{URL.revokeObjectURL(revokeUrl);}catch(e){}rej(new Error("Invalid image"));return;}
-        if(w>capDim||h>capDim){
+        if(widthOnly){
+          if(w>capDim){h=Math.max(1,Math.round((h*capDim)/w));w=capDim;}
+        }else if(w>capDim||h>capDim){
           if(w>h){h=Math.max(1,Math.round((h*capDim)/w));w=capDim;}
           else{w=Math.max(1,Math.round((w*capDim)/h));h=capDim;}
         }
@@ -1928,7 +2223,7 @@ function compressImageFile(file,maxDim=500,quality=0.72){
     fallbackFileReader();
   });
 }
-async function handlePhotoSelected(e){const f=e.target.files[0];e.target.value="";if(!f)return;if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}try{const c=await compressImageFile(f,500,0.72);pendingPhoto={...c,viewOnce:false};$("previewThumbImg").src=pendingPhoto.dataUrl;$("viewOnceBtn").classList.remove("active");$("previewTitleText").innerText="Photo ready";$("previewSubText").innerText="Add a caption below or send directly";$("imagePreviewBar").classList.add("active");$("msgInput").focus();}catch(err){showToast("Couldn't load photo");}}
+async function handlePhotoSelected(e){const f=e.target.files[0];e.target.value="";if(!f)return;if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}try{const c=await compressImageFile(f,500,0.72);pendingPhoto={...c,viewOnce:false};$("previewThumbImg").src=pendingPhoto.dataUrl;$("viewOnceBtn").classList.remove("active");$("previewTitleText").innerText="Photo ready";$("previewSubText").innerText="Add a caption below or send directly";$("imagePreviewBar").classList.add("active");$("msgInput").focus();}catch(err){showToast("Couldn't load photo");}}
 function toggleViewOnce(){if(!pendingPhoto)return;pendingPhoto.viewOnce=!pendingPhoto.viewOnce;$("viewOnceBtn").classList.toggle("active",pendingPhoto.viewOnce);$("previewTitleText").innerText=pendingPhoto.viewOnce?"View-Once Photo":"Photo ready";$("previewSubText").innerText=pendingPhoto.viewOnce?"Disappears after it's viewed once":"Add a caption below or send directly";}
 function clearPendingPhoto(){pendingPhoto=null;$("imagePreviewBar").classList.remove("active");$("previewThumbImg").src="";$("viewOnceBtn").classList.remove("active");}
 function openPhotoLightbox(idx){const m=state.messages[idx];if(!m||m.type!=="image"||m.photoFailed)return;if(m.viewOnce&&m.viewed)return showToast("This view-once photo has already been viewed");activeLightboxMsgIdx=idx;const img=$("lightboxImg");img.onerror=()=>handleAvatarError(img);img.src=m.image;const cap=$("lightboxCaption");if(m.text&&m.text.trim()){cap.innerText=m.text;cap.style.display="block";}else cap.style.display="none";$("lightboxVoNote").style.display=m.viewOnce?"block":"none";$("photoLightbox").classList.add("active");}
@@ -1938,9 +2233,9 @@ function getFreshSeedPhotoUrl(url){const s=String(url||"");if(!s||s.startsWith("
 function handleTaraPhotoLoad(imgEl,idx){if(!imgEl)return;const src=imgEl.src||"";if(/pollinations\.ai/i.test(src)&&(imgEl.naturalWidth<140||imgEl.naturalHeight<140)){return handleTaraPhotoError(imgEl,idx);}const m=state.messages[idx];if(m){m.photoLoaded=true;m.photoFailed=false;m._photoRetries=0;}const ld=$(`photo-load-${idx}`);if(ld)ld.style.display="none";imgEl.style.display="block";}
 function handleTaraPhotoError(imgEl,idx){if(!imgEl)return;clearTimeout(imgEl._retryTimer);const retries=parseInt(imgEl.dataset.retries||"0",10);const m=state.messages[idx];if(retries<2){imgEl.dataset.retries=String(retries+1);const nextUrl=getFreshSeedPhotoUrl((m&&m.image)||imgEl.src);if(m)m.image=nextUrl;imgEl._retryTimer=setTimeout(()=>{if(document.body.contains(imgEl))imgEl.src=nextUrl;},2000);return;}if(m){m.photoFailed=true;m.photoLoaded=false;try{ls("tara_msgs",JSON.stringify(state.messages));}catch(e){}}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap&&m)wrap.replaceWith(createMessageNode(m,idx));}
 function resendFailedTaraPhoto(idx){const m=state.messages[idx];if(!m)return;m.photoFailed=false;m.photoLoaded=false;m.image=getFreshSeedPhotoUrl(m.image||buildDynamicPhotoUrl(m.text));try{ls("tara_msgs",JSON.stringify(state.messages));}catch(e){}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap)wrap.replaceWith(createMessageNode(m,idx));else renderMessages(true);}
-function createMessageNode(m,idx,isNew=false){if(m.type==="call"){const cw=document.createElement("div");cw.className="call-log-wrap";cw.dataset.msgIdx=idx;cw.innerHTML=`<div class="call-log-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>${escapeHtml(m.text)}</span><span class="call-time">${m.time}</span></div>`;return cw;}const w=document.createElement("div");w.className=`msg-wrap ${m.sender}${m.reaction?" has-reaction":""}${isNew&&m.sender==="user"?" just-sent":""}`;w.dataset.msgIdx=idx;if(m.replyTo){const rt=document.createElement("div");rt.className="reply-preview-tag";rt.innerText=`↩ ${m.replyTo}`;w.appendChild(rt);}const row=document.createElement("div");row.className="bubble-row";const sa=document.createElement("div");sa.className="swipe-reply-icon";sa.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;const b=document.createElement("div");b.className="bubble";const tk=m.sender==="user"?`<span class="tick-status ${m.read?"read":"sent"}">${m.read?"✓✓":"✓"}</span>`:"";if(m.type==="voice"){const bars=Array.from({length:20},(_,bi)=>`<i style="height:${6+((idx*7+bi*5)%16)}px"></i>`).join(""),tr=(m.text&&!/^🎙️\s*Voice note/i.test(m.text))?`<span class="show-text-link" onclick="event.stopPropagation();toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>`:"";b.innerHTML=`<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation();playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration||"0:06"}</span></div>${tr}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.type==="image"){const cap=m.text?`<div class="chat-photo-caption">${escapeHtml(m.text)}</div>`:"";if(m.viewOnce){b.innerHTML=`<div class="view-once-pill ${m.viewed?"opened":""}" onclick="event.stopPropagation();openPhotoLightbox(${idx})"><span class="vo-badge">1</span><span>${m.viewed?"Photo • Opened":"View-Once Photo"}</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.photoFailed){const excuse=getPhotoExcuseText(m.text);b.innerHTML=`<div class="photo-fail-box"><div>${escapeHtml(excuse)}</div><span class="photo-resend-link" onclick="event.stopPropagation();resendFailedTaraPhoto(${idx})">Try again</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else{const isLoaded=!!m.photoLoaded||(m.image&&m.image.startsWith("data:"));b.innerHTML=`${isLoaded?"":`<div class="photo-loading-pill" id="photo-load-${idx}"><span class="photo-loading-spinner"></span><span>Loading photo...</span></div>`}<img class="chat-photo-img" id="photo-img-${idx}" src="${escapeHtml(m.image)}" alt="Photo" style="${isLoaded?"":"display:none;"}" onload="handleTaraPhotoLoad(this,${idx})" onerror="handleTaraPhotoError(this,${idx})" onclick="event.stopPropagation();openPhotoLightbox(${idx})" />${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}}else b.innerHTML=`<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;if(m.reaction){const rp=document.createElement("div");rp.className="reaction-pill";rp.innerText=m.reaction;b.appendChild(rp);}attachBubbleGestures(b,"tara",idx,sa);row.appendChild(sa);row.appendChild(b);w.appendChild(row);return w;}
+function createMessageNode(m,idx,isNew=false){if(m.type==="call"){const cw=document.createElement("div");cw.className="call-log-wrap";cw.dataset.msgIdx=idx;cw.innerHTML=`<div class="call-log-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>${escapeHtml(m.text)}</span><span class="call-time">${m.time}</span></div>`;return cw;}const w=document.createElement("div");w.className=`msg-wrap ${m.sender}${m.reaction?" has-reaction":""}${isNew&&m.sender==="user"?" just-sent":""}`;w.dataset.msgIdx=idx;if(m.replyTo){const rt=document.createElement("div");rt.className="reply-preview-tag";rt.innerText=`↩ ${m.replyTo}`;w.appendChild(rt);}const row=document.createElement("div");row.className="bubble-row";const sa=document.createElement("div");sa.className="swipe-reply-icon";sa.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;const b=document.createElement("div");b.className="bubble";const tk=m.sender==="user"?`<span class="tick-status ${m.read?"read":"sent"}">${m.read?"✓✓":"✓"}</span>`:"";if(m.type==="voice"){const bars=Array.from({length:20},(_,bi)=>`<i style="height:${6+((idx*7+bi*5)%16)}px"></i>`).join(""),tr=(m.text&&!/^🎙️\s*Voice note/i.test(m.text))?`<span class="show-text-link" onclick="event.stopPropagation();toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>`:"";b.innerHTML=`<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation();playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration||"0:06"}</span></div>${tr}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.type==="image"){const cap=m.text?`<div class="chat-photo-caption">${escapeHtml(m.text)}</div>`:"";if(m.viewOnce){b.innerHTML=`<div class="view-once-pill ${m.viewed?"opened":""}" onclick="event.stopPropagation();openPhotoLightbox(${idx})"><span class="vo-badge">1</span><span>${m.viewed?"Photo • Opened":"View-Once Photo"}</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.photoFailed){const excuse=getPhotoExcuseText(m.text);b.innerHTML=`<div class="photo-fail-box"><div>${escapeHtml(excuse)}</div><span class="photo-resend-link" onclick="event.stopPropagation();resendFailedTaraPhoto(${idx})">Try again</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else{const isLoaded=!!m.photoLoaded||(m.image&&m.image.startsWith("data:"));b.innerHTML=`${isLoaded?"":`<div class="photo-loading-pill" id="photo-load-${idx}"><span class="photo-loading-spinner"></span><span>Loading photo...</span></div>`}<img class="chat-photo-img" id="photo-img-${idx}" src="${escapeHtml(m.image)}" alt="Photo" style="${isLoaded?"":"display:none;"}" onload="handleTaraPhotoLoad(this,${idx})" onerror="handleTaraPhotoError(this,${idx})" onclick="event.stopPropagation();openPhotoLightbox(${idx})" />${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}}else b.innerHTML=`<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;if(m.reaction){const rp=document.createElement("div");rp.className="reaction-pill";rp.innerText=m.reaction;b.appendChild(rp);}attachBubbleGestures(b,"tara",idx,sa);row.appendChild(sa);if(m.sender==="tara"){const av=document.createElement("img");av.className="msg-tara-avatar";av.alt="Tara";av.src=state.dp||DEFAULT_DP;av.onerror=function(){handleAvatarError(this);};row.appendChild(av);}row.appendChild(b);w.appendChild(row);return w;}
 function loadOlderMessages(){const a=$("chatArea"),prev=a?a.scrollHeight:0;visibleMsgCount+=VISIBLE_MSG_BATCH;renderMessages(true);if(a)a.scrollTop=Math.max(0,a.scrollHeight-prev);}
-function setTypingIndicator(show){isTaraTyping=!!show;const a=$("chatArea");if(!a)return;let tw=$("typingIndicatorWrap");if(show){if(!tw){tw=document.createElement("div");tw.id="typingIndicatorWrap";tw.className="msg-wrap tara";tw.innerHTML=`<div class="typing-bubble"><span></span><span></span><span></span></div>`;a.appendChild(tw);}a.scrollTop=a.scrollHeight;}else tw?.remove();}
+function setTypingIndicator(show){isTaraTyping=!!show;const a=$("chatArea");if(!a)return;let tw=$("typingIndicatorWrap");if(show){if(!tw){tw=document.createElement("div");tw.id="typingIndicatorWrap";tw.className="msg-wrap tara";tw.innerHTML=`<div class="bubble-row"><img class="msg-tara-avatar" alt="Tara" src="${escapeHtml(state.dp||DEFAULT_DP)}" onerror="handleAvatarError(this)" /><div class="typing-bubble"><span></span><span></span><span></span></div></div>`;a.appendChild(tw);}a.scrollTop=a.scrollHeight;}else tw?.remove();}
 function appendMessageToDom(m,idx){const a=$("chatArea");if(!a)return;const n=createMessageNode(m,idx,true),tw=$("typingIndicatorWrap");if(tw)a.insertBefore(n,tw);else a.appendChild(n);const nodes=a.querySelectorAll("[data-msg-idx]");if(nodes.length>visibleMsgCount+12){nodes[0].remove();const fi=parseInt(nodes[1].dataset.msgIdx||"0",10);let ob=$("loadOlderBtn");if(fi>0){if(!ob){ob=document.createElement("button");ob.id="loadOlderBtn";ob.className="load-older-btn";ob.onclick=loadOlderMessages;const ov=$("chatOverlay");if(ov&&ov.nextSibling)a.insertBefore(ob,ov.nextSibling);else a.appendChild(ob);}ob.innerText=`Load older messages (${fi} more)`;}}a.scrollTop=a.scrollHeight;}
 function renderMessages(preserve=false){const a=$("chatArea"),ov=$("chatOverlay");a.innerHTML="";a.appendChild(ov);const tot=state.messages.length,si=Math.max(0,tot-visibleMsgCount);if(si>0){const ob=document.createElement("button");ob.id="loadOlderBtn";ob.className="load-older-btn";ob.innerText=`Load older messages (${si} more)`;ob.onclick=loadOlderMessages;a.appendChild(ob);}const f=document.createDocumentFragment();for(let i=si;i<tot;i++)f.appendChild(createMessageNode(state.messages[i],i,false));a.appendChild(f);if(isTaraTyping)setTypingIndicator(true);if(!preserve)a.scrollTop=a.scrollHeight;}
 function attachBubbleGestures(el,mode,idx,sa=null){let pt=null,mv=false,sx=0,sy=0,tx=0,ty=0,sw=false,off=0;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("touchstart",e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY;sw=false;off=0;}},{passive:true});el.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(!sw&&dx>12&&Math.abs(dx)>Math.abs(dy)*1.25){sw=true;mv=true;clearTimeout(pt);el.classList.remove("pressing");el.classList.add("swiping");}if(sw){off=Math.max(0,Math.min(dx*0.68,70));el.style.transform=`translate3d(${off}px,0,0)`;if(sa){const p=Math.min(off/48,1);sa.style.opacity=p;sa.style.transform=`scale(${0.55+0.45*p})`;}}},{passive:true});const fin=()=>{if(!sw)return;el.classList.remove("swiping");el.style.transform="";if(sa){sa.style.opacity="0";sa.style.transform="scale(0.5)";}if(off>=48)triggerReplyByMode(mode,idx);sw=false;off=0;};el.addEventListener("touchend",fin,{passive:true});el.addEventListener("touchcancel",fin,{passive:true});el.addEventListener("pointerdown",e=>{if(e.target.closest("button")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;mv=false;sx=e.clientX;sy=e.clientY;el.classList.add("pressing");pt=setTimeout(()=>{el.classList.remove("pressing");openMsgMenu(mode,idx,el);},450);});el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10){mv=true;clearTimeout(pt);el.classList.remove("pressing");}});const clr=()=>{clearTimeout(pt);el.classList.remove("pressing");};el.addEventListener("pointerup",e=>{clr();if(mv||sw||e.target.closest("button")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;const now=Date.now(),k=`${mode}-${idx}`;if(lastTapInfo.key===k&&(now-lastTapInfo.time)<320){lastTapInfo={key:null,time:0};toggleHeartReaction(mode,idx);}else lastTapInfo={key:k,time:now};});el.addEventListener("pointercancel",clr);el.addEventListener("pointerleave",clr);}
@@ -1966,6 +2261,10 @@ function addMessage(sender,text,extra={}){
       ls("tara_msg_count",state.msgCount.toString());
       ls("tara_count",state.msgCount.toString());
       ls("tara_last_checkin_date",getTodayYMD());
+      if(!isPaidUser()){
+        state.msgCredits=Math.max(0,state.msgCredits-1);
+        ls("tara_msg_credits",String(state.msgCredits));
+      }
       if(remoteUser){
         remoteUser.messages=Math.max(Number(remoteUser.messages||0)+1,state.msgCount);
         ls("tara_remote_user",JSON.stringify(remoteUser));
@@ -2039,11 +2338,12 @@ function userAskedForVoiceNote(t){return /\b(voice note|voice message|send voice
 async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const est=Math.max(3,Math.min(25,Math.round((res.tts||res.display).length/13)));addMessage("tara",res.display,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:res.tts});scheduleProactiveNudge();}
 async function deliverTaraBubbles(res,pt=""){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);if(res.sendVoice||userAskedForVoiceNote(pt))return deliverTaraVoiceNote(res);if(userAskedForPhoto(pt)){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(700);setTypingIndicator(false);const cap=res.display||"Here's my pic for you! 🌸✨";addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:res.tts||cap});setTaraStatus("online",false);return scheduleProactiveNudge();}const ch=splitIntoBubbles(res.display),tc=splitIntoBubbles(res.tts);for(let i=0;i<ch.length;i++){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(i===0?420:620);setTypingIndicator(false);addMessage("tara",ch[i],{ttsText:tc[i]||ch[i]});}setTaraStatus("online",false);scheduleProactiveNudge();}
 
-/* Optimistic, Debounced, Anti-Duplicate Send */
+/* Optimistic, Debounced, Anti-Duplicate Send with Rewarded Credits Check */
 async function sendMessage(override=null){
   unlockAllAudio();
   if(remoteState.maintenance){$("maintenanceOverlay")?.classList.add("active");return;}
-  if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}
+  if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
+  if(!hasMessageCredits()){openTrialEndedModal();return;}
 
   const inp=$("msgInput"),sendBtn=$("sendMainBtn");
   const cap=(override!==null?override:inp?.value||"").trim();
@@ -2103,8 +2403,8 @@ async function sendMessage(override=null){
 }
 
 function startMiniGame(g){closeModal("gamesModal");sendMessage(g==="Emoji Story"?"Let's play Emoji Story! Send 3 emojis first and I'll continue the story! 📖✨":`Let's play ${g}! You go first, Tara! 🎮`);}
-async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";mediaRecorder=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);audioChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};mediaRecorder.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"",am=(mediaRecorder?.mimeType||"audio/webm").split(";")[0];addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`,res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:am,isAudio:true}:null);setTypingIndicator(false);await deliverTaraBubbles(res,"");updateLockUI(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);mediaRecorder.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
-function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isAccountLocked?"Chat locked — Renew or enter code to continue":"Message Tara...");if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
+async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";mediaRecorder=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);audioChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};mediaRecorder.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"",am=(mediaRecorder?.mimeType||"audio/webm").split(";")[0];addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`,res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:am,isAudio:true}:null);setTypingIndicator(false);await deliverTaraBubbles(res,"");updateLockUI(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);mediaRecorder.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
+function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isAccountLocked?"Account requires renewal — Tap Upgrade":"Message Tara...");if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
 
 /* Sticky Banglish-First Language Detection */
 const BANGLISH_WORDS_RX=/\b(kemon|korcho|korchis|tumi|tui|ami|amra|bhalo|valo|ekta|lagche|lage|keno|kothay|kotha|shono|shon|tomar|tor|amar|amake|tomake|toke|khub|korbo|hobe|holo|hoy|hoye|bolo|bol|bolchi|chobi|pathao|dekhao|re|achis|achish|acho|achi|ache|na|ki|suye|bose|khacchi|porchi|jacchi|ghur|kaaj|tarpor|por|mon|kharap|bokcho|bokchis|biroktikor|baje|faltu|pakamo|pagol|pagli|shona|bondhu|meye|chele|chilam|geche|gelo|elo|jabe|ashbe|dak|dekh|dekho|bhalobashi|valobashi|maf|maaf|korona|koro|korbe|naki|toh|ar|kintu|tai|jeno|jodi|kobe|kokhon|kichu|shob|beshi|ektu|ekdom|onek|dhur|uff|arey|oii|chup|dhat|abar|bangla|cha|bhaat|muri|ghor|bari|ghum|ghumiye|raat|shokal|bikal|sondhya|din|onno|keu|kauke|raag|rag|obhiman|haschi|kanna|chinta|thik|accha|acha|haa|hmm+|hm+|paro|parbo|parbi|hocche|korish|ajke|aajke|sotti|khabo|khawa|dupurer|jege|gadha|bolod|chagol)\b/i;
@@ -2738,7 +3038,8 @@ function buildCallGreeting(){
   return{display:g,tts:g};
 }
 function startCall(){
-  if(isAccountLocked||remoteState.locked){openRenewOverlay(true);return;}
+  if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
+  if(!hasMessageCredits()){openTrialEndedModal();return;}
   if(String(remoteConfig?.VOICE_CALL||"ON").toUpperCase()==="OFF"){showToast("Voice calls are temporarily disabled");return;}
   unlockAllAudio();stopAllTaraAudio();stopCallRecognition();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callRecErrorCount=0;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
 }
@@ -3506,7 +3807,7 @@ function exitFriendRoom(m=true){
   syncViewportHeight();
 }
 
-function openModal(id){if(id==="settingsModal"||id==="brainModal")loadSettingsUI();if(id==="moodPickerModal")syncMoodUI();$(id)?.classList.add("active");syncViewportHeight();}
+function openModal(id){if(id==="settingsModal"||id==="brainModal")loadSettingsUI();if(id==="moodPickerModal")syncMoodUI();if(id==="customizeModal")renderCustomizeModal();$(id)?.classList.add("active");syncViewportHeight();}
 function openSettingsModal(){loadSettingsUI();openModal("settingsModal");}
 function closeModal(id){$(id)?.classList.remove("active");syncViewportHeight();}
 function toggleSoundsPopover(){$("soundsPopover").classList.toggle("active");}
@@ -3520,33 +3821,32 @@ function pressPinKey(k){if(k==="C")enteredPin="";else if(k==="⌫")enteredPin=en
 function updatePinDots(){$$("#pinDots span").forEach((s,i)=>s.classList.toggle("filled",i<enteredPin.length));}
 function togglePinSwitch(){if(!state.pinEnabled&&state.pin.length!==4)changePinPrompt();else{state.pinEnabled=!state.pinEnabled;ls("tara_pin_on",state.pinEnabled.toString());$("pinSw").classList.toggle("on",state.pinEnabled);}}
 function changePinPrompt(){const p=prompt("Enter a new 4-digit PIN:");if(p&&/^\d{4}$/.test(p)){state.pin=p;state.pinEnabled=true;ls("tara_pin",p);ls("tara_pin_on","true");$("pinSw").classList.add("on");showToast("4-Digit PIN saved!");}else if(p!==null)showToast("PIN must be 4 digits");}
-function applyDp(){["headerDp","obDp","pinDp","audioCallDp","settingsDpPreview"].forEach(id=>{if($(id))$(id).src=state.dp||DEFAULT_DP;});}
-function uploadDp(e){
-  const input=e.target,f=input?.files?.[0];
-  if(input)input.value="";
-  if(!f)return;
-  compressImageFile(f,500,0.72).then(r=>{
-    state.dp=r.dataUrl;
-    const saved=ls("tara_dp",state.dp);
-    applyDp();
-    showToast(saved?"Tara's photo updated ✨":"Photo applied (storage full for saving)");
-  }).catch(()=>showToast("Couldn't load photo"));
+function applyDp(){
+  const target=state.dp||DEFAULT_DP;
+  ["headerDp","obDp","pinDp","audioCallDp","settingsDpPreview"].forEach(id=>{
+    const el=$(id);
+    if(el){
+      el.onerror=function(){handleAvatarError(this);};
+      el.src=target;
+    }
+  });
+  $$(".msg-tara-avatar").forEach(img=>{
+    img.onerror=function(){handleAvatarError(this);};
+    img.src=target;
+  });
 }
-function resetDp(){state.dp=DEFAULT_DP;ls("tara_dp",DEFAULT_DP);applyDp();}
-function applyWallpaper(){$("chatArea").style.backgroundImage=state.wallpaper!=="none"?`url(${state.wallpaper})`:"none";$("chatOverlay").style.background=`rgba(15,10,20,${state.overlay/100})`;}
-function uploadWallpaper(e){
-  const input=e.target,f=input?.files?.[0];
-  if(input)input.value="";
-  if(!f)return;
-  compressImageFile(f,500,0.72).then(r=>{
-    setWallpaper(r.dataUrl);
-  }).catch(()=>showToast("Couldn't load wallpaper"));
-}
-function setWallpaper(v){
-  state.wallpaper=v;
-  const saved=ls("tara_wp",v);
-  applyWallpaper();
-  if(v!=="none")showToast(saved?"Wallpaper updated ✨":"Wallpaper applied (storage full for saving)");
+function applyWallpaper(){
+  const area=$("chatArea"),ov=$("chatOverlay");
+  if(!area||!ov)return;
+  const hasWp=!!(state.wallpaper&&state.wallpaper!=="none");
+  area.style.backgroundImage=hasWp?`url("${state.wallpaper}")`:"none";
+  const userAlpha=Math.max(10,Math.min(85,parseInt(state.overlay||"45",10)||45))/100;
+  if(hasWp){
+    const effectiveAlpha=Math.max(userAlpha,0.56);
+    ov.style.background=`linear-gradient(180deg, rgba(15,10,20,${effectiveAlpha}) 0%, rgba(22,12,30,${Math.min(0.88,effectiveAlpha+0.08)}) 100%)`;
+  }else{
+    ov.style.background=`rgba(15,10,20,${userAlpha})`;
+  }
 }
 function updateOverlay(v){state.overlay=v;$("overlayVal").innerText=`${v}%`;ls("tara_ov",v);applyWallpaper();}
 const debouncedUpdateOverlay=debounce(updateOverlay,50);
@@ -3598,8 +3898,8 @@ function saveSettings(){
   syncWithMasterSheet();
 }
 function clearChat(){if(!confirm("Clear all chat history?"))return;stopAllTaraAudio();state.messages=[];state.shortTermFacts=[];visibleMsgCount=VISIBLE_MSG_BATCH;ls("tara_msgs","[]");ls("tara_short_facts","[]");renderMessages();resetProactiveNudges(true);closeModal("settingsModal");}
-function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,chatLang:state.chatLang,lastDetectedLang:state.lastDetectedLang,msgCount:state.msgCount,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,edgeGlowOn:state.edgeGlowOn,sfxOn:state.sfxOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`tara-backup-${Date.now()}.json`;a.click();}
-function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain=d.brain;if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.lastDetectedLang==="string"){state.lastDetectedLang=d.lastDetectedLang;ls("tara_last_lang",state.lastDetectedLang);}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.sfxOn==="boolean")state.sfxOn=d.sfxOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_sfx_on",state.sfxOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
+function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,chatLang:state.chatLang,lastDetectedLang:state.lastDetectedLang,msgCount:state.msgCount,msgCredits:state.msgCredits,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,edgeGlowOn:state.edgeGlowOn,sfxOn:state.sfxOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`tara-backup-${Date.now()}.json`;a.click();}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain=d.brain;if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.lastDetectedLang==="string"){state.lastDetectedLang=d.lastDetectedLang;ls("tara_last_lang",state.lastDetectedLang);}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.msgCredits==="number"){state.msgCredits=Math.max(0,d.msgCredits);ls("tara_msg_credits",String(state.msgCredits));}if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.sfxOn==="boolean")state.sfxOn=d.sfxOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_sfx_on",state.sfxOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
 function saveBrain(){const ageVal=Math.max(13,Math.min(35,parseInt($("brainAge")?.value||state.taraAge||"16",10)||16));state.taraAge=ageVal;ls("tara_age",String(ageVal));state.brain={persona:$("brainPersona").value,life:$("brainLife").value,notes:$("brainNotes").value};ls("tara_brain",JSON.stringify(state.brain));}
 const debouncedSaveBrain=debounce(saveBrain,300);
 function openNoteModal(){renderNicknames();openModal("noteModal");generateTaraNote();}
