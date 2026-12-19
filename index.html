@@ -15,7 +15,7 @@ html.pin-locked #appShell{display:none!important}
 html.pin-locked #pinScreen{display:flex!important;pointer-events:auto!important}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;position:fixed;top:0;left:0;right:0;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.5s ease}
+html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.5s ease}
 #edgeGlowOverlay{--edge-rgb:244,114,182;--edge-rgb-2:242,116,107;position:fixed;inset:0;pointer-events:none;z-index:9999;border:2px solid transparent;border-radius:18px;opacity:0;transition:opacity 0.35s ease,box-shadow 0.45s ease,border-color 0.45s ease,border-width 0.35s ease}
 #edgeGlowOverlay.active{opacity:1}
 #edgeGlowOverlay.lv-1{border-width:2px;border-color:rgba(var(--edge-rgb),0.45);box-shadow:inset 0 0 14px rgba(var(--edge-rgb),0.26),inset 0 0 4px rgba(var(--edge-rgb),0.32)}
@@ -29,7 +29,7 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
 @keyframes levelUpBurst{0%{border-color:rgba(253,224,71,0.96);box-shadow:inset 0 0 42px rgba(253,224,71,0.75),inset 0 0 16px rgba(244,114,182,0.88)}40%{border-color:rgba(244,114,182,0.96);box-shadow:inset 0 0 56px rgba(244,114,182,0.8),inset 0 0 22px rgba(253,224,71,0.82)}100%{border-color:rgba(244,114,182,0);box-shadow:inset 0 0 12px rgba(244,114,182,0)}}
 .santi-ripple{position:fixed;width:28px;height:28px;margin-left:-14px;margin-top:-14px;border-radius:50%;pointer-events:none;z-index:9998;transform:translate3d(0,0,0) scale(0.3);opacity:0.9;animation:santiRippleOut 550ms cubic-bezier(0.22,1,0.36,1) forwards;will-change:transform,opacity}
 @keyframes santiRippleOut{0%{transform:translate3d(0,0,0) scale(0.32);opacity:0.88}100%{transform:translate3d(0,0,0) scale(4);opacity:0}}
-#appShell{position:fixed;top:var(--vvt,0px);left:0;right:0;bottom:auto;height:100dvh;height:var(--vvh,100dvh);display:flex;flex-direction:column;overflow:hidden;z-index:10}
+#appShell{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;z-index:10}
 .glass-icon-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.18s var(--sp),background 0.15s;flex-shrink:0}
 .glass-icon-btn:hover{background:rgba(255,255,255,0.15)}
 .glass-icon-btn:active,button:active{transform:scale(0.93)}
@@ -114,13 +114,13 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
 .mood-pill{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:500;cursor:pointer;white-space:nowrap}
 .tool-icons{display:flex;align-items:center;gap:5px;overflow-x:auto}
 .tool-icons::-webkit-scrollbar{display:none}
-.chat-wrapper{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.chat-wrapper{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
 .chat-area{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 12px 18px;display:flex;flex-direction:column;gap:11px;background-size:cover;background-position:center;position:relative;transform:translateZ(0)}
 .chat-area::-webkit-scrollbar{width:4px}
 .chat-area::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:99px}
 .chat-overlay{position:fixed;inset:0;background:rgba(15,10,20,0.45);pointer-events:none;z-index:0}
 .load-older-btn{align-self:center;z-index:2;padding:6px 14px;border-radius:99px;background:rgba(39,28,50,0.92);border:1px solid rgba(255,255,255,0.16);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:4px}
-.jump-bottom-btn{position:absolute;right:14px;bottom:12px;width:38px;height:38px;border-radius:50%;background:rgba(29,21,36,0.94);border:1px solid rgba(255,255,255,0.18);box-shadow:0 4px 12px rgba(0,0,0,0.35);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:35;opacity:0;transform:translate3d(0,12px,0) scale(0.85);pointer-events:none;transition:opacity 0.2s,transform 0.24s var(--sp)}
+.jump-bottom-btn{position:absolute;right:14px;bottom:12px;width:38px;height:38px;border-radius:50%;background:rgba(29,21,36,0.94);border:1px solid rgba(255,255,255,0.18);box-shadow:0 4px 12px rgba(0,0,0,0.35);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:35;opacity:0;transform:translate3d(0,12px,0) scale(0.85);pointer-events:none;transition:opacity 0.2s,transform 0.24s var(--sp),bottom 0.14s ease-out}
 .jump-bottom-btn.visible{opacity:1;transform:translate3d(0,0,0) scale(1);pointer-events:auto}
 .jump-bottom-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .msg-wrap{display:flex;flex-direction:column;z-index:1;max-width:84%;animation:bubbleIn 0.24s var(--sp) both;position:relative;transition:opacity 0.35s ease,transform 0.35s ease}
@@ -174,9 +174,9 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
 .bars i.played{opacity:1}
 .show-text-link{font-size:11.5px;text-decoration:underline;cursor:pointer;margin-top:6px;display:inline-block;opacity:0.88}
 .transcript-box{font-size:13px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.16);display:none}
-.replying-bar{margin:0 12px 6px;border-radius:14px;background:rgba(39,28,50,0.94);padding:7px 14px;font-size:12px;color:var(--muted);display:none;pointer-events:none;justify-content:space-between;align-items:center;border:1px solid var(--border);z-index:30;flex-shrink:0}
+.replying-bar{margin:0 12px 6px;border-radius:14px;background:rgba(39,28,50,0.94);padding:7px 14px;font-size:12px;color:var(--muted);display:none;pointer-events:none;justify-content:space-between;align-items:center;border:1px solid var(--border);z-index:30;flex-shrink:0;transition:transform 0.14s ease-out;will-change:transform}
 .replying-bar.active{display:flex;pointer-events:auto}
-.image-preview-bar{margin:0 10px 6px;border-radius:18px;background:rgba(32,23,42,0.95);border:1px solid var(--border);box-shadow:var(--gs);padding:8px 10px;display:none;pointer-events:none;align-items:center;justify-content:space-between;gap:10px;z-index:35;flex-shrink:0}
+.image-preview-bar{margin:0 12px 6px;border-radius:18px;background:rgba(32,23,42,0.95);border:1px solid var(--border);box-shadow:var(--gs);padding:8px 10px;display:none;pointer-events:none;align-items:center;justify-content:space-between;gap:10px;z-index:35;flex-shrink:0;transition:transform 0.14s ease-out;will-change:transform}
 .image-preview-bar.active{display:flex;pointer-events:auto}
 .preview-left{display:flex;align-items:center;gap:10px;min-width:0}
 .preview-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,0.2);flex-shrink:0}
@@ -191,13 +191,20 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
 .lightbox-img{max-width:94%;max-height:76dvh;max-height:calc(var(--vvh,100dvh) * 0.76);border-radius:18px;object-fit:contain;border:1px solid rgba(255,255,255,0.16)}
 .lightbox-caption{margin-top:14px;font-size:14px;text-align:center;max-width:90%}
 .lightbox-vo-note{margin-top:8px;font-size:12px;color:#fca5a5;background:rgba(242,116,107,0.16);padding:4px 12px;border-radius:99px;border:1px solid rgba(242,116,107,0.3)}
-.input-wrap{padding:4px 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:40;flex-shrink:0}
-.input-bar{background:var(--surface);padding:6px 8px;display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:99px;box-shadow:var(--gs)}
+.input-wrap{padding:4px 0 env(safe-area-inset-bottom,0px);z-index:40;flex-shrink:0;transition:transform 0.14s ease-out;will-change:transform}
+.input-bar{margin:0 12px 12px 12px;border-radius:28px;padding:6px 8px 6px 12px;background:rgba(24,20,38,0.68);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 30px rgba(0,0,0,0.35);display:flex;align-items:center;gap:8px;transition:border-color 0.25s ease,box-shadow 0.25s ease}
+.input-bar:focus-within{border-color:rgba(244,114,182,0.55);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 16px rgba(244,114,182,0.18)}
 .input-bar.locked{opacity:0.65;border-color:rgba(242,116,107,0.38)}
+.input-bar #photoSendBtn,.input-bar #micBtn{width:38px;height:38px;border-radius:50%;color:rgba(255,255,255,0.72);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);transition:transform 0.16s var(--sp),background 0.16s ease,color 0.16s ease}
+.input-bar #photoSendBtn:hover,.input-bar #micBtn:hover{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.92)}
+.input-bar #photoSendBtn:active,.input-bar #micBtn:active{transform:scale(0.92);background:rgba(255,255,255,0.16);color:#fff}
+.input-bar #micBtn.recording{color:#ff6b6b;background:rgba(239,68,68,0.26);border-color:rgba(239,68,68,0.55)}
 .input-pill{flex:1;display:flex;align-items:center;gap:6px;padding:0 4px;min-width:0}
 .input-pill input{flex:1;background:none;border:none;color:var(--text);font-size:15px;padding:7px 4px;outline:none;min-width:0}
-.input-pill input::placeholder{color:rgba(247,241,250,0.48)}
+.input-pill input::placeholder{color:rgba(255,255,255,0.48)}
 .send-pill-btn{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(242,116,107,0.34);transition:opacity 0.16s ease,transform 0.16s var(--sp)}
+#sendMainBtn{width:40px;height:40px;background:linear-gradient(135deg,#f472b6,#a855f7);box-shadow:0 4px 14px rgba(244,114,182,0.35)}
+#sendMainBtn:active{transform:scale(0.92)}
 .send-pill-btn:disabled,.send-pill-btn.cooldown{opacity:0.5;pointer-events:none}
 .send-pill-btn.sending-pulse{animation:sendBtnPulse 0.34s var(--sp)}
 .send-pill-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -284,10 +291,25 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
 .quick-rx-btn:hover{background:rgba(255,255,255,0.18);transform:scale(1.12)}
 .burn-msg-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:12px;background:rgba(245,158,11,0.18);border:1px dashed rgba(251,191,36,0.55);color:#fde68a;font-size:12.5px;font-weight:600;cursor:pointer}
 .burn-countdown-tag{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:#fbbf24;background:rgba(245,158,11,0.18);padding:1px 6px;border-radius:99px}
-.ttt-grid{display:grid;grid-template-columns:repeat(3,68px);gap:8px;justify-content:center;margin:12px auto}
-.ttt-cell{height:68px;border-radius:14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ttt-board-wrap{position:relative;width:220px;height:220px;margin:14px auto}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,68px);gap:8px;width:220px;height:220px}
+.ttt-cell{width:68px;height:68px;border-radius:14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.14s var(--sp),background 0.18s,border-color 0.18s,box-shadow 0.2s,opacity 0.18s}
+.ttt-cell.locked{cursor:not-allowed;opacity:0.76}
+.ttt-cell.win-cell{background:rgba(244,114,182,0.18);border-color:rgba(244,114,182,0.65);box-shadow:0 0 14px rgba(244,114,182,0.28)}
 .ttt-cell.x{color:#ff9c94}
 .ttt-cell.o{color:#c4b5fd}
+.ttt-win-svg{position:absolute;inset:0;width:220px;height:220px;pointer-events:none;z-index:4;overflow:visible}
+.ttt-win-line{stroke-width:6.5;stroke-linecap:round;fill:none;stroke-dasharray:320;stroke-dashoffset:320;animation:tttStrikeDraw 0.45s cubic-bezier(0.22,1,0.36,1) forwards}
+@keyframes tttStrikeDraw{to{stroke-dashoffset:0}}
+.ttt-result-box{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;text-align:center;margin-top:8px;animation:fadeIn 0.2s ease}
+.ttt-result-title{font-size:19px;font-weight:800;margin-bottom:8px}
+.ttt-wait-note{font-size:12.5px;font-weight:600;color:#fde68a;margin-bottom:10px}
+.ttt-result-actions{display:flex;gap:8px;align-items:center}
+.ttt-result-actions .coral-btn{flex:1}
+.ttt-rematch-banner{background:linear-gradient(135deg,rgba(245,158,11,0.18),rgba(242,116,107,0.18));border:1px solid rgba(251,191,36,0.45);border-radius:14px;padding:10px 12px;margin-bottom:10px;text-align:center;animation:fadeIn 0.2s ease}
+.ttt-rematch-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.ttt-accept-btn{padding:6px 16px;background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent;color:#fff}
+.ttt-decline-btn{padding:6px 16px;background:rgba(239,68,68,0.18);border-color:rgba(248,113,113,0.45);color:#fca5a5}
 .wyr-opt-btn{width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:8px;transition:background 0.15s,border-color 0.15s}
 .wyr-opt-btn:hover,.wyr-opt-btn.picked{background:rgba(242,116,107,0.2);border-color:#f2746b}
 .vibe-q-card{background:rgba(255,255,255,0.05);border:1px solid var(--border-soft);border-radius:14px;padding:11px;margin-bottom:10px}
@@ -496,6 +518,14 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
   <div class="live-avatar-strip" id="liveAvatarStrip"></div>
 </div>
 
+<div id="liveTttRematchBanner" class="ttt-rematch-banner" style="display:none;">
+  <div style="font-size:13px;font-weight:700;color:#fde68a;">⚔️ Opponent challenged you to a rematch!</div>
+  <div class="ttt-rematch-actions">
+    <button type="button" class="pill-btn ttt-accept-btn" onclick="respondTttRematch(true)">Accept</button>
+    <button type="button" class="pill-btn ttt-decline-btn" onclick="respondTttRematch(false)">Decline</button>
+  </div>
+</div>
+
 <div class="tab-bar"><button class="tab-btn active" id="tabRandomBtn" onclick="switchLiveTab('random')">Random Chat</button><button class="tab-btn" id="tabFriendBtn" onclick="switchLiveTab('friend')">Friend Code Chat</button></div>
 
 <div id="randomChatPanel">
@@ -553,7 +583,7 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
   </div>
 </div>
 
-<!-- Live Mini-Game Modal (Tic-Tac-Toe & Would You Rather) -->
+<!-- Live Mini-Game Modal (Cris-Cross / Tic-Tac-Toe & Would You Rather) -->
 <div class="modal" id="liveGameModal" style="z-index:190;" onclick="if(event.target===this)closeModal('liveGameModal')">
   <div class="sheet">
     <div class="sheet-top">
@@ -561,13 +591,31 @@ html,body{width:100%;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;posi
       <button class="x-btn" onclick="closeModal('liveGameModal')">✕</button>
     </div>
     <div class="tab-bar">
-      <button class="tab-btn active" id="gmTabTtt" onclick="switchLiveGameTab('ttt')">Tic-Tac-Toe</button>
+      <button class="tab-btn active" id="gmTabTtt" onclick="switchLiveGameTab('ttt')">Cris-Cross</button>
       <button class="tab-btn" id="gmTabWyr" onclick="switchLiveGameTab('wyr')">Would You Rather</button>
     </div>
     <div id="tttPanel">
-      <div style="text-align:center;font-size:13px;font-weight:700;color:#ddd6fe;" id="tttStatusText">Tap any square to play (X)</div>
-      <div class="ttt-grid" id="tttGrid"></div>
-      <button class="pill-btn" style="width:100%;" onclick="resetTttBoard(true)">New Game ↻</button>
+      <div id="tttRematchPopup" class="ttt-rematch-banner" style="display:none;">
+        <div style="font-size:13px;font-weight:700;color:#fde68a;">⚔️ Opponent challenged you to a rematch!</div>
+        <div class="ttt-rematch-actions">
+          <button type="button" class="pill-btn ttt-accept-btn" onclick="respondTttRematch(true)">Accept</button>
+          <button type="button" class="pill-btn ttt-decline-btn" onclick="respondTttRematch(false)">Decline</button>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:13.5px;font-weight:700;color:#ddd6fe;" id="tttStatusText">Your turn (You: X)</div>
+      <div class="ttt-board-wrap">
+        <div class="ttt-grid" id="tttGrid"></div>
+        <svg class="ttt-win-svg" id="tttWinSvg" viewBox="0 0 220 220"></svg>
+      </div>
+      <div id="tttResultBox" class="ttt-result-box" style="display:none;">
+        <div id="tttResultTitle" class="ttt-result-title"></div>
+        <div id="tttWaitNote" class="ttt-wait-note" style="display:none;">⏳ Waiting for opponent to accept...</div>
+        <div class="ttt-result-actions">
+          <button type="button" class="coral-btn" id="tttChallengeBtn" onclick="challengeTttRematch()">Try Again / Challenge Opponent</button>
+          <button type="button" class="pill-btn" onclick="closeModal('liveGameModal')">Close</button>
+        </div>
+      </div>
+      <button type="button" class="pill-btn" id="tttActiveCloseBtn" style="width:100%;" onclick="closeModal('liveGameModal')">Close</button>
     </div>
     <div id="wyrPanel" style="display:none;">
       <div class="card-box">
@@ -947,29 +995,42 @@ function requestBrowserNotifPermission(){try{if("Notification"in window&&Notific
 function triggerNotification(t,b){const ct=String(t||"Tara 🌸"),cb=String(b||"").trim();if(!cb)return;showToast(t?`${ct}: ${cb}`:cb);try{if("Notification"in window&&Notification.permission==="granted")new Notification(ct,{body:cb,icon:(state.dp&&!state.dp.startsWith("data:"))?state.dp:undefined});}catch(e){}}
 function setTaraStatus(t,rec=false){const s=$("onlineSub");if(s){s.innerText=t;s.classList.toggle("recording-status",rec);}}
 
-/* Rock-Solid Android WebView Keyboard Fix (visualViewport) */
+/* Bulletproof Android WebView Keyboard Fix (visualViewport + translateY fallback) */
 function syncViewportHeight(){
   const vv=window.visualViewport;
   const vh=Math.round(vv?vv.height:window.innerHeight);
-  const offsetTop=Math.round(vv?vv.offsetTop:0);
-  const kbOffset=Math.max(0,window.innerHeight-vh-offsetTop);
+  const offsetTop=Math.round(vv?(vv.offsetTop||0):0);
+  const kbHeight=vv?Math.max(0,window.innerHeight-vv.height-(vv.offsetTop||0)):0;
   if(vh>baseViewportHeight)baseViewportHeight=vh;
   const root=document.documentElement;
   root.style.setProperty("--vvh",`${vh}px`);
   root.style.setProperty("--vvt",`${offsetTop}px`);
-  root.style.setProperty("--kb-offset",`${kbOffset}px`);
-  root.style.height=`${vh}px`;
-  if(document.body){
-    document.body.style.height=`${vh}px`;
-    document.body.style.top=`${offsetTop}px`;
-    document.body.style.bottom="auto";
+  root.style.setProperty("--kb-offset",`${kbHeight}px`);
+
+  const inputWrap=$("inputWrap");
+  const chatArea=$("chatArea");
+  const replyingBar=$("replyingBar");
+  const previewBar=$("imagePreviewBar");
+  const jumpBtn=$("jumpBottomBtn");
+
+  if(kbHeight>50){
+    const ty=`translateY(-${kbHeight}px)`;
+    if(inputWrap)inputWrap.style.transform=ty;
+    if(replyingBar)replyingBar.style.transform=ty;
+    if(previewBar)previewBar.style.transform=ty;
+    if(jumpBtn)jumpBtn.style.bottom=`${kbHeight+12}px`;
+    if(chatArea){
+      chatArea.style.paddingBottom=`${kbHeight+80}px`;
+      chatArea.scrollTop=chatArea.scrollHeight;
+    }
+  }else{
+    if(inputWrap)inputWrap.style.transform="";
+    if(replyingBar)replyingBar.style.transform="";
+    if(previewBar)previewBar.style.transform="";
+    if(jumpBtn)jumpBtn.style.bottom="";
+    if(chatArea)chatArea.style.paddingBottom="";
   }
-  const sh=$("appShell");
-  if(sh){
-    sh.style.height=`${vh}px`;
-    sh.style.top=`${offsetTop}px`;
-    sh.style.bottom="auto";
-  }
+
   document.querySelectorAll(".modal,.full-overlay,.renew-overlay,.pin-screen,.call-screen,.lightbox-overlay").forEach(el=>{
     el.style.height=`${vh}px`;
     el.style.top=`${offsetTop}px`;
@@ -977,7 +1038,7 @@ function syncViewportHeight(){
     const sheet=el.querySelector?.(".sheet");
     if(sheet)sheet.style.maxHeight=`${Math.max(220,vh-12)}px`;
   });
-  const kbOpen=kbOffset>80||(baseViewportHeight>0?(vh<baseViewportHeight-120):(vh<520));
+  const kbOpen=kbHeight>50||(baseViewportHeight>0?(vh<baseViewportHeight-120):(vh<520));
   const lcModal=$("liveConnectModal");
   const lcOpen=!!lcModal?.classList.contains("active");
   ["randomChatBox","friendChatBox"].forEach(id=>{
@@ -995,8 +1056,7 @@ function syncViewportHeight(){
     const sheet=lcModal.querySelector(".sheet");
     if(sheet)sheet.scrollTop=sheet.scrollHeight;
   }
-  const a=$("chatArea");
-  if(a)a.scrollTop=a.scrollHeight;
+  if(chatArea)chatArea.scrollTop=chatArea.scrollHeight;
 }
 function setupViewportLocks(){
   baseViewportHeight=Math.round(window.visualViewport?window.visualViewport.height:window.innerHeight);
@@ -1006,22 +1066,27 @@ function setupViewportLocks(){
   }
   window.addEventListener("resize",syncViewportHeight);
   window.addEventListener("orientationchange",()=>{baseViewportHeight=0;setTimeout(syncViewportHeight,250);});
+  const onInputFocus=t=>{
+    syncViewportHeight();
+    setTimeout(()=>{
+      syncViewportHeight();
+      try{t?.scrollIntoView({behavior:"smooth",block:"end"});}catch(err){}
+      const chat=$("chatArea");
+      if(chat)chat.scrollTop=chat.scrollHeight;
+      ["randomChatBox","friendChatBox"].forEach(id=>{
+        const b=$(id);
+        if(b)b.scrollTop=b.scrollHeight;
+      });
+    },250);
+  };
   document.addEventListener("focusin",e=>{
     const t=e.target;
     if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")){
-      syncViewportHeight();
-      setTimeout(()=>{
-        syncViewportHeight();
-        try{t.scrollIntoView({behavior:"smooth",block:"end"});}catch(err){}
-        const chat=$("chatArea");
-        if(chat)chat.scrollTop=chat.scrollHeight;
-        ["randomChatBox","friendChatBox"].forEach(id=>{
-          const b=$(id);
-          if(b)b.scrollTop=b.scrollHeight;
-        });
-      },250);
+      onInputFocus(t);
     }
   });
+  document.addEventListener("focusout",()=>{setTimeout(syncViewportHeight,120);});
+  $("msgInput")?.addEventListener("focus",e=>onInputFocus(e.target));
   document.addEventListener("touchmove",e=>{if(e.touches?.length>1)e.preventDefault();},{passive:false});
   syncViewportHeight();
 }
@@ -2101,7 +2166,89 @@ function extractNonThoughtText(raw){
   }
   return "";
 }
-function parseAndSanitizeAiReply(raw,isCall=false){const text=extractNonThoughtText(raw);if(!text)return null;const cl=String(text).replace(/^```(?:json)?\s*/i,"").replace(/```$/i,"").trim();if(!cl||isTechnicalErrorText(cl))return null;try{const p=JSON.parse(cl);let d=stripAnyImageSyntax(p.display||p.reply||p.text||""),t=stripAnyImageSyntax(p.tts||d);if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}return(!d||isTechnicalErrorText(d))?null:{display:d,tts:t};}catch(e){let s=stripAnyImageSyntax(cl);if(isCall)s=stripEmojisForTts(s);return(!s||isTechnicalErrorText(s))?null:{display:s,tts:s};}}
+function decodeUnicodeEscapes(str){
+  return String(str||"")
+    .replace(/\\U([0-9a-fA-F]{8})/g,(_,hex)=>{
+      try{
+        const cp=parseInt(hex,16);
+        return cp>=0&&cp<=0x10FFFF?String.fromCodePoint(cp):"";
+      }catch(e){return "";}
+    })
+    .replace(/\\u\{([0-9a-fA-F]+)\}/g,(_,hex)=>{
+      try{
+        const cp=parseInt(hex,16);
+        return cp>=0&&cp<=0x10FFFF?String.fromCodePoint(cp):"";
+      }catch(e){return "";}
+    });
+}
+function unescapeJsonFragment(s){
+  return decodeUnicodeEscapes(String(s||""))
+    .replace(/\\u([0-9a-fA-F]{4})/g,(_,h)=>String.fromCharCode(parseInt(h,16)))
+    .replace(/\\n/g,"\n")
+    .replace(/\\r/g,"")
+    .replace(/\\t/g," ")
+    .replace(/\\"/g,'"')
+    .replace(/\\\\/g,"\\")
+    .trim();
+}
+function extractDisplayTtsViaRegex(cl){
+  const dispMatch=cl.match(/"display"\s*:\s*"((?:\\.|[^"\\])*)"/i)
+    ||cl.match(/"display"\s*:\s*"([\s\S]*?)(?="\s*,\s*"tts"\s*:|"\s*\})/i);
+  const ttsMatch=cl.match(/"tts"\s*:\s*"((?:\\.|[^"\\])*)"/i)
+    ||cl.match(/"tts"\s*:\s*"([\s\S]*?)(?="\s*\})/i);
+  if(!dispMatch&&!ttsMatch)return null;
+  const d=dispMatch?unescapeJsonFragment(dispMatch[1]):unescapeJsonFragment(ttsMatch[1]);
+  const t=ttsMatch?unescapeJsonFragment(ttsMatch[1]):d;
+  return d?{display:d,tts:t||d}:null;
+}
+function parseAndSanitizeAiReply(raw,isCall=false){
+  const text=extractNonThoughtText(raw);
+  if(!text)return null;
+  let cl=String(text)
+    .replace(/```(?:json)?/gi,"")
+    .replace(/```/g,"")
+    .trim();
+  cl=decodeUnicodeEscapes(cl);
+  if(!cl||isTechnicalErrorText(cl))return null;
+  let parsedObj=null;
+  try{
+    parsedObj=JSON.parse(cl);
+  }catch(e){
+    const firstBrace=cl.indexOf("{");
+    const lastBrace=cl.lastIndexOf("}");
+    if(firstBrace!==-1&&lastBrace>firstBrace){
+      try{parsedObj=JSON.parse(cl.slice(firstBrace,lastBrace+1));}catch(e2){}
+    }
+  }
+  if(parsedObj&&typeof parsedObj==="object"){
+    let d=stripAnyImageSyntax(decodeUnicodeEscapes(parsedObj.display||parsedObj.reply||parsedObj.text||""));
+    let t=stripAnyImageSyntax(decodeUnicodeEscapes(parsedObj.tts||d));
+    if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}
+    if(d&&!isTechnicalErrorText(d))return{display:d,tts:t||d};
+  }
+  const rxExtracted=extractDisplayTtsViaRegex(cl);
+  if(rxExtracted){
+    let d=stripAnyImageSyntax(rxExtracted.display);
+    let t=stripAnyImageSyntax(rxExtracted.tts||d);
+    if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}
+    if(d&&!isTechnicalErrorText(d))return{display:d,tts:t||d};
+  }
+  if(/^\s*\{\s*"display"\s*:/i.test(cl)){
+    const stripped=cl
+      .replace(/^\s*\{\s*"display"\s*:\s*"?/i,"")
+      .replace(/"?\s*,\s*"tts"\s*:[\s\S]*$/i,"")
+      .replace(/"?\s*\}\s*$/,"")
+      .trim();
+    const cleaned=stripAnyImageSyntax(unescapeJsonFragment(stripped));
+    if(cleaned&&!isTechnicalErrorText(cleaned)){
+      return{display:isCall?stripEmojisForTts(cleaned):cleaned,tts:stripEmojisForTts(cleaned)};
+    }
+    return null;
+  }
+  let s=stripAnyImageSyntax(cl);
+  if(isCall)s=stripEmojisForTts(s);
+  return(!s||isTechnicalErrorText(s))?null:{display:s,tts:s};
+}
 function toPureScriptForCall(text,lang){
   const clean=stripEmojisForTts(text);
   if(lang==="Banglish")return fixBengaliTTSPronunciation(clean);
@@ -2667,7 +2814,7 @@ let mqttClient=null,mqttReady=false,seekBroadcastInt=null,isSeekingRandom=false,
 let liveState={
   tab:"random",
   randomRoomId:null,randomPeerId:null,randomPeerName:"Stranger",randomPeerAvatar:"🦉",randomPeerGender:"",randomMsgs:[],
-  friendCode:"",friendRoomActive:false,friendPeerName:"",friendPeerAvatar:"🐼",friendPeerGender:"",friendMsgs:[],
+  friendCode:"",friendRoomActive:false,friendPeerId:null,friendPeerName:"",friendPeerAvatar:"🐼",friendPeerGender:"",friendIsHost:null,friendPeerIsHost:undefined,friendMsgs:[],
   replyRandom:null,replyFriend:null,
   friendExpireAt:0,friendCountdownInt:null,
   burnRandom:false,burnFriend:false,
@@ -2676,7 +2823,7 @@ let liveState={
   myAvatar:lg("tara_live_avatar")||LIVE_AVATARS[Math.floor(Math.random()*LIVE_AVATARS.length)],
   myNick:lg("tara_live_nick")||LIVE_NICKNAMES[Math.floor(Math.random()*LIVE_NICKNAMES.length)],
   vibeMode:"random",vibeMyAnswers:[null,null,null],vibePeerAnswers:null,
-  gameMode:"random",tttBoard:Array(9).fill(""),tttTurn:"X",tttWinner:null,wyrIndex:0,wyrPicked:null
+  gameMode:"random",tttBoard:Array(9).fill(""),tttTurn:"X",tttWinner:null,tttWinLine:null,tttXId:null,tttOId:null,tttRematchState:"idle",tttChallengeFrom:null,wyrIndex:0,wyrPicked:null
 };
 const formatGenderBadge=g=>g?`<span class="partner-gender-badge">${GENDER_ICONS[g]||"⚧"} ${escapeHtml(g)}</span>`:"";
 
@@ -2704,7 +2851,7 @@ function rerollLiveNickname(){
 }
 function broadcastLiveIdentity(){
   if(liveState.randomRoomId)broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:liveState.myNick,avatar:liveState.myAvatar,gender:state.liveGender||"Male"});
-  if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:liveState.myNick,avatar:liveState.myAvatar,gender:state.liveGender||"Male"});
+  if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:liveState.myNick,avatar:liveState.myAvatar,gender:state.liveGender||"Male",isHost:liveState.friendIsHost});
 }
 function getActiveFunLang(){
   if(state.chatLang==="Banglish")return"bn";
@@ -2859,7 +3006,50 @@ function submitVibeCheck(){
   }
 }
 
-/* Live Mini-Games (Tic-Tac-Toe & Would You Rather) */
+/* Live Mini-Games (Strict Turn-Based Cris-Cross / Tic-Tac-Toe & Would You Rather) */
+const TTT_WIN_LINES=[
+  {cells:[0,1,2],x1:14,y1:34,x2:206,y2:34},
+  {cells:[3,4,5],x1:14,y1:110,x2:206,y2:110},
+  {cells:[6,7,8],x1:14,y1:186,x2:206,y2:186},
+  {cells:[0,3,6],x1:34,y1:14,x2:34,y2:206},
+  {cells:[1,4,7],x1:110,y1:14,x2:110,y2:206},
+  {cells:[2,5,8],x1:186,y1:14,x2:186,y2:206},
+  {cells:[0,4,8],x1:18,y1:18,x2:202,y2:202},
+  {cells:[2,4,6],x1:202,y1:18,x2:18,y2:202}
+];
+function resetTttLocalState(){
+  liveState.tttBoard=Array(9).fill("");
+  liveState.tttTurn="X";
+  liveState.tttWinner=null;
+  liveState.tttWinLine=null;
+  liveState.tttXId=null;
+  liveState.tttOId=null;
+  liveState.tttRematchState="idle";
+  liveState.tttChallengeFrom=null;
+  hideTttRematchBanners();
+}
+function hideTttRematchBanners(){
+  if($("tttRematchPopup"))$("tttRematchPopup").style.display="none";
+  if($("liveTttRematchBanner"))$("liveTttRematchBanner").style.display="none";
+}
+function showTttRematchBanners(){
+  if($("tttRematchPopup"))$("tttRematchPopup").style.display="block";
+  if($("liveTttRematchBanner"))$("liveTttRematchBanner").style.display="block";
+}
+function getMyTttMark(mode=liveState.gameMode){
+  if(liveState.tttXId===state.userId)return"X";
+  if(liveState.tttOId===state.userId)return"O";
+  const peerId=mode==="random"?liveState.randomPeerId:liveState.friendPeerId;
+  if(mode==="friend"&&typeof liveState.friendIsHost==="boolean"){
+    if(liveState.friendPeerIsHost===undefined||liveState.friendPeerIsHost!==liveState.friendIsHost){
+      return liveState.friendIsHost?"X":"O";
+    }
+  }
+  if(peerId&&peerId!==state.userId){
+    return state.userId<peerId?"X":"O";
+  }
+  return"X";
+}
 function openLiveGameModal(mode){
   if(mode==="random"&&!liveState.randomRoomId)return showToast("Tap Find Match first!");
   if(mode==="friend"&&!liveState.friendRoomActive)return showToast("Open or join a room first!");
@@ -2874,40 +3064,143 @@ function switchLiveGameTab(tab){
   if($("tttPanel"))$("tttPanel").style.display=tab==="ttt"?"block":"none";
   if($("wyrPanel"))$("wyrPanel").style.display=tab==="wyr"?"block":"none";
 }
-function checkTttWinner(b){
-  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  for(const [x,y,z] of lines)if(b[x]&&b[x]===b[y]&&b[x]===b[z])return b[x];
-  return b.every(Boolean)?"DRAW":null;
+function checkTttOutcome(b){
+  for(let i=0;i<TTT_WIN_LINES.length;i++){
+    const [x,y,z]=TTT_WIN_LINES[i].cells;
+    if(b[x]&&b[x]===b[y]&&b[x]===b[z])return{winner:b[x],winLine:TTT_WIN_LINES[i].cells,lineIdx:i};
+  }
+  if(b.every(Boolean))return{winner:"DRAW",winLine:null,lineIdx:-1};
+  return{winner:null,winLine:null,lineIdx:-1};
+}
+function renderTttWinLineSvg(){
+  const svg=$("tttWinSvg");
+  if(!svg)return;
+  if(!liveState.tttWinner||liveState.tttWinner==="DRAW"||!Array.isArray(liveState.tttWinLine)){
+    svg.innerHTML="";
+    return;
+  }
+  const match=TTT_WIN_LINES.find(l=>l.cells.join(",")===liveState.tttWinLine.join(","));
+  if(!match){svg.innerHTML="";return;}
+  const color=liveState.tttWinner==="X"?"#f472b6":"#a855f7";
+  const glow=liveState.tttWinner==="X"?"rgba(244,114,182,0.75)":"rgba(168,85,247,0.75)";
+  svg.innerHTML=`<line class="ttt-win-line" x1="${match.x1}" y1="${match.y1}" x2="${match.x2}" y2="${match.y2}" stroke="${color}" style="filter:drop-shadow(0 0 8px ${glow});" />`;
 }
 function renderTttBoard(){
-  const grid=$("tttGrid"),st=$("tttStatusText");
+  const grid=$("tttGrid"),st=$("tttStatusText"),resBox=$("tttResultBox"),resTitle=$("tttResultTitle"),waitNote=$("tttWaitNote"),chBtn=$("tttChallengeBtn"),activeCloseBtn=$("tttActiveCloseBtn");
   if(!grid)return;
-  grid.innerHTML=liveState.tttBoard.map((v,i)=>`<button type="button" class="ttt-cell ${v==="X"?"x":v==="O"?"o":""}" onclick="playTttCell(${i})">${v}</button>`).join("");
-  if(st){
-    if(liveState.tttWinner==="DRAW")st.innerText="It's a Draw! 🤝";
-    else if(liveState.tttWinner)st.innerText=`Player ${liveState.tttWinner} Wins! 🎉`;
-    else st.innerText=`Turn: ${liveState.tttTurn}`;
+  const myMark=getMyTttMark(liveState.gameMode);
+  const isMyTurn=!liveState.tttWinner&&liveState.tttTurn===myMark;
+  const winSet=new Set(Array.isArray(liveState.tttWinLine)?liveState.tttWinLine:[]);
+  grid.innerHTML=liveState.tttBoard.map((v,i)=>{
+    const locked=(!isMyTurn||!!v||!!liveState.tttWinner);
+    const cls=`ttt-cell ${v==="X"?"x":v==="O"?"o":""}${locked?" locked":""}${winSet.has(i)?" win-cell":""}`;
+    return`<button type="button" class="${cls}" ${locked?"disabled":""} onclick="playTttCell(${i})">${v}</button>`;
+  }).join("");
+  renderTttWinLineSvg();
+  if($("tttRematchPopup")){
+    $("tttRematchPopup").style.display=liveState.tttRematchState==="challenged"?"block":"none";
+  }
+  if(liveState.tttWinner){
+    let titleText="It's a Draw! 🤝";
+    let statusColor="#fde68a";
+    if(liveState.tttWinner!=="DRAW"){
+      const iWon=liveState.tttWinner===myMark;
+      titleText=iWon?"You Win! 🎉":"You Lose! 😢";
+      statusColor=iWon?"#86efac":"#fca5a5";
+    }
+    if(st){
+      st.innerText=`${titleText} (You: ${myMark})`;
+      st.style.color=statusColor;
+    }
+    if(resBox)resBox.style.display="block";
+    if(resTitle){resTitle.innerText=titleText;resTitle.style.color=statusColor;}
+    if(waitNote)waitNote.style.display=liveState.tttRematchState==="waiting"?"block":"none";
+    if(chBtn){
+      chBtn.disabled=liveState.tttRematchState==="waiting";
+      chBtn.innerText=liveState.tttRematchState==="waiting"?"Waiting for opponent...":"Try Again / Challenge Opponent";
+    }
+    if(activeCloseBtn)activeCloseBtn.style.display="none";
+  }else{
+    if(st){
+      st.style.color=isMyTurn?"#86efac":"#ddd6fe";
+      st.innerText=isMyTurn?`Your turn (You: ${myMark})`:`Opponent's turn... (You: ${myMark})`;
+    }
+    if(resBox)resBox.style.display="none";
+    if(activeCloseBtn)activeCloseBtn.style.display="inline-flex";
   }
 }
 function playTttCell(idx){
-  if(liveState.tttWinner||liveState.tttBoard[idx])return;
-  const mark=liveState.tttTurn;
-  liveState.tttBoard[idx]=mark;
-  liveState.tttWinner=checkTttWinner(liveState.tttBoard);
-  liveState.tttTurn=mark==="X"?"O":"X";
+  const myMark=getMyTttMark(liveState.gameMode);
+  if(liveState.tttWinner||liveState.tttBoard[idx]||liveState.tttTurn!==myMark)return;
+  const peerId=liveState.gameMode==="random"?liveState.randomPeerId:liveState.friendPeerId;
+  if(!liveState.tttXId&&!liveState.tttOId){
+    if(myMark==="X"){liveState.tttXId=state.userId;if(peerId)liveState.tttOId=peerId;}
+    else{liveState.tttOId=state.userId;if(peerId)liveState.tttXId=peerId;}
+  }
+  liveState.tttBoard[idx]=myMark;
+  const outcome=checkTttOutcome(liveState.tttBoard);
+  liveState.tttWinner=outcome.winner;
+  liveState.tttWinLine=outcome.winLine;
+  liveState.tttTurn=outcome.winner?liveState.tttTurn:(myMark==="X"?"O":"X");
   renderTttBoard();
-  broadcastRoomEvent(liveState.gameMode,{type:"game_ttt",board:[...liveState.tttBoard],turn:liveState.tttTurn,winner:liveState.tttWinner});
+  broadcastRoomEvent(liveState.gameMode,{
+    type:"game_ttt",
+    board:[...liveState.tttBoard],
+    turn:liveState.tttTurn,
+    winner:liveState.tttWinner,
+    winLine:liveState.tttWinLine,
+    xId:liveState.tttXId,
+    oId:liveState.tttOId
+  });
   if(liveState.tttWinner){
-    const msg=liveState.tttWinner==="DRAW"?"🎮 Tic-Tac-Toe ended in a Draw! 🤝":`🎮 Tic-Tac-Toe: ${liveState.tttWinner} wins! 🎉`;
+    const msg=liveState.tttWinner==="DRAW"?"🎮 Cris-Cross ended in a Draw! 🤝":`🎮 Cris-Cross: ${liveState.tttWinner} wins! 🎉`;
     sendLiveMsg(liveState.gameMode,null,msg);
+  }
+}
+function challengeTttRematch(){
+  if(liveState.tttRematchState==="waiting")return;
+  liveState.tttRematchState="waiting";
+  renderTttBoard();
+  broadcastRoomEvent(liveState.gameMode,{type:"game_ttt_rematch",action:"challenge",fromId:state.userId});
+  showToast("Challenge sent! Waiting for opponent...");
+}
+function respondTttRematch(accept){
+  hideTttRematchBanners();
+  const mode=liveState.gameMode;
+  if(accept){
+    broadcastRoomEvent(mode,{type:"game_ttt_rematch",action:"accept",fromId:state.userId});
+    resetTttBoard(true);
+    openLiveGameModal(mode);
+    switchLiveGameTab("ttt");
+    showToast("Rematch started! 🎮");
+  }else{
+    liveState.tttRematchState="idle";
+    liveState.tttChallengeFrom=null;
+    broadcastRoomEvent(mode,{type:"game_ttt_rematch",action:"decline",fromId:state.userId});
+    if($("liveGameModal")?.classList.contains("active"))renderTttBoard();
+    showToast("Rematch declined");
   }
 }
 function resetTttBoard(sync=true){
   liveState.tttBoard=Array(9).fill("");
   liveState.tttTurn="X";
   liveState.tttWinner=null;
+  liveState.tttWinLine=null;
+  liveState.tttRematchState="idle";
+  liveState.tttChallengeFrom=null;
+  hideTttRematchBanners();
   renderTttBoard();
-  if(sync)broadcastRoomEvent(liveState.gameMode,{type:"game_ttt",board:[...liveState.tttBoard],turn:"X",winner:null});
+  if(sync){
+    broadcastRoomEvent(liveState.gameMode,{
+      type:"game_ttt",
+      board:[...liveState.tttBoard],
+      turn:"X",
+      winner:null,
+      winLine:null,
+      xId:liveState.tttXId,
+      oId:liveState.tttOId
+    });
+  }
 }
 function renderWyrPrompt(){
   const lang=getActiveFunLang();
@@ -2947,8 +3240,8 @@ if(liveChannel)liveChannel.onmessage=e=>{const p=e.data;if(!p||p.senderId===stat
 function openLiveConnectModal(){requestBrowserNotifPermission();initLiveProfile();initMqttClient();updateLiveGenderUI();refreshPenaltyUI();openModal("liveConnectModal");syncViewportHeight();}
 function closeLiveConnectModal(){closeModal("liveConnectModal");syncViewportHeight();}
 function switchLiveTab(t){liveState.tab=t;$("tabRandomBtn").classList.toggle("active",t==="random");$("tabFriendBtn").classList.toggle("active",t==="friend");$("randomChatPanel").style.display=t==="random"?"block":"none";$("friendChatPanel").style.display=t==="friend"?"block":"none";if(t==="random")refreshPenaltyUI();syncViewportHeight();}
-function findRandomMatch(){if(ReportRegistry.getMyPenaltyStatus().penaltyUntil>Date.now())return refreshPenaltyUI();initMqttClient();try{liveState.fbRandomRef?.off();}catch(e){}if(liveState.randomRoomId)mqttUnsub(roomCodeToTopic(liveState.randomRoomId));clearInterval(seekBroadcastInt);liveState.randomMsgs=[];liveState.randomPeerId=null;liveState.randomPeerName="Stranger";liveState.randomPeerAvatar="🦉";liveState.randomPeerGender="";liveState.randomRoomId=null;liveState.vibePeerAnswers=null;$("randomTypingPill")?.classList.remove("active");isSeekingRandom=true;mySeekRoomCode="RND-"+Math.random().toString(36).slice(2,9).toUpperCase();$("randomPeerLabel").innerText="Searching across devices...";$("randomStatusSub").innerText="Waiting for another user online";$("randomMatchBtn").innerText="Searching...";$("randomReportBtn").style.display="none";$("randomChatBox").innerHTML=`<div class="live-sys-pill">Looking for someone to match with...</div>`;mqttSub("tara/live/random/lobby");const ss=()=>{if(isSeekingRandom)mqttPub("tara/live/random/lobby",{type:"seek",peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",roomCode:mySeekRoomCode,ts:Date.now()});};ss();seekBroadcastInt=setInterval(ss,2000);if(fbConnected&&fbDb){try{const qr=fbDb.ref("random_queue");qr.once("value",s=>{const q=s.val()||{},p=Object.values(q).find(u=>u&&u.userId!==state.userId&&(Date.now()-u.ts)<35000);if(p){qr.child(p.userId).remove();completeRandomMatch(p.roomId,p.userId,p.name||"Stranger",p.gender||"",p.avatar||"🦉");}else qr.child(state.userId).set({userId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",roomId:mySeekRoomCode,ts:Date.now()});});}catch(e){}}}
-function connectRandomRoom(rid,pid,pn="Stranger",pg="",pav="🦉"){liveState.randomRoomId=rid;liveState.randomPeerId=pid;liveState.randomPeerName=pn;liveState.randomPeerAvatar=pav;liveState.randomPeerGender=pg;liveState.randomMsgs=[];liveState.vibePeerAnswers=null;$("randomMatchBtn").innerText="Next / Skip";$("randomReportBtn").style.display="inline-flex";updatePeerHeaderUI("random");mqttSub(roomCodeToTopic(rid));if(fbConnected&&fbDb){liveState.fbRandomRef=fbDb.ref(`random_rooms/${rid}/events`);liveState.fbRandomRef.on("child_added",s=>{const ev=s.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("random",ev);});}broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});setTimeout(()=>{if(liveState.randomRoomId===rid)broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});},900);renderLiveRoomMessages("random",`Connected with ${pav} ${pn}! Say hi 👋`);}
+function findRandomMatch(){if(ReportRegistry.getMyPenaltyStatus().penaltyUntil>Date.now())return refreshPenaltyUI();initMqttClient();try{liveState.fbRandomRef?.off();}catch(e){}if(liveState.randomRoomId)mqttUnsub(roomCodeToTopic(liveState.randomRoomId));clearInterval(seekBroadcastInt);liveState.randomMsgs=[];liveState.randomPeerId=null;liveState.randomPeerName="Stranger";liveState.randomPeerAvatar="🦉";liveState.randomPeerGender="";liveState.randomRoomId=null;liveState.vibePeerAnswers=null;resetTttLocalState();$("randomTypingPill")?.classList.remove("active");isSeekingRandom=true;mySeekRoomCode="RND-"+Math.random().toString(36).slice(2,9).toUpperCase();$("randomPeerLabel").innerText="Searching across devices...";$("randomStatusSub").innerText="Waiting for another user online";$("randomMatchBtn").innerText="Searching...";$("randomReportBtn").style.display="none";$("randomChatBox").innerHTML=`<div class="live-sys-pill">Looking for someone to match with...</div>`;mqttSub("tara/live/random/lobby");const ss=()=>{if(isSeekingRandom)mqttPub("tara/live/random/lobby",{type:"seek",peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",roomCode:mySeekRoomCode,ts:Date.now()});};ss();seekBroadcastInt=setInterval(ss,2000);if(fbConnected&&fbDb){try{const qr=fbDb.ref("random_queue");qr.once("value",s=>{const q=s.val()||{},p=Object.values(q).find(u=>u&&u.userId!==state.userId&&(Date.now()-u.ts)<35000);if(p){qr.child(p.userId).remove();completeRandomMatch(p.roomId,p.userId,p.name||"Stranger",p.gender||"",p.avatar||"🦉");}else qr.child(state.userId).set({userId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",roomId:mySeekRoomCode,ts:Date.now()});});}catch(e){}}}
+function connectRandomRoom(rid,pid,pn="Stranger",pg="",pav="🦉"){liveState.randomRoomId=rid;liveState.randomPeerId=pid;liveState.randomPeerName=pn;liveState.randomPeerAvatar=pav;liveState.randomPeerGender=pg;liveState.randomMsgs=[];liveState.vibePeerAnswers=null;resetTttLocalState();$("randomMatchBtn").innerText="Next / Skip";$("randomReportBtn").style.display="inline-flex";updatePeerHeaderUI("random");mqttSub(roomCodeToTopic(rid));if(fbConnected&&fbDb){liveState.fbRandomRef=fbDb.ref(`random_rooms/${rid}/events`);liveState.fbRandomRef.on("child_added",s=>{const ev=s.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("random",ev);});}broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});setTimeout(()=>{if(liveState.randomRoomId===rid)broadcastRoomEvent("random",{type:"hello",peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});},900);renderLiveRoomMessages("random",`Connected with ${pav} ${pn}! Say hi 👋`);}
 function reportRandomPeer(){if(!liveState.randomPeerId)return;const r=prompt("Reason for report:","Inappropriate behavior")||"Inappropriate behavior",res=ReportRegistry.submitReport(state.userId,liveState.randomPeerId,r);showToast(res.ok?"Reported & disconnected":res.message);findRandomMatch();}
 function cancelLiveReply(m){liveState[m==="random"?"replyRandom":"replyFriend"]=null;$(m==="random"?"liveReplyBarRandom":"liveReplyBarFriend").classList.remove("active");}
 function sendLiveMsg(mode,ad=null,cl=null){
@@ -2995,18 +3288,22 @@ function broadcastRoomEvent(mode,ev){ev.senderId=state.userId;const rc=mode==="r
 function handleIncomingRoomEvent(mode,ev){
   if(ev.type==="hello"){
     if(mode==="random"){
+      if(ev.peerId||ev.senderId)liveState.randomPeerId=ev.peerId||ev.senderId;
       if(ev.name)liveState.randomPeerName=ev.name;
       if(ev.avatar)liveState.randomPeerAvatar=ev.avatar;
       if(ev.gender)liveState.randomPeerGender=ev.gender;
       updatePeerHeaderUI("random");
       if(!ev.ack)broadcastRoomEvent("random",{type:"hello",ack:true,peerId:state.userId,name:liveState.myNick||"Stranger",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});
     }else{
+      if(ev.peerId||ev.senderId)liveState.friendPeerId=ev.peerId||ev.senderId;
+      if(typeof ev.isHost==="boolean")liveState.friendPeerIsHost=ev.isHost;
       if(ev.name)liveState.friendPeerName=ev.name;
       if(ev.avatar)liveState.friendPeerAvatar=ev.avatar;
       if(ev.gender)liveState.friendPeerGender=ev.gender;
       updatePeerHeaderUI("friend");
-      if(!ev.ack)broadcastRoomEvent("friend",{type:"hello",ack:true,peerId:state.userId,name:liveState.myNick||"Friend",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});
+      if(!ev.ack)broadcastRoomEvent("friend",{type:"hello",ack:true,peerId:state.userId,name:liveState.myNick||"Friend",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",isHost:liveState.friendIsHost});
     }
+    if($("liveGameModal")?.classList.contains("active"))renderTttBoard();
     return;
   }
   if(ev.type==="typing"){showLivePartnerTyping(mode);return;}
@@ -3026,7 +3323,44 @@ function handleIncomingRoomEvent(mode,ev){
     liveState.tttBoard=ev.board;
     liveState.tttTurn=ev.turn||"X";
     liveState.tttWinner=ev.winner||null;
-    if($("liveGameModal")?.classList.contains("active"))renderTttBoard();
+    liveState.tttWinLine=Array.isArray(ev.winLine)?ev.winLine:null;
+    if(ev.xId)liveState.tttXId=ev.xId;
+    if(ev.oId)liveState.tttOId=ev.oId;
+    liveState.tttRematchState="idle";
+    liveState.tttChallengeFrom=null;
+    hideTttRematchBanners();
+    if($("liveGameModal")?.classList.contains("active")){
+      renderTttBoard();
+    }else if(liveState.tttWinner){
+      const myMark=getMyTttMark(mode);
+      showToast(liveState.tttWinner==="DRAW"?"🎮 Cris-Cross: It's a Draw! 🤝":(liveState.tttWinner===myMark?"🎮 Cris-Cross: You Win! 🎉":"🎮 Cris-Cross: You Lose! 😢"));
+    }else if(liveState.tttTurn===getMyTttMark(mode)){
+      showToast("🎮 Cris-Cross: Your turn!");
+    }
+    return;
+  }
+  if(ev.type==="game_ttt_rematch"){
+    liveState.gameMode=mode;
+    if(ev.action==="challenge"){
+      liveState.tttRematchState="challenged";
+      liveState.tttChallengeFrom=ev.fromId||ev.senderId;
+      showTttRematchBanners();
+      if($("liveGameModal")?.classList.contains("active"))renderTttBoard();
+      showToast("⚔️ Opponent challenged you to a rematch!");
+    }else if(ev.action==="accept"){
+      resetTttBoard(false);
+      liveState.tttRematchState="idle";
+      liveState.tttChallengeFrom=null;
+      hideTttRematchBanners();
+      if($("liveGameModal")?.classList.contains("active"))renderTttBoard();
+      showToast("🎮 Opponent accepted rematch! Your turn!");
+    }else if(ev.action==="decline"){
+      liveState.tttRematchState="idle";
+      liveState.tttChallengeFrom=null;
+      hideTttRematchBanners();
+      if($("liveGameModal")?.classList.contains("active"))renderTttBoard();
+      showToast("Opponent declined the rematch");
+    }
     return;
   }
   if(ev.type==="extend_timer"&&mode==="friend"){
@@ -3038,12 +3372,14 @@ function handleIncomingRoomEvent(mode,ev){
   if(ev.type==="msg"&&ev.msg&&!list.some(m=>m.id===ev.msg.id)){
     $(mode==="random"?"randomTypingPill":"friendTypingPill")?.classList.remove("active");
     if(mode==="random"){
+      if(ev.msg.senderId&&!liveState.randomPeerId)liveState.randomPeerId=ev.msg.senderId;
       if(ev.msg.senderGender&&!liveState.randomPeerGender)liveState.randomPeerGender=ev.msg.senderGender;
       if(ev.msg.senderName)liveState.randomPeerName=ev.msg.senderName;
       if(ev.msg.senderAvatar)liveState.randomPeerAvatar=ev.msg.senderAvatar;
       updatePeerHeaderUI("random");
     }
     if(mode==="friend"){
+      if(ev.msg.senderId&&!liveState.friendPeerId)liveState.friendPeerId=ev.msg.senderId;
       if(ev.msg.senderGender&&!liveState.friendPeerGender)liveState.friendPeerGender=ev.msg.senderGender;
       if(ev.msg.senderName)liveState.friendPeerName=ev.msg.senderName;
       if(ev.msg.senderAvatar)liveState.friendPeerAvatar=ev.msg.senderAvatar;
@@ -3093,19 +3429,22 @@ function renderLiveRoomMessages(mode,banner=null){
 }
 function rotateFriendCode(s=false){const ch="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="#TARA-";for(let i=0;i<6;i++)c+=ch[Math.floor(Math.random()*ch.length)];liveState.friendCode=c;$("myFriendCode").innerText=c;if(!s)showToast("Generated new session code");}
 function copyFriendCode(){navigator.clipboard?.writeText(liveState.friendCode).catch(()=>{});showToast(`Copied ${liveState.friendCode}`);}
-function hostFriendRoom(){enterFriendRoom(liveState.friendCode);}
-function joinFriendRoom(){const c=normalizeRoomCode($("joinFriendInput").value);if(!c)return showToast("Enter a valid #TARA code");enterFriendRoom(c);}
+function hostFriendRoom(){liveState.friendIsHost=true;enterFriendRoom(liveState.friendCode);}
+function joinFriendRoom(){const c=normalizeRoomCode($("joinFriendInput").value);if(!c)return showToast("Enter a valid #TARA code");liveState.friendIsHost=false;enterFriendRoom(c);}
 function enterFriendRoom(rc){
   const c=normalizeRoomCode(rc);
   initMqttClient();
   if(liveState.friendCode&&liveState.friendCode!==c)mqttUnsub(roomCodeToTopic(liveState.friendCode));
   liveState.friendCode=c;
   liveState.friendRoomActive=true;
+  liveState.friendPeerId=null;
+  liveState.friendPeerIsHost=undefined;
   liveState.friendPeerName="";
   liveState.friendPeerAvatar="🐼";
   liveState.friendPeerGender="";
   liveState.friendMsgs=[];
   liveState.vibePeerAnswers=null;
+  resetTttLocalState();
   $("friendTypingPill")?.classList.remove("active");
   $("friendLobbyCard").style.display="none";
   $("friendActiveRoomUI").style.display="block";
@@ -3117,8 +3456,8 @@ function enterFriendRoom(rc){
     liveState.fbFriendRef=fbDb.ref(`friend_rooms/${c}/events`);
     liveState.fbFriendRef.on("child_added",s=>{const ev=s.val();if(ev&&ev.senderId!==state.userId)handleIncomingRoomEvent("friend",ev);});
   }
-  broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:liveState.myNick||"Friend",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});
-  setTimeout(()=>{if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:liveState.myNick||"Friend",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male"});},900);
+  broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:liveState.myNick||"Friend",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",isHost:liveState.friendIsHost});
+  setTimeout(()=>{if(liveState.friendRoomActive)broadcastRoomEvent("friend",{type:"hello",peerId:state.userId,name:liveState.myNick||"Friend",avatar:liveState.myAvatar||"🦉",gender:state.liveGender||"Male",isHost:liveState.friendIsHost});},900);
   renderLiveRoomMessages("friend");
   resetFriendInactivity();
   syncViewportHeight();
@@ -3153,9 +3492,13 @@ function exitFriendRoom(m=true){
   if(liveState.friendCode)mqttUnsub(roomCodeToTopic(liveState.friendCode));
   try{liveState.fbFriendRef?.off();}catch(e){}
   liveState.friendRoomActive=false;
+  liveState.friendPeerId=null;
+  liveState.friendIsHost=null;
+  liveState.friendPeerIsHost=undefined;
   liveState.friendPeerName="";
   liveState.friendPeerGender="";
   liveState.friendMsgs=[];
+  resetTttLocalState();
   $("friendLobbyCard").style.display="block";
   $("friendActiveRoomUI").style.display="none";
   rotateFriendCode(true);
