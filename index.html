@@ -364,6 +364,9 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .call-mic-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 13px;border-radius:99px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.16);font-size:12px;font-weight:600;color:#e9d5ff}
 .call-mic-pill.listening{background:rgba(34,197,94,0.2);border-color:rgba(34,197,94,0.48);color:#bbf7d0}
 .call-mic-pill.speaking{background:rgba(242,116,107,0.22);border-color:rgba(242,116,107,0.48);color:#ffd1cc}
+.call-lang-wrap{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 12px;border-radius:99px;background:rgba(155,109,255,0.18);border:1px solid rgba(155,109,255,0.38)}
+.call-lang-select{background:transparent;border:none;color:#f3e8ff;font-size:12.5px;font-weight:600;outline:none;cursor:pointer}
+.call-lang-select option{background:#1d1524;color:#f7f1fa}
 .call-sub{z-index:2;background:rgba(16,10,22,0.88);border:1px solid rgba(255,255,255,0.12);padding:11px 16px;border-radius:16px;font-size:13.5px;max-width:92%;text-align:center}
 .call-bottom{z-index:2;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;align-items:center}
 .call-type-row{display:flex;width:100%;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:99px;padding:4px 6px 4px 14px;align-items:center}
@@ -567,7 +570,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 <div class="action-backdrop" id="actionBackdrop" onclick="closeMsgMenu()"></div>
 <div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
 <div class="popover-card" id="soundsPopover"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:15px;">Hangout Sounds</div><button class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="toggleSoundsPopover()">✕</button></div><div class="sound-opt selected" onclick="selectAmbient('rain',this)">🌧️ Soft Rain</div><div class="sound-opt" onclick="selectAmbient('crickets',this)">🦗 Night Crickets</div><div class="sound-opt" onclick="selectAmbient('lofi',this)">🎶 Gentle Lo-Fi Hum</div><div class="vol-row"><button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button><input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" /><span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span></div></div>
-<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
+<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div><div class="call-lang-wrap"><span style="font-size:13px;">🌐</span><select id="callLangSelect" class="call-lang-select" onchange="onCallLanguageChange(this.value)" title="Call Language"><option value="Bengali">Bengali (বাংলা)</option><option value="Hindi">Hindi (हिंदी)</option><option value="Banglish">Banglish</option><option value="Hinglish">Hinglish</option><option value="English">English</option></select></div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
 
 <div class="modal" id="liveConnectModal" onclick="if(event.target===this)closeLiveConnectModal()">
 <div class="sheet">
@@ -1134,7 +1137,7 @@ let sfxAudioCtx=null;
 let baseViewportHeight=0;
 let appInitialized=false;
 
-let pendingRelEvent=null,levelBurstTimer=null,visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1,activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true,activeRec=null,isTaraSpeaking=false,isListeningInCall=false,isProcessingCallTurn=false,callRecRestartTimer=null,callRecErrorCount=0,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null,ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientType="rain",ambientGain=null,ambientVol=0.5,activeMenuContext=null,lastTapInfo={key:null,time:0},toastTimer=null,enteredPin="",mediaRecorder=null,audioChunks=[],recStream=null,isRecordingVoice=false,recStartTime=0,recTimerInt=null,micHolding=false,discardVoice=false,recRequested=false,playingVoiceIdx=null,voiceAudioEl=null,nudgeCount=0,nudgeTimer=null;
+let pendingRelEvent=null,levelBurstTimer=null,visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1,activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true,activeRec=null,isTaraSpeaking=false,isListeningInCall=false,isProcessingCallTurn=false,callRecRestartTimer=null,callSilenceTimer=null,callSilenceNudged=false,callRecErrorCount=0,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null,ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientType="rain",ambientGain=null,ambientVol=0.5,activeMenuContext=null,lastTapInfo={key:null,time:0},toastTimer=null,enteredPin="",mediaRecorder=null,audioChunks=[],recStream=null,isRecordingVoice=false,recStartTime=0,recTimerInt=null,micHolding=false,discardVoice=false,recRequested=false,playingVoiceIdx=null,voiceAudioEl=null,nudgeCount=0,nudgeTimer=null;
 
 function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function showToast(m){const el=$("toastBanner");if(!el)return;el.innerText=m;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
@@ -1856,6 +1859,11 @@ function syncLangUI(){
   if($("langBadgeText"))$("langBadgeText").innerText=`🌐 ${short}`;
   $$("#langPickerGrid .mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.lang===active));
   $$("#langGrid .lang-pill").forEach(l=>l.classList.toggle("active",l.dataset.lang===active));
+  const callSel=$("callLangSelect");
+  if(callSel){
+    const resolved=active==="Auto"?resolveActiveThreeLang():active;
+    if(["Bengali","Hindi","Banglish","Hinglish","English"].includes(resolved))callSel.value=resolved;
+  }
 }
 function openMoodPickerModal(){
   syncMoodUI();
@@ -1878,6 +1886,27 @@ function selectChatLanguage(lang){
   softHaptic(8);
   closeModal("langPickerModal");
   showToast(`Language set to ${lang} 🌐`);
+}
+function onCallLanguageChange(val){
+  state.chatLang=val;
+  ls("tara_lang",val);
+  if(val==="Bengali"||val==="Banglish")state.voiceLang="bn-IN";
+  else if(val==="Hindi"||val==="Hinglish")state.voiceLang="hi-IN";
+  else if(val==="English")state.voiceLang="en-IN";
+  ls("tara_vlang",state.voiceLang);
+  if($("voiceLangSel"))$("voiceLangSel").value=state.voiceLang;
+  syncLangUI();
+  updateStreakAndStats();
+  showToast(`Call language: ${val} 🌐`);
+  if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
+    stopCallRecognition();
+    clearTimeout(callRecRestartTimer);
+    callRecRestartTimer=setTimeout(()=>{
+      if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
+        listenInCall("audio",true);
+      }
+    },150);
+  }
 }
 function setTaraMoodState(m,holdTurns=2){
   if(!MOOD_EMOJIS[m])return;
@@ -2697,7 +2726,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
   const reqMs=isCall?9000:12000;
   try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
-  const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words). When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছিস', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোন না', 'সত্যি?', 'দাঁড়া', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
+  const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছিস', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোন না', 'সত্যি?', 'দাঁড়া', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{const r=await fetchWithRetry(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   return null;
 }
@@ -2816,9 +2845,9 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const stickyLang=state.chatLang==="Auto"?det:al;
   const isVoiceNote=!isCall&&(userAskedForVoiceNote(ut)||!!media?.isAudio);
   const lr=stickyLang==="Bengali"
-    ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, grammatically correct everyday Bengali script (বাংলা লিপি) ONLY—EVEN when your mood shifts to ${state.mood}. NEVER write Banglish/Latin letters (except maybe unavoidable brand names). Example: "ওহ! কী করছিস এখন? খাওয়া হয়েছে?"`
+    ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, grammatically correct everyday Bengali script (বাংলা লিপি) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. NEVER write Banglish/Latin letters (except unavoidable brand names). Example: "ওহ! কী করছিস এখন? খাওয়া হয়েছে?"`
     :stickyLang==="Hindi"
-      ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, everyday spoken Hindi in Devanagari script (शुद्ध हिंदी) ONLY—EVEN when your mood shifts to ${state.mood}. NEVER write Hinglish/Latin letters. Example: "अरे! क्या कर रहे हो अभी? खाना खाया?"`
+      ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, everyday spoken Hindi in Devanagari script (शुद्ध हिंदी) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. NEVER write Hinglish/Latin letters. Example: "अरे! क्या कर रहे हो अभी? खाना खाया?"`
       :stickyLang==="Banglish"
         ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Banglish (Bengali written in English letters). You MUST reply in natural Banglish—EVEN when your mood shifts to ${state.mood} (Strict, Jealous, Angry, Sad, Pouty, Caring, Shy, Romantic, Flirty, etc.). NEVER switch to English just because the mood changed or the user sent a short word!`
         :stickyLang==="Hinglish"
@@ -2845,24 +2874,24 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const banglishSample=useTui?`("ki korchis","bol na","acha shon","bhalo achi","ki holo re")`:`("ki korchen","bolun na","acha shunun","bhalo achi","kemon achen")`;
   const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption).":"";
   const callLangTarget=stickyLang;
-  const bengaliScriptPrompt="When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছিস', 'আগে'). Never output broken literal transliterations of Banglish.";
+  const bengaliScriptPrompt="When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছিস', 'আগে') with proper natural punctuation (, ? ! । ...). Never output broken literal transliterations of Banglish.";
   const ttsScriptRule=(callLangTarget==="Banglish"||callLangTarget==="Bengali")
-    ?`TTS / VOICE NOTE BENGALI SCRIPT RULE: ${bengaliScriptPrompt} For the "tts" JSON field${isVoiceNote?" (and voice note speech)":""}, ALWAYS write natural everyday spoken Bengali script (বাংলা বর্ণমালা) with ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
+    ?`TTS / VOICE NOTE BENGALI SCRIPT RULE: ${bengaliScriptPrompt} For the "tts" JSON field${isVoiceNote?" (and voice note speech)":""}, ALWAYS write natural everyday spoken Bengali script (বাংলা লিপি) with natural punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
     :(callLangTarget==="Hinglish"||callLangTarget==="Hindi")
-      ?`TTS / VOICE NOTE HINDI SCRIPT RULE: For the "tts" JSON field, ALWAYS write natural everyday spoken Devanagari Hindi script (हिंदी) with ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
-      :`TTS RULE: For the "tts" JSON field, write natural conversational Indian English with ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
+      ?`TTS / VOICE NOTE HINDI SCRIPT RULE: For the "tts" JSON field, ALWAYS write natural everyday spoken Devanagari Hindi script (हिंदी) with natural punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
+      :`TTS RULE: For the "tts" JSON field, write natural conversational Indian English with natural punctuation (, ? ! . ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
   const pureScriptCallRule=(callLangTarget==="Banglish"||callLangTarget==="Bengali")
-    ?`PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in natural Bengali script (বাংলা বর্ণমালা) ONLY in BOTH "display" and "tts" fields—even if the user spoke Banglish! ${bengaliScriptPrompt} Use casual, everyday spoken Bengali fillers naturally (like "ওহ", "আচ্ছা", "শোন না", "সত্যি?", "দাঁড়া", "হুমম") without overdoing it. NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
+    ?`PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in natural Bengali script (বাংলা লিপি) ONLY in BOTH "display" and "tts" fields—even if the user spoke Banglish! ${bengaliScriptPrompt} Use casual, everyday spoken Bengali fillers naturally (like "ওহ", "আচ্ছা", "শোন না", "সত্যি?", "দাঁড়া", "হুমম") and include natural punctuation (, ? ! । ...) so voice synthesis pauses naturally. NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
     :(callLangTarget==="Hinglish"||callLangTarget==="Hindi")
-      ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in natural Devanagari script (हिंदी) ONLY in BOTH "display" and "tts" fields—even if the user spoke Hinglish! Use casual everyday fillers naturally (like "अरे", "अच्छा", "सुनो ना", "सच में?", "रुको", "हम्म"). NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
-      :`PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
+      ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in natural Devanagari script (हिंदी) ONLY in BOTH "display" and "tts" fields—even if the user spoke Hinglish! Use casual everyday fillers naturally (like "अरे", "अच्छा", "सुनो ना", "सच में?", "रुको", "हम्म") and include natural punctuation (, ? ! । ...). NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
+      :`PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with natural punctuation (, ? ! . ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
   const callRule=isCall?`\nVOICE CALL MODE (16-YEAR-OLD BESTIE ON A LIVE PHONE CALL):
 You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talking live on a phone call in a ${state.mood} mood.
 - React to emotions naturally (teasing, caring, cute pouty, or excited) depending on what the user says.
-- Keep replies short and snappy for real phone call pacing: 1–2 short spoken sentences max (around 10–20 words total) so there are no awkward robotic monologues.
+- Keep replies short and snappy for real phone call pacing: 1–2 short spoken sentences max (around 10–20 words total) with natural commas and sentence punctuation so there are no awkward robotic monologues.
 - ${pureScriptCallRule}
 - Do NOT include emojis, asterisks (*laughs*), quotes, or markdown symbols anywhere in "display" or "tts".`:"";
-  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nREAL-TIME USER CLOCK (STRICT): Date: ${localDateStr} | Time: ${localTimeStr} | Time of Day: ${timePeriod}. Always respect this exact local time—NEVER greet with "good morning" or "sokal" during Late Night/Midnight!\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"clean spoken reply in natural script without emojis, asterisks, quotes, or markdown"}`;
+  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nREAL-TIME USER CLOCK (STRICT): Date: ${localDateStr} | Time: ${localTimeStr} | Time of Day: ${timePeriod}. Always respect this exact local time—NEVER greet with "good morning" or "sokal" during Late Night/Midnight!\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"clean spoken reply in natural script with punctuation (, ? ! । ...) and without emojis, asterisks, quotes, or markdown"}`;
   const maxHist=isCall?7:16;
   const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]")})).filter(it=>it.text&&(it.role==="user"||it.role==="model"));
   const callHist=isCall?(Array.isArray(callSessionMsgs)?callSessionMsgs:[]).filter(m=>m&&(m.sender==="user"||m.sender==="tara")&&m.text&&String(m.text).trim()).slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:String(m.text).trim()})):[];
@@ -2974,14 +3003,32 @@ function stripEmojisForTts(t){
     .replace(/\s+/g," ")
     .trim();
 }
-function splitSpeechChunks(t){const cl=stripEmojisForTts(t);if(!cl)return[];const rp=cl.match(/[^.!?।]{1,140}[.!?।]?/g)||[cl],out=[];rp.forEach(p=>{const s=p.trim();if(!s)return;if(s.length<=140)out.push(s);else for(let i=0;i<s.length;i+=140)out.push(s.slice(i,i+140));});return out;}
+function splitSpeechChunks(t){
+  const cl=stripEmojisForTts(t);
+  if(!cl)return[];
+  const rawClauses=cl.match(/[^,?!।.]+(?:\.{2,}|[,?!।.])?/g)||[cl];
+  const out=[];
+  rawClauses.forEach(p=>{
+    const s=p.trim();
+    if(!s)return;
+    if(s.length<=95){
+      out.push(s);
+    }else{
+      for(let i=0;i<s.length;i+=95){
+        const part=s.slice(i,i+95).trim();
+        if(part)out.push(part);
+      }
+    }
+  });
+  return out.filter(Boolean);
+}
 function getVoiceSettingsByMoodAndAge(langOverride=null){
   const age=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
   const mood=state.mood||"Sweet";
-  const pitch=1.08;
-  const rate=1.05;
-  const rvPitch=0.54;
-  const rvRate=0.52;
+  const pitch=1.05;
+  const rate=0.91;
+  const rvPitch=0.52;
+  const rvRate=0.45;
   const targetLang=langOverride||getCallRecLang();
   const vs=("speechSynthesis"in window)?(window.speechSynthesis.getVoices()||[]):[];
   const isMaleVoice=v=>/\b(male|rishi|prabhat|madhur|hemant|ravi|bashkar|pradeep|david|mark|alex|daniel|george|james|arjun|kabir|man)\b/i.test(v.name);
@@ -3020,21 +3067,25 @@ function backupDeviceSpeech(ch,tl,ms,onP,fin,cfg=null){
     const utter=new SpeechSynthesisUtterance(phrase);
     if(vcfg.voice)utter.voice=vcfg.voice;
     utter.lang=sl;
-    utter.pitch=1.08;
-    utter.rate=1.05;
+    utter.pitch=1.05;
+    utter.rate=0.91;
     let settled=false;
     const settle=(advance)=>{
       if(settled)return;
       settled=true;
       clearTimeout(chunkWatchdog);
       if(ms!==ttsSessionId)return;
-      if(advance&&i+1<ch.length)setTimeout(()=>sc(i+1),25);
-      else fin();
+      if(advance&&i+1<ch.length){
+        const pauseMs=/[?!।.]$/.test(phrase)?260:200;
+        setTimeout(()=>sc(i+1),pauseMs);
+      }else{
+        fin();
+      }
     };
     utter.onstart=()=>{if(ms===ttsSessionId&&onP)onP(i+1,(i+1)/ch.length);};
     utter.onend=()=>settle(true);
     utter.onerror=()=>settle(false);
-    chunkWatchdog=setTimeout(()=>settle(true),Math.max(4000,Math.min(12000,phrase.length*140)));
+    chunkWatchdog=setTimeout(()=>settle(true),Math.max(4500,Math.min(13000,phrase.length*170)));
     try{window.speechSynthesis.speak(utter);}catch(e){settle(false);}
   };
   setTimeout(()=>{if(ms===ttsSessionId)sc(0);},wasActive?60:0);
@@ -3059,23 +3110,61 @@ function updateCallMicUI(stName){
   }
   if(btn)btn.classList.toggle("listening",stName==="listening");
 }
-function getCallRecLang(){
-  const al=state.chatLang==="Auto"
+function getCallSelectedLang(){
+  const sel=$("callLangSelect")?.value;
+  if(sel&&["Bengali","Hindi","Banglish","Hinglish","English"].includes(sel)&&state.chatLang!=="Auto")return sel;
+  return state.chatLang==="Auto"
     ?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":state.lastDetectedLang||"Banglish")
     :resolveActiveThreeLang();
+}
+function getCallRecLang(){
+  const al=getCallSelectedLang();
   if(al==="Bengali"||al==="Banglish")return"bn-IN";
   if(al==="Hindi"||al==="Hinglish")return"hi-IN";
   return"en-IN";
 }
+function getListeningPrefix(lang){
+  if(lang==="Bengali"||lang==="Banglish")return"শুনছি";
+  if(lang==="Hindi"||lang==="Hinglish")return"सुन रही हूँ";
+  return"Listening";
+}
+function clearCallSilenceTimer(){
+  clearTimeout(callSilenceTimer);
+  callSilenceTimer=null;
+}
+function startCallSilenceWatch(){
+  clearCallSilenceTimer();
+  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callSilenceNudged)return;
+  callSilenceTimer=setTimeout(()=>{
+    if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callSilenceNudged)return;
+    callSilenceNudged=true;
+    const l=getCallSelectedLang();
+    const nudge=l==="Bengali"||l==="Banglish"
+      ?"হ্যালো? শুনতে পাচ্ছিস? বল না, কী হলো!"
+      :l==="Hindi"||l==="Hinglish"
+        ?"हेलो? सुन रहे हो? बोलो ना, क्या हुआ!"
+        :"Hey? Are you still there? Say something!";
+    if($("audioSub"))$("audioSub").innerText=`Tara: "${nudge}"`;
+    callSessionMsgs.push({sender:"tara",text:nudge});
+    speakTara(nudge,true);
+  },14000);
+}
 function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
+  clearCallSilenceTimer();
   if(!speakerOn&&activeCallType){
-    isTaraSpeaking=false;
-    isProcessingCallTurn=false;
     if(autoL){
       clearTimeout(callRecRestartTimer);
       callRecRestartTimer=setTimeout(()=>{
-        if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);
-      },150);
+        if(activeCallType&&callConnected){
+          isTaraSpeaking=false;
+          isProcessingCallTurn=false;
+          callSilenceNudged=false;
+          listenInCall("audio",true);
+        }
+      },300);
+    }else{
+      isTaraSpeaking=false;
+      isProcessingCallTurn=false;
     }
     return onD?.();
   }
@@ -3083,17 +3172,23 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
   if(!keepVB)stopAllTaraAudio();
   const cl=stripEmojisForTts(text);
   if(!cl){
-    isTaraSpeaking=false;
-    isProcessingCallTurn=false;
     if(autoL){
       clearTimeout(callRecRestartTimer);
       callRecRestartTimer=setTimeout(()=>{
-        if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);
-      },150);
+        if(activeCallType&&callConnected){
+          isTaraSpeaking=false;
+          isProcessingCallTurn=false;
+          callSilenceNudged=false;
+          listenInCall("audio",true);
+        }
+      },300);
+    }else{
+      isTaraSpeaking=false;
+      isProcessingCallTurn=false;
     }
     return onD?.();
   }
-  const al=resolveActiveThreeLang(cl);
+  const al=activeCallType?getCallSelectedLang():resolveActiveThreeLang(cl);
   let lc="en-in";
   if(/[\u0980-\u09FF]/.test(cl)||al==="Bengali"||al==="Banglish")lc="bn";
   else if(/[\u0900-\u097F]/.test(cl)||al==="Hindi"||al==="Hinglish")lc="hi";
@@ -3110,19 +3205,23 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
   const fin=()=>{
     clearTimeout(ttsWatchdog);
     if(ms!==ttsSessionId)return;
-    isTaraSpeaking=false;
-    isProcessingCallTurn=false;
     onD?.();
     if(activeCallType&&callConnected&&autoL){
       clearTimeout(callRecRestartTimer);
       callRecRestartTimer=setTimeout(()=>{
-        if(activeCallType&&callConnected&&ms===ttsSessionId&&!isTaraSpeaking&&!isProcessingCallTurn){
+        if(activeCallType&&callConnected&&ms===ttsSessionId){
+          isTaraSpeaking=false;
+          isProcessingCallTurn=false;
+          callSilenceNudged=false;
           listenInCall("audio",true);
         }
-      },150);
+      },300);
+    }else{
+      isTaraSpeaking=false;
+      isProcessingCallTurn=false;
     }
   };
-  ttsWatchdog=setTimeout(fin,Math.max(5000,Math.min(14000,cl.length*140)));
+  ttsWatchdog=setTimeout(fin,Math.max(7000,Math.min(20000,cl.length*180+nativeChunks.length*300)));
   if("speechSynthesis"in window){
     return backupDeviceSpeech(nativeChunks,lc,ms,onP,fin,vcfg);
   }
@@ -3133,7 +3232,10 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
     a.src=`https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(rvChunks[i])}&tl=${lc}&sv=g1&vn=&pitch=${vcfg.rvPitch}&rate=${vcfg.rvRate}&vol=1`;
     activeTtsAudio=a;
     a.ontimeupdate=()=>{if(ms===ttsSessionId&&onP)onP(Math.floor(a.currentTime||0),(i+(a.duration&&isFinite(a.duration)?a.currentTime/a.duration:0.5))/rvChunks.length);};
-    a.onended=()=>setTimeout(()=>rv(i+1),40);
+    a.onended=()=>{
+      const pauseMs=/[?!।.]$/.test(rvChunks[i])?250:190;
+      setTimeout(()=>rv(i+1),pauseMs);
+    };
     a.onerror=()=>fin();
     a.play()?.catch(()=>fin());
   };
@@ -3142,52 +3244,56 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
 function stopCallRecognition(){
   clearTimeout(callRecRestartTimer);
   callRecRestartTimer=null;
+  clearCallSilenceTimer();
   isListeningInCall=false;
   if(activeRec){
     const r=activeRec;
     activeRec=null;
-    try{r.onstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
+    try{r.onstart=r.onspeechstart=r.onsoundstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
   }
   if(activeCallType&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");
 }
 function manualCallMicTap(){
   unlockAllAudio();
   if(!activeCallType||!callConnected)return;
+  clearCallSilenceTimer();
+  clearTimeout(callRecRestartTimer);
+  callRecRestartTimer=null;
+  callSilenceNudged=false;
   stopAllTaraAudio();
+  try{window.speechSynthesis?.cancel();}catch(e){}
   isTaraSpeaking=false;
   isProcessingCallTurn=false;
   callRecErrorCount=0;
-  clearTimeout(callRecRestartTimer);
   if(activeRec){
     const r=activeRec;
     activeRec=null;
-    try{r.onstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
+    try{r.onstart=r.onspeechstart=r.onsoundstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
   }
   isListeningInCall=false;
   updateCallMicUI("listening");
   const sub=$("audioSub");
-  if(sub)sub.innerText="Listening...";
+  const lp=getListeningPrefix(getCallSelectedLang());
+  if(sub)sub.innerText=`${lp}...`;
   callRecRestartTimer=setTimeout(()=>{
     if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
       listenInCall("audio",false);
     }
-  },150);
+  },140);
 }
 function playRingBurst(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0001,now+0.9);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.92);}catch(e){}}
 function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setInterval(()=>{if(activeCallType&&!callConnected)playRingBurst();},1600);}
 function stopRingingTone(){clearInterval(ringInterval);ringInterval=null;}
 function playEndCallBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(300,now+0.18);g.gain.setValueAtTime(0.001,now);g.gain.exponentialRampToValueAtTime(0.11,now+0.02);g.gain.exponentialRampToValueAtTime(0.0001,now+0.22);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.24);}catch(e){}}
 function buildCallGreeting(){
-  const l=state.chatLang==="Auto"
-    ?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":state.lastDetectedLang||"Banglish")
-    :resolveActiveThreeLang();
+  const l=getCallSelectedLang();
   const m=state.mood||"Sweet";
   if(l==="Banglish"||l==="Bengali"){
-    const g=m==="Angry"||m==="Strict"?"হ্যাঁ বল, কী হয়েছে?":m==="Sad"?"হ্যালো... হ্যাঁ বলো...":m==="Sleepy"?"হুমম... হ্যাঁ বলো?":"হ্যালো? শোন না, বল!";
+    const g=m==="Angry"||m==="Strict"?"হ্যাঁ বল, কী হয়েছে?":m==="Sad"?"হ্যালো... হ্যাঁ, বলো...":m==="Sleepy"?"হুমম... হ্যাঁ, বলো?":"হ্যালো? শোন না, বল!";
     return{display:g,tts:g};
   }
   if(l==="Hinglish"||l==="Hindi"){
-    const g=m==="Angry"||m==="Strict"?"हाँ बोलो, क्या हुआ?":m==="Sad"?"हेलो... हाँ बोलो...":m==="Sleepy"?"हम्म... हाँ बोलो...":"हाँ बोलो? कैसे हो?";
+    const g=m==="Angry"||m==="Strict"?"हाँ बोलो, क्या हुआ?":m==="Sad"?"हेलो... हाँ, बोलो...":m==="Sleepy"?"हम्म... हाँ, बोलो...":"हाँ बोलो? कैसे हो?";
     return{display:g,tts:g};
   }
   const g=m==="Angry"||m==="Strict"?"Hello? What is it?":m==="Sad"?"Hey... yeah?":m==="Sleepy"?"Mmm... hello?":"Hello? Hey, what's up?";
@@ -3197,15 +3303,17 @@ function startCall(){
   if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
   if(!hasMessageCredits()){openTrialEndedModal();return;}
   if(String(remoteConfig?.VOICE_CALL||"ON").toUpperCase()==="OFF"){showToast("Voice calls are temporarily disabled");return;}
-  unlockAllAudio();stopAllTaraAudio();stopCallRecognition();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callRecErrorCount=0;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
+  unlockAllAudio();stopAllTaraAudio();stopCallRecognition();clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callRecErrorCount=0;callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;syncLangUI();$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
 }
-function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
-function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),180);}}}
+function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
+function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),300);}}}
 async function sendInCall(){
   unlockAllAudio();
   const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();
   if(!txt||!activeCallType||isProcessingCallTurn)return;
   inp.value="";
+  clearCallSilenceTimer();
+  callSilenceNudged=false;
   stopCallRecognition();
   stopAllTaraAudio();
   isTaraSpeaking=false;
@@ -3234,7 +3342,14 @@ function listenInCall(type,silent=false){
   if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=$("audioSub");
   if(!SR){updateCallMicUI("unavailable");if(!silent&&sub)sub.innerText="Voice recognition unavailable — use type box below!";return;}
-  stopCallRecognition();
+  const wasSilenceOpen=!!callSilenceTimer;
+  if(activeRec){
+    const old=activeRec;
+    activeRec=null;
+    try{old.onstart=old.onspeechstart=old.onsoundstart=old.onresult=old.onerror=old.onend=null;old.abort();}catch(e){}
+  }
+  clearTimeout(callRecRestartTimer);
+  callRecRestartTimer=null;
   const rec=new SR();
   activeRec=rec;
   rec.lang=getCallRecLang();
@@ -3243,11 +3358,15 @@ function listenInCall(type,silent=false){
   let gotFinal=false;
   let latestInterim="";
   let speechIdleTimer=null;
+  const lp=getListeningPrefix(getCallSelectedLang());
+  if(!wasSilenceOpen&&!callSilenceNudged)startCallSilenceWatch();
   const processRecognizedText=async transcript=>{
     const fin=String(transcript||"").trim();
     if(!fin||gotFinal)return;
     gotFinal=true;
     clearTimeout(speechIdleTimer);
+    clearCallSilenceTimer();
+    callSilenceNudged=false;
     isListeningInCall=false;
     isProcessingCallTurn=true;
     stopCallRecognition();
@@ -3277,10 +3396,22 @@ function listenInCall(type,silent=false){
     isListeningInCall=true;
     callRecErrorCount=0;
     updateCallMicUI("listening");
-    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText="Listening...";
+    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText=`${lp}...`;
+  };
+  rec.onspeechstart=()=>{
+    if(activeRec!==rec)return;
+    clearCallSilenceTimer();
+    callSilenceNudged=false;
+    if(sub&&!latestInterim)sub.innerText=`${lp}...`;
+  };
+  rec.onsoundstart=()=>{
+    if(activeRec!==rec)return;
+    clearCallSilenceTimer();
   };
   rec.onresult=e=>{
     if(activeRec!==rec||!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||gotFinal)return;
+    clearCallSilenceTimer();
+    callSilenceNudged=false;
     let fin="";
     let interim="";
     for(let i=e.resultIndex;i<e.results.length;i++){
@@ -3296,13 +3427,13 @@ function listenInCall(type,silent=false){
     }
     if(interim){
       latestInterim=interim;
-      if(sub)sub.innerText=`Listening: ${interim}...`;
+      if(sub)sub.innerText=`${lp}: ${interim}...`;
       clearTimeout(speechIdleTimer);
       speechIdleTimer=setTimeout(()=>{
         if(activeRec===rec&&!gotFinal&&latestInterim){
           try{rec.stop();}catch(err){processRecognizedText(latestInterim);}
         }
-      },850);
+      },1350);
     }
   };
   rec.onerror=e=>{
@@ -3313,15 +3444,16 @@ function listenInCall(type,silent=false){
     const err=e?.error||"";
     if(err==="aborted")return;
     if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"){
+      clearCallSilenceTimer();
       updateCallMicUI("tap");
       if(sub)sub.innerText=`Mic permission/audio error (${err}) — tap Mic or type below`;
       return;
     }
     if(!gotFinal&&latestInterim&&err==="no-speech"){processRecognizedText(latestInterim);return;}
-    if(err==="no-speech"&&activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&callRecErrorCount<5){
+    if(err==="no-speech"&&activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&callRecErrorCount<30){
       callRecErrorCount++;
       clearTimeout(callRecRestartTimer);
-      callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},150);
+      callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},160);
       return;
     }
     if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");
@@ -3336,9 +3468,9 @@ function listenInCall(type,silent=false){
       return;
     }
     if(wasActive&&activeCallType&&callConnected&&!gotFinal&&!isTaraSpeaking&&!isProcessingCallTurn){
-      if(callRecErrorCount<5){
+      if(callRecErrorCount<30){
         clearTimeout(callRecRestartTimer);
-        callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},150);
+        callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},160);
       }else updateCallMicUI("tap");
     }
   };
