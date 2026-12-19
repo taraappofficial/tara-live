@@ -68,6 +68,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .renew-title{font-size:18.5px;font-weight:800;letter-spacing:-0.2px;background:linear-gradient(90deg,#fff,#ffd1cc,#ddd6fe);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .renew-sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
 .renew-id-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border-soft);border-radius:14px;padding:8px 11px;margin-bottom:14px}
+.deactivated-alert-box{background:linear-gradient(135deg,rgba(239,68,68,0.22),rgba(190,18,60,0.2));border:1.5px solid rgba(248,113,113,0.6);border-radius:14px;padding:12px;margin-bottom:12px;color:#fecaca;font-size:13px;font-weight:700;line-height:1.45;text-align:center;display:none}
 .plan-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
 .plan-card{position:relative;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.11);border-radius:16px;padding:14px 11px;cursor:pointer;transition:transform 0.16s var(--sp),border-color 0.2s,background 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;gap:4px}
 .plan-card:hover{background:rgba(255,255,255,0.08)}
@@ -89,9 +90,10 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .renew-feedback.ok{display:block;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.4);color:#86efac}
 .renew-feedback.err{display:block;background:rgba(248,113,113,0.16);border:1px solid rgba(248,113,113,0.4);color:#fca5a5}
 .renew-warn-box{background:linear-gradient(135deg,rgba(245,158,11,0.14),rgba(239,68,68,0.12));border:1px solid rgba(251,191,36,0.38);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.42;color:#fde68a;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
-/* Trial Ended Modal */
-.trial-countdown-box{margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.38);color:#fde047;font-size:13px;font-weight:700;text-align:center;display:none}
+/* Trial Ended & Rewarded Ad Countdown Modal */
+.trial-countdown-box{margin:10px 0;padding:11px 12px;border-radius:14px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.38);color:#fde047;font-size:13.5px;font-weight:700;text-align:center;display:none}
 .trial-countdown-box.active{display:block;animation:fadeIn 0.2s ease}
+.trial-countdown-box.ready{background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.45);color:#86efac}
 /* Customize Tara & Chat Modal */
 .customize-sec-hdr{font-size:13px;font-weight:700;color:#f3e8ff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
 .dp-preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
@@ -411,7 +413,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 </div>
 
 <!-- Free Trial Ended (Rewarded Ad Credits) Modal -->
-<div class="renew-overlay" id="trialEndedModal" style="z-index:420;" onclick="if(event.target===this&&!rewardAdTimer)closeTrialEndedModal()">
+<div class="renew-overlay" id="trialEndedModal" style="z-index:420;" onclick="if(event.target===this&&!isRewardAdActive())closeTrialEndedModal()">
   <div class="renew-card" style="max-width:390px;text-align:center;">
     <div style="display:flex;justify-content:flex-end;margin-bottom:-6px;">
       <button class="x-btn" id="trialEndedCloseBtn" onclick="closeTrialEndedModal()">✕</button>
@@ -425,18 +427,33 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
   </div>
 </div>
 
+<!-- Dark 15s Monetag Rewarded Ad Countdown Modal -->
+<div class="renew-overlay" id="rewardAdModal" style="z-index:440;background:rgba(4,2,10,0.92);">
+  <div class="renew-card" style="max-width:370px;text-align:center;">
+    <div style="font-size:42px;margin-bottom:8px;">⏳</div>
+    <div class="renew-title" style="font-size:20px;margin-bottom:6px;">Rewarded Ad in Progress</div>
+    <p id="rewardAdModalSub" style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">Keep the ad tab open for 15 seconds to earn +10 free messages.</p>
+    <div class="trial-countdown-box active" id="rewardAdModalCountdown" style="margin-bottom:14px;">Unlocking +10 messages in 15s...</div>
+    <button type="button" class="coral-btn" id="claimAdRewardBtn" disabled onclick="claimRewardAdCredits()">Wait 15s to Claim...</button>
+  </div>
+</div>
+
 <!-- Renew / Activation Code / Pricing Modal -->
-<div class="renew-overlay" id="renewOverlay" onclick="if(event.target===this&&!rewardAdTimer&&!isAccountLocked)closeRenewOverlay()">
+<div class="renew-overlay" id="renewOverlay" onclick="if(event.target===this&&!isRewardAdActive()&&!isAccountLocked)closeRenewOverlay()">
   <div class="renew-card">
     <div class="renew-header">
       <div class="renew-title-wrap">
         <div class="renew-crown-badge">👑</div>
         <div>
-          <div class="renew-title">Tara Pro Upgrade</div>
+          <div class="renew-title" id="renewTitleText">Tara Pro Upgrade</div>
           <div class="renew-sub" id="renewSubtitle">50 free trial messages</div>
         </div>
       </div>
       <button class="x-btn" id="renewCloseBtn" onclick="closeRenewOverlay()" style="display:none;">✕</button>
+    </div>
+
+    <div class="deactivated-alert-box" id="deactivatedAlertBox">
+      ⛔ Your account has been deactivated. Contact support or upgrade your plan.
     </div>
 
     <div class="renew-id-bar">
@@ -833,8 +850,9 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="modal" id="pinnedModal" onclick="if(event.target===this)closeModal('pinnedModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">📌 Pinned Messages</div><button class="x-btn" onclick="closeModal('pinnedModal')">✕</button></div><div id="pinnedList"></div></div></div>
 
 <script>
-const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ls=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}};
+const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ls=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}},lrKey=k=>{try{localStorage.removeItem(k);}catch(e){}};
 const REWARD_AD_URL="https://uplcm.com/4/12526569";
+const REWARD_END_STORAGE_KEY="tara_reward_end_ts";
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATyk9hzFOYBhFi7bPsIK7X7UzQZcp9MJTIO7sBkjjtHs-fkRw/exec";
 const UPI_ID="Tara.ai@ptyes";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
@@ -1169,7 +1187,7 @@ let selectedRenewPlan="Pro";
 let isAccountLocked=false;
 let dismissedNoticeText="";
 let rewardAdTimer=null;
-let rewardAdEndAt=0;
+let rewardEndTime=0;
 
 /* Anti-Duplicate Send State */
 let isSendingMessage=false;
@@ -1213,7 +1231,7 @@ function syncViewportHeight(){
   const previewBar=$("imagePreviewBar");
   const jumpBtn=$("jumpBottomBtn");
   if(inputWrap)inputWrap.style.transform="";
-  if(replyingBar)replyingBar.style.transform="";
+  if(replyingBar)inputWrap.style&&(replyingBar.style.transform="");
   if(previewBar)previewBar.style.transform="";
   if(jumpBtn)jumpBtn.style.bottom="";
   if(chatArea)chatArea.style.paddingBottom="";
@@ -1390,8 +1408,8 @@ function toggleSfx(){
 
 function unlockAllAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const bf=ringAudioCtx.createBuffer(1,1,22050),sr=ringAudioCtx.createBufferSource();sr.buffer=bf;sr.connect(ringAudioCtx.destination);sr.start(0);}}catch(e){}ensureSfxContext();try{const pl=$("ttsAudioPlayer");if(pl&&!pl.dataset.unlocked){pl.src=SILENT_WAV;pl.play()?.then(()=>{pl.pause();pl.currentTime=0;pl.dataset.unlocked="1";}).catch(()=>{});}}catch(e){}unlockSpeechSynthesis();}
 function unlockSpeechSynthesis(){try{if("speechSynthesis"in window){window.speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance("");u.volume=0;window.speechSynthesis.speak(u);}}catch(e){}}
-function setupMicRecorderBtn(){const btn=$("micBtn");if(btn){btn.addEventListener("contextmenu",e=>e.preventDefault());btn.addEventListener("pointerdown",e=>{e.preventDefault();if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}unlockAllAudio();if(isRecordingVoice||recRequested||micHolding)return;micHolding=true;discardVoice=false;recStartTime=Date.now();try{btn.setPointerCapture(e.pointerId);}catch(err){}startVoiceRecording();});const rel=e=>{if(!micHolding)return;micHolding=false;try{if(e.pointerId!==undefined&&btn.hasPointerCapture(e.pointerId))btn.releasePointerCapture(e.pointerId);}catch(err){}if((Date.now()-recStartTime)<700){discardVoice=true;stopVoiceRecording();showToast("Hold to record voice note");}else{discardVoice=false;stopVoiceRecording();}};btn.addEventListener("pointerup",rel);btn.addEventListener("pointercancel",rel);}setupLiveHoldMicBtn("random");setupLiveHoldMicBtn("friend");}
-function handlePhotoBtnClick(){if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}$("photoSendInput")?.click();}
+function setupMicRecorderBtn(){const btn=$("micBtn");if(btn){btn.addEventListener("contextmenu",e=>e.preventDefault());btn.addEventListener("pointerdown",e=>{e.preventDefault();if(isAccountStatusBlocked()){updateLockUI(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}unlockAllAudio();if(isRecordingVoice||recRequested||micHolding)return;micHolding=true;discardVoice=false;recStartTime=Date.now();try{btn.setPointerCapture(e.pointerId);}catch(err){}startVoiceRecording();});const rel=e=>{if(!micHolding)return;micHolding=false;try{if(e.pointerId!==undefined&&btn.hasPointerCapture(e.pointerId))btn.releasePointerCapture(e.pointerId);}catch(err){}if((Date.now()-recStartTime)<700){discardVoice=true;stopVoiceRecording();showToast("Hold to record voice note");}else{discardVoice=false;stopVoiceRecording();}};btn.addEventListener("pointerup",rel);btn.addEventListener("pointercancel",rel);}setupLiveHoldMicBtn("random");setupLiveHoldMicBtn("friend");}
+function handlePhotoBtnClick(){if(isAccountStatusBlocked()){updateLockUI(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}$("photoSendInput")?.click();}
 
 /* Remote Config, 4 Paid Plans, Message Credits & Monetag Rewarded Ad Flow */
 function parsePrice(val,def){const n=parseInt(String(val??"").replace(/[^\d]/g,""),10);return Number.isFinite(n)&&n>0?n:def;}
@@ -1454,10 +1472,13 @@ function parseRemoteLimit(rawLimit,planName=""){
   if(pl.includes("starter"))return 300;
   return 50;
 }
+function canAutoOpenOverlay(){
+  return !!(state.onboarded&&state.userName&&!document.documentElement.classList.contains("pin-locked"));
+}
 function getPlanFlags(){
   const u=remoteUser||{};
   const st=String(u.status||"Active").trim().toLowerCase();
-  const statusLocked=st.includes("deactiv")||st.includes("block")||st.includes("inactive")||st.includes("expir");
+  const statusLocked=st==="deactive"||st.includes("deactiv")||st.includes("block")||st.includes("inactive")||st.includes("expir");
   const plan=String(u.plan||"Free Trial").trim();
   const planLow=plan.toLowerCase();
   const isPaidPlan=!!(planLow&&planLow!=="free trial"&&planLow!=="free");
@@ -1469,14 +1490,18 @@ function getPlanFlags(){
   const paidBlocked=isPaidPlan&&(statusLocked||paidLimitLocked||paidExpired);
   return{u,st,statusLocked,plan,planLow,isPaidPlan,limit,used,paidLimitLocked,paidExpired,paidBlocked};
 }
+function isDeactivatedStatus(){
+  return getPlanFlags().statusLocked;
+}
 function isPaidUser(){
   const f=getPlanFlags();
   return f.isPaidPlan&&!f.paidBlocked;
 }
 function isAccountStatusBlocked(){
   const f=getPlanFlags();
+  if(f.statusLocked)return true;
   if(f.isPaidPlan)return f.paidBlocked;
-  return f.statusLocked&&state.msgCredits<=0;
+  return false;
 }
 function hasMessageCredits(){
   if(isAccountStatusBlocked())return false;
@@ -1497,15 +1522,15 @@ function updateCreditsBadge(){
   const info=computeUserLockStatus();
   const limStr=info.limit===Infinity?"∞":String(info.limit);
   if($("planUsageLabel")){
-    $("planUsageLabel").innerText=info.isPaid?`${info.used}/${limStr} messages used`:`${state.msgCredits} free/ad messages remaining`;
+    $("planUsageLabel").innerText=info.statusLocked?"Account deactivated":(info.isPaid?`${info.used}/${limStr} messages used`:`${state.msgCredits} free/ad messages remaining`);
   }
   if($("planDaysLabel")){
-    $("planDaysLabel").innerText=getRemainingMsgsLabel(info);
+    $("planDaysLabel").innerText=info.statusLocked?"⛔ Locked":getRemainingMsgsLabel(info);
   }
 }
 function computeUserLockStatus(){
   const f=getPlanFlags();
-  const locked=f.isPaidPlan?f.paidBlocked:(f.statusLocked&&state.msgCredits<=0);
+  const locked=f.statusLocked||(f.isPaidPlan&&f.paidBlocked);
   return{
     locked,
     statusLocked:f.statusLocked,
@@ -1520,11 +1545,15 @@ function computeUserLockStatus(){
   };
 }
 function getRemainingMsgsLabel(info=computeUserLockStatus()){
+  if(info.statusLocked)return"⛔ Locked";
   if(info.isPaid){
     if(info.limit===Infinity)return"Unlimited";
     return`${Math.max(0,info.limit-info.used)} left`;
   }
   return`⚡ ${state.msgCredits} left`;
+}
+function isRewardAdActive(){
+  return !!rewardAdTimer||rewardEndTime>0;
 }
 function updateLockUI(autoOpen=false){
   const info=computeUserLockStatus();
@@ -1533,117 +1562,189 @@ function updateLockUI(autoOpen=false){
   const inp=$("msgInput"),bar=$("mainInputBar");
   if(inp){
     inp.disabled=isAccountLocked;
-    inp.placeholder=isAccountLocked?"Watch an Ad or Upgrade Plan to continue":"Message Tara...";
+    inp.placeholder=info.statusLocked?"Account deactivated — Contact support or upgrade":(isAccountLocked?"Watch an Ad or Upgrade Plan to continue":"Message Tara...");
   }
   bar?.classList.toggle("locked",isAccountLocked);
+  if($("deactivatedAlertBox"))$("deactivatedAlertBox").style.display=info.statusLocked?"block":"none";
+  if($("renewTitleText"))$("renewTitleText").innerText=info.statusLocked?"Account Deactivated":"Tara Pro Upgrade";
+  if($("renewAdSection"))$("renewAdSection").style.display=info.statusLocked?"none":"block";
+  if($("settingsWatchAdBtn")){
+    $("settingsWatchAdBtn").style.display=info.statusLocked?"none":"inline-flex";
+    $("settingsWatchAdBtn").disabled=info.statusLocked||isRewardAdActive();
+  }
   const limStr=info.limit===Infinity?"∞":String(info.limit);
   const sub=$("renewSubtitle");
   if(sub){
-    if(info.isPaid){
+    if(info.statusLocked){
+      sub.innerText="Your account has been deactivated. Contact support or upgrade your plan.";
+    }else if(info.isPaid){
       sub.innerText=`${info.planText} (${info.statusText}) • ${info.used}/${limStr} messages`;
-    }else if(info.isPaidPlan&&(info.limitLocked||info.paidExpired||info.statusLocked)){
+    }else if(info.isPaidPlan&&(info.limitLocked||info.paidExpired)){
       sub.innerText=`${info.planText} ended • Renew or watch ad`;
-    }else if(info.statusLocked&&state.msgCredits>0){
-      sub.innerText=`Ad Credits Active • ⚡ ${state.msgCredits} messages left`;
-    }else if(info.statusLocked){
-      sub.innerText=`Free Trial ended • Watch ad (+10) or upgrade`;
     }else{
       sub.innerText=`Free Trial • ⚡ ${state.msgCredits} messages left`;
     }
   }
   if($("planNameLabel")){
-    const dispStatus=(!info.isPaidPlan&&info.statusLocked&&state.msgCredits>0)?"Ad Credits Active":info.statusText;
-    $("planNameLabel").innerText=`${info.planText} • ${dispStatus}`;
+    $("planNameLabel").innerText=`${info.planText} • ${info.statusText}`;
   }
-  if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||!!rewardAdTimer)?"none":"inline-flex";
+  if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||isRewardAdActive())?"none":"inline-flex";
   updateCreditsBadge();
-  if(isAccountLocked&&autoOpen){
+  if(info.statusLocked){
+    $("trialEndedModal")?.classList.remove("active");
+    if(autoOpen)openRenewOverlay(true);
+  }else if(isAccountLocked&&autoOpen){
     openRenewOverlay(true);
-  }else if(!isAccountLocked&&$("renewOverlay")?.classList.contains("active")&&$("renewOverlay").dataset.autoLocked==="1"&&!rewardAdTimer){
+  }else if(!isAccountLocked&&$("renewOverlay")?.classList.contains("active")&&$("renewOverlay").dataset.autoLocked==="1"&&!isRewardAdActive()){
     closeRenewOverlay();
   }
 }
-function syncRewardAdUI(running,remSecs=15){
-  const msg=running?`Unlocking +10 messages in ${remSecs}s...`:"Unlocking +10 messages in 15s...";
+function detachRewardAdListeners(){
+  document.removeEventListener("visibilitychange",updateRewardAdTick);
+  window.removeEventListener("focus",updateRewardAdTick);
+}
+function attachRewardAdListeners(){
+  detachRewardAdListeners();
+  document.addEventListener("visibilitychange",updateRewardAdTick);
+  window.addEventListener("focus",updateRewardAdTick);
+}
+function syncRewardAdUI(running,remSecs=15,readyToClaim=false){
+  const msg=readyToClaim?"✅ Timer complete! Ready to claim +10 messages.":(running?`Unlocking +10 messages in ${remSecs}s...`:"Unlocking +10 messages in 15s...");
+  const mCd=$("rewardAdModalCountdown"),claimBtn=$("claimAdRewardBtn");
+  if(mCd){
+    mCd.classList.add("active");
+    mCd.classList.toggle("ready",readyToClaim);
+    mCd.innerText=msg;
+  }
+  if(claimBtn){
+    claimBtn.disabled=!readyToClaim;
+    claimBtn.innerText=readyToClaim?"✕ Close & Claim +10 Messages":`Wait ${remSecs}s to Claim...`;
+  }
   const btn=$("watchAdBtn"),cd=$("rewardAdCountdown"),cb=$("trialEndedCloseBtn"),upBtn=$("trialUpgradeBtn");
   const rBtn=$("renewWatchAdBtn"),rCd=$("renewAdCountdown"),rCb=$("renewCloseBtn");
   const sBtn=$("settingsWatchAdBtn");
-  if(btn){btn.disabled=running;btn.innerText=running?`Watching Ad (${remSecs}s)...`:"Watch Ad to Earn +10 Messages";}
-  if(cd){cd.classList.toggle("active",running);cd.innerText=msg;}
-  if(cb)cb.style.display=running?"none":"inline-flex";
-  if(upBtn)upBtn.disabled=running;
-  if(rBtn){rBtn.disabled=running;rBtn.innerText=running?`Watching Ad (${remSecs}s)...`:"Watch Ad to Earn +10 Messages";}
-  if(rCd){rCd.classList.toggle("active",running);rCd.innerText=msg;}
-  if(rCb)rCb.style.display=(running||isAccountLocked)?"none":"inline-flex";
-  if(sBtn){sBtn.disabled=running;}
+  const busy=running||readyToClaim;
+  if(btn){btn.disabled=busy;btn.innerText=readyToClaim?"Claim +10 Messages Ready":(running?`Watching Ad (${remSecs}s)...`:"Watch Ad to Earn +10 Messages");}
+  if(cd){cd.classList.toggle("active",busy);cd.classList.toggle("ready",readyToClaim);cd.innerText=msg;}
+  if(cb)cb.style.display=busy?"none":"inline-flex";
+  if(upBtn)upBtn.disabled=busy;
+  if(rBtn){rBtn.disabled=busy;rBtn.innerText=readyToClaim?"Claim +10 Messages Ready":(running?`Watching Ad (${remSecs}s)...`:"Watch Ad to Earn +10 Messages");}
+  if(rCd){rCd.classList.toggle("active",busy);rCd.classList.toggle("ready",readyToClaim);rCd.innerText=msg;}
+  if(rCb)rCb.style.display=(busy||isAccountLocked)?"none":"inline-flex";
+  if(sBtn)sBtn.disabled=busy||isDeactivatedStatus();
+}
+function updateRewardAdTick(){
+  const storedEnd=parseInt(lg(REWARD_END_STORAGE_KEY)||"0",10);
+  const endTs=rewardEndTime||storedEnd;
+  if(!endTs){
+    clearInterval(rewardAdTimer);
+    rewardAdTimer=null;
+    detachRewardAdListeners();
+    return;
+  }
+  rewardEndTime=endTs;
+  const remMs=endTs-Date.now();
+  if(remMs>0){
+    const remSecs=Math.max(1,Math.ceil(remMs/1000));
+    syncRewardAdUI(true,remSecs,false);
+  }else{
+    clearInterval(rewardAdTimer);
+    rewardAdTimer=null;
+    syncRewardAdUI(false,0,true);
+  }
+}
+function resumeRewardAdModal(){
+  const savedEnd=parseInt(lg(REWARD_END_STORAGE_KEY)||"0",10);
+  if(!savedEnd)return false;
+  if(isDeactivatedStatus()||(Date.now()-savedEnd)>600000){
+    lrKey(REWARD_END_STORAGE_KEY);
+    rewardEndTime=0;
+    return false;
+  }
+  rewardEndTime=savedEnd;
+  $("rewardAdModal")?.classList.add("active");
+  attachRewardAdListeners();
+  clearInterval(rewardAdTimer);
+  if(Date.now()<rewardEndTime){
+    rewardAdTimer=setInterval(updateRewardAdTick,250);
+  }else{
+    rewardAdTimer=null;
+  }
+  updateRewardAdTick();
+  return true;
+}
+function claimRewardAdCredits(){
+  const endTs=rewardEndTime||parseInt(lg(REWARD_END_STORAGE_KEY)||"0",10);
+  if(!endTs||Date.now()<endTs)return;
+  clearInterval(rewardAdTimer);
+  rewardAdTimer=null;
+  rewardEndTime=0;
+  lrKey(REWARD_END_STORAGE_KEY);
+  detachRewardAdListeners();
+  state.msgCredits+=10;
+  ls("tara_msg_credits",String(state.msgCredits));
+  syncRewardAdUI(false,15,false);
+  $("rewardAdModal")?.classList.remove("active");
+  $("trialEndedModal")?.classList.remove("active");
+  updateLockUI(false);
+  updateCreditsBadge();
+  if(!isAccountLocked)$("renewOverlay")?.classList.remove("active");
+  showToast("🎉 +10 messages earned!");
 }
 function openTrialEndedModal(){
+  if(isDeactivatedStatus()){updateLockUI(true);return;}
   const m=$("trialEndedModal");
   if(!m)return;
-  if(!rewardAdTimer)syncRewardAdUI(false,15);
+  if(!isRewardAdActive())syncRewardAdUI(false,15,false);
   m.classList.add("active");
 }
 function closeTrialEndedModal(){
-  if(rewardAdTimer)return;
+  if(isRewardAdActive())return;
   $("trialEndedModal")?.classList.remove("active");
 }
 function openRewardAdFromSettings(){
+  if(isDeactivatedStatus()){closeModal("settingsModal");updateLockUI(true);return;}
   closeModal("settingsModal");
-  openTrialEndedModal();
   startRewardAdCountdown();
 }
-function finishRewardAdCountdown(){
-  clearInterval(rewardAdTimer);
-  rewardAdTimer=null;
-  rewardAdEndAt=0;
-  document.removeEventListener("visibilitychange",onRewardAdVisibility);
-  state.msgCredits+=10;
-  ls("tara_msg_credits",String(state.msgCredits));
-  syncRewardAdUI(false,15);
-  updateLockUI(false);
-  updateCreditsBadge();
-  $("trialEndedModal")?.classList.remove("active");
-  if(!isAccountLocked)$("renewOverlay")?.classList.remove("active");
-  showToast("🎉 +10 messages earned! Chat unlocked.");
-}
-function onRewardAdVisibility(){
-  if(!rewardAdTimer||!rewardAdEndAt)return;
-  const rem=Math.ceil((rewardAdEndAt-Date.now())/1000);
-  if(rem<=0)finishRewardAdCountdown();
-  else syncRewardAdUI(true,rem);
-}
 function startRewardAdCountdown(){
-  if(rewardAdTimer)return;
+  if(isDeactivatedStatus()){updateLockUI(true);return;}
+  if(isRewardAdActive()){
+    $("rewardAdModal")?.classList.add("active");
+    updateRewardAdTick();
+    return;
+  }
   try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
-  rewardAdEndAt=Date.now()+15000;
-  syncRewardAdUI(true,15);
-  document.addEventListener("visibilitychange",onRewardAdVisibility);
-  rewardAdTimer=setInterval(()=>{
-    const rem=Math.ceil((rewardAdEndAt-Date.now())/1000);
-    if(rem>0){
-      syncRewardAdUI(true,rem);
-    }else{
-      finishRewardAdCountdown();
-    }
-  },250);
+  rewardEndTime=Date.now()+15000;
+  ls(REWARD_END_STORAGE_KEY,String(rewardEndTime));
+  $("trialEndedModal")?.classList.remove("active");
+  $("rewardAdModal")?.classList.add("active");
+  attachRewardAdListeners();
+  clearInterval(rewardAdTimer);
+  rewardAdTimer=setInterval(updateRewardAdTick,250);
+  updateRewardAdTick();
 }
 function openUpgradeFromTrialModal(){
-  if(rewardAdTimer)return;
+  if(isRewardAdActive())return;
   $("trialEndedModal")?.classList.remove("active");
   openRenewOverlay(false);
 }
 function openRenewOverlay(lockedMode=true){
   if($("lockedUserIdText"))$("lockedUserIdText").innerText=state.userId;
   renderPlanPrices();
+  const info=computeUserLockStatus();
+  if($("deactivatedAlertBox"))$("deactivatedAlertBox").style.display=info.statusLocked?"block":"none";
+  if($("renewTitleText"))$("renewTitleText").innerText=info.statusLocked?"Account Deactivated":"Tara Pro Upgrade";
+  if($("renewAdSection"))$("renewAdSection").style.display=info.statusLocked?"none":"block";
   const ov=$("renewOverlay");
   if(ov){
-    ov.dataset.autoLocked=lockedMode?"1":"0";
-    if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||!!rewardAdTimer)?"none":"inline-flex";
+    ov.dataset.autoLocked=(lockedMode||isAccountLocked)?"1":"0";
+    if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||isRewardAdActive())?"none":"inline-flex";
     ov.classList.add("active");
   }
 }
 function closeRenewOverlay(){
-  if(isAccountLocked||rewardAdTimer)return;
+  if(isAccountLocked||isRewardAdActive())return;
   $("renewOverlay")?.classList.remove("active");
 }
 function showRenewFeedback(elId,msg,isOk){
@@ -1674,10 +1775,10 @@ async function fetchRemoteStatusAndConfig(showFeedbackToast=false,timeoutMs=6500
         ls("tara_remote_config",JSON.stringify(remoteConfig));
       }
       applyRemoteConfigUI();
-      updateLockUI(true);
+      updateLockUI(canAutoOpenOverlay());
       updateStreakAndStats();
       if(showFeedbackToast){
-        showToast(isAccountLocked?"Plan limit reached — Upgrade or Watch Ad":(isPaidUser()?"Paid Plan Active ✨":"Synced with server ✨"));
+        showToast(isDeactivatedStatus()?"Account deactivated — Contact support or upgrade":(isAccountLocked?"Plan limit reached — Upgrade or Watch Ad":(isPaidUser()?"Paid Plan Active ✨":"Synced with server ✨")));
       }
       return data;
     }
@@ -1685,7 +1786,7 @@ async function fetchRemoteStatusAndConfig(showFeedbackToast=false,timeoutMs=6500
     if(showFeedbackToast)showToast("Could not reach server. Check your internet.");
   }
   applyRemoteConfigUI();
-  updateLockUI(false);
+  updateLockUI(canAutoOpenOverlay());
   return null;
 }
 async function postSheetAction(payload,timeoutMs=9000,keepalive=false){
@@ -1718,7 +1819,14 @@ function syncWithMasterSheet(){
     if(data&&data.user){
       remoteUser={...remoteUser,...data.user,exists:true};
       ls("tara_remote_user",JSON.stringify(remoteUser));
-      updateLockUI(false);
+    }
+    if(data&&data.config){
+      remoteConfig={...remoteConfig,...data.config};
+      ls("tara_remote_config",JSON.stringify(remoteConfig));
+      applyRemoteConfigUI();
+    }
+    if(data&&(data.user||data.config)){
+      updateLockUI(canAutoOpenOverlay());
     }
     return data;
   }).catch(()=>null);
@@ -2142,7 +2250,7 @@ function buildRelationshipPromptBlock(ut){
   }
   return`Relationship Stage: Lv ${lv} (${title}, ${state.msgCount} user messages).\n${pronounRule}${evRule?`\n${evRule}`:""}`;
 }
-function isChatScreenActive(){return !(!state.onboarded||!state.userName||isAccountLocked||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("renewOverlay")?.classList.contains("active")||$("trialEndedModal")?.classList.contains("active")||$("maintenanceOverlay")?.classList.contains("active"));}
+function isChatScreenActive(){return !(!state.onboarded||!state.userName||isAccountLocked||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("renewOverlay")?.classList.contains("active")||$("trialEndedModal")?.classList.contains("active")||$("rewardAdModal")?.classList.contains("active")||$("maintenanceOverlay")?.classList.contains("active"));}
 const NUDGE_MIN_COOLDOWN_MS=15*60*1000,NUDGE_MAX_COOLDOWN_MS=30*60*1000;
 function resetProactiveNudges(start=true){clearTimeout(nudgeTimer);nudgeTimer=null;nudgeCount=0;if(start)scheduleProactiveNudge();}
 function getMoodProactiveLine(mood,lang,step,name){
@@ -2302,6 +2410,8 @@ function initApp(){
     showPinLock();
   }else{
     document.documentElement.classList.remove("pin-locked");
+    updateLockUI(true);
+    if(!isDeactivatedStatus())resumeRewardAdModal();
     const didCheckin=checkDailyCheckIn();
     if(!didCheckin)checkScheduledReturnMessage();
     checkUnlockedCapsules();
@@ -2342,6 +2452,7 @@ function completeOnboarding(){
   loadSettingsUI();
   updateStreakAndStats();
   updateCreditsBadge();
+  updateLockUI(true);
   if(!state.messages.length){
     const g=state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`
       :state.chatLang==="Hindi"?`हाय ${state.userName}! कैसे हो? तुमसे बात करके अच्छा लगा 🌸`
@@ -2433,7 +2544,7 @@ function compressImageFile(file,maxDim=500,quality=0.72,widthOnly=false){
     fallbackFileReader();
   });
 }
-async function handlePhotoSelected(e){const f=e.target.files[0];e.target.value="";if(!f)return;if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}try{const c=await compressImageFile(f,500,0.72);pendingPhoto={...c,viewOnce:false};$("previewThumbImg").src=pendingPhoto.dataUrl;$("viewOnceBtn").classList.remove("active");$("previewTitleText").innerText="Photo ready";$("previewSubText").innerText="Add a caption below or send directly";$("imagePreviewBar").classList.add("active");$("msgInput").focus();}catch(err){showToast("Couldn't load photo");}}
+async function handlePhotoSelected(e){const f=e.target.files[0];e.target.value="";if(!f)return;if(isAccountStatusBlocked()){updateLockUI(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}try{const c=await compressImageFile(f,500,0.72);pendingPhoto={...c,viewOnce:false};$("previewThumbImg").src=pendingPhoto.dataUrl;$("viewOnceBtn").classList.remove("active");$("previewTitleText").innerText="Photo ready";$("previewSubText").innerText="Add a caption below or send directly";$("imagePreviewBar").classList.add("active");$("msgInput").focus();}catch(err){showToast("Couldn't load photo");}}
 function toggleViewOnce(){if(!pendingPhoto)return;pendingPhoto.viewOnce=!pendingPhoto.viewOnce;$("viewOnceBtn").classList.toggle("active",pendingPhoto.viewOnce);$("previewTitleText").innerText=pendingPhoto.viewOnce?"View-Once Photo":"Photo ready";$("previewSubText").innerText=pendingPhoto.viewOnce?"Disappears after it's viewed once":"Add a caption below or send directly";}
 function clearPendingPhoto(){pendingPhoto=null;$("imagePreviewBar").classList.remove("active");$("previewThumbImg").src="";$("viewOnceBtn").classList.remove("active");}
 function openPhotoLightbox(idx){const m=state.messages[idx];if(!m||m.type!=="image"||m.photoFailed)return;if(m.viewOnce&&m.viewed)return showToast("This view-once photo has already been viewed");activeLightboxMsgIdx=idx;const img=$("lightboxImg");img.onerror=()=>handleAvatarError(img);img.src=m.image;const cap=$("lightboxCaption");if(m.text&&m.text.trim()){cap.innerText=m.text;cap.style.display="block";}else cap.style.display="none";$("lightboxVoNote").style.display=m.viewOnce?"block":"none";$("photoLightbox").classList.add("active");}
@@ -2548,11 +2659,11 @@ function userAskedForVoiceNote(t){return /\b(voice note|voice message|send voice
 async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const est=Math.max(3,Math.min(25,Math.round((res.tts||res.display).length/13)));addMessage("tara",res.display,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:res.tts});scheduleProactiveNudge();}
 async function deliverTaraBubbles(res,pt=""){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);if(res.sendVoice||userAskedForVoiceNote(pt))return deliverTaraVoiceNote(res);if(userAskedForPhoto(pt)){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(700);setTypingIndicator(false);const cap=res.display||"Here's my pic for you! 🌸✨";addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:res.tts||cap});setTaraStatus("online",false);return scheduleProactiveNudge();}const ch=splitIntoBubbles(res.display),tc=splitIntoBubbles(res.tts);for(let i=0;i<ch.length;i++){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(i===0?420:620);setTypingIndicator(false);addMessage("tara",ch[i],{ttsText:tc[i]||ch[i]});}setTaraStatus("online",false);scheduleProactiveNudge();}
 
-/* Optimistic, Debounced, Anti-Duplicate Send with Rewarded Credits Check */
+/* Optimistic, Debounced, Anti-Duplicate Send with Status Lock & Rewarded Credits Check */
 async function sendMessage(override=null){
   unlockAllAudio();
   if(remoteState.maintenance){$("maintenanceOverlay")?.classList.add("active");return;}
-  if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
+  if(isAccountStatusBlocked()){updateLockUI(true);return;}
   if(!hasMessageCredits()){openTrialEndedModal();return;}
 
   const inp=$("msgInput"),sendBtn=$("sendMainBtn");
@@ -2601,7 +2712,7 @@ async function sendMessage(override=null){
     }
     await deliverTaraBubbles(res,cap);
     setTaraStatus("online",false);
-    updateLockUI(false);
+    updateLockUI(canAutoOpenOverlay());
     return;
   }
 
@@ -2623,12 +2734,12 @@ async function sendMessage(override=null){
   }
   await deliverTaraBubbles(res,cap);
   setTaraStatus("online",false);
-  updateLockUI(false);
+  updateLockUI(canAutoOpenOverlay());
 }
 
 function startMiniGame(g){closeModal("gamesModal");sendMessage(g==="Emoji Story"?"Let's play Emoji Story! Send 3 emojis first and I'll continue the story! 📖✨":`Let's play ${g}! You go first, Tara! 🎮`);}
-async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";const rec=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);mediaRecorder=rec;audioChunks=[];const usedMime=(rec.mimeType||mt||"audio/webm").split(";")[0];rec.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};rec.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:usedMime||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountStatusBlocked()){openRenewOverlay(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"";addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`;let res;try{res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:usedMime||"audio/webm",isAudio:true}:null);}catch(err){res=buildSmartContextFallback(pt,false,err);}finally{setTypingIndicator(false);}await deliverTaraBubbles(res,"");setTaraStatus("online",false);updateLockUI(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);rec.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
-function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isAccountLocked?"Watch an Ad or Upgrade Plan to continue":"Message Tara...");if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
+async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";const rec=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);mediaRecorder=rec;audioChunks=[];const usedMime=(rec.mimeType||mt||"audio/webm").split(";")[0];rec.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};rec.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:usedMime||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountStatusBlocked()){updateLockUI(true);return;}if(!hasMessageCredits()){openTrialEndedModal();return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"";addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`;let res;try{res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:usedMime||"audio/webm",isAudio:true}:null);}catch(err){res=buildSmartContextFallback(pt,false,err);}finally{setTypingIndicator(false);}await deliverTaraBubbles(res,"");setTaraStatus("online",false);updateLockUI(canAutoOpenOverlay());};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);rec.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
+function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isDeactivatedStatus()?"Account deactivated — Contact support or upgrade":(isAccountLocked?"Watch an Ad or Upgrade Plan to continue":"Message Tara..."));if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
 
 /* Language Detection (supports Banglish, Bengali, Hinglish, Hindi, English) */
 const BANGLISH_WORDS_RX=/\b(kemon|korcho|korchis|tumi|tui|ami|amra|bhalo|valo|ekta|lagche|lage|keno|kothay|kotha|shono|shon|tomar|tor|amar|amake|tomake|toke|khub|korbo|hobe|holo|hoy|hoye|bolo|bol|bolchi|chobi|pathao|dekhao|re|achis|achish|acho|achi|ache|na|ki|suye|bose|khacchi|porchi|jacchi|ghur|kaaj|tarpor|por|mon|kharap|bokcho|bokchis|biroktikor|baje|faltu|pakamo|pagol|pagli|shona|bondhu|meye|chele|chilam|geche|gelo|elo|jabe|ashbe|dak|dekh|dekho|bhalobashi|valobashi|maf|maaf|korona|koro|korbe|naki|toh|ar|kintu|tai|jeno|jodi|kobe|kokhon|kichu|shob|beshi|ektu|ekdom|onek|dhur|uff|arey|oii|chup|dhat|abar|bangla|cha|bhaat|muri|ghor|bari|ghum|ghumiye|raat|shokal|bikal|sondhya|din|onno|keu|kauke|raag|rag|obhiman|haschi|kanna|chinta|thik|accha|acha|haa|hmm+|hm+|paro|parbo|parbi|hocche|korish|ajke|aajke|sotti|khabo|khawa|dupurer|jege|gadha|bolod|chagol)\b/i;
@@ -3702,7 +3813,7 @@ function buildCallGreeting(){
   return{display:"Hello?",tts:"Hello?"};
 }
 function startCall(){
-  if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
+  if(isAccountStatusBlocked()){updateLockUI(true);return;}
   if(!hasMessageCredits()){openTrialEndedModal();return;}
   if(String(remoteConfig?.VOICE_CALL||"ON").toUpperCase()==="OFF"){showToast("Voice calls are temporarily disabled");return;}
   unlockAllAudio();stopAllTaraAudio();stopAutoVadCallListening(true);clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;callMicMuted=false;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));$("callMicBtn")?.classList.remove("muted-off","listening");activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
@@ -4459,7 +4570,7 @@ function toggleAmbientPlay(){if(ambientPlaying)stopAmbient();else startAmbient()
 function startAmbient(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ambientCtx||ambientCtx.state==="closed")ambientCtx=new C();ambientGain=ambientCtx.createGain();ambientGain.gain.value=ambientVol*0.22;ambientGain.connect(ambientCtx.destination);const b=ambientCtx.createBuffer(1,ambientCtx.sampleRate*2,ambientCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(ambientType==="rain"?0.5:0.18);const s=ambientCtx.createBufferSource();s.buffer=b;s.loop=true;const flt=ambientCtx.createBiquadFilter();flt.type="lowpass";flt.frequency.value=ambientType==="lofi"?340:ambientType==="crickets"?2400:900;s.connect(flt);flt.connect(ambientGain);s.start();ambientNodes=[s];ambientPlaying=true;}catch(e){}}
 function stopAmbient(){ambientNodes.forEach(n=>{try{n.stop();}catch(e){}});ambientNodes=[];ambientPlaying=false;$("ambientPlayBtn").innerText="▶";}
 function showPinLock(){enteredPin="";setImgSrcIfChanged($("pinDp"),state.dp||DEFAULT_DP);const kp=$("keypad");if(kp&&!kp.children.length)kp.innerHTML=["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k=>`<button class="key" type="button" onclick="pressPinKey('${k}')">${k}</button>`).join("");updatePinDots();$("pinScreen")?.classList.add("active");}
-function pressPinKey(k){if(k==="C")enteredPin="";else if(k==="⌫")enteredPin=enteredPin.slice(0,-1);else if(enteredPin.length<4)enteredPin+=k;updatePinDots();if(enteredPin.length===4){if(enteredPin===state.pin){pinUnlockedThisSession=true;document.documentElement.classList.remove("pin-locked");$("pinScreen").classList.remove("active");syncViewportHeight();const didCheckin=checkDailyCheckIn();if(!didCheckin)checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}else{showToast("Wrong PIN!");enteredPin="";updatePinDots();}}}
+function pressPinKey(k){if(k==="C")enteredPin="";else if(k==="⌫")enteredPin=enteredPin.slice(0,-1);else if(enteredPin.length<4)enteredPin+=k;updatePinDots();if(enteredPin.length===4){if(enteredPin===state.pin){pinUnlockedThisSession=true;document.documentElement.classList.remove("pin-locked");$("pinScreen").classList.remove("active");syncViewportHeight();updateLockUI(true);if(!isDeactivatedStatus())resumeRewardAdModal();const didCheckin=checkDailyCheckIn();if(!didCheckin)checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}else{showToast("Wrong PIN!");enteredPin="";updatePinDots();}}}
 function updatePinDots(){$$("#pinDots span").forEach((s,i)=>s.classList.toggle("filled",i<enteredPin.length));}
 function togglePinSwitch(){if(!state.pinEnabled&&state.pin.length!==4)changePinPrompt();else{state.pinEnabled=!state.pinEnabled;ls("tara_pin_on",state.pinEnabled.toString());$("pinSw").classList.toggle("on",state.pinEnabled);}}
 function changePinPrompt(){const p=prompt("Enter a new 4-digit PIN:");if(p&&/^\d{4}$/.test(p)){state.pin=p;state.pinEnabled=true;ls("tara_pin",p);ls("tara_pin_on","true");$("pinSw").classList.add("on");showToast("4-Digit PIN saved!");}else if(p!==null)showToast("PIN must be 4 digits");}
