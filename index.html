@@ -364,9 +364,6 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 .call-mic-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 13px;border-radius:99px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.16);font-size:12px;font-weight:600;color:#e9d5ff}
 .call-mic-pill.listening{background:rgba(34,197,94,0.2);border-color:rgba(34,197,94,0.48);color:#bbf7d0}
 .call-mic-pill.speaking{background:rgba(242,116,107,0.22);border-color:rgba(242,116,107,0.48);color:#ffd1cc}
-.call-lang-wrap{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 12px;border-radius:99px;background:rgba(155,109,255,0.18);border:1px solid rgba(155,109,255,0.38)}
-.call-lang-select{background:transparent;border:none;color:#f3e8ff;font-size:12.5px;font-weight:600;outline:none;cursor:pointer}
-.call-lang-select option{background:#1d1524;color:#f7f1fa}
 .call-sub{z-index:2;background:rgba(16,10,22,0.88);border:1px solid rgba(255,255,255,0.12);padding:11px 16px;border-radius:16px;font-size:13.5px;max-width:92%;text-align:center}
 .call-bottom{z-index:2;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;align-items:center}
 .call-type-row{display:flex;width:100%;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:99px;padding:4px 6px 4px 14px;align-items:center}
@@ -570,7 +567,7 @@ html,body{width:100%;height:100%;overflow:hidden;touch-action:manipulation;overs
 <div class="action-backdrop" id="actionBackdrop" onclick="closeMsgMenu()"></div>
 <div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
 <div class="popover-card" id="soundsPopover"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:15px;">Hangout Sounds</div><button class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="toggleSoundsPopover()">✕</button></div><div class="sound-opt selected" onclick="selectAmbient('rain',this)">🌧️ Soft Rain</div><div class="sound-opt" onclick="selectAmbient('crickets',this)">🦗 Night Crickets</div><div class="sound-opt" onclick="selectAmbient('lofi',this)">🎶 Gentle Lo-Fi Hum</div><div class="vol-row"><button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button><input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" /><span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span></div></div>
-<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div><div class="call-lang-wrap"><span style="font-size:13px;">🌐</span><select id="callLangSelect" class="call-lang-select" onchange="onCallLanguageChange(this.value)" title="Call Language"><option value="Bengali">Bengali (বাংলা)</option><option value="Hindi">Hindi (हिंदी)</option><option value="Banglish">Banglish</option><option value="Hinglish">Hinglish</option><option value="English">English</option></select></div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Tap to Talk"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
+<div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak naturally or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall('audio');}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall('audio')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Mute / Unmute / Send Now"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
 
 <div class="modal" id="liveConnectModal" onclick="if(event.target===this)closeLiveConnectModal()">
 <div class="sheet">
@@ -1137,7 +1134,8 @@ let sfxAudioCtx=null;
 let baseViewportHeight=0;
 let appInitialized=false;
 
-let pendingRelEvent=null,levelBurstTimer=null,visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1,activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true,activeRec=null,isTaraSpeaking=false,isListeningInCall=false,isProcessingCallTurn=false,callRecRestartTimer=null,callSilenceTimer=null,callSilenceNudged=false,callRecErrorCount=0,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null,ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientType="rain",ambientGain=null,ambientVol=0.5,activeMenuContext=null,lastTapInfo={key:null,time:0},toastTimer=null,enteredPin="",mediaRecorder=null,audioChunks=[],recStream=null,isRecordingVoice=false,recStartTime=0,recTimerInt=null,micHolding=false,discardVoice=false,recRequested=false,playingVoiceIdx=null,voiceAudioEl=null,nudgeCount=0,nudgeTimer=null;
+let pendingRelEvent=null,levelBurstTimer=null,visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1,activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true,isTaraSpeaking=false,isListeningInCall=false,isProcessingCallTurn=false,callRecRestartTimer=null,callSilenceTimer=null,callSilenceNudged=false,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null,ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientType="rain",ambientGain=null,ambientVol=0.5,activeMenuContext=null,lastTapInfo={key:null,time:0},toastTimer=null,enteredPin="",mediaRecorder=null,audioChunks=[],recStream=null,isRecordingVoice=false,recStartTime=0,recTimerInt=null,micHolding=false,discardVoice=false,recRequested=false,playingVoiceIdx=null,voiceAudioEl=null,nudgeCount=0,nudgeTimer=null;
+let callVadStream=null,callVadAudioCtx=null,callVadAnalyser=null,callVadInterval=null,callMediaRecorder=null,callAudioChunks=[],callAudioMime="",callMicMuted=false,callVadStopping=false,callHasSpoken=false,callSilenceStart=0,callListenStart=0,callNoiseFloor=0.012,callNoiseSamples=0;
 
 function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function showToast(m){const el=$("toastBanner");if(!el)return;el.innerText=m;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
@@ -1859,11 +1857,6 @@ function syncLangUI(){
   if($("langBadgeText"))$("langBadgeText").innerText=`🌐 ${short}`;
   $$("#langPickerGrid .mood-tile").forEach(t=>t.classList.toggle("active",t.dataset.lang===active));
   $$("#langGrid .lang-pill").forEach(l=>l.classList.toggle("active",l.dataset.lang===active));
-  const callSel=$("callLangSelect");
-  if(callSel){
-    const resolved=active==="Auto"?resolveActiveThreeLang():active;
-    if(["Bengali","Hindi","Banglish","Hinglish","English"].includes(resolved))callSel.value=resolved;
-  }
 }
 function openMoodPickerModal(){
   syncMoodUI();
@@ -1886,27 +1879,6 @@ function selectChatLanguage(lang){
   softHaptic(8);
   closeModal("langPickerModal");
   showToast(`Language set to ${lang} 🌐`);
-}
-function onCallLanguageChange(val){
-  state.chatLang=val;
-  ls("tara_lang",val);
-  if(val==="Bengali"||val==="Banglish")state.voiceLang="bn-IN";
-  else if(val==="Hindi"||val==="Hinglish")state.voiceLang="hi-IN";
-  else if(val==="English")state.voiceLang="en-IN";
-  ls("tara_vlang",state.voiceLang);
-  if($("voiceLangSel"))$("voiceLangSel").value=state.voiceLang;
-  syncLangUI();
-  updateStreakAndStats();
-  showToast(`Call language: ${val} 🌐`);
-  if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
-    stopCallRecognition();
-    clearTimeout(callRecRestartTimer);
-    callRecRestartTimer=setTimeout(()=>{
-      if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
-        listenInCall("audio",true);
-      }
-    },150);
-  }
 }
 function setTaraMoodState(m,holdTurns=2){
   if(!MOOD_EMOJIS[m])return;
@@ -2925,7 +2897,12 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
   }
   while(hist.length&&hist[0].role==="model")hist.shift();
   if(!hist.length)hist.push({role:"user",parts:[{text:cleanUt||"Hi"}]});
-  if(!isCall&&media?.base64)hist[hist.length-1].parts=[{text:cleanUt||(media.isAudio?"Listen to this voice note and reply warmly!":"Look at this photo!")},{inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}];
+  if(media?.base64){
+    hist[hist.length-1].parts=[
+      {text:cleanUt||(media.isAudio?(isCall?"Listen to what the user just said on this live voice call and reply naturally in 1–2 short spoken sentences.":"Listen to this voice note and reply warmly!"):"Look at this photo!")},
+      {inlineData:{mimeType:media.mimeType||"image/jpeg",data:media.base64}}
+    ];
+  }
   if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection");pendingRelEvent=null;return fb;}
   const reqTimeout=isCall?12000:15000;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
@@ -2995,14 +2972,16 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     }
   }
   const polyErrOut={error:null};
-  try{
-    const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
-    const poly=isCall?await Promise.race([polyPromise,sleep(9000).then(()=>null)]):await polyPromise;
-    if(poly){
-      pendingRelEvent=null;
-      return poly;
-    }
-  }catch(e){if(!polyErrOut.error)polyErrOut.error=e;}
+  if(!(isCall&&media?.isAudio)){
+    try{
+      const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
+      const poly=isCall?await Promise.race([polyPromise,sleep(9000).then(()=>null)]):await polyPromise;
+      if(poly){
+        pendingRelEvent=null;
+        return poly;
+      }
+    }catch(e){if(!polyErrOut.error)polyErrOut.error=e;}
+  }
   const fb=buildSmartContextFallback(ut,isCall,lastApiError||polyErrOut.error);
   pendingRelEvent=null;
   return fb;
@@ -3134,23 +3113,26 @@ function updateCallMicUI(stName){
     ring.classList.remove("ringing","speaking","listening");
     if(stName==="ringing"||stName==="calling")ring.classList.add("ringing");
     else if(stName==="speaking")ring.classList.add("speaking");
-    else if(stName==="listening")ring.classList.add("listening");
+    else if(stName==="listening"||stName==="hearing")ring.classList.add("listening");
   }
   if(pill){
     pill.classList.remove("listening","speaking");
     if(stName==="speaking"){pill.innerText="🔊 Speaking...";pill.classList.add("speaking");}
     else if(stName==="listening"){pill.innerText="🎙️ Listening...";pill.classList.add("listening");}
+    else if(stName==="hearing"){pill.innerText="🎙️ Hearing you...";pill.classList.add("listening");}
     else if(stName==="thinking")pill.innerText="💭 Thinking...";
+    else if(stName==="muted")pill.innerText="🔇 Mic muted (Tap to unmute)";
     else if(stName==="tap")pill.innerText="🎙️ Tap Mic to talk";
     else if(stName==="unavailable")pill.innerText="⌨️ Type below to talk";
     else if(stName==="ringing"||stName==="calling")pill.innerText="📞 Ringing...";
     else pill.innerText="Connected";
   }
-  if(btn)btn.classList.toggle("listening",stName==="listening");
+  if(btn){
+    btn.classList.toggle("listening",stName==="listening"||stName==="hearing");
+    btn.classList.toggle("muted-off",stName==="muted"||callMicMuted);
+  }
 }
 function getCallSelectedLang(){
-  const sel=$("callLangSelect")?.value;
-  if(sel&&["Bengali","Hindi","Banglish","Hinglish","English"].includes(sel)&&state.chatLang!=="Auto")return sel;
   return state.chatLang==="Auto"
     ?(state.voiceLang==="bn-IN"?"Banglish":state.voiceLang==="hi-IN"?"Hinglish":state.lastDetectedLang||"Banglish")
     :resolveActiveThreeLang();
@@ -3161,20 +3143,15 @@ function getCallRecLang(){
   if(al==="Hindi"||al==="Hinglish")return"hi-IN";
   return"en-IN";
 }
-function getListeningPrefix(lang){
-  if(lang==="Bengali"||lang==="Banglish")return"Listening";
-  if(lang==="Hindi"||lang==="Hinglish")return"Listening";
-  return"Listening";
-}
 function clearCallSilenceTimer(){
   clearTimeout(callSilenceTimer);
   callSilenceTimer=null;
 }
 function startCallSilenceWatch(){
   clearCallSilenceTimer();
-  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callSilenceNudged)return;
+  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callSilenceNudged||callMicMuted)return;
   callSilenceTimer=setTimeout(()=>{
-    if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callSilenceNudged)return;
+    if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callSilenceNudged||callHasSpoken||callMicMuted)return;
     callSilenceNudged=true;
     const l=getCallSelectedLang();
     const nudge=l==="Bengali"||l==="Banglish"
@@ -3197,16 +3174,16 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
           isTaraSpeaking=false;
           isProcessingCallTurn=false;
           callSilenceNudged=false;
-          listenInCall("audio",true);
+          if(!callMicMuted)startAutoVadCallListening();
         }
-      },350);
+      },300);
     }else{
       isTaraSpeaking=false;
       isProcessingCallTurn=false;
     }
     return onD?.();
   }
-  stopCallRecognition();
+  stopAutoVadCallListening(true);
   if(!keepVB)stopAllTaraAudio();
   const cl=stripEmojisForTts(text);
   if(!cl){
@@ -3217,9 +3194,9 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
           isTaraSpeaking=false;
           isProcessingCallTurn=false;
           callSilenceNudged=false;
-          listenInCall("audio",true);
+          if(!callMicMuted)startAutoVadCallListening();
         }
-      },350);
+      },300);
     }else{
       isTaraSpeaking=false;
       isProcessingCallTurn=false;
@@ -3251,9 +3228,10 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
           isTaraSpeaking=false;
           isProcessingCallTurn=false;
           callSilenceNudged=false;
-          listenInCall("audio",true);
+          if(!callMicMuted)startAutoVadCallListening();
+          else updateCallMicUI("muted");
         }
-      },350);
+      },300);
     }else{
       isTaraSpeaking=false;
       isProcessingCallTurn=false;
@@ -3276,17 +3254,257 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
   };
   rv(0);
 }
-function stopCallRecognition(){
+function stopAutoVadCallListening(discard=true){
   clearTimeout(callRecRestartTimer);
   callRecRestartTimer=null;
   clearCallSilenceTimer();
+  clearInterval(callVadInterval);
+  callVadInterval=null;
   isListeningInCall=false;
-  if(activeRec){
-    const r=activeRec;
-    activeRec=null;
-    try{r.onstart=r.onspeechstart=r.onsoundstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
+  if(discard){
+    callHasSpoken=false;
+    callSilenceStart=0;
+    callVadStopping=false;
+    if(callMediaRecorder){
+      const r=callMediaRecorder;
+      callMediaRecorder=null;
+      r.ondataavailable=null;
+      r.onstop=null;
+      r.onerror=null;
+      if(r.state!=="inactive"){try{r.stop();}catch(e){}}
+    }
+    callAudioChunks=[];
+    if(callVadStream){
+      try{callVadStream.getTracks().forEach(t=>t.stop());}catch(e){}
+      callVadStream=null;
+    }
+    if(callVadAudioCtx){
+      try{callVadAudioCtx.close();}catch(e){}
+      callVadAudioCtx=null;
+    }
+    callVadAnalyser=null;
   }
-  if(activeCallType&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");
+}
+async function finishVadRecordingAndSend(){
+  if(callVadStopping)return;
+  callVadStopping=true;
+  clearInterval(callVadInterval);
+  callVadInterval=null;
+  clearCallSilenceTimer();
+  isListeningInCall=false;
+  if(callVadAudioCtx){
+    try{callVadAudioCtx.close();}catch(e){}
+    callVadAudioCtx=null;
+  }
+  callVadAnalyser=null;
+
+  const rec=callMediaRecorder;
+  const stream=callVadStream;
+  if(!rec){
+    if(stream){try{stream.getTracks().forEach(t=>t.stop());}catch(e){}}
+    callVadStream=null;
+    callVadStopping=false;
+    return;
+  }
+  const sendNow=async()=>{
+    if(stream){try{stream.getTracks().forEach(t=>t.stop());}catch(e){}}
+    callVadStream=null;
+    callMediaRecorder=null;
+    callVadStopping=false;
+    const chunks=callAudioChunks;
+    callAudioChunks=[];
+    const usedMime=((rec.mimeType||callAudioMime||"audio/webm").split(";")[0])||"audio/webm";
+    const blob=new Blob(chunks,{type:usedMime});
+    if(!activeCallType||!callConnected||callMicMuted)return;
+    if(!callHasSpoken||blob.size<500){
+      startAutoVadCallListening();
+      return;
+    }
+    callHasSpoken=false;
+    callSilenceStart=0;
+    const sub=$("audioSub");
+    updateCallMicUI("thinking");
+    if(sub)sub.innerText="Thinking...";
+    isProcessingCallTurn=true;
+
+    const reader=new FileReader();
+    reader.onerror=()=>{
+      isProcessingCallTurn=false;
+      if(activeCallType&&callConnected){
+        if(sub)sub.innerText="Mic error: audio read failed";
+        updateCallMicUI("tap");
+      }
+    };
+    reader.onloadend=async()=>{
+      if(!activeCallType||!callConnected){isProcessingCallTurn=false;return;}
+      const dataUrl=String(reader.result||"");
+      const base64=dataUrl.split(",")[1]||"";
+      if(!base64){
+        isProcessingCallTurn=false;
+        startAutoVadCallListening();
+        return;
+      }
+      const promptText="Listen to what the user just said on this live voice call and reply naturally in 1–2 short spoken sentences.";
+      let res;
+      try{
+        res=await getTaraReply(promptText,true,{base64,mimeType:usedMime,isAudio:true});
+      }catch(err){
+        res=buildSmartContextFallback(promptText,true,err);
+      }
+      isProcessingCallTurn=false;
+      if(!activeCallType||!callConnected)return;
+      if(res?.isError){
+        if(sub)sub.innerText=res.display||"API error";
+        if($("callMicStatus"))$("callMicStatus").innerText="⚠️ API Error — Tap Mic";
+        updateCallMicUI("tap");
+        return;
+      }
+      if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
+      callSessionMsgs.push({sender:"user",text:"(User spoke on call)"});
+      callSessionMsgs.push({sender:"tara",text:res.display});
+      if(sub)sub.innerText=`Tara: "${res.display}"`;
+      unlockAllAudio();
+      speakTara(res.tts||res.display,true);
+    };
+    reader.readAsDataURL(blob);
+  };
+
+  rec.onstop=sendNow;
+  if(rec.state!=="inactive"){
+    try{rec.stop();}catch(e){sendNow();}
+  }else{
+    sendNow();
+  }
+}
+async function startAutoVadCallListening(){
+  unlockAllAudio();
+  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callMicMuted)return;
+  const sub=$("audioSub"),pill=$("callMicStatus");
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
+    updateCallMicUI("unavailable");
+    if(pill)pill.innerText="Mic error: Audio recording unsupported";
+    if(sub)sub.innerText="Mic error: Audio recording unsupported — type below";
+    return;
+  }
+  stopAutoVadCallListening(true);
+  let stream=null;
+  try{
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    }catch(constraintErr){
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    }
+  }catch(err){
+    const errName=err?.name||err?.message||"permission-denied";
+    updateCallMicUI("tap");
+    if(pill)pill.innerText=`Mic error: ${errName}`;
+    if(sub)sub.innerText=`Mic error: ${errName}`;
+    return;
+  }
+  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callMicMuted){
+    try{stream.getTracks().forEach(t=>t.stop());}catch(e){}
+    return;
+  }
+  callVadStream=stream;
+
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)throw new Error("AudioContext unsupported");
+    const actx=new Ctx();
+    if(actx.state==="suspended")await actx.resume().catch(()=>{});
+    const src=actx.createMediaStreamSource(stream);
+    const analyser=actx.createAnalyser();
+    analyser.fftSize=1024;
+    src.connect(analyser);
+    callVadAudioCtx=actx;
+    callVadAnalyser=analyser;
+  }catch(err){
+    try{stream.getTracks().forEach(t=>t.stop());}catch(e){}
+    callVadStream=null;
+    const errName=err?.name||err?.message||"audio-ctx-failed";
+    updateCallMicUI("tap");
+    if(pill)pill.innerText=`Mic error: ${errName}`;
+    if(sub)sub.innerText=`Mic error: ${errName}`;
+    return;
+  }
+
+  try{
+    const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";
+    callAudioMime=mt||"audio/webm";
+    const rec=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);
+    callMediaRecorder=rec;
+    callAudioChunks=[];
+    rec.ondataavailable=e=>{if(e.data?.size>0)callAudioChunks.push(e.data);};
+    rec.onerror=e=>{
+      const errName=e?.error?.name||e?.name||"recorder-error";
+      stopAutoVadCallListening(true);
+      updateCallMicUI("tap");
+      if(pill)pill.innerText=`Mic error: ${errName}`;
+      if(sub)sub.innerText=`Mic error: ${errName}`;
+    };
+    rec.start(250);
+  }catch(err){
+    stopAutoVadCallListening(true);
+    const errName=err?.name||err?.message||"recorder-failed";
+    updateCallMicUI("tap");
+    if(pill)pill.innerText=`Mic error: ${errName}`;
+    if(sub)sub.innerText=`Mic error: ${errName}`;
+    return;
+  }
+
+  callHasSpoken=false;
+  callSilenceStart=0;
+  callVadStopping=false;
+  callListenStart=Date.now();
+  callNoiseFloor=0.012;
+  callNoiseSamples=0;
+  isListeningInCall=true;
+  updateCallMicUI("listening");
+  if(sub)sub.innerText="Listening... (speak naturally)";
+  if(!callSilenceNudged)startCallSilenceWatch();
+
+  const buf=new Uint8Array(callVadAnalyser.fftSize);
+  callVadInterval=setInterval(()=>{
+    if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callMicMuted||!callVadAnalyser||callVadStopping){
+      return;
+    }
+    callVadAnalyser.getByteTimeDomainData(buf);
+    let sumSq=0;
+    for(let i=0;i<buf.length;i++){
+      const v=(buf[i]-128)/128;
+      sumSq+=v*v;
+    }
+    const rms=Math.sqrt(sumSq/buf.length);
+    const elapsed=Date.now()-callListenStart;
+
+    if(!callHasSpoken&&elapsed<600&&rms<0.04){
+      callNoiseSamples++;
+      callNoiseFloor=((callNoiseFloor*(callNoiseSamples-1))+rms)/callNoiseSamples;
+    }
+    const speechThreshold=Math.max(0.024,Math.min(0.075,callNoiseFloor*2.3));
+
+    if(rms>=speechThreshold){
+      if(!callHasSpoken){
+        callHasSpoken=true;
+        clearCallSilenceTimer();
+        callSilenceNudged=false;
+        updateCallMicUI("hearing");
+        if(sub)sub.innerText="Hearing you...";
+      }
+      callSilenceStart=0;
+    }else if(callHasSpoken){
+      if(!callSilenceStart){
+        callSilenceStart=Date.now();
+      }else if((Date.now()-callSilenceStart)>=1300){
+        finishVadRecordingAndSend();
+        return;
+      }
+    }
+
+    if(callHasSpoken&&elapsed>30000){
+      finishVadRecordingAndSend();
+    }
+  },100);
 }
 function manualCallMicTap(){
   unlockAllAudio();
@@ -3295,27 +3513,36 @@ function manualCallMicTap(){
   clearTimeout(callRecRestartTimer);
   callRecRestartTimer=null;
   callSilenceNudged=false;
-  stopAllTaraAudio();
-  try{window.speechSynthesis?.cancel();}catch(e){}
-  isTaraSpeaking=false;
-  isProcessingCallTurn=false;
-  callRecErrorCount=0;
-  if(activeRec){
-    const r=activeRec;
-    activeRec=null;
-    try{r.onstart=r.onspeechstart=r.onsoundstart=r.onresult=r.onerror=r.onend=null;r.abort();}catch(e){}
-  }
-  isListeningInCall=false;
-  updateCallMicUI("listening");
-  const sub=$("audioSub");
-  if(sub)sub.innerText="Listening...";
-  callRecRestartTimer=setTimeout(()=>{
+
+  if(isTaraSpeaking){
+    stopAllTaraAudio();
+    try{window.speechSynthesis?.cancel();}catch(e){}
     isTaraSpeaking=false;
     isProcessingCallTurn=false;
-    if(activeCallType&&callConnected){
-      listenInCall("audio",false);
-    }
-  },150);
+    callMicMuted=false;
+    updateCallMicUI("listening");
+    if($("audioSub"))$("audioSub").innerText="Listening... (speak naturally)";
+    callRecRestartTimer=setTimeout(()=>{
+      if(activeCallType&&callConnected&&!callMicMuted)startAutoVadCallListening();
+    },150);
+    return;
+  }
+
+  if(isListeningInCall&&callHasSpoken&&!callVadStopping){
+    finishVadRecordingAndSend();
+    return;
+  }
+
+  callMicMuted=!callMicMuted;
+  if(callMicMuted){
+    stopAutoVadCallListening(true);
+    updateCallMicUI("muted");
+    if($("audioSub"))$("audioSub").innerText="Mic muted — tap Mic to unmute or type below";
+  }else{
+    updateCallMicUI("listening");
+    if($("audioSub"))$("audioSub").innerText="Listening... (speak naturally)";
+    startAutoVadCallListening();
+  }
 }
 function playRingBurst(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0001,now+0.9);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.92);}catch(e){}}
 function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setInterval(()=>{if(activeCallType&&!callConnected)playRingBurst();},1600);}
@@ -3335,10 +3562,10 @@ function startCall(){
   if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
   if(!hasMessageCredits()){openTrialEndedModal();return;}
   if(String(remoteConfig?.VOICE_CALL||"ON").toUpperCase()==="OFF"){showToast("Voice calls are temporarily disabled");return;}
-  unlockAllAudio();stopAllTaraAudio();stopCallRecognition();clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callRecErrorCount=0;callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;syncLangUI();$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
+  unlockAllAudio();stopAllTaraAudio();stopAutoVadCallListening(true);clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;callMicMuted=false;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));$("callMicBtn")?.classList.remove("muted-off","listening");activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
 }
-function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
-function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),350);}}}
+function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;callMicMuted=false;stopRingingTone();stopAllTaraAudio();stopAutoVadCallListening(true);clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");$("callMicBtn")?.classList.remove("muted-off","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
+function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected&&!callMicMuted){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>startAutoVadCallListening(),300);}}}
 async function sendInCall(){
   unlockAllAudio();
   const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();
@@ -3346,14 +3573,14 @@ async function sendInCall(){
   inp.value="";
   clearCallSilenceTimer();
   callSilenceNudged=false;
-  stopCallRecognition();
+  stopAutoVadCallListening(true);
   stopAllTaraAudio();
   isTaraSpeaking=false;
   isProcessingCallTurn=true;
   detectUserLanguage(txt);
   const ab=state.autoMood?analyzeAndApplyAutoMood(txt,false):"normal";
   updateCallMicUI("thinking");
-  sub.innerText=`You: "${txt}" • Tara is thinking...`;
+  sub.innerText=`You: "${txt}" • Thinking...`;
   callSessionMsgs.push({sender:"user",text:txt});
   let res;
   try{res=await getTaraReply(txt,true,null,ab);}catch(e){res=buildSmartContextFallback(txt,true,e);}
@@ -3368,166 +3595,6 @@ async function sendInCall(){
   callSessionMsgs.push({sender:"tara",text:res.display});
   sub.innerText=`Tara: "${res.display}"`;
   speakTara(res.tts||res.display,true);
-}
-function listenInCall(type,silent=false){
-  unlockAllAudio();
-  if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=$("audioSub"),pill=$("callMicStatus");
-  if(!SR){
-    updateCallMicUI("unavailable");
-    if(pill)pill.innerText="Mic error: SpeechRecognition unsupported";
-    if(sub)sub.innerText="Mic error: SpeechRecognition unsupported — use type box below";
-    return;
-  }
-  const wasSilenceOpen=!!callSilenceTimer;
-  if(activeRec){
-    const old=activeRec;
-    activeRec=null;
-    try{old.onstart=old.onspeechstart=old.onsoundstart=old.onresult=old.onerror=old.onend=null;old.abort();}catch(e){}
-  }
-  clearTimeout(callRecRestartTimer);
-  callRecRestartTimer=null;
-  const rec=new SR();
-  activeRec=rec;
-  rec.lang=getCallRecLang();
-  rec.continuous=false;
-  rec.interimResults=true;
-  let gotFinal=false;
-  let latestInterim="";
-  let speechIdleTimer=null;
-  if(!wasSilenceOpen&&!callSilenceNudged)startCallSilenceWatch();
-  const processRecognizedText=async transcript=>{
-    const fin=String(transcript||"").trim();
-    if(!fin||gotFinal)return;
-    gotFinal=true;
-    clearTimeout(speechIdleTimer);
-    clearCallSilenceTimer();
-    callSilenceNudged=false;
-    isListeningInCall=false;
-    isProcessingCallTurn=true;
-    stopCallRecognition();
-    detectUserLanguage(fin);
-    const ab=state.autoMood?analyzeAndApplyAutoMood(fin,false):"normal";
-    updateCallMicUI("thinking");
-    if(sub)sub.innerText=`Heard: "${fin}" • Tara is thinking...`;
-    callSessionMsgs.push({sender:"user",text:fin});
-    let res;
-    try{res=await getTaraReply(fin,true,null,ab);}catch(err){res=buildSmartContextFallback(fin,true,err);}
-    isProcessingCallTurn=false;
-    if(!activeCallType||!callConnected)return;
-    if(res?.isError){
-      if(sub)sub.innerText=res.display||"API error";
-      isTaraSpeaking=false;
-      updateCallMicUI("tap");
-      return;
-    }
-    if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
-    callSessionMsgs.push({sender:"tara",text:res.display});
-    if(sub)sub.innerText=`Tara: "${res.display}"`;
-    unlockAllAudio();
-    speakTara(res.tts||res.display,true);
-  };
-  rec.onstart=()=>{
-    if(activeRec!==rec)return;
-    isListeningInCall=true;
-    callRecErrorCount=0;
-    updateCallMicUI("listening");
-    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText="Listening...";
-  };
-  rec.onspeechstart=()=>{
-    if(activeRec!==rec)return;
-    clearCallSilenceTimer();
-    callSilenceNudged=false;
-    if(sub&&!latestInterim)sub.innerText="Listening...";
-  };
-  rec.onsoundstart=()=>{
-    if(activeRec!==rec)return;
-    clearCallSilenceTimer();
-  };
-  rec.onresult=e=>{
-    if(activeRec!==rec||!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||gotFinal)return;
-    clearCallSilenceTimer();
-    callSilenceNudged=false;
-    let fin="";
-    let interim="";
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const tr=e.results[i][0]?.transcript||"";
-      if(e.results[i].isFinal)fin+=tr+" ";
-      else interim+=tr+" ";
-    }
-    fin=fin.trim();
-    interim=interim.trim();
-    if(fin){
-      processRecognizedText(fin);
-      return;
-    }
-    if(interim){
-      latestInterim=interim;
-      if(sub)sub.innerText=`Heard: ${interim}...`;
-      clearTimeout(speechIdleTimer);
-      speechIdleTimer=setTimeout(()=>{
-        if(activeRec===rec&&!gotFinal&&latestInterim){
-          try{rec.stop();}catch(err){processRecognizedText(latestInterim);}
-        }
-      },1350);
-    }
-  };
-  rec.onerror=e=>{
-    if(activeRec!==rec)return;
-    clearTimeout(speechIdleTimer);
-    isListeningInCall=false;
-    activeRec=null;
-    const err=e?.error||"unknown";
-    if(err==="aborted")return;
-    if(!gotFinal&&latestInterim&&err==="no-speech"){processRecognizedText(latestInterim);return;}
-    if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"||err==="network"){
-      clearCallSilenceTimer();
-      updateCallMicUI("tap");
-      if(pill)pill.innerText=`Mic error: ${err}`;
-      if(sub)sub.innerText=`Mic error: ${err}`;
-      return;
-    }
-    if(err==="no-speech"&&activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&callRecErrorCount<30){
-      callRecErrorCount++;
-      if(pill)pill.innerText="🎙️ Listening... (no-speech retry)";
-      clearTimeout(callRecRestartTimer);
-      callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},160);
-      return;
-    }
-    if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
-      updateCallMicUI("tap");
-      if(pill)pill.innerText=`Mic error: ${err}`;
-      if(sub)sub.innerText=`Mic error: ${err}`;
-    }
-  };
-  rec.onend=()=>{
-    clearTimeout(speechIdleTimer);
-    const wasActive=activeRec===rec;
-    if(wasActive)activeRec=null;
-    isListeningInCall=false;
-    if(wasActive&&!gotFinal&&latestInterim&&activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
-      processRecognizedText(latestInterim);
-      return;
-    }
-    if(wasActive&&activeCallType&&callConnected&&!gotFinal&&!isTaraSpeaking&&!isProcessingCallTurn){
-      if(callRecErrorCount<30){
-        clearTimeout(callRecRestartTimer);
-        callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},160);
-      }else updateCallMicUI("tap");
-    }
-  };
-  try{
-    rec.start();
-    updateCallMicUI("listening");
-    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText="Listening...";
-  }catch(e){
-    activeRec=null;
-    isListeningInCall=false;
-    updateCallMicUI("tap");
-    const errMsg=e?.name||e?.message||"start-failed";
-    if(pill)pill.innerText=`Mic error: ${errMsg}`;
-    if(sub)sub.innerText=`Mic error: ${errMsg}`;
-  }
 }
 
 const PROFANITY_REGEX=/\b(fuck|shit|bitch|asshole|bastard|slut|whore|dick|cunt|madarchod|behenchod|chutiya|harami)\b/i;
