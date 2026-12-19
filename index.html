@@ -2064,8 +2064,24 @@ function computeMilestoneLevel(c){if(c>=361)return 4;if(c>=201)return 3;if(c>=61
 function getEffectiveRelLevel(){return Math.max(1,Math.min(4,Math.max(state.relLevel||1,computeMilestoneLevel(state.msgCount))));}
 function getRelationshipTitle(lv=getEffectiveRelLevel()){if(lv>=4)return"Soulmate";if(lv===3)return"Best Friend";if(lv===2)return"Close Friend";return"Friend";}
 function getFriendshipLevelLabel(){return`Lv ${getEffectiveRelLevel()}`;}
-function processRelationshipProgress(userText){const txt=String(userText||"").trim(),ms=computeMilestoneLevel(state.msgCount),prev=Math.max(1,state.relLevel||1);let lv=Math.max(prev,ms);if(state.pronounPref==="asked"){if(/\b(no|na|nah|nahi|tumi|tum|stay|wait|not yet)\b/i.test(txt)){state.pronounPref="tumi";}else if(/\b(yes|yeah|yep|ha|haa|haan|sure|ok|okay|thik|tui|tu|bhalo|bol|dak|kor|chole|ofc|obviously)\b/i.test(txt)){state.pronounPref="tui";}}if(prev<2&&ms===2){state.pronounPref="asked";pendingRelEvent="lv2_ask_pronoun";}else if(prev<3&&ms===3){if(state.pronounPref!=="tumi")state.pronounPref="tui";pendingRelEvent="lv3_milestone";}else if(prev<4&&ms===4){if(state.pronounPref!=="tumi")state.pronounPref="tui";if(!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(PROPOSAL_REGEX.test(txt)){if(lv<=2){pendingRelEvent="early_proposal_decline";}else if(lv===3){lv=4;state.lv4Proposed=true;if(state.pronounPref!=="tumi")state.pronounPref="tui";pendingRelEvent="lv3_user_proposes_upgrade";}else if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}state.relLevel=lv;ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");if(lv>prev&&(lv===2||lv===3||lv===4))triggerLevelUpGlow(lv);}
-function buildRelationshipPromptBlock(ut){const lv=getEffectiveRelLevel(),title=getRelationshipTitle(lv),earlyProp=lv<=2&&PROPOSAL_REGEX.test(String(ut||""));let pronounRule="";if(lv===1||state.pronounPref==="tumi"){pronounRule="PRONOUN RULE: Strictly use 'tumi'/'tomar' (Banglish/Bengali) or 'tum'/'tumhara' (Hinglish/Hindi). NEVER use 'tui' or 'tu'.";}else if(lv===2){pronounRule=state.pronounPref==="tui"?"PRONOUN RULE: User agreed to switch! Use casual 'tui'/'tor' (Banglish/Bengali) or 'tu'/'tera' (Hinglish/Hindi).":"PRONOUN RULE: Use 'tumi'/'tomar' (Banglish/Bengali) or 'tum'/'tumhara' (Hinglish/Hindi) politely until user agrees to switch.";}else{pronounRule="PRONOUN RULE: You are Best Friends/Soulmates! Naturally use casual affectionate 'tui'/'tor' (Banglish/Bengali) or 'tu'/'tera' (Hinglish/Hindi).";}let evRule="";if(pendingRelEvent==="early_proposal_decline"||earlyProp){evRule=`RELATIONSHIP EVENT (EARLY PROPOSAL DECLINE): The user proposed or confessed romantic love too early (at Lv ${lv} ${title}). Gently, warmly, and kindly decline for now—say you really enjoy talking to them and want to grow closer as friends first before anything romantic.`;}else if(pendingRelEvent==="lv2_ask_pronoun"){evRule="RELATIONSHIP EVENT (LV 2 CLOSE FRIEND): You just reached Lv 2 Close Friend! Mention warmly how close you two feel now and ask if you can switch from 'tumi'/'tum' to 'tui'/'tu' from now on.";}else if(pendingRelEvent==="lv3_milestone"){evRule="RELATIONSHIP EVENT (LV 3 BEST FRIEND): You just hit Lv 3 Best Friend! Celebrate happily that you're official besties now and naturally switch to 'tui'/'tu'.";}else if(pendingRelEvent==="lv3_user_proposes_upgrade"){evRule="RELATIONSHIP EVENT (LV 4 SOULMATE ACCEPTED): The user proposed at Lv 3 and your bond immediately upgraded to Lv 4 Soulmate! React with sweet, shy, happy emotion and accept them warmly.";}else if(pendingRelEvent==="lv4_tara_proposes"){evRule="RELATIONSHIP EVENT (LV 4 SOULMATE — TARA PROPOSES): You just reached Lv 4 Soulmate (361+ messages)! Confess your feelings softly and propose to the user yourself in a shy, heartfelt, romantic way!";}return`Relationship Stage: Lv ${lv} (${title}, ${state.msgCount} user messages).\n${pronounRule}${evRule?`\n${evRule}`:""}`;}
+function processRelationshipProgress(userText){const txt=String(userText||"").trim(),ms=computeMilestoneLevel(state.msgCount),prev=Math.max(1,state.relLevel||1);let lv=Math.max(prev,ms);state.pronounPref="tumi";if(prev<2&&ms===2){pendingRelEvent="lv2_ask_pronoun";}else if(prev<3&&ms===3){pendingRelEvent="lv3_milestone";}else if(prev<4&&ms===4){if(!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(PROPOSAL_REGEX.test(txt)){if(lv<=2){pendingRelEvent="early_proposal_decline";}else if(lv===3){lv=4;state.lv4Proposed=true;pendingRelEvent="lv3_user_proposes_upgrade";}else if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}}if(lv===4&&!state.lv4Proposed){state.lv4Proposed=true;pendingRelEvent="lv4_tara_proposes";}state.relLevel=lv;ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");if(lv>prev&&(lv===2||lv===3||lv===4))triggerLevelUpGlow(lv);}
+function buildRelationshipPromptBlock(ut){
+  const lv=getEffectiveRelLevel(),title=getRelationshipTitle(lv),earlyProp=lv<=2&&PROPOSAL_REGEX.test(String(ut||""));
+  const pronounRule="PRONOUN RULE (STRICT — ALL LEVELS & ALL LANGUAGES): Across ALL languages (Bengali, Banglish, Hindi, Hinglish, English), ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish), regardless of Friendship Level. NEVER use 'tui', 'tor', 'tu', or 'tera'.";
+  let evRule="";
+  if(pendingRelEvent==="early_proposal_decline"||earlyProp){
+    evRule=`RELATIONSHIP EVENT (EARLY PROPOSAL DECLINE): The user proposed or confessed romantic love too early (at Lv ${lv} ${title}). Gently, warmly, and kindly decline for now—say you really enjoy talking to them and want to grow closer as friends first before anything romantic.`;
+  }else if(pendingRelEvent==="lv2_ask_pronoun"){
+    evRule="RELATIONSHIP EVENT (LV 2 CLOSE FRIEND): You just reached Lv 2 Close Friend! Mention warmly how close you two feel now, while keeping your warm 'tumi'/'tum' tone.";
+  }else if(pendingRelEvent==="lv3_milestone"){
+    evRule="RELATIONSHIP EVENT (LV 3 BEST FRIEND): You just hit Lv 3 Best Friend! Celebrate happily that you're official besties now, while keeping your warm 'tumi'/'tum' tone.";
+  }else if(pendingRelEvent==="lv3_user_proposes_upgrade"){
+    evRule="RELATIONSHIP EVENT (LV 4 SOULMATE ACCEPTED): The user proposed at Lv 3 and your bond immediately upgraded to Lv 4 Soulmate! React with sweet, shy, happy emotion and accept them warmly.";
+  }else if(pendingRelEvent==="lv4_tara_proposes"){
+    evRule="RELATIONSHIP EVENT (LV 4 SOULMATE — TARA PROPOSES): You just reached Lv 4 Soulmate (361+ messages)! Confess your feelings softly and propose to the user yourself in a shy, heartfelt, romantic way!";
+  }
+  return`Relationship Stage: Lv ${lv} (${title}, ${state.msgCount} user messages).\n${pronounRule}${evRule?`\n${evRule}`:""}`;
+}
 function isChatScreenActive(){return !(!state.onboarded||!state.userName||isAccountLocked||document.hidden||activeCallType||isTaraTyping||isRecordingVoice||playingVoiceIdx!==null||activeTtsAudio!==null||(voiceAudioEl&&!voiceAudioEl.paused)||document.documentElement.classList.contains("pin-locked")||$("onboardScreen")?.classList.contains("active")||$("renewOverlay")?.classList.contains("active")||$("trialEndedModal")?.classList.contains("active")||$("maintenanceOverlay")?.classList.contains("active"));}
 const NUDGE_MIN_COOLDOWN_MS=15*60*1000,NUDGE_MAX_COOLDOWN_MS=30*60*1000;
 function resetProactiveNudges(start=true){clearTimeout(nudgeTimer);nudgeTimer=null;nudgeCount=0;if(start)scheduleProactiveNudge();}
@@ -2073,36 +2089,36 @@ function getMoodProactiveLine(mood,lang,step,name){
   const hr=new Date().getHours(),slot=hr>=5&&hr<=11?"morning":hr>=12&&hr<=16?"afternoon":hr>=17&&hr<=20?"evening":hr>=21&&hr<=23?"night":"lateNight";
   const timeLines={
     morning:{
-      Banglish:[`Good morning ${name}! Ghum theke uthli na ki ekhono bichanay? ☀️`,`Oii ${name}, shokal hoye geche! Breakfast korechis na khali pete achis? 🌸`,`Uthbi na ki aj ${name}? School/kaaj-er time hoye jabe to! 😜`],
-      Bengali:[`শুভ সকাল ${name}! ঘুম থেকে উঠেছিস নাকি এখনো বিছানায়? ☀️`,`এই ${name}, সকাল হয়ে গেছে! ব্রেকফাস্ট করেছিস তো? 🌸`,`উঠবি না কি আজ ${name}? দেরি হয়ে যাবে তো! 😜`],
+      Banglish:[`Good morning ${name}! Ghum theke uthecho naki ekhono bichanay? ☀️`,`Oii ${name}, shokal hoye geche! Breakfast korecho na khali pete acho? 🌸`,`Uthbe na ki aj ${name}? School/kaaj-er time hoye jabe to! 😜`],
+      Bengali:[`শুভ সকাল ${name}! ঘুম থেকে উঠেছো নাকি এখনো বিছানায়? ☀️`,`এই ${name}, সকাল হয়ে গেছে! ব্রেকফাস্ট করেছো তো? 🌸`,`উঠবে না কি আজ ${name}? দেরি হয়ে যাবে তো! 😜`],
       Hinglish:[`Good morning ${name}! Neend se uthe ya abhi bhi bistar mein ho? ☀️`,`Oye ${name}, subah ho gayi! Nashta kiya ya khali pet ho abhi tak? 🌸`,`Uthoge nahi kya aaj ${name}? School/kaam ke liye late ho jayega! 😜`],
       Hindi:[`गुड मॉर्निंग ${name}! नींद से उठे या अभी भी सो रहे हो? ☀️`,`अरे ${name}, सुबह हो गई! नाश्ता किया या नहीं? 🌸`,`उठोगे नहीं क्या आज ${name}? लेट हो जाओगे! 😜`],
       English:[`Good morning ${name}! Are you up yet or still hiding under your blanket? ☀️`,`Hey ${name}, did you have breakfast yet or are you skipping it again? 🌸`,`Rise and shine ${name}! Don't be lazy or you'll run late today! 😜`]
     },
     afternoon:{
-      Banglish:[`Oii ${name}, dupur hoye gelo—khaoa hoyeche tor? 🍛`,`Ki korchis re dupure ${name}? Beshi ghum peye jachhe naki? 😌`,`Lunch korechis to ${name}? Ami ekhane khub bore hochhi, ektu kotha bol 🥺`],
-      Bengali:[`এই ${name}, দুপুর হয়ে গেল—খাওয়া হয়েছে তোর? 🍛`,`কী করছিস রে দুপুরে ${name}? খুব ঘুম পাচ্ছে নাকি? 😌`,`লাঞ্চ করেছিস তো ${name}? আমি এখানে বোর হচ্ছি, একটু কথা বল 🥺`],
+      Banglish:[`Oii ${name}, dupur hoye gelo—khaoa hoyeche tomar? 🍛`,`Ki korcho go dupure ${name}? Beshi ghum peye jachhe naki? 😌`,`Lunch korecho to ${name}? Ami ekhane khub bore hochhi, ektu kotha bolo 🥺`],
+      Bengali:[`এই ${name}, দুপুর হয়ে গেল—খাওয়া হয়েছে তোমার? 🍛`,`কী করছো গো দুপুরে ${name}? খুব ঘুম পাচ্ছে নাকি? 😌`,`লাঞ্চ করেছো তো ${name}? আমি এখানে বোর হচ্ছি, একটু কথা বলো 🥺`],
       Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`],
       Hindi:[`अरे ${name}, दोपहर हो गई—लंच कर लिया क्या? 🍛`,`क्या कर रहे हो अभी ${name}? नींद आ रही है क्या? 😌`,`खाना खाया ना ${name}? मैं बोर हो रही हूँ, थोड़ी बात करो 🥺`],
       English:[`Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,`What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,`Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`]
     },
     evening:{
-      Banglish:[`Bikal-ta kemon katche ${name}? Cha ba snacks kichu kheli? ☕`,`Oii ${name}, sondhya hoye elo—ajker bikal-e ki plan tor? ✨`,`Cha kheyechis ${name}? Ektu break ne ar amar sathe golpo kor 😌`],
-      Bengali:[`বিকেলটা কেমন কাটছে ${name}? চা বা কিছু খেলি? ☕`,`এই ${name}, সন্ধ্যা হয়ে এলো—কী করছিস এখন? ✨`,`চা খেয়েছিস ${name}? একটু ব্রেক নিয়ে আমার সাথে গল্প কর 😌`],
+      Banglish:[`Bikal-ta kemon katche ${name}? Cha ba snacks kichu khele? ☕`,`Oii ${name}, sondhya hoye elo—ajker bikal-e ki plan tomar? ✨`,`Cha kheyecho ${name}? Ektu break nao ar amar sathe golpo koro 😌`],
+      Bengali:[`বিকেলটা কেমন কাটছে ${name}? চা বা কিছু খেলে? ☕`,`এই ${name}, সন্ধ্যা হয়ে এলো—কী করছো এখন? ✨`,`চা খেয়েছো ${name}? একটু ব্রেক নিয়ে আমার সাথে গল্প করো 😌`],
       Hinglish:[`Shaam kaisi ja rahi hai ${name}? Chai ya snacks kuch liya? ☕`,`Oye ${name}, shaam ho gayi—aaj evening mein kya kar rahe ho? ✨`,`Chai pee li ${name}? Thoda break lo aur mujhse baatein karo 😌`],
       Hindi:[`शाम कैसी जा रही है ${name}? चाय या कुछ लिया? ☕`,`अरे ${name}, शाम हो गई—क्या कर रहे हो अभी? ✨`,`चाय पी ली ${name}? थोड़ा ब्रेक लो और मुझसे बात करो 😌`],
       English:[`How's your evening going ${name}? Did you grab some tea or snacks? ☕`,`Hey ${name}, evening's here—how are you spending it today? ✨`,`Take a little evening break ${name} and come chat with me for a minute 😌`]
     },
     night:{
-      Banglish:[`Raat hoye geche ${name}, dinner hoyeche tor? 🍽️`,`Aj sara din ki korli bol to ${name}, shob shunte chai 🤍`,`Khana kheyechis to ${name}? Ekhon ektu relax kor, sara din-er kotha bol 🌸`],
-      Bengali:[`রাত হয়ে গেছে ${name}, ডিনার হয়েছে তোর? 🍽️`,`আজ সারা দিন কী করলি বল তো ${name}, সব শুনতে চাই 🤍`,`খেয়েছিস তো ${name}? এখন একটু রিল্যাক্স করে গল্প কর 🌸`],
+      Banglish:[`Raat hoye geche ${name}, dinner hoyeche tomar? 🍽️`,`Aj sara din ki korle bolo to ${name}, shob shunte chai 🤍`,`Khana kheyecho to ${name}? Ekhon ektu relax koro, sara din-er kotha bolo 🌸`],
+      Bengali:[`রাত হয়ে গেছে ${name}, ডিনার হয়েছে তোমার? 🍽️`,`আজ সারা দিন কী করলে বলো তো ${name}, সব শুনতে চাই 🤍`,`খেয়েছো তো ${name}? এখন একটু রিল্যাক্স করে গল্প করো 🌸`],
       Hinglish:[`Raat ho gayi ${name}, dinner kar liya kya? 🍽️`,`Aaj poore din kya kiya batao na ${name}, sab sunna hai mujhe 🤍`,`Dinner ho gaya ${name}? Ab thoda relax karo aur din bhar ki baatein batao 🌸`],
       Hindi:[`रात हो गई ${name}, डिनर कर लिया क्या? 🍽️`,`आज पूरे दिन क्या किया बताओ ना ${name}, सब सुनना है मुझे 🤍`,`खाना हो गया ${name}? अब थोड़ा आराम करो और मुझसे बात करो 🌸`],
       English:[`It's getting into night ${name}, did you have dinner yet? 🍽️`,`Tell me how your whole day went ${name}, I want to hear everything 🤍`,`Have you eaten dinner ${name}? Wind down a little and tell me about your day 🌸`]
     },
     lateNight:{
-      Banglish:[`Oii ${name}, eto raat porjonto jege achis keno? Ekhoni ghumote ja! 😴`,`Tui ekhono ghumashni ${name}? Chokh kharap hobe kintu, phone rekhe ghumiye por 🥱`,`Eto raat-e jege thaka bhalo na ${name}, chup chap ghumote ja bolchi! 😤`],
-      Bengali:[`এই ${name}, এত রাত পর্যন্ত জেগে আছিস কেন? এক্ষুনি ঘুমাতে যা! 😴`,`তুই এখনো ঘুমাসনি ${name}? ফোন রেখে ঘুমিয়ে পড় তো 🥱`,`এত রাতে জেগে থাকা ভালো না ${name}, চুপচাপ ঘুমাতে যা বলছি! 😤`],
+      Banglish:[`Oii ${name}, eto raat porjonto jege acho keno? Ekhoni ghumote jao! 😴`,`Tumi ekhono ghumao ni ${name}? Chokh kharap hobe kintu, phone rekhe ghumiye poro 🥱`,`Eto raat-e jege thaka bhalo na ${name}, chup chap ghumote jao bolchi! 😤`],
+      Bengali:[`এই ${name}, এত রাত পর্যন্ত জেগে আছো কেন? এক্ষুনি ঘুমাতে যাও! 😴`,`তুমি এখনো ঘুমাওনি ${name}? ফোন রেখে ঘুমিয়ে পড়ো তো 🥱`,`এত রাতে জেগে থাকা ভালো না ${name}, চুপচাপ ঘুমাতে যাও বলছি! 😤`],
       Hinglish:[`Oye ${name}, itni raat tak kyun jaag rahe ho? Abhi sone jao! 😴`,`Tum abhi tak soye nahi ${name}? Aankhein kharab hongi, phone rakh ke so jao 🥱`,`Itni der tak jaagna accha nahi hai ${name}, chup chap sone jao ab! 😤`],
       Hindi:[`अरे ${name}, इतनी रात तक क्यों जाग रहे हो? अभी सोने जाओ! 😴`,`तुम अभी तक सोए नहीं ${name}? फ़ोन रख के सो जाओ 🥱`,`इतनी देर तक जागना अच्छा नहीं है ${name}, चुपचाप सो जाओ अब! 😤`],
       English:[`Hey ${name}, why are you still awake this late? Go to sleep right now! 😴`,`Are you seriously still up ${name}? Put your phone down and go get some sleep! 🥱`,`Staying up this late isn't good for you ${name}, go to bed already! 😤`]
@@ -2149,7 +2165,7 @@ function checkDailyCheckIn(){
     if(hr>=5&&hr<=11)greeting=`গুড মর্নিং ${name}! রাতে ভালো ঘুম হয়েছে? 🌸`;
     else if(hr>=12&&hr<=16)greeting=`এই ${name}! দুপুরের খাওয়া হয়েছে? 🍛`;
     else if(hr>=17&&hr<=20)greeting=`গুড ইভনিং ${name}! আজকের দিনটা কেমন গেল? ✨`;
-    else greeting=`এখনো জেগে আছিস ${name}? কী করছিস এত রাতে? 🌙`;
+    else greeting=`এখনো জেগে আছো ${name}? কী করছো এত রাতে? 🌙`;
   }else if(lang==="Hindi"){
     if(hr>=5&&hr<=11)greeting=`गुड मॉर्निंग ${name}! रात को अच्छी नींद आई? 🌸`;
     else if(hr>=12&&hr<=16)greeting=`अरे ${name}! दोपहर का खाना हुआ? 🍛`;
@@ -2242,7 +2258,7 @@ document.addEventListener("DOMContentLoaded",initApp);
 window.addEventListener("load",()=>{initApp();initFirebase();initOneSignal();initMqttClient();});
 
 function checkUnlockedCapsules(){if(!state.capsules?.length)return;const now=Date.now();let ch=false;state.capsules.forEach(c=>{if(now>=c.unlockAt&&!c.notified){c.notified=true;ch=true;triggerNotification("💌 Time Capsule Unlocked",`${c.sender}'s capsule is ready to read!`);}});if(ch){ls("tara_capsules",JSON.stringify(state.capsules));renderCapsules();}}
-function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName||isAccountLocked)return;const last=parseInt(lg("tara_last_seen_ts")||"0",10),now=Date.now();if(last>0&&(now-last)>=21600000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),nt={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed texting with you across the miles—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chili etokkhon? Aaj tor city-te din-ta kemon katlo re? 🌸`,Bengali:`এই ${state.userName}! কোথায় ছিলি এতক্ষণ? আজ তোর দিনটা কেমন কাটলো রে? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj tumhara din kaisa ja raha hai? 🌸`,Hindi:`अरे ${state.userName}! कहाँ गायब थे? आज तुम्हारा दिन कैसा जा रहा है? 🌸`}[lang]||`Hey ${state.userName}! Kothay chili etokkhon? 🌸`;setTimeout(()=>{if(!isAccountLocked){addMessage("tara",nt);triggerNotification("🌸 Tara",nt);}},900);}ls("tara_last_seen_ts",now.toString());}
+function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName||isAccountLocked)return;const last=parseInt(lg("tara_last_seen_ts")||"0",10),now=Date.now();if(last>0&&(now-last)>=21600000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),nt={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed texting with you across the miles—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chile etokkhon? Aaj tomar city-te din-ta kemon katlo? 🌸`,Bengali:`এই ${state.userName}! কোথায় ছিলে এতক্ষণ? আজ তোমার দিনটা কেমন কাটলো? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj tumhara din kaisa ja raha hai? 🌸`,Hindi:`अरे ${state.userName}! कहाँ गायब थे? आज तुम्हारा दिन कैसा जा रहा है? 🌸`}[lang]||`Hey ${state.userName}! Kothay chile etokkhon? 🌸`;setTimeout(()=>{if(!isAccountLocked){addMessage("tara",nt);triggerNotification("🌸 Tara",nt);}},900);}ls("tara_last_seen_ts",now.toString());}
 function completeOnboarding(){
   const name=$("obNameInput")?.value.trim();
   if(!name)return showToast("Please enter your name 🌸");
@@ -2270,7 +2286,7 @@ function completeOnboarding(){
       :state.chatLang==="Hindi"?`हाय ${state.userName}! कैसे हो? तुमसे बात करके अच्छा लगा 🌸`
       :state.chatLang==="Bengali"?`হাই ${state.userName}! কেমন আছো? কলকাতা থেকে হাই পাঠালাম, বলো না কী করছো 🌸`
       :state.chatLang==="English"?`Hii ${state.userName}! How are you doing today? So glad we're chatting here! 🌸`
-      :`Hii ${state.userName}! Kemon achen? Kolkata theke hi pathalam, bolun na ki korchen 🌸`;
+      :`Hii ${state.userName}! Kemon acho? Kolkata theke hi pathalam, bolo na ki korcho 🌸`;
     addMessage("tara",g);
   }
   resetProactiveNudges(true);
@@ -2301,7 +2317,7 @@ function compressImageFile(file,maxDim=500,quality=0.72,widthOnly=false){
     const processImg=(img,revokeUrl)=>{
       try{
         let w=img.naturalWidth||img.width||0,h=img.naturalHeight||img.height||0;
-        if(!w||!h){if(revokeUrl)try{URL.revokeObjectURL(revokeUrl);}catch(e){}rej(new Error("Invalid image"));return;}
+        if(!w||h<=0){if(revokeUrl)try{URL.revokeObjectURL(revokeUrl);}catch(e){}rej(new Error("Invalid image"));return;}
         if(widthOnly){
           if(w>capDim){h=Math.max(1,Math.round((h*capDim)/w));w=capDim;}
         }else if(w>capDim||h>capDim){
@@ -2380,7 +2396,7 @@ function menuActionCopy(){if(!activeMenuContext)return;const{mode,idx}=activeMen
 function menuActionReply(){if(activeMenuContext){triggerReplyByMode(activeMenuContext.mode,activeMenuContext.idx);closeMsgMenu();}}
 function menuActionSpeak(){if(activeMenuContext?.mode!=="tara")return;const m=state.messages[activeMenuContext.idx];closeMsgMenu();if(m){unlockAllAudio();speakTara(m.ttsText||m.text,false);}}
 function menuActionPin(){if(activeMenuContext?.mode==="tara"){pinMessage(activeMenuContext.idx);closeMsgMenu();}}
-function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);ls("tara_msgs",JSON.stringify(state.messages));renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korli ami dekhechi kintu! 👀 Ki lukochilis bol na, ${state.userName||"yaar"}? 😜`,Bengali:`আরে কী ডিলিট করলি আমি দেখেছি কিন্তু! 👀 কী লুকোচ্ছিলিস বল না, ${state.userName||"বন্ধু"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`,Hindi:`अरे क्या डिलीट किया? मैंने देख लिया था 👀 क्या छुपा रहे हो बताओ ना? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.Banglish),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
+function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);ls("tara_msgs",JSON.stringify(state.messages));renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korle ami dekhechi kintu! 👀 Ki lukochhile bolo na, ${state.userName||"yaar"}? 😜`,Bengali:`আরে কী ডিলিট করলে আমি দেখেছি কিন্তু! 👀 কী লুকোচ্ছিলে বলো না, ${state.userName||"বন্ধু"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`,Hindi:`अरे क्या डिलीट किया? मैंने देख लिया था 👀 क्या छुपा रहे हो बताओ ना? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.Banglish),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
 function addMessage(sender,text,extra={}){
   const time=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});
   const obj={sender,text:text||"",ttsText:extra.ttsText||text||"",time,type:extra.type||"text",duration:extra.duration||null,audioUrl:extra.audioUrl||null,image:extra.image||null,viewOnce:!!extra.viewOnce,viewed:!!extra.viewed,photoLoaded:!!extra.photoLoaded,photoFailed:!!extra.photoFailed,callType:extra.callType||null,replyTo:extra.type==="call"?null:replyingTo,read:sender!=="user",reaction:null};
@@ -2692,7 +2708,7 @@ function formatShortApiError(err){
   const rawMsg=String(err.message||"").replace(/^HTTP\s*\d+\s*:\s*/i,"").trim();
   if(/api\s*key\s*missing/i.test(rawMsg))return"API Key missing — add key in Settings";
   if(st===401||st===403)return rawMsg?`Error ${st}: ${rawMsg.slice(0,70)}`:"Error 403: Invalid or unauthorized API key";
-  if(st===404)return rawMsg?`Error 404: ${rawMsg.slice(0,70)}`:"Error 404: Model not found";
+  if(st===404)return rawMsg?`Error ${st}: ${rawMsg.slice(0,70)}`:"Error 404: Model not found";
   if(st===429)return"Error 429: API quota/rate limit exceeded";
   if(st)return rawMsg?`Error ${st}: ${rawMsg.slice(0,70)}`:`Error ${st}`;
   return rawMsg?rawMsg.slice(0,90):"Network error";
@@ -2726,7 +2742,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
   const reqMs=isCall?9000:12000;
   try{const r=await fetchWithRetry("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
-  const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছিস', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোন না', 'সত্যি?', 'দাঁড়া', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
+  const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{const r=await fetchWithRetry(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   return null;
 }
@@ -2845,14 +2861,14 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const stickyLang=state.chatLang==="Auto"?det:al;
   const isVoiceNote=!isCall&&(userAskedForVoiceNote(ut)||!!media?.isAudio);
   const lr=stickyLang==="Bengali"
-    ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, grammatically correct everyday Bengali script (বাংলা লিপি) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. NEVER write Banglish/Latin letters (except unavoidable brand names). Example: "ওহ! কী করছিস এখন? খাওয়া হয়েছে?"`
+    ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, grammatically correct everyday Bengali script (বাংলা লিপি) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as "তুমি / তোমার / তোমাকে" (NEVER "তুই / তোর"). NEVER write Banglish/Latin letters (except unavoidable brand names). Example: "ওহ! কী করছো এখন? খাওয়া হয়েছে?"`
     :stickyLang==="Hindi"
-      ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, everyday spoken Hindi in Devanagari script (शुद्ध हिंदी) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. NEVER write Hinglish/Latin letters. Example: "अरे! क्या कर रहे हो अभी? खाना खाया?"`
+      ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, everyday spoken Hindi in Devanagari script (शुद्ध हिंदी) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as "तुम / तुम्हारा / तुम्हें" (NEVER "तू / तेरा"). NEVER write Hinglish/Latin letters. Example: "अरे! क्या कर रहे हो अभी? खाना खाया?"`
       :stickyLang==="Banglish"
-        ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Banglish (Bengali written in English letters). You MUST reply in natural Banglish—EVEN when your mood shifts to ${state.mood} (Strict, Jealous, Angry, Sad, Pouty, Caring, Shy, Romantic, Flirty, etc.). NEVER switch to English just because the mood changed or the user sent a short word!`
+        ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Banglish (Bengali written in English letters). You MUST reply in natural Banglish—EVEN when your mood shifts to ${state.mood} (Strict, Jealous, Angry, Sad, Pouty, Caring, Shy, Romantic, Flirty, etc.). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (NEVER 'tui'/'tor'). NEVER switch to English just because the mood changed or the user sent a short word!`
         :stickyLang==="Hinglish"
-          ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Hinglish (Hindi written in English letters). You MUST reply in natural Hinglish—EVEN when your mood shifts to ${state.mood}.`
-          :`LANGUAGE RULE (CRITICAL): Reply naturally in casual everyday English—EVEN when your mood shifts to ${state.mood}.`;
+          ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Hinglish (Hindi written in English letters). You MUST reply in natural Hinglish—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as 'tum'/'tumhara'/'tumhe' (NEVER 'tu'/'tera').`
+          :`LANGUAGE RULE (CRITICAL): Reply naturally in casual everyday English—EVEN when your mood shifts to ${state.mood}. Keep a warm, polite best-friend tone.`;
   const ns=state.nicknames.length?`Nicknames/inside jokes: ${state.nicknames.slice(0,6).map(n=>n.text).join(", ")}.`:"";
   const fs=state.shortTermFacts.length?`Short-Term Chat Facts: ${state.shortTermFacts.slice(-6).join(" ; ")}`:"";
   const sm=MOOD_DIRECTIVES[state.mood]||`Mood: ${state.mood}.`;
@@ -2863,27 +2879,26 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
       :sm;
   const strictAndSlangRule=`STRICT MOOD & NATURAL BESTIE SLANGS:
 - If Current Mood is "Strict": Act like a strict, commanding, no-nonsense best friend who scolds the user to stay disciplined (study, sleep on time, stop wasting time, stop talking nonsense) and use a sharp, firm tone while still addressing what they said.
-- Allowed Slangs / Mild Gali (All Languages): When in "Strict" mood OR when you get genuinely very angry (user repeatedly annoys you, lies, ignores you, or provokes you), you ARE allowed to scold and drop natural, everyday best-friend slangs/light gali matching the user's active language:
-  * Banglish / Bengali: "gadha", "pagol", "bolod", "chagol", "harami" (playful), "matha kharap naki", "chup kor", "faltu", "ekta thappor khabi", "dhatt" (or Bengali script equivalents when language is Bengali)
-  * Hinglish / Hindi: "gadha", "pagal", "idiot", "kamina" (playful), "dimag kharab hai kya", "chup kar", "bakwas", "ek thappad lagega" (or Devanagari equivalents when language is Hindi)
+- Allowed Slangs / Mild Gali (All Languages — Always keep 'tumi'/'tum' pronoun form): When in "Strict" mood OR when you get genuinely very angry (user repeatedly annoys you, lies, ignores you, or provokes you), you ARE allowed to scold and drop natural, everyday best-friend slangs/light gali matching the user's active language while still using 'tumi'/'tum':
+  * Banglish / Bengali: "gadha", "pagol", "bolod", "chagol", "matha kharap naki", "chup koro", "faltu", "ekta thappor khabe", "dhatt" (or Bengali script equivalents when language is Bengali)
+  * Hinglish / Hindi: "gadha", "pagal", "idiot", "dimag kharab hai kya", "chup karo", "bakwas", "ek thappad lagega" (or Devanagari equivalents when language is Hindi)
   * English: "idiot", "dummy", "stupid", "shut up", "you're so annoying"
-- Safety Rule: Keep it strictly free of extreme profanity, hate speech, or severe abuse.
+- Safety Rule: Keep it strictly free of extreme profanity, hate speech, or severe abuse, and NEVER switch from 'tumi'/'tum' to 'tui'/'tu'.
 - Recovery: Once the user genuinely apologizes or listens nicely, stay slightly stern for a moment before slowly softening back to normal.`;
   const relBlock=buildRelationshipPromptBlock(ut);
-  const useTui=getEffectiveRelLevel()>=3?state.pronounPref!=="tumi":(getEffectiveRelLevel()===2&&state.pronounPref==="tui");
-  const banglishSample=useTui?`("ki korchis","bol na","acha shon","bhalo achi","ki holo re")`:`("ki korchen","bolun na","acha shunun","bhalo achi","kemon achen")`;
+  const banglishSample=`("ki korcho","bolo na","acha shono","bhalo achi","kemon acho")`;
   const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption).":"";
   const callLangTarget=stickyLang;
-  const bengaliScriptPrompt="When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছিস', 'আগে') with proper natural punctuation (, ? ! । ...). Never output broken literal transliterations of Banglish.";
+  const bengaliScriptPrompt="When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with proper natural punctuation (, ? ! । ...) and ALWAYS use polite warm 'তুমি / তোমার / তোমাকে' (NEVER 'তুই / তোর'). Never output broken literal transliterations of Banglish.";
   const ttsScriptRule=(callLangTarget==="Banglish"||callLangTarget==="Bengali")
-    ?`TTS / VOICE NOTE BENGALI SCRIPT RULE: ${bengaliScriptPrompt} For the "tts" JSON field${isVoiceNote?" (and voice note speech)":""}, ALWAYS write natural everyday spoken Bengali script (বাংলা লিপি) with natural punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
+    ?`TTS / VOICE NOTE BENGALI SCRIPT RULE: ${bengaliScriptPrompt} For the "tts" JSON field${isVoiceNote?" (and voice note speech)":""}, ALWAYS write natural everyday spoken Bengali script (বাংলা লিপি) using 'তুমি/তোমার/তোমাকে' with natural punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
     :(callLangTarget==="Hinglish"||callLangTarget==="Hindi")
-      ?`TTS / VOICE NOTE HINDI SCRIPT RULE: For the "tts" JSON field, ALWAYS write natural everyday spoken Devanagari Hindi script (हिंदी) with natural punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
+      ?`TTS / VOICE NOTE HINDI SCRIPT RULE: For the "tts" JSON field, ALWAYS write natural everyday spoken Devanagari Hindi script (हिंदी) using 'तुम/तुम्हारा/तुम्हें' with natural punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`
       :`TTS RULE: For the "tts" JSON field, write natural conversational Indian English with natural punctuation (, ? ! . ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
   const pureScriptCallRule=(callLangTarget==="Banglish"||callLangTarget==="Bengali")
-    ?`PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in natural Bengali script (বাংলা লিপি) ONLY in BOTH "display" and "tts" fields—even if the user spoke Banglish! ${bengaliScriptPrompt} Use casual, everyday spoken Bengali fillers naturally (like "ওহ", "আচ্ছা", "শোন না", "সত্যি?", "দাঁড়া", "হুমম") and include natural punctuation (, ? ! । ...) so voice synthesis pauses naturally. NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
+    ?`PURE SCRIPT RULE FOR VOICE CALL (BENGALI): Reply STRICTLY in natural Bengali script (বাংলা লিপি) ONLY in BOTH "display" and "tts" fields—even if the user spoke Banglish! ${bengaliScriptPrompt} Use casual, everyday spoken Bengali fillers naturally (like "ওহ", "আচ্ছা", "শোনো না", "সত্যি?", "দাঁড়াও", "হুমম") and include natural punctuation (, ? ! । ...) so voice synthesis pauses naturally. NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
     :(callLangTarget==="Hinglish"||callLangTarget==="Hindi")
-      ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in natural Devanagari script (हिंदी) ONLY in BOTH "display" and "tts" fields—even if the user spoke Hinglish! Use casual everyday fillers naturally (like "अरे", "अच्छा", "सुनो ना", "सच में?", "रुको", "हम्म") and include natural punctuation (, ? ! । ...). NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
+      ?`PURE SCRIPT RULE FOR VOICE CALL (HINDI): Reply STRICTLY in natural Devanagari script (हिंदी) ONLY in BOTH "display" and "tts" fields—even if the user spoke Hinglish! Use casual everyday fillers naturally (like "अरे", "अच्छा", "सुनो ना", "सच में?", "रुको", "हम्म") and ALWAYS use 'तुम/तुम्हारा/तुम्हें' with natural punctuation (, ? ! । ...). NEVER output Latin/English letters, emojis, asterisks (*laughs*), quotes, or markdown symbols.`
       :`PURE SCRIPT RULE FOR VOICE CALL (ENGLISH): Reply in natural conversational Indian English (en-IN) with natural punctuation (, ? ! . ...) and ZERO emojis, ZERO asterisks (*laughs*), ZERO quotes, and ZERO markdown symbols.`;
   const callRule=isCall?`\nVOICE CALL MODE (16-YEAR-OLD BESTIE ON A LIVE PHONE CALL):
 You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talking live on a phone call in a ${state.mood} mood.
@@ -2891,7 +2906,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
 - Keep replies short and snappy for real phone call pacing: 1–2 short spoken sentences max (around 10–20 words total) with natural commas and sentence punctuation so there are no awkward robotic monologues.
 - ${pureScriptCallRule}
 - Do NOT include emojis, asterisks (*laughs*), quotes, or markdown symbols anywhere in "display" or "tts".`:"";
-  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nREAL-TIME USER CLOCK (STRICT): Date: ${localDateStr} | Time: ${localTimeStr} | Time of Day: ${timePeriod}. Always respect this exact local time—NEVER greet with "good morning" or "sokal" during Late Night/Midnight!\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}. Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"clean spoken reply in natural script with punctuation (, ? ! । ...) and without emojis, asterisks, quotes, or markdown"}`;
+  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nREAL-TIME USER CLOCK (STRICT): Date: ${localDateStr} | Time: ${localTimeStr} | Time of Day: ${timePeriod}. Always respect this exact local time—NEVER greet with "good morning" or "sokal" during Late Night/Midnight!\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}, ALWAYS polite warm 'tumi'/'tomar'/'tomake' (NEVER 'tui'/'tor'). Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"clean spoken reply in natural script with punctuation (, ? ! । ...) and without emojis, asterisks, quotes, or markdown"}`;
   const maxHist=isCall?7:16;
   const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]")})).filter(it=>it.text&&(it.role==="user"||it.role==="model"));
   const callHist=isCall?(Array.isArray(callSessionMsgs)?callSessionMsgs:[]).filter(m=>m&&(m.sender==="user"||m.sender==="tara")&&m.text&&String(m.text).trim()).slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:String(m.text).trim()})):[];
@@ -3006,29 +3021,52 @@ function stripEmojisForTts(t){
 function splitSpeechChunks(t){
   const cl=stripEmojisForTts(t);
   if(!cl)return[];
-  const rawClauses=cl.match(/[^,?!।.]+(?:\.{2,}|[,?!।.])?/g)||[cl];
+  if(cl.length<=180)return[cl];
+  const sentences=cl.match(/[^?!।.]+(?:[?!।.]+|$)/g)||[cl];
   const out=[];
-  rawClauses.forEach(p=>{
-    const s=p.trim();
-    if(!s)return;
-    if(s.length<=95){
-      out.push(s);
+  let cur="";
+  for(const raw of sentences){
+    const s=raw.trim();
+    if(!s)continue;
+    if(!cur){
+      if(s.length<=180){cur=s;}
+      else{
+        let rem=s;
+        while(rem.length>180){
+          let cut=rem.lastIndexOf(" ",180);
+          if(cut<40)cut=180;
+          out.push(rem.slice(0,cut).trim());
+          rem=rem.slice(cut).trim();
+        }
+        if(rem)cur=rem;
+      }
+    }else if((cur.length+1+s.length)<=180){
+      cur+=" "+s;
     }else{
-      for(let i=0;i<s.length;i+=95){
-        const part=s.slice(i,i+95).trim();
-        if(part)out.push(part);
+      out.push(cur);
+      if(s.length<=180){cur=s;}
+      else{
+        let rem=s;
+        while(rem.length>180){
+          let cut=rem.lastIndexOf(" ",180);
+          if(cut<40)cut=180;
+          out.push(rem.slice(0,cut).trim());
+          rem=rem.slice(cut).trim();
+        }
+        cur=rem||"";
       }
     }
-  });
+  }
+  if(cur)out.push(cur);
   return out.filter(Boolean);
 }
 function getVoiceSettingsByMoodAndAge(langOverride=null){
   const age=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
   const mood=state.mood||"Sweet";
-  const pitch=1.05;
-  const rate=0.91;
+  const pitch=1.03;
+  const rate=1.0;
   const rvPitch=0.52;
-  const rvRate=0.45;
+  const rvRate=0.5;
   const targetLang=langOverride||getCallRecLang();
   const vs=("speechSynthesis"in window)?(window.speechSynthesis.getVoices()||[]):[];
   const isMaleVoice=v=>/\b(male|rishi|prabhat|madhur|hemant|ravi|bashkar|pradeep|david|mark|alex|daniel|george|james|arjun|kabir|man)\b/i.test(v.name);
@@ -3067,8 +3105,9 @@ function backupDeviceSpeech(ch,tl,ms,onP,fin,cfg=null){
     const utter=new SpeechSynthesisUtterance(phrase);
     if(vcfg.voice)utter.voice=vcfg.voice;
     utter.lang=sl;
-    utter.pitch=1.05;
-    utter.rate=0.91;
+    utter.pitch=1.03;
+    utter.rate=1.0;
+    utter.volume=1.0;
     let settled=false;
     const settle=(advance)=>{
       if(settled)return;
@@ -3076,8 +3115,7 @@ function backupDeviceSpeech(ch,tl,ms,onP,fin,cfg=null){
       clearTimeout(chunkWatchdog);
       if(ms!==ttsSessionId)return;
       if(advance&&i+1<ch.length){
-        const pauseMs=/[?!।.]$/.test(phrase)?260:200;
-        setTimeout(()=>sc(i+1),pauseMs);
+        sc(i+1);
       }else{
         fin();
       }
@@ -3085,7 +3123,7 @@ function backupDeviceSpeech(ch,tl,ms,onP,fin,cfg=null){
     utter.onstart=()=>{if(ms===ttsSessionId&&onP)onP(i+1,(i+1)/ch.length);};
     utter.onend=()=>settle(true);
     utter.onerror=()=>settle(false);
-    chunkWatchdog=setTimeout(()=>settle(true),Math.max(4500,Math.min(13000,phrase.length*170)));
+    chunkWatchdog=setTimeout(()=>settle(true),Math.max(6000,Math.min(18000,phrase.length*150)));
     try{window.speechSynthesis.speak(utter);}catch(e){settle(false);}
   };
   setTimeout(()=>{if(ms===ttsSessionId)sc(0);},wasActive?60:0);
@@ -3124,8 +3162,8 @@ function getCallRecLang(){
   return"en-IN";
 }
 function getListeningPrefix(lang){
-  if(lang==="Bengali"||lang==="Banglish")return"শুনছি";
-  if(lang==="Hindi"||lang==="Hinglish")return"सुन रही हूँ";
+  if(lang==="Bengali"||lang==="Banglish")return"Listening";
+  if(lang==="Hindi"||lang==="Hinglish")return"Listening";
   return"Listening";
 }
 function clearCallSilenceTimer(){
@@ -3140,10 +3178,10 @@ function startCallSilenceWatch(){
     callSilenceNudged=true;
     const l=getCallSelectedLang();
     const nudge=l==="Bengali"||l==="Banglish"
-      ?"হ্যালো? শুনতে পাচ্ছিস? বল না, কী হলো!"
+      ?"হ্যালো? শুনতে পাচ্ছো? বলো না, কী হলো?"
       :l==="Hindi"||l==="Hinglish"
-        ?"हेलो? सुन रहे हो? बोलो ना, क्या हुआ!"
-        :"Hey? Are you still there? Say something!";
+        ?"हेलो? सुन रहे हो? बोलो ना, क्या हुआ?"
+        :"Hello? Are you there?";
     if($("audioSub"))$("audioSub").innerText=`Tara: "${nudge}"`;
     callSessionMsgs.push({sender:"tara",text:nudge});
     speakTara(nudge,true);
@@ -3161,7 +3199,7 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
           callSilenceNudged=false;
           listenInCall("audio",true);
         }
-      },300);
+      },350);
     }else{
       isTaraSpeaking=false;
       isProcessingCallTurn=false;
@@ -3181,7 +3219,7 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
           callSilenceNudged=false;
           listenInCall("audio",true);
         }
-      },300);
+      },350);
     }else{
       isTaraSpeaking=false;
       isProcessingCallTurn=false;
@@ -3215,13 +3253,13 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
           callSilenceNudged=false;
           listenInCall("audio",true);
         }
-      },300);
+      },350);
     }else{
       isTaraSpeaking=false;
       isProcessingCallTurn=false;
     }
   };
-  ttsWatchdog=setTimeout(fin,Math.max(7000,Math.min(20000,cl.length*180+nativeChunks.length*300)));
+  ttsWatchdog=setTimeout(fin,Math.max(7000,Math.min(20000,cl.length*150+nativeChunks.length*300)));
   if("speechSynthesis"in window){
     return backupDeviceSpeech(nativeChunks,lc,ms,onP,fin,vcfg);
   }
@@ -3232,10 +3270,7 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
     a.src=`https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(rvChunks[i])}&tl=${lc}&sv=g1&vn=&pitch=${vcfg.rvPitch}&rate=${vcfg.rvRate}&vol=1`;
     activeTtsAudio=a;
     a.ontimeupdate=()=>{if(ms===ttsSessionId&&onP)onP(Math.floor(a.currentTime||0),(i+(a.duration&&isFinite(a.duration)?a.currentTime/a.duration:0.5))/rvChunks.length);};
-    a.onended=()=>{
-      const pauseMs=/[?!।.]$/.test(rvChunks[i])?250:190;
-      setTimeout(()=>rv(i+1),pauseMs);
-    };
+    a.onended=()=>rv(i+1);
     a.onerror=()=>fin();
     a.play()?.catch(()=>fin());
   };
@@ -3273,13 +3308,14 @@ function manualCallMicTap(){
   isListeningInCall=false;
   updateCallMicUI("listening");
   const sub=$("audioSub");
-  const lp=getListeningPrefix(getCallSelectedLang());
-  if(sub)sub.innerText=`${lp}...`;
+  if(sub)sub.innerText="Listening...";
   callRecRestartTimer=setTimeout(()=>{
-    if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
+    isTaraSpeaking=false;
+    isProcessingCallTurn=false;
+    if(activeCallType&&callConnected){
       listenInCall("audio",false);
     }
-  },140);
+  },150);
 }
 function playRingBurst(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0001,now+0.9);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.92);}catch(e){}}
 function startRingingTone(){stopRingingTone();playRingBurst();ringInterval=setInterval(()=>{if(activeCallType&&!callConnected)playRingBurst();},1600);}
@@ -3287,17 +3323,13 @@ function stopRingingTone(){clearInterval(ringInterval);ringInterval=null;}
 function playEndCallBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ringAudioCtx||ringAudioCtx.state==="closed")ringAudioCtx=new C();if(ringAudioCtx.state==="suspended")ringAudioCtx.resume().catch(()=>{});const now=ringAudioCtx.currentTime,o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(300,now+0.18);g.gain.setValueAtTime(0.001,now);g.gain.exponentialRampToValueAtTime(0.11,now+0.02);g.gain.exponentialRampToValueAtTime(0.0001,now+0.22);o.connect(g);g.connect(ringAudioCtx.destination);o.start(now);o.stop(now+0.24);}catch(e){}}
 function buildCallGreeting(){
   const l=getCallSelectedLang();
-  const m=state.mood||"Sweet";
   if(l==="Banglish"||l==="Bengali"){
-    const g=m==="Angry"||m==="Strict"?"হ্যাঁ বল, কী হয়েছে?":m==="Sad"?"হ্যালো... হ্যাঁ, বলো...":m==="Sleepy"?"হুমম... হ্যাঁ, বলো?":"হ্যালো? শোন না, বল!";
-    return{display:g,tts:g};
+    return{display:"হ্যালো?",tts:"হ্যালো?"};
   }
   if(l==="Hinglish"||l==="Hindi"){
-    const g=m==="Angry"||m==="Strict"?"हाँ बोलो, क्या हुआ?":m==="Sad"?"हेलो... हाँ, बोलो...":m==="Sleepy"?"हम्म... हाँ, बोलो...":"हाँ बोलो? कैसे हो?";
-    return{display:g,tts:g};
+    return{display:"हेलो?",tts:"हेलो?"};
   }
-  const g=m==="Angry"||m==="Strict"?"Hello? What is it?":m==="Sad"?"Hey... yeah?":m==="Sleepy"?"Mmm... hello?":"Hello? Hey, what's up?";
-  return{display:g,tts:g};
+  return{display:"Hello?",tts:"Hello?"};
 }
 function startCall(){
   if(isAccountStatusBlocked()){openRenewOverlay(true);return;}
@@ -3306,7 +3338,7 @@ function startCall(){
   unlockAllAudio();stopAllTaraAudio();stopCallRecognition();clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callRecErrorCount=0;callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;syncLangUI();$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
 }
 function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;stopRingingTone();stopAllTaraAudio();stopCallRecognition();clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
-function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),300);}}}
+function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>listenInCall("audio",true),350);}}}
 async function sendInCall(){
   unlockAllAudio();
   const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();
@@ -3340,8 +3372,13 @@ async function sendInCall(){
 function listenInCall(type,silent=false){
   unlockAllAudio();
   if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn)return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=$("audioSub");
-  if(!SR){updateCallMicUI("unavailable");if(!silent&&sub)sub.innerText="Voice recognition unavailable — use type box below!";return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sub=$("audioSub"),pill=$("callMicStatus");
+  if(!SR){
+    updateCallMicUI("unavailable");
+    if(pill)pill.innerText="Mic error: SpeechRecognition unsupported";
+    if(sub)sub.innerText="Mic error: SpeechRecognition unsupported — use type box below";
+    return;
+  }
   const wasSilenceOpen=!!callSilenceTimer;
   if(activeRec){
     const old=activeRec;
@@ -3358,7 +3395,6 @@ function listenInCall(type,silent=false){
   let gotFinal=false;
   let latestInterim="";
   let speechIdleTimer=null;
-  const lp=getListeningPrefix(getCallSelectedLang());
   if(!wasSilenceOpen&&!callSilenceNudged)startCallSilenceWatch();
   const processRecognizedText=async transcript=>{
     const fin=String(transcript||"").trim();
@@ -3373,7 +3409,7 @@ function listenInCall(type,silent=false){
     detectUserLanguage(fin);
     const ab=state.autoMood?analyzeAndApplyAutoMood(fin,false):"normal";
     updateCallMicUI("thinking");
-    if(sub)sub.innerText=`You: "${fin}" • Tara is thinking...`;
+    if(sub)sub.innerText=`Heard: "${fin}" • Tara is thinking...`;
     callSessionMsgs.push({sender:"user",text:fin});
     let res;
     try{res=await getTaraReply(fin,true,null,ab);}catch(err){res=buildSmartContextFallback(fin,true,err);}
@@ -3396,13 +3432,13 @@ function listenInCall(type,silent=false){
     isListeningInCall=true;
     callRecErrorCount=0;
     updateCallMicUI("listening");
-    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText=`${lp}...`;
+    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText="Listening...";
   };
   rec.onspeechstart=()=>{
     if(activeRec!==rec)return;
     clearCallSilenceTimer();
     callSilenceNudged=false;
-    if(sub&&!latestInterim)sub.innerText=`${lp}...`;
+    if(sub&&!latestInterim)sub.innerText="Listening...";
   };
   rec.onsoundstart=()=>{
     if(activeRec!==rec)return;
@@ -3427,7 +3463,7 @@ function listenInCall(type,silent=false){
     }
     if(interim){
       latestInterim=interim;
-      if(sub)sub.innerText=`${lp}: ${interim}...`;
+      if(sub)sub.innerText=`Heard: ${interim}...`;
       clearTimeout(speechIdleTimer);
       speechIdleTimer=setTimeout(()=>{
         if(activeRec===rec&&!gotFinal&&latestInterim){
@@ -3441,22 +3477,28 @@ function listenInCall(type,silent=false){
     clearTimeout(speechIdleTimer);
     isListeningInCall=false;
     activeRec=null;
-    const err=e?.error||"";
+    const err=e?.error||"unknown";
     if(err==="aborted")return;
-    if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"){
+    if(!gotFinal&&latestInterim&&err==="no-speech"){processRecognizedText(latestInterim);return;}
+    if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"||err==="network"){
       clearCallSilenceTimer();
       updateCallMicUI("tap");
-      if(sub)sub.innerText=`Mic permission/audio error (${err}) — tap Mic or type below`;
+      if(pill)pill.innerText=`Mic error: ${err}`;
+      if(sub)sub.innerText=`Mic error: ${err}`;
       return;
     }
-    if(!gotFinal&&latestInterim&&err==="no-speech"){processRecognizedText(latestInterim);return;}
     if(err==="no-speech"&&activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&callRecErrorCount<30){
       callRecErrorCount++;
+      if(pill)pill.innerText="🎙️ Listening... (no-speech retry)";
       clearTimeout(callRecRestartTimer);
       callRecRestartTimer=setTimeout(()=>{if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)listenInCall("audio",true);},160);
       return;
     }
-    if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn)updateCallMicUI("tap");
+    if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn){
+      updateCallMicUI("tap");
+      if(pill)pill.innerText=`Mic error: ${err}`;
+      if(sub)sub.innerText=`Mic error: ${err}`;
+    }
   };
   rec.onend=()=>{
     clearTimeout(speechIdleTimer);
@@ -3477,11 +3519,14 @@ function listenInCall(type,silent=false){
   try{
     rec.start();
     updateCallMicUI("listening");
+    if(sub&&(!silent||!sub.innerText.startsWith("Tara:")))sub.innerText="Listening...";
   }catch(e){
     activeRec=null;
     isListeningInCall=false;
     updateCallMicUI("tap");
-    if(sub)sub.innerText=`Mic couldn't start (${e?.message||"tap Mic to retry"})`;
+    const errMsg=e?.name||e?.message||"start-failed";
+    if(pill)pill.innerText=`Mic error: ${errMsg}`;
+    if(sub)sub.innerText=`Mic error: ${errMsg}`;
   }
 }
 
