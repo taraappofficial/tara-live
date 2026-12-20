@@ -421,20 +421,20 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     <div style="font-size:42px;margin-bottom:8px;">⚡</div>
     <div class="renew-title" style="font-size:21px;margin-bottom:8px;">Free Trial Ended</div>
     <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">You've used all free messages! Watch a short ad to earn +10 messages, or upgrade for unlimited ad-free chat.</p>
-    <div class="trial-countdown-box" id="rewardAdCountdown">Unlocking +10 messages in 30s...</div>
+    <div class="trial-countdown-box" id="rewardAdCountdown">Unlocking +10 messages in 90s...</div>
     <button type="button" class="coral-btn" id="watchAdBtn" style="margin-bottom:10px;" onclick="startRewardAdCountdown()">Watch Ad to Earn +10 Messages</button>
     <button type="button" class="pill-btn" id="trialUpgradeBtn" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;" onclick="openUpgradeFromTrialModal()">Upgrade Plan</button>
   </div>
 </div>
 
-<!-- Dark 30s Monetag Rewarded Ad Countdown Modal -->
+<!-- Dark 90s Monetag Rewarded Ad Countdown Modal -->
 <div class="renew-overlay" id="rewardAdModal" style="z-index:440;background:rgba(4,2,10,0.92);">
   <div class="renew-card" style="max-width:370px;text-align:center;">
     <div style="font-size:42px;margin-bottom:8px;">⏳</div>
     <div class="renew-title" style="font-size:20px;margin-bottom:6px;">Rewarded Ad in Progress</div>
-    <p id="rewardAdModalSub" style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">Keep the ad tab open for 30 seconds to earn +10 free messages.</p>
-    <div class="trial-countdown-box active" id="rewardAdModalCountdown" style="margin-bottom:14px;">Unlocking +10 messages in 30s...</div>
-    <button type="button" class="coral-btn" id="claimAdRewardBtn" disabled onclick="claimRewardAdCredits()">Wait 30s to Claim...</button>
+    <p id="rewardAdModalSub" style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">Keep the ad tab open for 90 seconds (1 min 30 sec) to earn +10 free messages.</p>
+    <div class="trial-countdown-box active" id="rewardAdModalCountdown" style="margin-bottom:14px;">Unlocking +10 messages in 90s...</div>
+    <button type="button" class="coral-btn" id="claimAdRewardBtn" disabled onclick="claimRewardAdCredits()">Wait 90s to Claim...</button>
     <button type="button" class="pill-btn" id="reopenRewardAdBtn" style="width:100%;margin-top:10px;padding:11px;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;" onclick="reopenRewardAd()">↗ Re-open Ad</button>
   </div>
 </div>
@@ -498,8 +498,8 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
         <span style="color:#fde047;">⚡ Need Free Messages?</span>
         <span style="font-size:11px;color:#ffd1cc;font-weight:700;">+10 Messages</span>
       </div>
-      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35;">Watch a short 30s ad to earn +10 messages and keep chatting right away.</div>
-      <div class="trial-countdown-box" id="renewAdCountdown">Unlocking +10 messages in 30s...</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35;">Watch a short 90s ad (1 min 30 sec) to earn +10 messages and keep chatting right away.</div>
+      <div class="trial-countdown-box" id="renewAdCountdown">Unlocking +10 messages in 90s...</div>
       <button type="button" class="coral-btn" id="renewWatchAdBtn" onclick="startRewardAdCountdown()">Watch Ad to Earn +10 Messages</button>
     </div>
 
@@ -855,7 +855,7 @@ const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=
 const REWARD_AD_URL="https://uplcm.com/4/12526569";
 const REWARD_END_STORAGE_KEY="tara_reward_end_ts";
 const REWARD_STATE_STORAGE_KEY="tara_reward_ad_state";
-const REWARD_AD_REQUIRED_MS=30000;
+const REWARD_AD_REQUIRED_MS=90000;
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzIvAaLRFm0fipLQTLDoATyk9hzFOYBhFi7bPsIK7X7UzQZcp9MJTIO7sBkjjtHs-fkRw/exec";
 const UPI_ID="Tara.ai@ptyes";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
@@ -1628,6 +1628,10 @@ function updateLockUI(autoOpen=false){
   if($("renewCloseBtn"))$("renewCloseBtn").style.display=(isAccountLocked||isRewardAdActive())?"none":"inline-flex";
   updateCreditsBadge();
   if(info.statusLocked){
+    if(isRewardAdActive()){
+      resetRewardAdTracking();
+      $("rewardAdModal")?.classList.remove("active");
+    }
     $("trialEndedModal")?.classList.remove("active");
     if(autoOpen)openRenewOverlay(true);
   }else if(isAccountLocked&&autoOpen){
@@ -1667,9 +1671,6 @@ function onRewardVisibilityChange(){
 }
 function onRewardPageHide(){
   if(!rewardAdState||!rewardAdState.active)return;
-  if(!rewardAdState.awayStartTs&&(Number(rewardAdState.elapsedAwayMs)||0)<REWARD_AD_REQUIRED_MS){
-    rewardAdState.awayStartTs=Date.now();
-  }
   saveRewardAdState();
 }
 function detachRewardAdListeners(){
@@ -1697,12 +1698,12 @@ function resetRewardAdTracking(){
   lrKey(REWARD_STATE_STORAGE_KEY);
   lrKey(REWARD_END_STORAGE_KEY);
 }
-function syncRewardAdUI(running,remSecs=30,readyToClaim=false,returnedEarly=false){
+function syncRewardAdUI(running,remSecs=90,readyToClaim=false,returnedEarly=false){
   const msg=readyToClaim
     ?"✅ Timer complete! Ready to claim +10 messages."
     :returnedEarly
-      ?`⚠️ Keep the ad open for at least 30 seconds! Remaining: ${remSecs}s`
-      :(running?`Unlocking +10 messages in ${remSecs}s...`:"Unlocking +10 messages in 30s...");
+      ?`⚠️ Keep the ad open for at least 90 seconds (1 min 30 sec)! Remaining: ${remSecs}s`
+      :(running?`Unlocking +10 messages in ${remSecs}s...`:"Unlocking +10 messages in 90s...");
   const mCd=$("rewardAdModalCountdown"),claimBtn=$("claimAdRewardBtn"),reopenBtn=$("reopenRewardAdBtn");
   if(mCd){
     mCd.classList.add("active");
@@ -1739,13 +1740,6 @@ function updateRewardAdTick(){
     detachRewardAdListeners();
     return;
   }
-  if(rewardAdState.awayStartTs>0&&document.visibilityState!=="hidden"){
-    const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
-    rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
-    rewardAdState.awayStartTs=0;
-    rewardAdState.returnedEarly=rewardAdState.elapsedAwayMs<REWARD_AD_REQUIRED_MS;
-    saveRewardAdState();
-  }
   const elapsedMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0);
   const remMs=Math.max(0,REWARD_AD_REQUIRED_MS-elapsedMs);
   if(remMs<=0){
@@ -1771,7 +1765,7 @@ function resumeRewardAdModal(){
     return false;
   }
   rewardAdState=saved;
-  if(rewardAdState.awayStartTs>0&&document.visibilityState!=="hidden"){
+  if(rewardAdState.awayStartTs>0&&document.visibilityState==="visible"){
     const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
     rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
     rewardAdState.awayStartTs=0;
@@ -1792,12 +1786,6 @@ function resumeRewardAdModal(){
 function claimRewardAdCredits(){
   if(!rewardAdState)rewardAdState=loadRewardAdState();
   if(!rewardAdState||!rewardAdState.active)return;
-  if(rewardAdState.awayStartTs>0&&document.visibilityState!=="hidden"){
-    const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
-    rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
-    rewardAdState.awayStartTs=0;
-    saveRewardAdState();
-  }
   const elapsed=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0);
   if(elapsed<REWARD_AD_REQUIRED_MS){
     updateRewardAdTick();
@@ -1806,7 +1794,7 @@ function claimRewardAdCredits(){
   resetRewardAdTracking();
   state.msgCredits+=10;
   ls("tara_msg_credits",String(state.msgCredits));
-  syncRewardAdUI(false,30,false,false);
+  syncRewardAdUI(false,90,false,false);
   $("rewardAdModal")?.classList.remove("active");
   $("trialEndedModal")?.classList.remove("active");
   updateLockUI(false);
@@ -1818,7 +1806,7 @@ function openTrialEndedModal(){
   if(isDeactivatedStatus()){updateLockUI(true);return;}
   const m=$("trialEndedModal");
   if(!m)return;
-  if(!isRewardAdActive())syncRewardAdUI(false,30,false,false);
+  if(!isRewardAdActive())syncRewardAdUI(false,90,false,false);
   m.classList.add("active");
 }
 function closeTrialEndedModal(){
@@ -1856,30 +1844,17 @@ function reopenRewardAd(){
   try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
   rewardAdState.returnedEarly=false;
   rewardAdState.startedAt=Date.now();
-  if(document.visibilityState==="hidden"&&!rewardAdState.awayStartTs){
-    rewardAdState.awayStartTs=Date.now();
-  }
   saveRewardAdState();
   attachRewardAdListeners();
   updateRewardAdTick();
 }
 function startRewardAdCountdown(){
   if(isDeactivatedStatus()){updateLockUI(true);return;}
-  if(isRewardAdActive()){
-    $("rewardAdModal")?.classList.add("active");
-    if((Number(rewardAdState?.elapsedAwayMs)||0)<REWARD_AD_REQUIRED_MS){
-      attachRewardAdListeners();
-    }else{
-      detachRewardAdListeners();
-    }
-    updateRewardAdTick();
-    return;
-  }
-  lrKey(REWARD_END_STORAGE_KEY);
+  resetRewardAdTracking();
   try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
   rewardAdState={
     active:true,
-    awayStartTs:document.visibilityState==="hidden"?Date.now():0,
+    awayStartTs:0,
     elapsedAwayMs:0,
     startedAt:Date.now(),
     returnedEarly:false
