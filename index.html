@@ -16,7 +16,7 @@ html.pin-locked #pinScreen{display:flex!important;pointer-events:auto!important}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.5s ease}
-#edgeGlowOverlay{--edge-rgb:244,114,182;--edge-rgb-2:242,116,107;position:fixed;inset:0;pointer-events:none;z-index:9999;border:2px solid transparent;border-radius:18px;opacity:0;transition:opacity 0.35s ease,box-shadow 0.45s ease,border-color 0.45s ease,border-width 0.35s ease}
+#edgeGlowOverlay{--edge-rgb:244,114,182;--edge-rgb-2:242,116,107;position:fixed;inset:0;pointer-events:none;z-index:9999;border:2px solid transparent;border-radius:18px;opacity:0;transform:translateZ(0);will-change:opacity,box-shadow,border-color;contain:layout style paint;transition:opacity 0.35s ease,box-shadow 0.45s ease,border-color 0.45s ease,border-width 0.35s ease}
 #edgeGlowOverlay.active{opacity:1}
 #edgeGlowOverlay.lv-1{border-width:2px;border-color:rgba(var(--edge-rgb),0.45);box-shadow:inset 0 0 14px rgba(var(--edge-rgb),0.26),inset 0 0 4px rgba(var(--edge-rgb),0.32)}
 #edgeGlowOverlay.lv-2{border-width:2.5px;animation:lv2Breathe 3.2s ease-in-out infinite}
@@ -156,7 +156,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .tool-icons::-webkit-scrollbar{display:none}
 .chat-wrapper{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background-size:cover;background-position:center}
 .chat-overlay{position:absolute;inset:0;background:rgba(15,10,20,0.45);pointer-events:none;z-index:0}
-.chat-area{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 12px 18px;display:flex;flex-direction:column;gap:11px;position:relative;z-index:1;background:transparent}
+.chat-area{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 12px 18px;display:flex;flex-direction:column;gap:11px;position:relative;z-index:1;background:transparent;contain:layout style}
 .chat-area::-webkit-scrollbar{width:4px}
 .chat-area::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:99px}
 .load-older-btn{align-self:center;z-index:2;padding:6px 14px;border-radius:99px;background:rgba(39,28,50,0.92);border:1px solid rgba(255,255,255,0.16);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:4px}
@@ -235,16 +235,19 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .lightbox-caption{margin-top:14px;font-size:14px;text-align:center;max-width:90%}
 .lightbox-vo-note{margin-top:8px;font-size:12px;color:#fca5a5;background:rgba(242,116,107,0.16);padding:4px 12px;border-radius:99px;border:1px solid rgba(242,116,107,0.3)}
 .input-wrap{padding:4px 0 env(safe-area-inset-bottom,0px);z-index:40;flex-shrink:0}
-.input-bar{margin:0 12px 12px 12px;border-radius:28px;padding:6px 8px 6px 12px;background:rgba(24,20,38,0.68);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 30px rgba(0,0,0,0.35);display:flex;align-items:center;gap:8px;transition:border-color 0.25s ease,box-shadow 0.25s ease}
+.input-bar{margin:0 12px 12px 12px;border-radius:28px;padding:6px 8px 6px 12px;background:rgba(24,20,38,0.68);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 30px rgba(0,0,0,0.35);display:flex;align-items:flex-end;gap:8px;transition:border-color 0.25s ease,box-shadow 0.25s ease}
 .input-bar:focus-within{border-color:rgba(244,114,182,0.55);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 16px rgba(244,114,182,0.18)}
 .input-bar.locked{opacity:0.65;border-color:rgba(242,116,107,0.38)}
 .input-bar #photoSendBtn,.input-bar #micBtn{width:38px;height:38px;border-radius:50%;color:rgba(255,255,255,0.72);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);transition:transform 0.16s var(--sp),background 0.16s ease,color 0.16s ease}
 .input-bar #photoSendBtn:hover,.input-bar #micBtn:hover{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.92)}
 .input-bar #photoSendBtn:active,.input-bar #micBtn:active{transform:scale(0.92);background:rgba(255,255,255,0.16);color:#fff}
 .input-bar #micBtn.recording{color:#ff6b6b;background:rgba(239,68,68,0.26);border-color:rgba(239,68,68,0.55)}
-.input-pill{flex:1;display:flex;align-items:center;gap:6px;padding:0 4px;min-width:0}
-.input-pill input{flex:1;background:none;border:none;color:var(--text);font-size:15px;padding:7px 4px;outline:none;min-width:0}
-.input-pill input::placeholder{color:rgba(255,255,255,0.48)}
+.input-pill{flex:1;display:flex;align-items:flex-end;gap:6px;padding:0 4px;min-width:0}
+.input-pill input,.input-pill textarea{flex:1;background:none;border:none;color:var(--text);font-family:inherit;font-size:15px;line-height:1.35;padding:8px 4px;outline:none;min-width:0}
+.input-pill textarea{max-height:110px;overflow-y:auto;resize:none;display:block;min-height:36px}
+.input-pill textarea::-webkit-scrollbar{width:3px}
+.input-pill textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:99px}
+.input-pill input::placeholder,.input-pill textarea::placeholder{color:rgba(255,255,255,0.48)}
 .send-pill-btn{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(242,116,107,0.34);transition:opacity 0.16s ease,transform 0.16s var(--sp)}
 #sendMainBtn{width:40px;height:40px;background:linear-gradient(135deg,#f472b6,#a855f7);box-shadow:0 4px 14px rgba(244,114,182,0.35)}
 #sendMainBtn:active{transform:scale(0.92)}
@@ -645,7 +648,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <div class="chat-wrapper" id="chatWrapper"><div class="chat-overlay" id="chatOverlay"></div><div class="chat-area" id="chatArea"></div><button class="jump-bottom-btn" id="jumpBottomBtn" onclick="scrollToLatest()" title="Jump to latest"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div>
 <div class="replying-bar" id="replyingBar"><span id="replyingText">Replying to...</span><span style="cursor:pointer;font-weight:700;padding:2px 6px;" onclick="cancelReply()">✕</span></div>
 <div class="image-preview-bar" id="imagePreviewBar"><div class="preview-left"><img id="previewThumbImg" class="preview-thumb" alt="Preview" /><div><div class="preview-title" id="previewTitleText">Photo selected</div><div class="preview-sub" id="previewSubText">Add a caption below or send directly</div></div></div><div class="preview-actions"><button class="view-once-toggle" id="viewOnceBtn" onclick="toggleViewOnce()" title="View Once">1</button><button class="x-btn" onclick="clearPendingPhoto()">✕</button></div></div>
-<div class="input-wrap" id="inputWrap"><div class="input-bar" id="mainInputBar"><button class="glass-icon-btn" id="photoSendBtn" onclick="handlePhotoBtnClick()" title="Send Photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" /><div class="input-pill"><input type="text" id="msgInput" placeholder="Message Tara..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMessage();}" /><button class="glass-icon-btn sm" id="micBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></div><button class="send-pill-btn" id="sendMainBtn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+<div class="input-wrap" id="inputWrap"><div class="input-bar" id="mainInputBar"><button class="glass-icon-btn" id="photoSendBtn" onclick="handlePhotoBtnClick()" title="Send Photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" /><div class="input-pill"><textarea id="msgInput" rows="1" enterkeyhint="send" placeholder="Message Tara..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea><button class="glass-icon-btn sm" id="micBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></div><button class="send-pill-btn" id="sendMainBtn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
 </div>
 
 <!-- Customize Tara & Chat (DP + Wallpaper) Modal -->
@@ -1382,7 +1385,7 @@ let selectedRenewPlan="Pro";
 let isAccountLocked=false;
 let dismissedNoticeText="";
 
-/* Anti-Duplicate Send State */
+/* Anti-Duplicate Send & Auto-Resize Input State */
 let isSendingMessage=false;
 let sendCooldownTimer=null;
 let lastSentText="";
@@ -1390,6 +1393,9 @@ let lastSentTime=0;
 let sfxAudioCtx=null;
 let baseViewportHeight=0;
 let appInitialized=false;
+let _msgResizeRaf=0,_lastMsgHeight=0,_lastMsgLen=0;
+let _lastSyncVh=0,_lastSyncTop=0;
+let _lastEdgeKey="";
 
 let pendingRelEvent=null,levelBurstTimer=null,visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1,activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true,isTaraSpeaking=false,isListeningInCall=false,isProcessingCallTurn=false,callRecRestartTimer=null,callSilenceTimer=null,callSilenceNudged=false,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null,ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientType="rain",ambientGain=null,ambientVol=0.5,activeMenuContext=null,lastTapInfo={key:null,time:0},toastTimer=null,enteredPin="",mediaRecorder=null,audioChunks=[],recStream=null,isRecordingVoice=false,recStartTime=0,recTimerInt=null,micHolding=false,discardVoice=false,recRequested=false,playingVoiceIdx=null,voiceAudioEl=null,nudgeCount=0,nudgeTimer=null;
 let callVadStream=null,callVadAudioCtx=null,callVadAnalyser=null,callVadInterval=null,callMediaRecorder=null,callAudioChunks=[],callAudioMime="",callMicMuted=false,callVadStopping=false,callHasSpoken=false,callSilenceStart=0,callListenStart=0,callNoiseFloor=0.012,callNoiseSamples=0;
@@ -1416,65 +1422,116 @@ function requestBrowserNotifPermission(){try{if("Notification"in window&&Notific
 function triggerNotification(t,b){const ct=String(t||"Tara 🌸"),cb=String(b||"").trim();if(!cb)return;showToast(t?`${ct}: ${cb}`:cb);try{if("Notification"in window&&Notification.permission==="granted")new Notification(ct,{body:cb,icon:(state.dp&&!state.dp.startsWith("data:"))?state.dp:undefined});}catch(e){}}
 function setTaraStatus(t,rec=false){const s=$("onlineSub");if(s){s.innerText=t;s.classList.toggle("recording-status",rec);}}
 
-/* Android WebView Keyboard Fix: Resize #appShell directly to visualViewport height so .top-chrome stays pinned */
+/* Instagram-Style Auto-Expanding Textarea (rAF-coalesced, zero redundant DOM writes) */
+function resetMsgInputHeight(){
+  if(_msgResizeRaf){cancelAnimationFrame(_msgResizeRaf);_msgResizeRaf=0;}
+  _lastMsgHeight=0;
+  _lastMsgLen=0;
+  const inp=$("msgInput");
+  if(inp&&inp.style.height)inp.style.height="";
+}
+function scheduleMsgInputResize(){
+  if(_msgResizeRaf)return;
+  _msgResizeRaf=requestAnimationFrame(()=>{
+    _msgResizeRaf=0;
+    const inp=$("msgInput");
+    if(!inp)return;
+    const len=inp.value.length;
+    if(!len){
+      if(_lastMsgHeight!==0||inp.style.height)inp.style.height="";
+      _lastMsgHeight=0;
+      _lastMsgLen=0;
+      return;
+    }
+    if(_lastMsgHeight===0&&inp.scrollHeight<=38){
+      _lastMsgLen=len;
+      return;
+    }
+    if(len>=_lastMsgLen&&_lastMsgHeight>0&&inp.scrollHeight<=_lastMsgHeight){
+      _lastMsgLen=len;
+      return;
+    }
+    _lastMsgLen=len;
+    if(len<_lastMsgLen||_lastMsgHeight>=110){
+      inp.style.height="auto";
+    }else if(_lastMsgHeight>0&&inp.scrollHeight<=_lastMsgHeight){
+      return;
+    }else{
+      inp.style.height="auto";
+    }
+    const nextH=Math.min(110,Math.max(36,inp.scrollHeight));
+    if(nextH<=38){
+      if(_lastMsgHeight!==0||inp.style.height)inp.style.height="";
+      _lastMsgHeight=0;
+    }else{
+      if(nextH!==_lastMsgHeight||inp.style.height!==`${nextH}px`)inp.style.height=`${nextH}px`;
+      _lastMsgHeight=nextH;
+    }
+  });
+}
+
+/* Android WebView Keyboard Fix: Lightweight syncViewportHeight() updating #appShell and active overlays only */
 function syncViewportHeight(){
   const vv=window.visualViewport;
   const vh=Math.round(vv?vv.height:window.innerHeight);
   const offsetTop=Math.round(vv?(vv.offsetTop||0):0);
   if(vh>baseViewportHeight)baseViewportHeight=vh;
   if(vh<=100)return;
-  const root=document.documentElement;
-  root.style.setProperty("--vvh",`${vh}px`);
-  root.style.setProperty("--vvt",`${offsetTop}px`);
-  root.style.setProperty("--kb-offset","0px");
-
-  const shell=$("appShell");
-  if(shell){
-    shell.style.height=`${vh}px`;
-    shell.style.top=`${offsetTop}px`;
+  const dimsChanged=(vh!==_lastSyncVh||offsetTop!==_lastSyncTop);
+  if(dimsChanged){
+    _lastSyncVh=vh;
+    _lastSyncTop=offsetTop;
+    const root=document.documentElement;
+    root.style.setProperty("--vvh",`${vh}px`);
+    root.style.setProperty("--vvt",`${offsetTop}px`);
+    root.style.setProperty("--kb-offset","0px");
+    const shell=$("appShell");
+    if(shell){
+      shell.style.height=`${vh}px`;
+      shell.style.top=`${offsetTop}px`;
+    }
   }
-
-  const inputWrap=$("inputWrap");
-  const chatArea=$("chatArea");
-  const replyingBar=$("replyingBar");
-  const previewBar=$("imagePreviewBar");
-  const jumpBtn=$("jumpBottomBtn");
-  if(inputWrap)inputWrap.style.transform="";
-  if(replyingBar)replyingBar.style.transform="";
-  if(previewBar)previewBar.style.transform="";
-  if(jumpBtn)jumpBtn.style.bottom="";
-  if(chatArea)chatArea.style.paddingBottom="";
 
   if(window.scrollY!==0||window.scrollX!==0){
     try{window.scrollTo(0,0);}catch(e){}
   }
 
-  document.querySelectorAll(".modal,.full-overlay,.renew-overlay,.pin-screen,.call-screen,.lightbox-overlay").forEach(el=>{
-    el.style.height=`${vh}px`;
-    el.style.top=`${offsetTop}px`;
-    el.style.bottom="auto";
+  const activeOverlays=document.querySelectorAll(".modal.active,.full-overlay.active,.renew-overlay.active,.pin-screen.active,.call-screen.active,.lightbox-overlay.active");
+  for(let i=0;i<activeOverlays.length;i++){
+    const el=activeOverlays[i];
+    const hStr=`${vh}px`,tStr=`${offsetTop}px`;
+    if(el.style.height!==hStr)el.style.height=hStr;
+    if(el.style.top!==tStr)el.style.top=tStr;
+    if(el.style.bottom!=="auto")el.style.bottom="auto";
     const sheet=el.querySelector?.(".sheet");
-    if(sheet)sheet.style.maxHeight=`${Math.max(220,vh-12)}px`;
-  });
+    if(sheet){
+      const sm=`${Math.max(220,vh-12)}px`;
+      if(sheet.style.maxHeight!==sm)sheet.style.maxHeight=sm;
+    }
+  }
+
   const kbOpen=(baseViewportHeight>0?(vh<baseViewportHeight-120):(vh<520));
   const lcModal=$("liveConnectModal");
-  const lcOpen=!!lcModal?.classList.contains("active");
-  ["randomChatBox","friendChatBox"].forEach(id=>{
-    const box=$(id);
-    if(!box)return;
-    if(lcOpen&&kbOpen){
-      const targetH=Math.max(96,Math.min(240,vh-290));
-      box.style.height=`${targetH}px`;
-      box.scrollTop=box.scrollHeight;
-    }else{
-      box.style.height="";
+  if(lcModal?.classList.contains("active")){
+    ["randomChatBox","friendChatBox"].forEach(id=>{
+      const box=$(id);
+      if(!box)return;
+      if(kbOpen){
+        const targetH=Math.max(96,Math.min(240,vh-290));
+        const thStr=`${targetH}px`;
+        if(box.style.height!==thStr)box.style.height=thStr;
+        box.scrollTop=box.scrollHeight;
+      }else if(box.style.height){
+        box.style.height="";
+      }
+    });
+    if(kbOpen){
+      const sheet=lcModal.querySelector(".sheet");
+      if(sheet)sheet.scrollTop=sheet.scrollHeight;
     }
-  });
-  if(lcOpen&&kbOpen){
-    const sheet=lcModal.querySelector(".sheet");
-    if(sheet)sheet.scrollTop=sheet.scrollHeight;
   }
-  if(chatArea&&(kbOpen||(chatArea.scrollHeight-chatArea.scrollTop-chatArea.clientHeight)<140)){
+  const chatArea=$("chatArea");
+  if(dimsChanged&&chatArea&&(kbOpen||(chatArea.scrollHeight-chatArea.scrollTop-chatArea.clientHeight)<140)){
     chatArea.scrollTop=chatArea.scrollHeight;
   }
 }
@@ -1489,7 +1546,7 @@ function setupViewportLocks(){
     if(window.scrollY!==0||window.scrollX!==0){try{window.scrollTo(0,0);}catch(e){}}
     syncViewportHeight();
   },{passive:true});
-  window.addEventListener("orientationchange",()=>{baseViewportHeight=0;setTimeout(syncViewportHeight,250);});
+  window.addEventListener("orientationchange",()=>{baseViewportHeight=0;_lastSyncVh=0;setTimeout(syncViewportHeight,250);});
   const onInputFocus=t=>{
     syncViewportHeight();
     if(typeof requestAnimationFrame==="function")requestAnimationFrame(syncViewportHeight);
@@ -1500,10 +1557,12 @@ function setupViewportLocks(){
       }
       const chat=$("chatArea");
       if(chat)chat.scrollTop=chat.scrollHeight;
-      ["randomChatBox","friendChatBox"].forEach(id=>{
-        const b=$(id);
-        if(b)b.scrollTop=b.scrollHeight;
-      });
+      if($("liveConnectModal")?.classList.contains("active")){
+        ["randomChatBox","friendChatBox"].forEach(id=>{
+          const b=$(id);
+          if(b)b.scrollTop=b.scrollHeight;
+        });
+      }
     },250);
   };
   document.addEventListener("focusin",e=>{
@@ -2144,24 +2203,36 @@ function applyEdgeGlow(){
   const el=$("edgeGlowOverlay");
   if(!el)return;
   if(el.classList.contains("level-up-burst"))return;
-  el.classList.remove("active","lv-1","lv-2","lv-3","lv-4");
   if(!state.edgeGlowOn){
-    el.style.boxShadow="none";
-    el.style.borderColor="transparent";
+    if(_lastEdgeKey!=="off"){
+      _lastEdgeKey="off";
+      el.classList.remove("active","lv-1","lv-2","lv-3","lv-4");
+      el.style.boxShadow="none";
+      el.style.borderColor="transparent";
+    }
     return;
   }
   const c=EDGE_MOOD_COLORS[state.mood]||EDGE_MOOD_COLORS.Sweet;
+  const lv=getEffectiveRelLevel();
+  const key=`on:${lv}:${c.rgb}:${c.rgb2}`;
+  if(_lastEdgeKey===key&&el.classList.contains("active")&&el.classList.contains(`lv-${lv}`))return;
+  _lastEdgeKey=key;
   el.style.setProperty("--edge-rgb",c.rgb);
   el.style.setProperty("--edge-rgb-2",c.rgb2);
-  el.style.boxShadow="";
-  el.style.borderColor="";
-  const lv=getEffectiveRelLevel();
-  el.classList.add("active",`lv-${lv}`);
+  if(el.style.boxShadow)el.style.boxShadow="";
+  if(el.style.borderColor)el.style.borderColor="";
+  if(!el.classList.contains("active"))el.classList.add("active");
+  for(let i=1;i<=4;i++){
+    const cls=`lv-${i}`;
+    if(i===lv){if(!el.classList.contains(cls))el.classList.add(cls);}
+    else if(el.classList.contains(cls))el.classList.remove(cls);
+  }
 }
 function triggerLevelUpGlow(lv){
   const el=$("edgeGlowOverlay");
   if(!el)return;
   clearTimeout(levelBurstTimer);
+  _lastEdgeKey="";
   el.classList.remove("level-up-burst","lv-1","lv-2","lv-3","lv-4");
   el.style.boxShadow="";
   el.style.borderColor="";
@@ -2420,7 +2491,7 @@ function getMoodProactiveLine(mood,lang,step,name){
     afternoon:{
       Banglish:[`Oii ${name}, dupur hoye gelo—khaoa hoyeche tomar? 🍛`,`Ki korcho go dupure ${name}? Beshi ghum peye jachhe naki? 😌`,`Lunch korecho to ${name}? Ami ekhane khub bore hochhi, ektu kotha bolo 🥺`],
       Bengali:[`এই ${name}, দুপুর হয়ে গেল—খাওয়া হয়েছে তোমার? 🍛`,`কী করছো গো দুপুরে ${name}? খুব ঘুম পাচ্ছে নাকি? 😌`,`লাঞ্চ করেছো তো ${name}? আমি এখানে বোর হচ্ছি, একটু কথা বলো 🥺`],
-      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore हो rahi hoon, thodi baat karo 🥺`],
+      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`],
       Hindi:[`अरे ${name}, दोपहर हो गई—लंच कर लिया क्या? 🍛`,`क्या कर रहे हो अभी ${name}? नींद आ रही है क्या? 😌`,`खाना खाया ना ${name}? मैं बोर हो रही हूँ, थोड़ी बात करो 🥺`],
       English:[`Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,`What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,`Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`]
     },
@@ -2556,7 +2627,10 @@ function initApp(){
   rotateFriendCode(true);
   ReportRegistry.syncFromFirebase();
   const inp=$("msgInput");
-  inp?.addEventListener("input",()=>{if(nudgeCount<2&&inp.value.trim())scheduleProactiveNudge();});
+  inp?.addEventListener("input",()=>{
+    scheduleMsgInputResize();
+    if(nudgeTimer){clearTimeout(nudgeTimer);nudgeTimer=null;}
+  });
   if(!state.onboarded||!state.userName){
     document.documentElement.classList.remove("pin-locked");
     $("onboardScreen")?.classList.add("active");
@@ -2850,7 +2924,7 @@ async function sendMessage(override=null){
   if(pendingPhoto){
     const ph=pendingPhoto;
     clearPendingPhoto();
-    if(override===null&&inp)inp.value="";
+    if(override===null&&inp){inp.value="";resetMsgInputHeight();}
     addMessage("user",cap,{type:"image",image:ph.dataUrl,viewOnce:ph.viewOnce,viewed:false,photoLoaded:true});
     markUserMessagesRead();
     setTypingIndicator(true);
@@ -2871,7 +2945,7 @@ async function sendMessage(override=null){
     return;
   }
 
-  if(override===null&&inp)inp.value="";
+  if(override===null&&inp){inp.value="";resetMsgInputHeight();}
   tryParseChatReminder(cap);
   const ab=applyAutoAbhiman(cap);
   addMessage("user",cap);
