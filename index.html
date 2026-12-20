@@ -91,6 +91,25 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .renew-feedback.ok{display:block;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.4);color:#86efac}
 .renew-feedback.err{display:block;background:rgba(248,113,113,0.16);border:1px solid rgba(248,113,113,0.4);color:#fca5a5}
 .renew-warn-box{background:linear-gradient(135deg,rgba(245,158,11,0.14),rgba(239,68,68,0.12));border:1px solid rgba(251,191,36,0.38);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.42;color:#fde68a;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+/* Scan-Ready QR Payment Cards & Fullscreen Lightbox */
+.qr-card{position:relative;background:linear-gradient(145deg,rgba(15,10,20,0.88),rgba(29,21,36,0.86));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(155,109,255,0.34);box-shadow:0 8px 24px rgba(0,0,0,0.42),0 0 22px rgba(242,116,107,0.12),inset 0 1px 0 rgba(255,255,255,0.12);border-radius:18px;padding:14px 12px;margin:10px 0;text-align:center}
+.qr-card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;text-align:left}
+.qr-brand-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.24));border:1px solid rgba(255,255,255,0.16);font-size:11.5px;font-weight:700;color:#fff}
+.qr-quiet-frame{background:#ffffff;padding:16px;border-radius:16px;max-width:250px;width:100%;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center}
+.qr-quiet-frame img{display:block;width:100%;height:auto;max-width:218px;aspect-ratio:1/1;object-fit:contain;border-radius:6px;background:#ffffff}
+.qr-fallback-box{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 10px;color:#1f1328;font-size:12px;font-weight:700;text-align:center}
+.qr-meta-row{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.qr-meta-brand{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:0.2px}
+.qr-meta-upi{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;color:#86efac;user-select:all;-webkit-user-select:all}
+.qr-btn-row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.qr-btn-row .pill-btn{flex:1;min-width:118px;padding:7px 11px;font-size:12px}
+.qr-helper-copy{margin-top:9px;font-size:11px;color:var(--muted);line-height:1.4;text-align:center}
+.qr-collapsible{display:none;animation:fadeIn 0.2s ease}
+.qr-collapsible.open{display:block}
+.qr-toggle-btn{width:100%;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(155,109,255,0.2),rgba(242,116,107,0.18));border:1px solid rgba(155,109,255,0.38);color:#f3e8ff;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.qr-lightbox-card{position:relative;width:100%;max-width:360px;background:linear-gradient(160deg,rgba(29,21,36,0.97) 0%,rgba(15,10,20,0.99) 100%);border:1px solid rgba(155,109,255,0.42);border-radius:26px;padding:22px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.75),0 0 40px rgba(242,116,107,0.18);text-align:center}
+.qr-lightbox-frame{background:#ffffff;padding:16px;border-radius:16px;max-width:250px;width:100%;margin:10px auto 12px;box-shadow:0 10px 28px rgba(0,0,0,0.5)}
+.qr-lightbox-frame img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#ffffff}
 /* Customize Tara & Chat Modal */
 .customize-sec-hdr{font-size:13px;font-weight:700;color:#f3e8ff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
 .dp-preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
@@ -492,6 +511,33 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
         </div>
         <button class="pill-btn" style="padding:6px 11px;font-size:11.5px;border-color:rgba(134,239,172,0.38);color:#86efac;" onclick="copyUpiId(this)">Copy UPI ID</button>
       </div>
+      <button type="button" class="qr-toggle-btn" id="renewPayQrToggleBtn" onclick="toggleRenewPayQr()">
+        <span>📷 Show QR Code</span>
+      </button>
+      <div class="qr-collapsible" id="renewPayQrCollapsible">
+        <div class="qr-card">
+          <div class="qr-card-hdr">
+            <span class="qr-brand-pill">✨ Tara AI • Scan &amp; Pay</span>
+            <span style="font-size:11px;color:#ddd6fe;font-weight:600;">BHIM / GPay / PhonePe / Paytm</span>
+          </div>
+          <div class="qr-quiet-frame">
+            <img class="tara-qr-img" src="https://taraappofficial.github.io/tara-live/qrcode.png" alt="Tara UPI QR Code" loading="lazy" decoding="async" onerror="handleQrError(this)" />
+            <div class="qr-fallback-box">
+              <span>QR unavailable right now</span>
+              <span style="font-size:11px;color:#6b21a8;">Use Copy UPI ID below</span>
+            </div>
+          </div>
+          <div class="qr-meta-row">
+            <div class="qr-meta-brand">Tara</div>
+            <div class="qr-meta-upi">tara.ai@ptyes</div>
+          </div>
+          <div class="qr-btn-row">
+            <button type="button" class="pill-btn" style="border-color:rgba(134,239,172,0.38);color:#86efac;" onclick="copyDonateUpi(this)">Copy UPI ID</button>
+            <button type="button" class="pill-btn" style="background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.22));border-color:rgba(242,116,107,0.45);color:#ffd1cc;" onclick="openQrLightbox('tara.ai@ptyes')">⛶ Fullscreen QR</button>
+          </div>
+          <p class="qr-helper-copy">Scan from another bank/UPI app; if blocked, copy UPI ID and enter 12-digit UTR above.</p>
+        </div>
+      </div>
       <input type="text" id="utrInput" class="txt-input" style="margin-bottom:8px;" inputmode="numeric" maxlength="24" placeholder="Enter 12-digit UTR / Transaction ID" />
       <button class="pill-btn" id="submitPayBtn" style="width:100%;padding:11px;background:linear-gradient(135deg,rgba(155,109,255,0.28),rgba(242,116,107,0.26));border-color:rgba(255,255,255,0.22);color:#fff;" onclick="submitUpiPayment()">Submit Payment</button>
       <div class="renew-feedback" id="paymentFeedback"></div>
@@ -508,6 +554,28 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
           <span class="upi-id-code">tara.ai@ptyes</span>
         </div>
         <button type="button" class="pill-btn" style="padding:6px 12px;font-size:11.5px;border-color:rgba(134,239,172,0.38);color:#86efac;" onclick="copyDonateUpi(this)">Copy</button>
+      </div>
+      <div class="qr-card">
+        <div class="qr-card-hdr">
+          <span class="qr-brand-pill">✨ Tara • UPI QR</span>
+          <span style="font-size:11px;color:#ddd6fe;font-weight:600;">Scan to Support</span>
+        </div>
+        <div class="qr-quiet-frame">
+          <img class="tara-qr-img" src="https://taraappofficial.github.io/tara-live/qrcode.png" alt="Tara UPI QR Code" loading="lazy" decoding="async" onerror="handleQrError(this)" />
+          <div class="qr-fallback-box">
+            <span>QR unavailable right now</span>
+            <span style="font-size:11px;color:#6b21a8;">Use Copy UPI ID below</span>
+          </div>
+        </div>
+        <div class="qr-meta-row">
+          <div class="qr-meta-brand">Tara</div>
+          <div class="qr-meta-upi">tara.ai@ptyes</div>
+        </div>
+        <div class="qr-btn-row">
+          <button type="button" class="pill-btn" style="border-color:rgba(134,239,172,0.38);color:#86efac;" onclick="copyDonateUpi(this)">Copy UPI ID</button>
+          <button type="button" class="pill-btn" style="background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.22));border-color:rgba(242,116,107,0.45);color:#ffd1cc;" onclick="openQrLightbox('tara.ai@ptyes')">⛶ Fullscreen QR</button>
+        </div>
+        <p class="qr-helper-copy">Scan from another bank/UPI app; if blocked, copy UPI ID and enter 12-digit UTR above.</p>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
         <input type="number" id="renewDonateAmtInput" class="txt-input" style="margin:0;flex:1;" min="1" inputmode="numeric" placeholder="Custom amount (₹)" />
@@ -536,6 +604,28 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
         <span>Telegram</span>
       </a>
     </div>
+  </div>
+</div>
+
+<!-- High-Contrast Fullscreen QR Lightbox -->
+<div class="lightbox-overlay" id="qrLightbox" style="z-index:480;" onclick="if(event.target===this)closeQrLightbox()">
+  <button class="lightbox-close" onclick="closeQrLightbox()">✕</button>
+  <div class="qr-lightbox-card">
+    <div class="qr-brand-pill" style="margin-bottom:8px;">✨ Tara AI • Official UPI QR</div>
+    <div style="font-size:16px;font-weight:800;color:#fff;">Tara</div>
+    <div class="qr-meta-upi" id="qrLightboxUpiText" style="margin-top:2px;">tara.ai@ptyes</div>
+    <div class="qr-lightbox-frame">
+      <img id="qrLightboxImg" class="tara-qr-img" src="https://taraappofficial.github.io/tara-live/qrcode.png" alt="Tara UPI QR Code" decoding="async" onerror="handleQrError(this)" />
+      <div class="qr-fallback-box">
+        <span>QR unavailable right now</span>
+        <span style="font-size:11px;color:#6b21a8;">Use Copy UPI ID below</span>
+      </div>
+    </div>
+    <div class="qr-btn-row" style="margin-top:8px;">
+      <button type="button" class="pill-btn" style="border-color:rgba(134,239,172,0.45);color:#86efac;" onclick="copyQrLightboxUpi(this)">Copy UPI ID</button>
+      <button type="button" class="coral-btn" style="flex:1;padding:9px 14px;" onclick="closeQrLightbox()">Done</button>
+    </div>
+    <p class="qr-helper-copy">Scan from another bank/UPI app; if blocked, copy UPI ID and enter 12-digit UTR above.</p>
   </div>
 </div>
 
@@ -749,6 +839,28 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     </div>
     <button type="button" class="pill-btn" style="padding:6px 12px;font-size:11.5px;border-color:rgba(134,239,172,0.38);color:#86efac;" onclick="copyDonateUpi(this)">Copy</button>
   </div>
+  <div class="qr-card">
+    <div class="qr-card-hdr">
+      <span class="qr-brand-pill">✨ Tara • UPI QR</span>
+      <span style="font-size:11px;color:#ddd6fe;font-weight:600;">Scan to Support</span>
+    </div>
+    <div class="qr-quiet-frame">
+      <img class="tara-qr-img" src="https://taraappofficial.github.io/tara-live/qrcode.png" alt="Tara UPI QR Code" loading="lazy" decoding="async" onerror="handleQrError(this)" />
+      <div class="qr-fallback-box">
+        <span>QR unavailable right now</span>
+        <span style="font-size:11px;color:#6b21a8;">Use Copy UPI ID below</span>
+      </div>
+    </div>
+    <div class="qr-meta-row">
+      <div class="qr-meta-brand">Tara</div>
+      <div class="qr-meta-upi">tara.ai@ptyes</div>
+    </div>
+    <div class="qr-btn-row">
+      <button type="button" class="pill-btn" style="border-color:rgba(134,239,172,0.38);color:#86efac;" onclick="copyDonateUpi(this)">Copy UPI ID</button>
+      <button type="button" class="pill-btn" style="background:linear-gradient(135deg,rgba(242,116,107,0.22),rgba(155,109,255,0.22));border-color:rgba(242,116,107,0.45);color:#ffd1cc;" onclick="openQrLightbox('tara.ai@ptyes')">⛶ Fullscreen QR</button>
+    </div>
+    <p class="qr-helper-copy">Scan from another bank/UPI app; if blocked, copy UPI ID and enter 12-digit UTR above.</p>
+  </div>
   <div style="display:flex;gap:8px;margin-bottom:8px;">
     <input type="number" id="settingsDonateAmtInput" class="txt-input" style="margin:0;flex:1;" min="1" inputmode="numeric" placeholder="Custom amount (₹)" />
     <button type="button" class="coral-btn" style="width:auto;padding:0 16px;font-size:13px;flex-shrink:0;" onclick="donateViaUpi('settings')">Pay via UPI</button>
@@ -872,6 +984,8 @@ const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s),lg=k=
 const SHEET_URL="https://script.google.com/macros/s/AKfycbx6650UeoJbe9hm5gRSRtPYwCM-LBrhGdmY78S03s00i6TkAi8dMeGqbw5mIaS7XSjl/exec";
 const UPI_ID="Tara.ai@ptyes";
 const DONATE_UPI_ID="tara.ai@ptyes";
+const TARA_QR_URL="https://taraappofficial.github.io/tara-live/qrcode.png";
+const TARA_QR_LOCAL="./qrcode.png";
 const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-1.5-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-2.5-flash-lite"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
@@ -892,6 +1006,70 @@ const WP_PRESETS=[
 const DEFAULT_DP=DP_PRESETS[0].url;
 const FALLBACK_DP_SVG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2746b"/><stop offset="55%" stop-color="#d946ef"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="160" height="160" rx="80" fill="url(#bg)"/><path d="M36 92 C36 46,52 28,80 28 C108 28,124 46,124 92 L120 124 C112 134,48 134,40 124 Z" fill="#2d1936"/><path d="M36 148 C42 118,58 108,80 108 C102 108,118 118,124 148 Z" fill="#fda4af"/><circle cx="80" cy="68" r="29" fill="#ffe7dd"/><path d="M51 66 C53 40,74 33,84 35 C100 35,110 47,109 67 C101 55,92 49,80 51 C69 50,59 56,51 66 Z" fill="#2d1936"/><path d="M64 68 Q68 63 72 68 M88 68 Q92 63 96 68" fill="none" stroke="#3b1d45" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="62" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><ellipse cx="98" cy="76" rx="5" ry="3" fill="#f472b6" opacity="0.45"/><path d="M74 81 Q80 87 86 81" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/></svg>`);
 function handleAvatarError(el){if(!el)return;el.onerror=null;el.src=FALLBACK_DP_SVG;}
+
+let activeQrSrc=TARA_QR_URL;
+let qrLightboxUpi=DONATE_UPI_ID;
+function handleQrError(img){
+  if(!img)return;
+  const step=img.dataset.qrStep||"";
+  if(step!=="local"){
+    img.dataset.qrStep="local";
+    activeQrSrc=TARA_QR_LOCAL;
+    img.src=TARA_QR_LOCAL;
+    return;
+  }
+  img.onerror=null;
+  img.style.display="none";
+  const fb=img.parentElement?.querySelector(".qr-fallback-box");
+  if(fb)fb.style.display="flex";
+}
+function syncAllQrImages(){
+  $$(".tara-qr-img").forEach(img=>{
+    img.style.display="block";
+    const fb=img.parentElement?.querySelector(".qr-fallback-box");
+    if(fb)fb.style.display="none";
+    if(!img.getAttribute("src")||(img.dataset.qrStep!=="local"&&img.getAttribute("src")!==activeQrSrc)){
+      img.src=activeQrSrc||TARA_QR_URL;
+    }
+  });
+}
+function toggleRenewPayQr(){
+  const box=$("renewPayQrCollapsible"),btn=$("renewPayQrToggleBtn");
+  if(!box)return;
+  const open=box.classList.toggle("open");
+  if(btn)btn.innerHTML=open?"<span>📷 Hide QR Code</span>":"<span>📷 Show QR Code</span>";
+  if(open)syncAllQrImages();
+}
+function openQrLightbox(upiId){
+  qrLightboxUpi=upiId||DONATE_UPI_ID;
+  if($("qrLightboxUpiText"))$("qrLightboxUpiText").innerText=qrLightboxUpi;
+  const img=$("qrLightboxImg");
+  if(img){
+    img.style.display="block";
+    img.dataset.qrStep=activeQrSrc===TARA_QR_LOCAL?"local":"";
+    const fb=img.parentElement?.querySelector(".qr-fallback-box");
+    if(fb)fb.style.display="none";
+    img.onerror=function(){handleQrError(this);};
+    img.src=activeQrSrc||TARA_QR_URL;
+  }
+  $("qrLightbox")?.classList.add("active");
+  syncViewportHeight();
+}
+function closeQrLightbox(){
+  $("qrLightbox")?.classList.remove("active");
+}
+function copyQrLightboxUpi(btnEl){
+  const upi=qrLightboxUpi||DONATE_UPI_ID;
+  copyTextToClipboard(upi);
+  showToast(`Copied ${upi}`);
+  if(btnEl){
+    const orig=btnEl.dataset.orig||btnEl.innerText||"Copy UPI ID";
+    btnEl.dataset.orig=orig;
+    btnEl.innerText="Copied";
+    clearTimeout(btnEl._copyTimer);
+    btnEl._copyTimer=setTimeout(()=>{btnEl.innerText=orig;},1800);
+  }
+}
 
 const _dpPreloadCache={};
 function setImgSrcIfChanged(el,target){
@@ -1707,6 +1885,7 @@ function updateLockUI(autoOpen=false){
 function openRenewOverlay(lockedMode=true){
   if($("lockedUserIdText"))$("lockedUserIdText").innerText=state.userId;
   renderPlanPrices();
+  syncAllQrImages();
   const info=computeUserLockStatus();
   if($("deactivatedAlertBox"))$("deactivatedAlertBox").style.display=info.statusLocked?"block":"none";
   if($("renewTitleText"))$("renewTitleText").innerText=info.statusLocked?"Account Deactivated":"Tara Pro Upgrade";
@@ -2241,7 +2420,7 @@ function getMoodProactiveLine(mood,lang,step,name){
     afternoon:{
       Banglish:[`Oii ${name}, dupur hoye gelo—khaoa hoyeche tomar? 🍛`,`Ki korcho go dupure ${name}? Beshi ghum peye jachhe naki? 😌`,`Lunch korecho to ${name}? Ami ekhane khub bore hochhi, ektu kotha bolo 🥺`],
       Bengali:[`এই ${name}, দুপুর হয়ে গেল—খাওয়া হয়েছে তোমার? 🍛`,`কী করছো গো দুপুরে ${name}? খুব ঘুম পাচ্ছে নাকি? 😌`,`লাঞ্চ করেছো তো ${name}? আমি এখানে বোর হচ্ছি, একটু কথা বলো 🥺`],
-      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`],
+      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore हो rahi hoon, thodi baat karo 🥺`],
       Hindi:[`अरे ${name}, दोपहर हो गई—लंच कर लिया क्या? 🍛`,`क्या कर रहे हो अभी ${name}? नींद आ रही है क्या? 😌`,`खाना खाया ना ${name}? मैं बोर हो रही हूँ, थोड़ी बात करो 🥺`],
       English:[`Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,`What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,`Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`]
     },
@@ -2368,6 +2547,7 @@ function initApp(){
   updateStreakAndStats();
   loadSettingsUI();
   updateLiveGenderUI();
+  syncAllQrImages();
   renderMessages();
   renderCapsules();
   renderPinned();
@@ -4534,7 +4714,7 @@ function exitFriendRoom(m=true){
   syncViewportHeight();
 }
 
-function openModal(id){if(id==="settingsModal"||id==="brainModal")loadSettingsUI();if(id==="moodPickerModal")syncMoodUI();if(id==="langPickerModal")syncLangUI();if(id==="customizeModal")renderCustomizeModal();$(id)?.classList.add("active");syncViewportHeight();}
+function openModal(id){if(id==="settingsModal"||id==="brainModal")loadSettingsUI();if(id==="moodPickerModal")syncMoodUI();if(id==="langPickerModal")syncLangUI();if(id==="customizeModal")renderCustomizeModal();if(id==="settingsModal")syncAllQrImages();$(id)?.classList.add("active");syncViewportHeight();}
 function openSettingsModal(){loadSettingsUI();openModal("settingsModal");}
 function closeModal(id){$(id)?.classList.remove("active");syncViewportHeight();}
 function toggleSoundsPopover(){$("soundsPopover").classList.toggle("active");}
