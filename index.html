@@ -1191,6 +1191,8 @@ let isAccountLocked=false;
 let dismissedNoticeText="";
 let rewardAdTimer=null;
 let rewardAdState=null;
+let rewardAdReopenCooldownUntil=0;
+let rewardAdReopenTimer=null;
 
 /* Anti-Duplicate Send State */
 let isSendingMessage=false;
@@ -1234,7 +1236,7 @@ function syncViewportHeight(){
   const previewBar=$("imagePreviewBar");
   const jumpBtn=$("jumpBottomBtn");
   if(inputWrap)inputWrap.style.transform="";
-  if(replyingBar)replyingBar.style.transform="";
+  if(replyingBar)inputWrap.style&&(replyingBar.style.transform="");
   if(previewBar)previewBar.style.transform="";
   if(jumpBtn)jumpBtn.style.bottom="";
   if(chatArea)chatArea.style.paddingBottom="";
@@ -1560,15 +1562,21 @@ function loadRewardAdState(){
   if(!parsed||typeof parsed!=="object"||!parsed.active)return null;
   return{
     active:true,
+    awayStartTs:Math.max(0,Number(parsed.awayStartTs??parsed.awaySinceTs)||0),
     elapsedAwayMs:Math.max(0,Number(parsed.elapsedAwayMs)||0),
-    awaySinceTs:Math.max(0,Number(parsed.awaySinceTs)||0),
     startedAt:Math.max(0,Number(parsed.startedAt)||Date.now()),
     returnedEarly:!!parsed.returnedEarly
   };
 }
 function saveRewardAdState(){
   if(rewardAdState&&rewardAdState.active){
-    ls(REWARD_STATE_STORAGE_KEY,JSON.stringify(rewardAdState));
+    ls(REWARD_STATE_STORAGE_KEY,JSON.stringify({
+      active:true,
+      awayStartTs:Math.max(0,Number(rewardAdState.awayStartTs)||0),
+      elapsedAwayMs:Math.max(0,Number(rewardAdState.elapsedAwayMs)||0),
+      startedAt:Math.max(0,Number(rewardAdState.startedAt)||Date.now()),
+      returnedEarly:!!rewardAdState.returnedEarly
+    }));
   }else{
     lrKey(REWARD_STATE_STORAGE_KEY);
   }
@@ -1576,13 +1584,13 @@ function saveRewardAdState(){
 function getEffectiveElapsedAwayMs(){
   if(!rewardAdState||!rewardAdState.active)return 0;
   let total=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0);
-  if(rewardAdState.awaySinceTs>0){
-    total+=Math.max(0,Date.now()-rewardAdState.awaySinceTs);
+  if(rewardAdState.awayStartTs>0&&document.visibilityState==="hidden"){
+    total+=Math.max(0,Date.now()-rewardAdState.awayStartTs);
   }
   return total;
 }
 function isRewardAdActive(){
-  return !!(rewardAdTimer||(rewardAdState&&rewardAdState.active));
+  return !!(rewardAdState&&rewardAdState.active);
 }
 function updateLockUI(autoOpen=false){
   const info=computeUserLockStatus();
@@ -1630,23 +1638,24 @@ function updateLockUI(autoOpen=false){
 }
 function handleRewardAwayStart(){
   if(!rewardAdState||!rewardAdState.active)return;
-  if(getEffectiveElapsedAwayMs()>=REWARD_AD_REQUIRED_MS)return;
-  if(!rewardAdState.awaySinceTs){
-    rewardAdState.awaySinceTs=Date.now();
+  if(document.visibilityState!=="hidden")return;
+  if((Number(rewardAdState.elapsedAwayMs)||0)>=REWARD_AD_REQUIRED_MS)return;
+  if(!rewardAdState.awayStartTs){
+    rewardAdState.awayStartTs=Date.now();
     rewardAdState.returnedEarly=false;
     saveRewardAdState();
-    updateRewardAdTick();
   }
 }
 function handleRewardReturn(){
   if(!rewardAdState||!rewardAdState.active)return;
-  if(rewardAdState.awaySinceTs>0){
-    const delta=Math.max(0,Date.now()-rewardAdState.awaySinceTs);
+  if(document.visibilityState!=="visible")return;
+  if(rewardAdState.awayStartTs>0){
+    const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
     rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
-    rewardAdState.awaySinceTs=0;
+    rewardAdState.awayStartTs=0;
     rewardAdState.returnedEarly=rewardAdState.elapsedAwayMs<REWARD_AD_REQUIRED_MS;
     saveRewardAdState();
-  }else if(rewardAdState.elapsedAwayMs<REWARD_AD_REQUIRED_MS&&(Date.now()-(rewardAdState.startedAt||Date.now()))>800){
+  }else if((Number(rewardAdState.elapsedAwayMs)||0)<REWARD_AD_REQUIRED_MS&&(Date.now()-(rewardAdState.startedAt||Date.now()))>800){
     rewardAdState.returnedEarly=true;
     saveRewardAdState();
   }
@@ -1656,35 +1665,33 @@ function onRewardVisibilityChange(){
   if(document.visibilityState==="hidden")handleRewardAwayStart();
   else if(document.visibilityState==="visible")handleRewardReturn();
 }
-function onRewardBlur(){
-  handleRewardAwayStart();
-}
-function onRewardFocus(){
-  if(document.visibilityState!=="hidden")handleRewardReturn();
-}
 function onRewardPageHide(){
   if(!rewardAdState||!rewardAdState.active)return;
-  if(!rewardAdState.awaySinceTs&&getEffectiveElapsedAwayMs()<REWARD_AD_REQUIRED_MS){
-    rewardAdState.awaySinceTs=Date.now();
+  if(!rewardAdState.awayStartTs&&(Number(rewardAdState.elapsedAwayMs)||0)<REWARD_AD_REQUIRED_MS){
+    rewardAdState.awayStartTs=Date.now();
   }
   saveRewardAdState();
 }
 function detachRewardAdListeners(){
   document.removeEventListener("visibilitychange",onRewardVisibilityChange);
-  window.removeEventListener("blur",onRewardBlur);
-  window.removeEventListener("focus",onRewardFocus);
   window.removeEventListener("pagehide",onRewardPageHide);
 }
 function attachRewardAdListeners(){
   detachRewardAdListeners();
   document.addEventListener("visibilitychange",onRewardVisibilityChange);
-  window.addEventListener("blur",onRewardBlur);
-  window.addEventListener("focus",onRewardFocus);
   window.addEventListener("pagehide",onRewardPageHide);
 }
 function resetRewardAdTracking(){
   clearInterval(rewardAdTimer);
   rewardAdTimer=null;
+  clearTimeout(rewardAdReopenTimer);
+  rewardAdReopenTimer=null;
+  rewardAdReopenCooldownUntil=0;
+  const reopenBtn=$("reopenRewardAdBtn");
+  if(reopenBtn){
+    reopenBtn.disabled=false;
+    reopenBtn.innerText="↗ Re-open Ad";
+  }
   detachRewardAdListeners();
   rewardAdState=null;
   lrKey(REWARD_STATE_STORAGE_KEY);
@@ -1732,25 +1739,27 @@ function updateRewardAdTick(){
     detachRewardAdListeners();
     return;
   }
-  const elapsedMs=getEffectiveElapsedAwayMs();
+  if(rewardAdState.awayStartTs>0&&document.visibilityState!=="hidden"){
+    const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
+    rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
+    rewardAdState.awayStartTs=0;
+    rewardAdState.returnedEarly=rewardAdState.elapsedAwayMs<REWARD_AD_REQUIRED_MS;
+    saveRewardAdState();
+  }
+  const elapsedMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0);
   const remMs=Math.max(0,REWARD_AD_REQUIRED_MS-elapsedMs);
   if(remMs<=0){
     clearInterval(rewardAdTimer);
     rewardAdTimer=null;
     detachRewardAdListeners();
     rewardAdState.elapsedAwayMs=REWARD_AD_REQUIRED_MS;
-    rewardAdState.awaySinceTs=0;
+    rewardAdState.awayStartTs=0;
     rewardAdState.returnedEarly=false;
     saveRewardAdState();
     syncRewardAdUI(true,0,true,false);
   }else{
     const remSecs=Math.max(1,Math.ceil(remMs/1000));
-    const isCurrentlyAway=rewardAdState.awaySinceTs>0;
-    if(!isCurrentlyAway&&!rewardAdState.returnedEarly&&(Date.now()-(rewardAdState.startedAt||Date.now()))>1200){
-      rewardAdState.returnedEarly=true;
-      saveRewardAdState();
-    }
-    syncRewardAdUI(true,remSecs,false,!!rewardAdState.returnedEarly&&!isCurrentlyAway);
+    syncRewardAdUI(true,remSecs,false,!!rewardAdState.returnedEarly);
   }
 }
 function resumeRewardAdModal(){
@@ -1762,19 +1771,18 @@ function resumeRewardAdModal(){
     return false;
   }
   rewardAdState=saved;
-  if(rewardAdState.awaySinceTs>0&&document.visibilityState!=="hidden"){
-    const delta=Math.max(0,Date.now()-rewardAdState.awaySinceTs);
+  if(rewardAdState.awayStartTs>0&&document.visibilityState!=="hidden"){
+    const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
     rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
-    rewardAdState.awaySinceTs=0;
+    rewardAdState.awayStartTs=0;
     rewardAdState.returnedEarly=rewardAdState.elapsedAwayMs<REWARD_AD_REQUIRED_MS;
     saveRewardAdState();
   }
   $("rewardAdModal")?.classList.add("active");
   clearInterval(rewardAdTimer);
   rewardAdTimer=null;
-  if(getEffectiveElapsedAwayMs()<REWARD_AD_REQUIRED_MS){
+  if((Number(rewardAdState.elapsedAwayMs)||0)<REWARD_AD_REQUIRED_MS){
     attachRewardAdListeners();
-    rewardAdTimer=setInterval(updateRewardAdTick,250);
   }else{
     detachRewardAdListeners();
   }
@@ -1784,7 +1792,14 @@ function resumeRewardAdModal(){
 function claimRewardAdCredits(){
   if(!rewardAdState)rewardAdState=loadRewardAdState();
   if(!rewardAdState||!rewardAdState.active)return;
-  if(getEffectiveElapsedAwayMs()<REWARD_AD_REQUIRED_MS){
+  if(rewardAdState.awayStartTs>0&&document.visibilityState!=="hidden"){
+    const delta=Math.max(0,Date.now()-rewardAdState.awayStartTs);
+    rewardAdState.elapsedAwayMs=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0)+delta;
+    rewardAdState.awayStartTs=0;
+    saveRewardAdState();
+  }
+  const elapsed=Math.max(0,Number(rewardAdState.elapsedAwayMs)||0);
+  if(elapsed<REWARD_AD_REQUIRED_MS){
     updateRewardAdTick();
     return;
   }
@@ -1821,31 +1836,51 @@ function reopenRewardAd(){
     startRewardAdCountdown();
     return;
   }
+  if(Date.now()<rewardAdReopenCooldownUntil)return;
+  rewardAdReopenCooldownUntil=Date.now()+2000;
+  const reopenBtn=$("reopenRewardAdBtn");
+  if(reopenBtn){
+    reopenBtn.disabled=true;
+    reopenBtn.innerText="⏳ Opening Ad...";
+  }
+  clearTimeout(rewardAdReopenTimer);
+  rewardAdReopenTimer=setTimeout(()=>{
+    rewardAdReopenTimer=null;
+    rewardAdReopenCooldownUntil=0;
+    const b=$("reopenRewardAdBtn");
+    if(b){
+      b.disabled=false;
+      b.innerText="↗ Re-open Ad";
+    }
+  },2000);
+  try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
   rewardAdState.returnedEarly=false;
   rewardAdState.startedAt=Date.now();
+  if(document.visibilityState==="hidden"&&!rewardAdState.awayStartTs){
+    rewardAdState.awayStartTs=Date.now();
+  }
   saveRewardAdState();
   attachRewardAdListeners();
-  clearInterval(rewardAdTimer);
-  rewardAdTimer=setInterval(updateRewardAdTick,250);
   updateRewardAdTick();
-  try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
 }
 function startRewardAdCountdown(){
   if(isDeactivatedStatus()){updateLockUI(true);return;}
   if(isRewardAdActive()){
     $("rewardAdModal")?.classList.add("active");
-    if(getEffectiveElapsedAwayMs()<REWARD_AD_REQUIRED_MS&&!rewardAdTimer){
+    if((Number(rewardAdState?.elapsedAwayMs)||0)<REWARD_AD_REQUIRED_MS){
       attachRewardAdListeners();
-      rewardAdTimer=setInterval(updateRewardAdTick,250);
+    }else{
+      detachRewardAdListeners();
     }
     updateRewardAdTick();
     return;
   }
   lrKey(REWARD_END_STORAGE_KEY);
+  try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
   rewardAdState={
     active:true,
+    awayStartTs:document.visibilityState==="hidden"?Date.now():0,
     elapsedAwayMs:0,
-    awaySinceTs:0,
     startedAt:Date.now(),
     returnedEarly:false
   };
@@ -1853,10 +1888,7 @@ function startRewardAdCountdown(){
   $("trialEndedModal")?.classList.remove("active");
   $("rewardAdModal")?.classList.add("active");
   attachRewardAdListeners();
-  clearInterval(rewardAdTimer);
-  rewardAdTimer=setInterval(updateRewardAdTick,250);
   updateRewardAdTick();
-  try{window.open(REWARD_AD_URL,"_blank","noopener,noreferrer");}catch(e){}
 }
 function openUpgradeFromTrialModal(){
   if(isRewardAdActive())return;
@@ -3106,9 +3138,7 @@ function getOrderedGeminiModels(k=""){
   return list;
 }
 function clearWorkingModelIfMatch(m){
-  try{
-    if(lg("tara_working_model")===m)localStorage.removeItem("tara_working_model");
-  }catch(e){}
+  if(lg("tara_working_model")===m)lrKey("tara_working_model");
 }
 function saveCachedGeminiModel(k,m){
   const id=getKeyCacheId(k);
