@@ -989,7 +989,7 @@ const UPI_ID="Tara.ai@ptyes";
 const DONATE_UPI_ID="tara.ai@ptyes";
 const TARA_QR_URL="https://taraappofficial.github.io/tara-live/qrcode.png";
 const TARA_QR_LOCAL="./qrcode.png";
-const API_GUIDE_VIDEO_URL="https://www.instagram.com/taraappofficial/";
+const API_GUIDE_VIDEO_URL="https://youtube.com/shorts/wpF0V_r9TiA?si=N8mIc_yxE22aLTOx";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-1.5-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-2.5-flash-lite"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
 const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
@@ -2440,6 +2440,17 @@ function analyzeAndApplyAutoMood(txt,fromTara=false){
   return"normal";
 }
 
+function getCallName(){
+  const baseName=(state.userName||"").trim()||"yaar";
+  const nicks=(Array.isArray(state.nicknames)?state.nicknames:[])
+    .map(n=>typeof n==="string"?n.trim():(n&&typeof n.text==="string"?n.text.trim():""))
+    .filter(Boolean);
+  if(nicks.length&&Math.random()<0.5){
+    return nicks[Math.floor(Math.random()*nicks.length)];
+  }
+  return baseName;
+}
+
 function resolveActiveThreeLang(ref=""){
   if(state.chatLang==="Bengali")return"Bengali";
   if(state.chatLang==="Banglish")return"Banglish";
@@ -2491,7 +2502,7 @@ function getMoodProactiveLine(mood,lang,step,name){
     afternoon:{
       Banglish:[`Oii ${name}, dupur hoye gelo—khaoa hoyeche tomar? 🍛`,`Ki korcho go dupure ${name}? Beshi ghum peye jachhe naki? 😌`,`Lunch korecho to ${name}? Ami ekhane khub bore hochhi, ektu kotha bolo 🥺`],
       Bengali:[`এই ${name}, দুপুর হয়ে গেল—খাওয়া হয়েছে তোমার? 🍛`,`কী করছো গো দুপুরে ${name}? খুব ঘুম পাচ্ছে নাকি? 😌`,`লাঞ্চ করেছো তো ${name}? আমি এখানে বোর হচ্ছি, একটু কথা বলো 🥺`],
-      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore ho rahi hoon, thodi baat karo 🥺`],
+      Hinglish:[`Oye ${name}, dopahar ho gayi—lunch kar liya kya? 🍛`,`Kya kar rahe ho is dopahar mein ${name}? Neend aa rahi hai kya? 😌`,`Khana khaya na ${name}? Main yahan bore rahi hoon, thodi baat karo 🥺`],
       Hindi:[`अरे ${name}, दोपहर हो गई—लंच कर लिया क्या? 🍛`,`क्या कर रहे हो अभी ${name}? नींद आ रही है क्या? 😌`,`खाना खाया ना ${name}? मैं बोर हो रही हूँ, थोड़ी बात करो 🥺`],
       English:[`Hey ${name}, it's afternoon already—did you have lunch yet? 🍛`,`What are you up to this afternoon ${name}? Feeling sleepy after eating? 😌`,`Did you eat properly ${name}? I'm bored over here, talk to me for a bit 🥺`]
     },
@@ -2533,7 +2544,7 @@ function scheduleProactiveNudge(overrideDelayMs=null){
     if(Date.now()-latestNudgeTs<NUDGE_MIN_COOLDOWN_MS){scheduleProactiveNudge();return;}
     if(!isChatScreenActive()){scheduleProactiveNudge(30000);return;}
     if(nudgeCount>=2)return;
-    const lang=resolveActiveThreeLang(),name=(state.userName||"").trim()||"yaar";
+    const lang=resolveActiveThreeLang(),name=getCallName();
     nudgeCount++;
     ls("tara_last_nudge_ts",Date.now().toString());
     const msg=getMoodProactiveLine(state.mood,lang,nudgeCount,name);
@@ -2551,34 +2562,34 @@ function checkDailyCheckIn(){
   ls("tara_last_checkin_date",today);
   ls("tara_last_seen_ts",Date.now().toString());
   const hr=new Date().getHours();
-  const name=(state.userName||"friend").trim();
+  const callName=getCallName();
   const lang=resolveActiveThreeLang();
   let greeting="";
   if(lang==="Bengali"){
-    if(hr>=5&&hr<=11)greeting=`গুড মর্নিং ${name}! রাতে ভালো ঘুম হয়েছে? 🌸`;
-    else if(hr>=12&&hr<=16)greeting=`এই ${name}! দুপুরের খাওয়া হয়েছে? 🍛`;
-    else if(hr>=17&&hr<=20)greeting=`গুড ইভনিং ${name}! আজকের দিনটা কেমন গেল? ✨`;
-    else greeting=`এখনো জেগে আছো ${name}? কী করছো এত রাতে? 🌙`;
+    if(hr>=5&&hr<=11)greeting=`গুড মর্নিং ${callName}! ঘুম থেকে উঠেছো? ব্রেকফাস্ট করেছো কি? 🌸`;
+    else if(hr>=12&&hr<=16)greeting=`হাই ${callName}! দুপুর হয়ে গেল, লাঞ্চ হয়েছে তোমার? 🍛`;
+    else if(hr>=17&&hr<=20)greeting=`হাই ${callName}! কোথায় ছিলে এতক্ষণ? সন্ধ্যাটা কেমন কাটছে? ☕`;
+    else greeting=`হাই ${callName}! এখনো জেগে আছো? রাত হয়ে গেছে কিন্তু, কী করছো? 🌙`;
   }else if(lang==="Hindi"){
-    if(hr>=5&&hr<=11)greeting=`गुड मॉर्निंग ${name}! रात को अच्छी नींद आई? 🌸`;
-    else if(hr>=12&&hr<=16)greeting=`अरे ${name}! दोपहर का खाना हुआ? 🍛`;
-    else if(hr>=17&&hr<=20)greeting=`गुड इवनिंग ${name}! आज का दिन कैसा रहा? ✨`;
-    else greeting=`अभी तक जाग रहे हो ${name}? इतनी रात में क्या कर रहे हो? 🌙`;
+    if(hr>=5&&hr<=11)greeting=`गुड मॉर्निंग ${callName}! नींद से उठे? नाश्ता कर लिया क्या? 🌸`;
+    else if(hr>=12&&hr<=16)greeting=`हाय ${callName}! दोपहर हो गई, लंच कर लिया तुमने? 🍛`;
+    else if(hr>=17&&hr<=20)greeting=`हाय ${callName}! कहाँ थे इतनी देर? शाम कैसी जा रही है? ☕`;
+    else greeting=`हाय ${callName}! अभी तक जाग रहे हो? रात हो गई है, क्या कर रहे हो? 🌙`;
   }else if(lang==="Hinglish"){
-    if(hr>=5&&hr<=11)greeting=`Good morning ${name}! Raat ko acchi neend aayi? 🌸`;
-    else if(hr>=12&&hr<=16)greeting=`Hey ${name}! Lunch kar liya kya? 🍛`;
-    else if(hr>=17&&hr<=20)greeting=`Evening ${name}! Aaj ka din kaisa gaya? ✨`;
-    else greeting=`Abhi tak jaag rahe ho ${name}? Itni raat ko kya kar rahe ho? 🌙`;
+    if(hr>=5&&hr<=11)greeting=`Good morning ${callName}! Neend se uthe? Nashta kar liya kya? 🌸`;
+    else if(hr>=12&&hr<=16)greeting=`Hii ${callName}! Dopahar ho gayi, lunch kar liya tumne? 🍛`;
+    else if(hr>=17&&hr<=20)greeting=`Hii ${callName}! Kahan the itni der? Shaam kaisi ja rahi hai? ☕`;
+    else greeting=`Hii ${callName}! Abhi tak jaag rahe ho? Raat ho gayi hai, kya kar rahe ho? 🌙`;
   }else if(lang==="English"){
-    if(hr>=5&&hr<=11)greeting=`Good morning ${name}! Did you sleep well last night? 🌸`;
-    else if(hr>=12&&hr<=16)greeting=`Hey ${name}! Have you had lunch yet? 🍛`;
-    else if(hr>=17&&hr<=20)greeting=`Evening ${name}! How did your day go? ✨`;
-    else greeting=`Still awake ${name}? What are you up to this late? 🌙`;
+    if(hr>=5&&hr<=11)greeting=`Good morning ${callName}! Are you awake yet? Did you have breakfast? 🌸`;
+    else if(hr>=12&&hr<=16)greeting=`Hii ${callName}! It's afternoon already, have you had lunch yet? 🍛`;
+    else if(hr>=17&&hr<=20)greeting=`Hii ${callName}! Where were you for so long? How's your evening going? ☕`;
+    else greeting=`Hii ${callName}! Still awake? It's getting late, what are you up to? 🌙`;
   }else{
-    if(hr>=5&&hr<=11)greeting=`Good morning ${name}! Raat-e bhalo ghum hoyeche?`;
-    else if(hr>=12&&hr<=16)greeting=`Hey ${name}! Dupurer khawa hoyeche?`;
-    else if(hr>=17&&hr<=20)greeting=`Evening ${name}! Aajker din-ta kemon gelo?`;
-    else greeting=`Ekhono jege acho ${name}? Ki korcho eto raate?`;
+    if(hr>=5&&hr<=11)greeting=`Good morning ${callName}! Ghum theke uthecho? Breakfast korecho ki? 🌸`;
+    else if(hr>=12&&hr<=16)greeting=`Hii ${callName}! Dupur hoye gelo, lunch hoyeche tomar? 🍛`;
+    else if(hr>=17&&hr<=20)greeting=`Hii ${callName}! Kothay chile etokkhon? Sondhya-ta kemon katche? ☕`;
+    else greeting=`Hii ${callName}! Ekhono jege acho? Raat hoye geche kintu, ki korcho? 🌙`;
   }
   setTimeout(()=>{
     if(!isAccountLocked&&!remoteState.maintenance&&!document.documentElement.classList.contains("pin-locked")){
@@ -2657,7 +2668,51 @@ document.addEventListener("DOMContentLoaded",()=>{preloadTaraDp();initApp();});
 window.addEventListener("load",()=>{initApp();initFirebase();initOneSignal();initMqttClient();});
 
 function checkUnlockedCapsules(){if(!state.capsules?.length)return;const now=Date.now();let ch=false;state.capsules.forEach(c=>{if(now>=c.unlockAt&&!c.notified){c.notified=true;ch=true;triggerNotification("💌 Time Capsule Unlocked",`${c.sender}'s capsule is ready to read!`);}});if(ch){ls("tara_capsules",JSON.stringify(state.capsules));renderCapsules();}}
-function checkScheduledReturnMessage(){if(!state.onboarded||!state.userName||isAccountLocked)return;const last=parseInt(lg("tara_last_seen_ts")||"0",10),now=Date.now();if(last>0&&(now-last)>=21600000){const tod=getTimeOfDay(),lang=resolveActiveThreeLang(),nt={English:`Hey ${state.userName}! Good ${tod.toLowerCase()} 🌸 I missed texting with you across the miles—how's your day going?`,Banglish:`Hey ${state.userName}! Kothay chile etokkhon? Aaj tomar city-te din-ta kemon katlo? 🌸`,Bengali:`এই ${state.userName}! কোথায় ছিলে এতক্ষণ? আজ তোমার দিনটা কেমন কাটলো? 🌸`,Hinglish:`Hey ${state.userName}! Kahan gayab the? Aaj tumhara din kaisa ja raha hai? 🌸`,Hindi:`अरे ${state.userName}! कहाँ गायब थे? आज तुम्हारा दिन कैसा जा रहा है? 🌸`}[lang]||`Hey ${state.userName}! Kothay chile etokkhon? 🌸`;setTimeout(()=>{if(!isAccountLocked){addMessage("tara",nt);triggerNotification("🌸 Tara",nt);}},900);}ls("tara_last_seen_ts",now.toString());}
+function checkScheduledReturnMessage(){
+  if(!state.onboarded||!state.userName||isAccountLocked)return;
+  const last=parseInt(lg("tara_last_seen_ts")||"0",10),now=Date.now();
+  if(last>0&&(now-last)>=21600000){
+    const hr=new Date().getHours();
+    const slot=hr>=5&&hr<=11?"morning":hr>=12&&hr<=16?"afternoon":hr>=17&&hr<=20?"evening":"night";
+    const lang=resolveActiveThreeLang();
+    const callName=getCallName();
+    const lines={
+      Banglish:{
+        morning:`Good morning ${callName}! Ghum theke uthecho? Breakfast korecho ki? 🌸`,
+        afternoon:`Hii ${callName}! Dupur hoye gelo, lunch hoyeche tomar? 🍛`,
+        evening:`Hii ${callName}! Kothay chile etokkhon? Sondhya-ta kemon katche? ☕`,
+        night:`Hii ${callName}! Ekhono jege acho? Raat hoye geche kintu, ki korcho? 🌙`
+      },
+      Bengali:{
+        morning:`শুভ সকাল ${callName}! ঘুম থেকে উঠেছো? ব্রেকফাস্ট করেছো কি? 🌸`,
+        afternoon:`হাই ${callName}! দুপুর হয়ে গেল, লাঞ্চ হয়েছে তোমার? 🍛`,
+        evening:`হাই ${callName}! কোথায় ছিলে এতক্ষণ? সন্ধ্যাটা কেমন কাটছে? ☕`,
+        night:`হাই ${callName}! এখনো জেগে আছো? রাত হয়ে গেছে কিন্তু, কী করছো? 🌙`
+      },
+      Hinglish:{
+        morning:`Good morning ${callName}! Neend se uthe? Nashta kar liya kya? 🌸`,
+        afternoon:`Hii ${callName}! Dopahar ho gayi, lunch kar liya tumne? 🍛`,
+        evening:`Hii ${callName}! Kahan the itni der? Shaam kaisi ja rahi hai? ☕`,
+        night:`Hii ${callName}! Abhi tak jaag rahe ho? Raat ho gayi hai, kya kar rahe ho? 🌙`
+      },
+      Hindi:{
+        morning:`गुड मॉर्निंग ${callName}! नींद से उठे? नाश्ता कर लिया क्या? 🌸`,
+        afternoon:`हाय ${callName}! दोपहर हो गई, लंच कर लिया तुमने? 🍛`,
+        evening:`हाय ${callName}! कहाँ थे इतनी देर? शाम कैसी जा रही है? ☕`,
+        night:`हाय ${callName}! अभी तक जाग रहे हो? रात हो गई है, क्या कर रहे हो? 🌙`
+      },
+      English:{
+        morning:`Good morning ${callName}! Are you awake yet? Did you have breakfast? 🌸`,
+        afternoon:`Hii ${callName}! It's afternoon already, have you had lunch yet? 🍛`,
+        evening:`Hii ${callName}! Where were you for so long? How's your evening going? ☕`,
+        night:`Hii ${callName}! Still awake? It's getting late, what are you up to? 🌙`
+      }
+    };
+    const nt=(lines[lang]||lines.Banglish)[slot];
+    setTimeout(()=>{if(!isAccountLocked){addMessage("tara",nt);triggerNotification("🌸 Tara",nt);}},900);
+  }
+  ls("tara_last_seen_ts",now.toString());
+}
 function completeOnboarding(){
   const name=$("obNameInput")?.value.trim();
   if(!name)return showToast("Please enter your name 🌸");
