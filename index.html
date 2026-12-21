@@ -3203,6 +3203,25 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
             :"Network-ta ektu slow korche mone hocche, arekbar bolo na? 🌸";
     return{display:offMsg,tts:stripEmojisForTts(offMsg),isError:true};
   }
+  if(!isCall){
+    const chatRetryMap={
+      Banglish:"Network slow, arekbar likhbe?",
+      Bengali:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
+      Hinglish:"Network slow, ek baar aur likhoge?",
+      Hindi:"नेटवर्क स्लो, एक बार और लिखोगे?",
+      English:"Network is slow, please write that again?"
+    };
+    const chatTtsMap={
+      Banglish:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
+      Bengali:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
+      Hinglish:"नेटवर्क स्लो, एक बार और लिखोगे?",
+      Hindi:"नेटवर्क स्लो, एक बार और लिखोगे?",
+      English:"Network is slow, please write that again?"
+    };
+    const cMsg=chatRetryMap[lang]||chatRetryMap.Banglish;
+    const cTts=chatTtsMap[lang]||cMsg;
+    return{display:cMsg,tts:stripEmojisForTts(cTts),isError:false};
+  }
   const onlineRetryMap={
     Banglish:"Sunte pelam na, abar bolo?",
     Bengali:"শুনতে পেলাম না, আবার বলো?",
@@ -3240,7 +3259,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const localDateStr=now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const trimmedHist=isCall?hist.slice(-7):hist;
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
-  const reqMs=isCall?6500:5500;
+  const reqMs=isCall?6500:8500;
   try{const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{const r=await fetchWithTimeout(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
@@ -3496,14 +3515,14 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
   const savedKey=lg("tara_api_key")||state.apiKey||"";
   const keys=String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
   let lastApiError=keys.length?null:{status:401,message:"API Key missing"};
-  let abortCallGeminiLoop=false;
-  for(const k of keys){
-    if(abortCallGeminiLoop||(isCall&&Date.now()>=callDeadline))break;
-    const allModels=getOrderedGeminiModels(k,isCall);
-    const models=isCall?allModels.slice(0,3):allModels;
-    for(let mi=0;mi<models.length;mi++){
-      if(abortCallGeminiLoop||(isCall&&Date.now()>=callDeadline))break;
-      const m=models[mi];
+  if(!isCall){
+    const cachedWorkingModel=(lg("tara_working_model")||"").trim();
+    const deadKeys=new Set();
+    const triedPairs=new Set();
+    const tryChatGemini=async(k,m)=>{
+      const pairKey=`${k}::${m}`;
+      if(triedPairs.has(pairKey)||deadKeys.has(k))return null;
+      triedPairs.add(pairKey);
       try{
         const isGemma=/gemma/i.test(m);
         const reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist};
@@ -3513,33 +3532,89 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           let errMsg="";
           try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
           lastApiError={status:r.status,message:errMsg?`HTTP ${r.status}: ${errMsg}`:`HTTP ${r.status}`};
-          clearWorkingModelIfMatch(m);
-          clearCachedGeminiModel(k);
-          if(r.status===401||(r.status===400&&/api[_ ]?key/i.test(errMsg)))break;
-          if(isCall&&(r.status===429||/quota|resource_exhausted/i.test(errMsg))){
-            if(media?.isAudio){abortCallGeminiLoop=true;break;}
-            break;
+          if(r.status===404||(r.status===400&&!/api[_ ]?key/i.test(errMsg))){
+            clearWorkingModelIfMatch(m);
+            clearCachedGeminiModel(k);
           }
-          continue;
+          if(r.status===401||r.status===403||(r.status===400&&/api[_ ]?key/i.test(errMsg)))deadKeys.add(k);
+          return null;
         }
         const d=await r.json();
-        const parsed=parseAndSanitizeAiReply(d,isCall);
+        const parsed=parseAndSanitizeAiReply(d,false);
         if(parsed){
           ls("tara_working_model",m);
           saveCachedGeminiModel(k,m);
           pendingRelEvent=null;
           return parsed;
-        }else{
-          clearWorkingModelIfMatch(m);
-          lastApiError={status:200,message:`Empty/invalid response from ${m}`};
-          if(isCall&&media?.isAudio){abortCallGeminiLoop=true;break;}
         }
+        lastApiError={status:200,message:`Empty/invalid response from ${m}`};
+        return null;
       }catch(e){
-        clearWorkingModelIfMatch(m);
         lastApiError=e;
-        if(isCall&&(e?.name==="AbortError"||/timeout|abort/i.test(String(e?.message||"")))){
-          if(media?.isAudio){abortCallGeminiLoop=true;break;}
-          break;
+        return null;
+      }
+    };
+    if(cachedWorkingModel&&keys.length){
+      for(const k of keys){
+        const res=await tryChatGemini(k,cachedWorkingModel);
+        if(res)return res;
+      }
+    }
+    for(const k of keys){
+      if(deadKeys.has(k))continue;
+      const models=getOrderedGeminiModels(k,false);
+      for(let mi=0;mi<models.length;mi++){
+        if(deadKeys.has(k))break;
+        const res=await tryChatGemini(k,models[mi]);
+        if(res)return res;
+      }
+    }
+  }else{
+    let abortCallGeminiLoop=false;
+    for(const k of keys){
+      if(abortCallGeminiLoop||(isCall&&Date.now()>=callDeadline))break;
+      const allModels=getOrderedGeminiModels(k,isCall);
+      const models=isCall?allModels.slice(0,3):allModels;
+      for(let mi=0;mi<models.length;mi++){
+        if(abortCallGeminiLoop||(isCall&&Date.now()>=callDeadline))break;
+        const m=models[mi];
+        try{
+          const isGemma=/gemma/i.test(m);
+          const reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist};
+          if(!isGemma)reqBody.generationConfig={responseMimeType:"application/json"};
+          const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reqBody)},reqTimeout);
+          if(!r.ok){
+            let errMsg="";
+            try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
+            lastApiError={status:r.status,message:errMsg?`HTTP ${r.status}: ${errMsg}`:`HTTP ${r.status}`};
+            clearWorkingModelIfMatch(m);
+            clearCachedGeminiModel(k);
+            if(r.status===401||(r.status===400&&/api[_ ]?key/i.test(errMsg)))break;
+            if(isCall&&(r.status===429||/quota|resource_exhausted/i.test(errMsg))){
+              if(media?.isAudio){abortCallGeminiLoop=true;break;}
+              break;
+            }
+            continue;
+          }
+          const d=await r.json();
+          const parsed=parseAndSanitizeAiReply(d,isCall);
+          if(parsed){
+            ls("tara_working_model",m);
+            saveCachedGeminiModel(k,m);
+            pendingRelEvent=null;
+            return parsed;
+          }else{
+            clearWorkingModelIfMatch(m);
+            lastApiError={status:200,message:`Empty/invalid response from ${m}`};
+            if(isCall&&media?.isAudio){abortCallGeminiLoop=true;break;}
+          }
+        }catch(e){
+          clearWorkingModelIfMatch(m);
+          lastApiError=e;
+          if(isCall&&(e?.name==="AbortError"||/timeout|abort/i.test(String(e?.message||"")))){
+            if(media?.isAudio){abortCallGeminiLoop=true;break;}
+            break;
+          }
         }
       }
     }
@@ -3553,7 +3628,9 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         ?hist.map((h,i)=>i===hist.length-1?{role:"user",parts:[{text:polyUt}]}:h)
         :hist;
       const polyPromise=callPollinationsFallback(sp,lr,polyUt,polyHist,isCall,polyErrOut);
-      const poly=await Promise.race([polyPromise,sleep(isCall?7000:11000).then(()=>null)]);
+      const poly=isCall
+        ?await Promise.race([polyPromise,sleep(7000).then(()=>null)])
+        :await polyPromise;
       if(poly){
         pendingRelEvent=null;
         return poly;
