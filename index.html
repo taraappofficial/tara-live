@@ -3183,22 +3183,42 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
   const lang=resolveActiveThreeLang(ut);
   const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
   if(isCall){
+    if(offline){
+      const offCallMsg=lang==="Hinglish"||lang==="Hindi"
+        ?"हेलो? नेटवर्क थोड़ा कट रहा है, फिर से बोलो ना?"
+        :lang==="English"
+          ?"Hey, the signal broke up a bit, could you say that again?"
+          :"হ্যালো? নেটওয়ার্কটা একটু কাটছে, আবার বলো না?";
+      return{display:offCallMsg,tts:offCallMsg,isError:true};
+    }
     const callMsg=lang==="Hinglish"||lang==="Hindi"
-      ?"हेलो? नेटवर्क थोड़ा कट रहा है, फिर से बोलो ना?"
+      ?"थोड़ा समय लग रहा है, फिर से बोलो ना?"
       :lang==="English"
-        ?"Hey, the signal broke up a bit, could you say that again?"
-        :"হ্যালো? নেটওয়ার্কটা একটু কাটছে, আবার বলো না?";
-    return{display:callMsg,tts:callMsg,isError:offline};
+        ?"Just a moment, could you say that again?"
+        :"একটু সময় লাগছে, আবার বলো না?";
+    return{display:callMsg,tts:callMsg,isError:false};
+  }
+  if(offline){
+    const offMsg=lang==="Hinglish"
+      ?"Network thoda slow chal raha hai shayad, ek baar phir se bolo na? 🌸"
+      :lang==="Hindi"
+        ?"नेटवर्क थोड़ा स्लो चल रहा है शायद, एक बार फिर से बोलो ना? 🌸"
+        :lang==="Bengali"
+          ?"নেটওয়ার্কটা একটু স্লো করছে মনে হচ্ছে, আরেকবার বলো না? 🌸"
+          :lang==="English"
+            ?"My connection is acting a little slow right now, could you say that again? 🌸"
+            :"Network-ta ektu slow korche mone hocche, arekbar bolo na? 🌸";
+    return{display:offMsg,tts:stripEmojisForTts(offMsg),isError:true};
   }
   const msg=lang==="Hinglish"
-    ?"Network thoda slow chal raha hai shayad, ek baar phir se bolo na? 🌸"
+    ?"Thoda time lag raha hai, ek baar phir se bolo na? 🌸"
     :lang==="Hindi"
-      ?"नेटवर्क थोड़ा स्लो चल रहा है शायद, एक बार फिर से बोलो ना? 🌸"
+      ?"थोड़ा समय लग रहा है, एक बार फिर से बोलो ना? 🌸"
       :lang==="Bengali"
-        ?"নেটওয়ার্কটা একটু স্লো করছে মনে হচ্ছে, আরেকবার বলো না? 🌸"
+        ?"একটু সময় লাগছে, আবার বলো না? 🌸"
         :lang==="English"
-          ?"My connection is acting a little slow right now, could you say that again? 🌸"
-          :"Network-ta ektu slow korche mone hocche, arekbar bolo na? 🌸";
+          ?"Taking a quick moment, could you say that again? 🌸"
+          :"Ektu somoy lagche, abar bolo na? 🌸";
   return{display:msg,tts:stripEmojisForTts(msg),isError:false};
 }
 async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
@@ -3220,7 +3240,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const localDateStr=now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const trimmedHist=isCall?hist.slice(-7):hist;
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
-  const reqMs=5500;
+  const reqMs=isCall?4000:5500;
   try{const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{const r=await fetchWithTimeout(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
@@ -3469,14 +3489,20 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     ];
   }
   if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection");pendingRelEvent=null;return fb;}
-  const reqTimeout=6000;
+  const reqTimeout=isCall?3800:6000;
+  const callDeadline=isCall?(Date.now()+8500):Infinity;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
   const savedKey=lg("tara_api_key")||state.apiKey||"";
   const keys=String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
   let lastApiError=keys.length?null:{status:401,message:"API Key missing"};
   for(const k of keys){
-    const models=getOrderedGeminiModels(k);
-    for(const m of models){
+    if(isCall&&Date.now()>=callDeadline)break;
+    const allModels=getOrderedGeminiModels(k);
+    const models=isCall?allModels.slice(0,2):allModels;
+    let callRetryUsed=false;
+    for(let mi=0;mi<models.length;mi++){
+      if(isCall&&Date.now()>=callDeadline)break;
+      const m=models[mi];
       try{
         const isGemma=/gemma/i.test(m);
         const reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist};
@@ -3489,6 +3515,13 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           clearWorkingModelIfMatch(m);
           clearCachedGeminiModel(k);
           if(r.status===401||(r.status===400&&/api[_ ]?key/i.test(errMsg)))break;
+          if(isCall&&(r.status===429||/quota|resource_exhausted/i.test(errMsg))){
+            if(media?.isAudio&&!callRetryUsed&&mi+1<models.length){
+              callRetryUsed=true;
+              continue;
+            }
+            break;
+          }
           continue;
         }
         const d=await r.json();
@@ -3505,6 +3538,13 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
       }catch(e){
         clearWorkingModelIfMatch(m);
         lastApiError=e;
+        if(isCall&&(e?.name==="AbortError"||/timeout|abort/i.test(String(e?.message||"")))){
+          if(media?.isAudio&&!callRetryUsed&&mi+1<models.length&&(Date.now()+reqTimeout)<callDeadline+1200){
+            callRetryUsed=true;
+            continue;
+          }
+          break;
+        }
       }
     }
   }
@@ -3512,7 +3552,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
   if(!(isCall&&media?.isAudio)){
     try{
       const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
-      const poly=await Promise.race([polyPromise,sleep(11000).then(()=>null)]);
+      const poly=await Promise.race([polyPromise,sleep(isCall?5000:11000).then(()=>null)]);
       if(poly){
         pendingRelEvent=null;
         return poly;
@@ -3579,8 +3619,8 @@ function splitSpeechChunks(t){
 function getVoiceSettingsByMoodAndAge(langOverride=null){
   const age=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
   const mood=state.mood||"Sweet";
-  const pitch=1.03;
-  const rate=1.0;
+  const pitch=1.02;
+  const rate=0.94;
   const rvPitch=0.52;
   const rvRate=0.5;
   const targetLang=langOverride||getCallRecLang();
@@ -3621,8 +3661,8 @@ function backupDeviceSpeech(ch,tl,ms,onP,fin,cfg=null){
     const utter=new SpeechSynthesisUtterance(phrase);
     if(vcfg.voice)utter.voice=vcfg.voice;
     utter.lang=sl;
-    utter.pitch=1.03;
-    utter.rate=1.0;
+    utter.pitch=1.02;
+    utter.rate=0.94;
     utter.volume=1.0;
     let settled=false;
     const settle=(advance)=>{
@@ -4032,7 +4072,7 @@ async function startAutoVadCallListening(){
     }else if(callHasSpoken){
       if(!callSilenceStart){
         callSilenceStart=Date.now();
-      }else if((Date.now()-callSilenceStart)>=1300){
+      }else if((Date.now()-callSilenceStart)>=950){
         finishVadRecordingAndSend();
         return;
       }
@@ -4099,11 +4139,13 @@ function startCall(){
   if(isAccountStatusBlocked()){updateLockUI(true);return;}
   if(!hasMessageCredits()){openRenewOverlay(false);return;}
   if(String(remoteConfig?.VOICE_CALL||"ON").toUpperCase()==="OFF"){showToast("Voice calls are temporarily disabled");return;}
+  if($("audioTypeInp"))$("audioTypeInp").value="";
   unlockAllAudio();stopAllTaraAudio();stopAutoVadCallListening(true);clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;callMicMuted=false;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));$("callMicBtn")?.classList.remove("muted-off","listening");activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
 }
-function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;callMicMuted=false;stopRingingTone();stopAllTaraAudio();stopAutoVadCallListening(true);clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");$("callMicBtn")?.classList.remove("muted-off","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});scheduleProactiveNudge();}
+function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;callMicMuted=false;stopRingingTone();stopAllTaraAudio();stopAutoVadCallListening(true);clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");$("callMicBtn")?.classList.remove("muted-off","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});if(isChatScreenActive())scheduleProactiveNudge();}
 function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected&&!callMicMuted){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>startAutoVadCallListening(),300);}}}
 async function sendInCall(){
+  if(isAccountStatusBlocked()){updateLockUI(true);return;}
   unlockAllAudio();
   const inp=$("audioTypeInp"),sub=$("audioSub"),txt=inp.value.trim();
   if(!txt||!activeCallType||isProcessingCallTurn)return;
