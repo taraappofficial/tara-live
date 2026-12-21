@@ -1399,6 +1399,7 @@ let _lastEdgeKey="";
 
 let pendingRelEvent=null,levelBurstTimer=null,visibleMsgCount=VISIBLE_MSG_BATCH,pinUnlockedThisSession=false,replyingTo=null,pendingPhoto=null,activeLightboxMsgIdx=null,capHours=1,remMins=1,activeCallType=null,callConnected=false,callTimerInt=null,ringTimeout=null,ringInterval=null,ringAudioCtx=null,callSecs=0,callSessionMsgs=[],speakerOn=true,isTaraSpeaking=false,isListeningInCall=false,isProcessingCallTurn=false,callRecRestartTimer=null,callSilenceTimer=null,callSilenceNudged=false,ttsSessionId=0,isTaraTyping=false,activeTtsAudio=null,ttsWatchdog=null,ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientType="rain",ambientGain=null,ambientVol=0.5,activeMenuContext=null,lastTapInfo={key:null,time:0},toastTimer=null,enteredPin="",mediaRecorder=null,audioChunks=[],recStream=null,isRecordingVoice=false,recStartTime=0,recTimerInt=null,micHolding=false,discardVoice=false,recRequested=false,playingVoiceIdx=null,voiceAudioEl=null,nudgeCount=0,nudgeTimer=null;
 let callVadStream=null,callVadAudioCtx=null,callVadAnalyser=null,callVadInterval=null,callMediaRecorder=null,callAudioChunks=[],callAudioMime="",callMicMuted=false,callVadStopping=false,callHasSpoken=false,callSilenceStart=0,callListenStart=0,callNoiseFloor=0.012,callNoiseSamples=0;
+let callSpeechRec=null,callSpeechTranscript="",callSpeechFinal="";
 
 function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function showToast(m){const el=$("toastBanner");if(!el)return;el.innerText=m;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
@@ -3264,11 +3265,12 @@ function getCachedGeminiModels(k){
   }catch(e){}
   return null;
 }
-function getOrderedGeminiModels(k=""){
+function getOrderedGeminiModels(k="",isCall=false){
   const working=(lg("tara_working_model")||"").trim();
   const cached=k?getCachedGeminiModels(k):null;
   const list=[];
-  if(working)list.push(working);
+  if(isCall)list.push("gemini-3.5-flash-lite");
+  if(working&&!list.includes(working))list.push(working);
   if(Array.isArray(cached)){
     cached.forEach(m=>{if(m&&!list.includes(m))list.push(m);});
   }
@@ -3488,19 +3490,19 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     ];
   }
   if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection");pendingRelEvent=null;return fb;}
-  const reqTimeout=isCall?8000:6000;
-  const callDeadline=isCall?(Date.now()+16500):Infinity;
+  const reqTimeout=isCall?5500:6000;
+  const callDeadline=isCall?(Date.now()+11000):Infinity;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
   const savedKey=lg("tara_api_key")||state.apiKey||"";
   const keys=String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
   let lastApiError=keys.length?null:{status:401,message:"API Key missing"};
+  let abortCallGeminiLoop=false;
   for(const k of keys){
-    if(isCall&&Date.now()>=callDeadline)break;
-    const allModels=getOrderedGeminiModels(k);
-    const models=isCall?allModels.slice(0,2):allModels;
-    let callRetryUsed=false;
+    if(abortCallGeminiLoop||(isCall&&Date.now()>=callDeadline))break;
+    const allModels=getOrderedGeminiModels(k,isCall);
+    const models=isCall?allModels.slice(0,3):allModels;
     for(let mi=0;mi<models.length;mi++){
-      if(isCall&&Date.now()>=callDeadline)break;
+      if(abortCallGeminiLoop||(isCall&&Date.now()>=callDeadline))break;
       const m=models[mi];
       try{
         const isGemma=/gemma/i.test(m);
@@ -3515,10 +3517,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           clearCachedGeminiModel(k);
           if(r.status===401||(r.status===400&&/api[_ ]?key/i.test(errMsg)))break;
           if(isCall&&(r.status===429||/quota|resource_exhausted/i.test(errMsg))){
-            if(media?.isAudio&&!callRetryUsed&&mi+1<models.length){
-              callRetryUsed=true;
-              continue;
-            }
+            if(media?.isAudio){abortCallGeminiLoop=true;break;}
             break;
           }
           continue;
@@ -3533,24 +3532,27 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         }else{
           clearWorkingModelIfMatch(m);
           lastApiError={status:200,message:`Empty/invalid response from ${m}`};
+          if(isCall&&media?.isAudio){abortCallGeminiLoop=true;break;}
         }
       }catch(e){
         clearWorkingModelIfMatch(m);
         lastApiError=e;
         if(isCall&&(e?.name==="AbortError"||/timeout|abort/i.test(String(e?.message||"")))){
-          if(media?.isAudio&&!callRetryUsed&&mi+1<models.length&&(Date.now()+reqTimeout)<callDeadline+1200){
-            callRetryUsed=true;
-            continue;
-          }
+          if(media?.isAudio){abortCallGeminiLoop=true;break;}
           break;
         }
       }
     }
   }
   const polyErrOut={error:null};
-  if(!(isCall&&media?.isAudio)){
+  const sttFallbackText=String(media?.transcript||"").trim();
+  if(!media?.isAudio||sttFallbackText){
     try{
-      const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
+      const polyUt=sttFallbackText||ut;
+      const polyHist=media?.isAudio
+        ?hist.map((h,i)=>i===hist.length-1?{role:"user",parts:[{text:polyUt}]}:h)
+        :hist;
+      const polyPromise=callPollinationsFallback(sp,lr,polyUt,polyHist,isCall,polyErrOut);
       const poly=await Promise.race([polyPromise,sleep(isCall?7000:11000).then(()=>null)]);
       if(poly){
         pendingRelEvent=null;
@@ -3830,6 +3832,126 @@ function speakTara(text,autoL=false,onP=null,onD=null,keepVB=false){
   };
   rv(0);
 }
+function stopCallSpeechRec(clearText=false){
+  if(callSpeechRec){
+    const r=callSpeechRec;
+    callSpeechRec=null;
+    r.onresult=null;
+    r.onerror=null;
+    r.onend=null;
+    try{r.stop();}catch(e){try{r.abort();}catch(e2){}}
+  }
+  if(clearText){
+    callSpeechTranscript="";
+    callSpeechFinal="";
+  }
+}
+function startCallSpeechRec(speechOnly=false){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return false;
+  stopCallSpeechRec(true);
+  try{
+    const rec=new SR();
+    rec.lang=getCallRecLang();
+    rec.continuous=!speechOnly;
+    rec.interimResults=true;
+    rec.maxAlternatives=1;
+    rec.onresult=e=>{
+      let fin="",interim="";
+      for(let i=0;i<e.results.length;i++){
+        const t=(e.results[i][0]?.transcript||"").trim();
+        if(!t)continue;
+        if(e.results[i].isFinal)fin+=(fin?" ":"")+t;
+        else interim+=(interim?" ":"")+t;
+      }
+      callSpeechFinal=fin;
+      callSpeechTranscript=(fin+(interim?(fin?" ":"")+interim:"")).trim();
+      if(speechOnly&&callSpeechTranscript){
+        callHasSpoken=true;
+        clearCallSilenceTimer();
+        callSilenceNudged=false;
+        updateCallMicUI("hearing");
+        if($("audioSub"))$("audioSub").innerText="Hearing you...";
+      }
+    };
+    if(speechOnly){
+      let speechOnlyErrored=false;
+      rec.onerror=ev=>{
+        speechOnlyErrored=true;
+        const errCode=ev?.error||"speech-error";
+        if(errCode==="not-allowed"||errCode==="service-not-allowed"){
+          stopCallSpeechRec(true);
+          isListeningInCall=false;
+          updateCallMicUI("unavailable");
+          if($("callMicStatus"))$("callMicStatus").innerText="⌨️ Type below to talk";
+          if($("audioSub"))$("audioSub").innerText="Mic unavailable — type below to talk";
+        }
+      };
+      rec.onend=()=>{
+        if(callSpeechRec!==rec)return;
+        callSpeechRec=null;
+        isListeningInCall=false;
+        if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callMicMuted)return;
+        const transcript=(callSpeechFinal||callSpeechTranscript||"").trim();
+        callSpeechTranscript="";
+        callSpeechFinal="";
+        callHasSpoken=false;
+        if(transcript){
+          processCallTextTurn(transcript);
+        }else if(!speechOnlyErrored){
+          clearTimeout(callRecRestartTimer);
+          callRecRestartTimer=setTimeout(()=>{
+            if(activeCallType&&callConnected&&!isTaraSpeaking&&!isProcessingCallTurn&&!callMicMuted){
+              startAutoVadCallListening();
+            }
+          },250);
+        }
+      };
+    }else{
+      rec.onerror=()=>{};
+      rec.onend=()=>{if(callSpeechRec===rec)callSpeechRec=null;};
+    }
+    callSpeechRec=rec;
+    rec.start();
+    return true;
+  }catch(e){
+    callSpeechRec=null;
+    return false;
+  }
+}
+async function processCallTextTurn(transcript){
+  const clean=String(transcript||"").trim();
+  if(!clean||!activeCallType||!callConnected||callMicMuted)return;
+  const sub=$("audioSub");
+  clearCallSilenceTimer();
+  callSilenceNudged=false;
+  updateCallMicUI("thinking");
+  if(sub)sub.innerText="Thinking...";
+  isProcessingCallTurn=true;
+  detectUserLanguage(clean);
+  const ab=state.autoMood?analyzeAndApplyAutoMood(clean,false):"normal";
+  let res;
+  try{
+    res=await getTaraReply(clean,true,null,ab);
+  }catch(err){
+    res=buildSmartContextFallback(clean,true,err);
+  }
+  isProcessingCallTurn=false;
+  if(!activeCallType||!callConnected)return;
+  if(res?.isError){
+    if(sub)sub.innerText=res.display||"Connection paused — Tap Mic";
+    if($("callMicStatus"))$("callMicStatus").innerText="⚠️ Tap Mic to retry";
+    updateCallMicUI("tap");
+    return;
+  }
+  callSilenceNudged=false;
+  if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
+  callSessionMsgs.push({sender:"user",text:clean});
+  callSessionMsgs.push({sender:"tara",text:res.display});
+  if(sub)sub.innerText=`Tara: "${res.display}"`;
+  unlockAllAudio();
+  speakTara(res.tts||res.display,true);
+}
 function stopAutoVadCallListening(discard=true){
   clearTimeout(callRecRestartTimer);
   callRecRestartTimer=null;
@@ -3837,6 +3959,7 @@ function stopAutoVadCallListening(discard=true){
   clearInterval(callVadInterval);
   callVadInterval=null;
   isListeningInCall=false;
+  stopCallSpeechRec(discard);
   if(discard){
     callHasSpoken=false;
     callSilenceStart=0;
@@ -3868,6 +3991,8 @@ async function finishVadRecordingAndSend(){
   callVadInterval=null;
   clearCallSilenceTimer();
   isListeningInCall=false;
+  const capturedTranscript=(callSpeechFinal||callSpeechTranscript||"").trim();
+  stopCallSpeechRec(true);
   if(callVadAudioCtx){
     try{callVadAudioCtx.close();}catch(e){}
     callVadAudioCtx=null;
@@ -3880,6 +4005,9 @@ async function finishVadRecordingAndSend(){
     if(stream){try{stream.getTracks().forEach(t=>t.stop());}catch(e){}}
     callVadStream=null;
     callVadStopping=false;
+    if(capturedTranscript){
+      await processCallTextTurn(capturedTranscript);
+    }
     return;
   }
   const sendNow=async()=>{
@@ -3892,12 +4020,19 @@ async function finishVadRecordingAndSend(){
     const usedMime=((rec.mimeType||callAudioMime||"audio/webm").split(";")[0])||"audio/webm";
     const blob=new Blob(chunks,{type:usedMime});
     if(!activeCallType||!callConnected||callMicMuted)return;
-    if(!callHasSpoken||blob.size<500){
+    if((!callHasSpoken&&!capturedTranscript)||(blob.size<500&&!capturedTranscript)){
       startAutoVadCallListening();
+      return;
+    }
+    if(blob.size<500&&capturedTranscript){
+      callHasSpoken=false;
+      callSilenceStart=0;
+      await processCallTextTurn(capturedTranscript);
       return;
     }
     callHasSpoken=false;
     callSilenceStart=0;
+    callSilenceNudged=false;
     const sub=$("audioSub");
     updateCallMicUI("thinking");
     if(sub)sub.innerText="Thinking...";
@@ -3907,6 +4042,10 @@ async function finishVadRecordingAndSend(){
     reader.onerror=()=>{
       isProcessingCallTurn=false;
       if(activeCallType&&callConnected){
+        if(capturedTranscript){
+          processCallTextTurn(capturedTranscript);
+          return;
+        }
         if(sub)sub.innerText="Mic error: audio read failed";
         updateCallMicUI("tap");
       }
@@ -3917,13 +4056,19 @@ async function finishVadRecordingAndSend(){
       const base64=dataUrl.split(",")[1]||"";
       if(!base64){
         isProcessingCallTurn=false;
-        startAutoVadCallListening();
+        if(capturedTranscript){
+          await processCallTextTurn(capturedTranscript);
+        }else{
+          startAutoVadCallListening();
+        }
         return;
       }
-      const promptText="Listen to what the user just said on this live voice call and reply naturally in 1–2 short spoken sentences.";
+      const promptText=capturedTranscript||"Listen to what the user just said on this live voice call and reply naturally in 1–2 short spoken sentences.";
+      if(capturedTranscript)detectUserLanguage(capturedTranscript);
+      const ab=(capturedTranscript&&state.autoMood)?analyzeAndApplyAutoMood(capturedTranscript,false):"normal";
       let res;
       try{
-        res=await getTaraReply(promptText,true,{base64,mimeType:usedMime,isAudio:true});
+        res=await getTaraReply(promptText,true,{base64,mimeType:usedMime,isAudio:true,transcript:capturedTranscript},ab);
       }catch(err){
         res=buildSmartContextFallback(promptText,true,err);
       }
@@ -3935,8 +4080,9 @@ async function finishVadRecordingAndSend(){
         updateCallMicUI("tap");
         return;
       }
+      callSilenceNudged=false;
       if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
-      callSessionMsgs.push({sender:"user",text:"(User spoke on call)"});
+      callSessionMsgs.push({sender:"user",text:capturedTranscript||"(User spoke on call)"});
       callSessionMsgs.push({sender:"tara",text:res.display});
       if(sub)sub.innerText=`Tara: "${res.display}"`;
       unlockAllAudio();
@@ -3957,6 +4103,14 @@ async function startAutoVadCallListening(){
   if(!activeCallType||!callConnected||isTaraSpeaking||isProcessingCallTurn||callMicMuted)return;
   const sub=$("audioSub"),pill=$("callMicStatus");
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
+    if(startCallSpeechRec(true)){
+      callHasSpoken=false;
+      isListeningInCall=true;
+      updateCallMicUI("listening");
+      if(sub)sub.innerText="Listening... (speak naturally)";
+      if(!callSilenceNudged)startCallSilenceWatch();
+      return;
+    }
     updateCallMicUI("unavailable");
     if(pill)pill.innerText="Mic error: Audio recording unsupported";
     if(sub)sub.innerText="Mic error: Audio recording unsupported — type below";
@@ -3971,6 +4125,14 @@ async function startAutoVadCallListening(){
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
     }
   }catch(err){
+    if(startCallSpeechRec(true)){
+      callHasSpoken=false;
+      isListeningInCall=true;
+      updateCallMicUI("listening");
+      if(sub)sub.innerText="Listening... (speak naturally)";
+      if(!callSilenceNudged)startCallSilenceWatch();
+      return;
+    }
     const errName=err?.name||err?.message||"permission-denied";
     updateCallMicUI("tap");
     if(pill)pill.innerText=`Mic error: ${errName}`;
@@ -3997,6 +4159,14 @@ async function startAutoVadCallListening(){
   }catch(err){
     try{stream.getTracks().forEach(t=>t.stop());}catch(e){}
     callVadStream=null;
+    if(startCallSpeechRec(true)){
+      callHasSpoken=false;
+      isListeningInCall=true;
+      updateCallMicUI("listening");
+      if(sub)sub.innerText="Listening... (speak naturally)";
+      if(!callSilenceNudged)startCallSilenceWatch();
+      return;
+    }
     const errName=err?.name||err?.message||"audio-ctx-failed";
     updateCallMicUI("tap");
     if(pill)pill.innerText=`Mic error: ${errName}`;
@@ -4014,6 +4184,14 @@ async function startAutoVadCallListening(){
     rec.onerror=e=>{
       const errName=e?.error?.name||e?.name||"recorder-error";
       stopAutoVadCallListening(true);
+      if(startCallSpeechRec(true)){
+        callHasSpoken=false;
+        isListeningInCall=true;
+        updateCallMicUI("listening");
+        if(sub)sub.innerText="Listening... (speak naturally)";
+        if(!callSilenceNudged)startCallSilenceWatch();
+        return;
+      }
       updateCallMicUI("tap");
       if(pill)pill.innerText=`Mic error: ${errName}`;
       if(sub)sub.innerText=`Mic error: ${errName}`;
@@ -4021,6 +4199,14 @@ async function startAutoVadCallListening(){
     rec.start(250);
   }catch(err){
     stopAutoVadCallListening(true);
+    if(startCallSpeechRec(true)){
+      callHasSpoken=false;
+      isListeningInCall=true;
+      updateCallMicUI("listening");
+      if(sub)sub.innerText="Listening... (speak naturally)";
+      if(!callSilenceNudged)startCallSilenceWatch();
+      return;
+    }
     const errName=err?.name||err?.message||"recorder-failed";
     updateCallMicUI("tap");
     if(pill)pill.innerText=`Mic error: ${errName}`;
@@ -4028,6 +4214,7 @@ async function startAutoVadCallListening(){
     return;
   }
 
+  startCallSpeechRec(false);
   callHasSpoken=false;
   callSilenceStart=0;
   callVadStopping=false;
@@ -4105,7 +4292,11 @@ function manualCallMicTap(){
   }
 
   if(isListeningInCall&&callHasSpoken&&!callVadStopping){
-    finishVadRecordingAndSend();
+    if(callMediaRecorder){
+      finishVadRecordingAndSend();
+    }else if(callSpeechRec){
+      try{callSpeechRec.stop();}catch(e){}
+    }
     return;
   }
 
@@ -4139,7 +4330,7 @@ function startCall(){
   if(!hasMessageCredits()){openRenewOverlay(false);return;}
   if(String(remoteConfig?.VOICE_CALL||"ON").toUpperCase()==="OFF"){showToast("Voice calls are temporarily disabled");return;}
   if($("audioTypeInp"))$("audioTypeInp").value="";
-  unlockAllAudio();stopAllTaraAudio();stopAutoVadCallListening(true);clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;callMicMuted=false;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));$("callMicBtn")?.classList.remove("muted-off","listening");activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
+  unlockAllAudio();stopAllTaraAudio();stopAutoVadCallListening(true);clearCallSilenceTimer();clearTimeout(nudgeTimer);clearInterval(callTimerInt);clearTimeout(ringTimeout);speakerOn=true;callMicMuted=false;$$(".speaker-btn").forEach(b=>b.classList.remove("muted-off"));$("callMicBtn")?.classList.remove("muted-off","listening");activeCallType="audio";callConnected=false;callSecs=0;callSessionMsgs=[];callSilenceNudged=false;isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;$("audioCallScreen").classList.add("active");$("audioStatus").innerText="Ringing...";$("audioSub").innerText="Ringing Tara...";updateCallMicUI("ringing");startRingingTone();ringTimeout=setTimeout(()=>{if(!activeCallType)return;stopRingingTone();callConnected=true;callSilenceNudged=false;const g=buildCallGreeting();$("audioStatus").innerText="00:00";$("audioSub").innerText=`Tara: "${g.display}"`;callSessionMsgs.push({sender:"tara",text:g.display});callTimerInt=setInterval(()=>{callSecs++;$("audioStatus").innerText=`${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`;},1000);updateCallMicUI("speaking");speakTara(g.tts,true);},2400);
 }
 function endCall(skip=false){const t=activeCallType,c=callConnected,s=callSecs;clearTimeout(callRecRestartTimer);clearCallSilenceTimer();isTaraSpeaking=false;isListeningInCall=false;isProcessingCallTurn=false;callSilenceNudged=false;callMicMuted=false;stopRingingTone();stopAllTaraAudio();stopAutoVadCallListening(true);clearInterval(callTimerInt);clearTimeout(ringTimeout);if(t)playEndCallBeep();$("audioCallScreen").classList.remove("active");$("audioRingCircle")?.classList.remove("ringing","speaking","listening");$("callMicBtn")?.classList.remove("muted-off","listening");updateCallMicUI("ringing");activeCallType=null;callConnected=false;callSessionMsgs=[];if(!skip&&t)addMessage("tara",`Voice Call • ${c?`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:"Cancelled"}`,{type:"call",callType:"audio",silentSfx:true});if(isChatScreenActive())scheduleProactiveNudge();}
 function toggleSpeaker(){speakerOn=!speakerOn;$$(".speaker-btn").forEach(b=>b.classList.toggle("muted-off",!speakerOn));if(!speakerOn){stopAllTaraAudio();isTaraSpeaking=false;isProcessingCallTurn=false;if(activeCallType&&callConnected&&!callMicMuted){clearTimeout(callRecRestartTimer);callRecRestartTimer=setTimeout(()=>startAutoVadCallListening(),300);}}}
@@ -4169,6 +4360,7 @@ async function sendInCall(){
     updateCallMicUI("tap");
     return;
   }
+  callSilenceNudged=false;
   if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
   callSessionMsgs.push({sender:"tara",text:res.display});
   sub.innerText=`Tara: "${res.display}"`;
