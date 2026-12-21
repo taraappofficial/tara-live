@@ -3182,8 +3182,8 @@ function parseAndSanitizeAiReply(raw,isCall=false){
 function buildSmartContextFallback(ut,isCall=false,err=null){
   const lang=resolveActiveThreeLang(ut);
   const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
-  if(isCall){
-    if(offline){
+  if(offline){
+    if(isCall){
       const offCallMsg=lang==="Hinglish"||lang==="Hindi"
         ?"हेलो? नेटवर्क थोड़ा कट रहा है, फिर से बोलो ना?"
         :lang==="English"
@@ -3191,14 +3191,6 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
           :"হ্যালো? নেটওয়ার্কটা একটু কাটছে, আবার বলো না?";
       return{display:offCallMsg,tts:offCallMsg,isError:true};
     }
-    const callMsg=lang==="Hinglish"||lang==="Hindi"
-      ?"थोड़ा समय लग रहा है, फिर से बोलो ना?"
-      :lang==="English"
-        ?"Just a moment, could you say that again?"
-        :"একটু সময় লাগছে, আবার বলো না?";
-    return{display:callMsg,tts:callMsg,isError:false};
-  }
-  if(offline){
     const offMsg=lang==="Hinglish"
       ?"Network thoda slow chal raha hai shayad, ek baar phir se bolo na? 🌸"
       :lang==="Hindi"
@@ -3210,16 +3202,23 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
             :"Network-ta ektu slow korche mone hocche, arekbar bolo na? 🌸";
     return{display:offMsg,tts:stripEmojisForTts(offMsg),isError:true};
   }
-  const msg=lang==="Hinglish"
-    ?"Thoda time lag raha hai, ek baar phir se bolo na? 🌸"
-    :lang==="Hindi"
-      ?"थोड़ा समय लग रहा है, एक बार फिर से बोलो ना? 🌸"
-      :lang==="Bengali"
-        ?"একটু সময় লাগছে, আবার বলো না? 🌸"
-        :lang==="English"
-          ?"Taking a quick moment, could you say that again? 🌸"
-          :"Ektu somoy lagche, abar bolo na? 🌸";
-  return{display:msg,tts:stripEmojisForTts(msg),isError:false};
+  const onlineRetryMap={
+    Banglish:"Sunte pelam na, abar bolo?",
+    Bengali:"শুনতে পেলাম না, আবার বলো?",
+    Hinglish:"Sunai nahi diya, phir se bolo?",
+    Hindi:"सुनाई नहीं दिया, फिर से बोलो?",
+    English:"I couldn't hear you, say that again?"
+  };
+  const onlineTtsMap={
+    Banglish:"শুনতে পেলাম না, আবার বলো?",
+    Bengali:"শুনতে পেলাম না, আবার বলো?",
+    Hinglish:"सुनाई नहीं दिया, फिर से बोलो?",
+    Hindi:"सुनाई नहीं दिया, फिर से बोलो?",
+    English:"I couldn't hear you, say that again?"
+  };
+  const msg=onlineRetryMap[lang]||onlineRetryMap.Banglish;
+  const tts=onlineTtsMap[lang]||msg;
+  return{display:msg,tts:stripEmojisForTts(tts),isError:false};
 }
 async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
 function safeEncodeURIComponent(str){
@@ -3240,7 +3239,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const localDateStr=now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const trimmedHist=isCall?hist.slice(-7):hist;
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
-  const reqMs=isCall?4000:5500;
+  const reqMs=isCall?6500:5500;
   try{const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{const r=await fetchWithTimeout(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
@@ -3489,8 +3488,8 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     ];
   }
   if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection");pendingRelEvent=null;return fb;}
-  const reqTimeout=isCall?3800:6000;
-  const callDeadline=isCall?(Date.now()+8500):Infinity;
+  const reqTimeout=isCall?8000:6000;
+  const callDeadline=isCall?(Date.now()+16500):Infinity;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
   const savedKey=lg("tara_api_key")||state.apiKey||"";
   const keys=String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
@@ -3552,7 +3551,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
   if(!(isCall&&media?.isAudio)){
     try{
       const polyPromise=callPollinationsFallback(sp,lr,ut,hist,isCall,polyErrOut);
-      const poly=await Promise.race([polyPromise,sleep(isCall?5000:11000).then(()=>null)]);
+      const poly=await Promise.race([polyPromise,sleep(isCall?7000:11000).then(()=>null)]);
       if(poly){
         pendingRelEvent=null;
         return poly;
