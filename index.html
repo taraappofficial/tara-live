@@ -3343,8 +3343,10 @@ function stripAnyImageSyntax(t){return String(t||"").replace(/!\[[^\]]*\]\([^)]*
 function extractNonThoughtText(raw){
   if(typeof raw==="string")return raw;
   if(Array.isArray(raw)){
-    const part=raw.find(p=>p&&!p.thought&&typeof p.text==="string"&&p.text.trim())||raw.find(p=>p&&typeof p.text==="string"&&p.text.trim());
-    return part?part.text:"";
+    const nonThought=raw.filter(p=>p&&!p.thought&&typeof p.text==="string"&&p.text.trim()).map(p=>p.text).join("\n").trim();
+    if(nonThought)return nonThought;
+    const anyText=raw.filter(p=>p&&typeof p.text==="string"&&p.text.trim()).map(p=>p.text).join("\n").trim();
+    return anyText||"";
   }
   if(raw&&typeof raw==="object"){
     if(Array.isArray(raw.candidates))return extractNonThoughtText(raw.candidates[0]?.content?.parts);
@@ -3408,8 +3410,8 @@ function parseAndSanitizeAiReply(raw,isCall=false){
       try{parsedObj=JSON.parse(cl.slice(firstBrace,lastBrace+1));}catch(e2){}
     }
   }
-  if(parsedObj&&typeof parsedObj==="object"){
-    let d=stripAnyImageSyntax(decodeUnicodeEscapes(parsedObj.display||parsedObj.reply||parsedObj.text||""));
+  if(parsedObj&&typeof parsedObj==="object"&&!Array.isArray(parsedObj)){
+    let d=stripAnyImageSyntax(decodeUnicodeEscapes(parsedObj.display||parsedObj.reply||parsedObj.text||parsedObj.message||parsedObj.response||""));
     let t=stripAnyImageSyntax(decodeUnicodeEscapes(parsedObj.tts||d));
     if(isCall){d=stripEmojisForTts(d);t=stripEmojisForTts(t||d);}
     else{t=stripEmojisForTts(t||d);}
@@ -3431,11 +3433,14 @@ function parseAndSanitizeAiReply(raw,isCall=false){
       .trim();
     const cleaned=stripAnyImageSyntax(unescapeJsonFragment(stripped));
     if(cleaned&&!isTechnicalErrorText(cleaned)){
-      return{display:isCall?stripEmojisForTts(cleaned):cleaned,tts:stripEmojisForTts(cleaned)};
+      return{display:isCall?stripEmojisForTts(cleaned):cleaned,tts:stripEmojisForTts(cleaned)||cleaned};
     }
-    return null;
   }
-  let s=stripAnyImageSyntax(cl);
+  let s=stripAnyImageSyntax(cl).replace(/^(?:display|reply)\s*:\s*/i,"").trim();
+  if((s.startsWith('"')&&s.endsWith('"'))||(s.startsWith("'")&&s.endsWith("'"))){
+    const unq=s.slice(1,-1).trim();
+    if(unq)s=unq;
+  }
   if(isCall)s=stripEmojisForTts(s);
   return(!s||isTechnicalErrorText(s))?null:{display:s,tts:stripEmojisForTts(s)||s};
 }
@@ -3519,9 +3524,33 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   const trimmedHist=isCall?hist.slice(-7):hist;
   const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}\nKeep reply 1-2 warm sentences in JSON {"display":"...","tts":"..."} matching recent thread and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
   const reqMs=isCall?6500:9000;
-  try{const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
+  try{
+    const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);
+    if(r.ok){
+      const rawTxt=await r.text();
+      const p=parseAndSanitizeAiReply(rawTxt,isCall);
+      if(p)return p;
+      if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";
+    }else if(errOut&&!errOut.error){
+      errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};
+    }
+  }catch(e){
+    if(errOut&&!errOut.error)errOut.error=e;
+  }
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
-  try{const r=await fetchWithTimeout(url,{method:"GET"},reqMs);if(r.ok){const p=parseAndSanitizeAiReply(await r.text(),isCall);if(p)return p;if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";}else if(errOut&&!errOut.error){errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};}}catch(e){if(errOut&&!errOut.error)errOut.error=e;}
+  try{
+    const r=await fetchWithTimeout(url,{method:"GET"},reqMs);
+    if(r.ok){
+      const rawTxt=await r.text();
+      const p=parseAndSanitizeAiReply(rawTxt,isCall);
+      if(p)return p;
+      if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";
+    }else if(errOut&&!errOut.error){
+      errOut.error={status:r.status,message:`Backup HTTP ${r.status}`};
+    }
+  }catch(e){
+    if(errOut&&!errOut.error)errOut.error=e;
+  }
   return null;
 }
 function getKeyCacheId(k){
@@ -3784,8 +3813,23 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
       triedPairs.add(pairKey);
       try{
         const isGemma=/gemma/i.test(m);
-        const reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist};
-        if(!isGemma)reqBody.generationConfig={responseMimeType:"application/json"};
+        let reqBody;
+        if(isGemma){
+          const compactSys=`[Instructions for Tara — follow naturally, do NOT echo instructions]\n${sp}\nReply naturally in plain chat text (or JSON {"display":"...","tts":"..."}).`;
+          const gemmaContents=hist.map((turn,idx)=>{
+            if(idx!==0)return turn;
+            const partsCopy=turn.parts.map(p=>({...p}));
+            if(partsCopy[0]&&typeof partsCopy[0].text==="string"){
+              partsCopy[0].text=`${compactSys}\n\nUser message: ${partsCopy[0].text}`;
+            }else{
+              partsCopy.unshift({text:compactSys});
+            }
+            return{role:turn.role,parts:partsCopy};
+          });
+          reqBody={contents:gemmaContents};
+        }else{
+          reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist,generationConfig:{responseMimeType:"application/json"}};
+        }
         const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reqBody)},reqTimeout);
         if(!r.ok){
           let errMsg="";
@@ -3806,30 +3850,31 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           pendingRelEvent=null;
           return parsed;
         }
-        lastApiError={status:200,message:`Empty/invalid response from ${m}`};
+        lastApiError={status:200,isEmpty:true,message:`Empty/invalid response from ${m}`};
         return null;
       }catch(e){
         lastApiError=e;
         return null;
       }
     };
-    let workingModelSpiked=false;
+    let workingModelFailedFallbackTrigger=false;
     if(cachedWorkingModel&&keys.length){
       for(const k of keys){
         const res=await tryChatGemini(k,cachedWorkingModel);
         if(res)return res;
         const errText=String(lastApiError?.message||lastApiError||"");
-        if(lastApiError?.status===429||lastApiError?.name==="AbortError"||/quota|resource_exhausted|timeout|abort/i.test(errText)){
-          workingModelSpiked=true;
+        if(lastApiError?.status===429||lastApiError?.isEmpty||lastApiError?.name==="AbortError"||/quota|resource_exhausted|timeout|abort|empty/i.test(errText)){
+          workingModelFailedFallbackTrigger=true;
         }
       }
     }
-    if(workingModelSpiked&&keys.length){
-      const retryModel=cachedWorkingModel==="gemini-2.5-flash"?"gemini-flash-latest":"gemini-2.5-flash";
-      for(const k of keys){
-        if(deadKeys.has(k))continue;
-        const res=await tryChatGemini(k,retryModel);
-        if(res)return res;
+    if(workingModelFailedFallbackTrigger&&keys.length){
+      for(const retryModel of ["gemini-2.5-flash","gemini-flash-latest"]){
+        for(const k of keys){
+          if(deadKeys.has(k))continue;
+          const res=await tryChatGemini(k,retryModel);
+          if(res)return res;
+        }
       }
     }else{
       for(const k of keys){
