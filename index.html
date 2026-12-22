@@ -1032,6 +1032,7 @@ const TARA_QR_LOCAL="./qrcode.png";
 const API_GUIDE_VIDEO_URL="https://youtube.com/shorts/wpF0V_r9TiA?si=N8mIc_yxE22aLTOx";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-1.5-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-2.5-flash-lite"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 const geminiModelCooldownUntil=new Map();
+const geminiTimeoutGuardUntil=new Map();
 
 const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
 
@@ -3510,20 +3511,6 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
     return{display:offMsg,tts:stripEmojisForTts(offMsg),isError:true};
   }
   if(!isCall){
-    const chatBusyMap={
-      Banglish:"Busy chilam tai.",
-      Bengali:"বিজি ছিলাম তাই।",
-      Hinglish:"Busy thi isliye.",
-      Hindi:"बिज़ी थी इसलिए।",
-      English:"Was busy, that's why."
-    };
-    const chatBusyTtsMap={
-      Banglish:"বিজি ছিলাম তাই।",
-      Bengali:"বিজি ছিলাম তাই।",
-      Hinglish:"बिज़ी थी इसलिए।",
-      Hindi:"बिज़ी थी इसलिए।",
-      English:"Was busy, that's why."
-    };
     const chatRetryMap={
       Banglish:"Network slow, arekbar likhbe?",
       Bengali:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
@@ -3538,20 +3525,9 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
       Hindi:"नेटवर्क स्लो, एक बार और लिखोगे?",
       English:"Network is slow, please write that again?"
     };
-    const count=(buildSmartContextFallback._chatCount||0)+1;
-    buildSmartContextFallback._chatCount=count;
-    const netMsg=chatRetryMap[lang]||chatRetryMap.Banglish;
-    const lastTaraMsg=([...(state.messages||[])].reverse().find(m=>m&&m.sender==="tara")?.text||"").trim();
-    const useNetwork=(count%5===0)&&(buildSmartContextFallback._lastNetMsg!==netMsg)&&(lastTaraMsg!==netMsg);
-    if(useNetwork){
-      buildSmartContextFallback._lastNetMsg=netMsg;
-      const cTts=chatTtsMap[lang]||netMsg;
-      return{display:netMsg,tts:stripEmojisForTts(cTts),isError:false};
-    }
-    buildSmartContextFallback._lastNetMsg="";
-    const bMsg=chatBusyMap[lang]||chatBusyMap.Banglish;
-    const bTts=chatBusyTtsMap[lang]||bMsg;
-    return{display:bMsg,tts:stripEmojisForTts(bTts),isError:false};
+    const cMsg=chatRetryMap[lang]||chatRetryMap.Banglish;
+    const cTts=chatTtsMap[lang]||cMsg;
+    return{display:cMsg,tts:stripEmojisForTts(cTts),isError:false};
   }
   const onlineRetryMap={
     Banglish:"Sunte pelam na, abar bolo?",
@@ -3868,19 +3844,30 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
   const callDeadline=isCall?(Date.now()+11000):Infinity;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
   const savedKey=lg("tara_api_key")||state.apiKey||"";
-  const keys=String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean);
+  const keys=Array.from(new Set(String(savedKey).split(/[\n,;]+/).map(k=>k.replace(/^Bearer\s+/i,"").replace(/^["']|["']$/g,"").trim()).filter(Boolean)));
   let lastApiError=keys.length?null:{status:401,message:"API Key missing"};
   if(!isCall){
     const cachedWorkingModel=(lg("tara_working_model")||"").trim();
     const deadKeys=new Set();
     const triedPairs=new Set();
+    const timedOutModels=new Set();
+    const chatDeadline=Date.now()+14000;
+    let timeoutCount=0;
     const tryChatGemini=async(k,m)=>{
       const pairKey=`${k}::${m}`;
-      if(triedPairs.has(pairKey)||deadKeys.has(k))return null;
+      if(triedPairs.has(pairKey)||deadKeys.has(k)||timedOutModels.has(m))return null;
+      const remainingBudget=chatDeadline-Date.now();
+      if(remainingBudget<1200||timeoutCount>=2)return null;
       const cdUntil=geminiModelCooldownUntil.get(pairKey)||0;
       if(cdUntil>Date.now()){
         triedPairs.add(pairKey);
         lastApiError={status:429,isCooldown:true,message:`Cooldown active for ${m}`};
+        return null;
+      }
+      const toUntil=geminiTimeoutGuardUntil.get(m)||0;
+      if(toUntil>Date.now()){
+        timedOutModels.add(m);
+        lastApiError={name:"AbortError",message:`Timeout guard active for ${m}`};
         return null;
       }
       triedPairs.add(pairKey);
@@ -3903,7 +3890,8 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         }else{
           reqBody={systemInstruction:{parts:[{text:sp}]},contents:hist,generationConfig:{responseMimeType:"application/json"}};
         }
-        const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reqBody)},reqTimeout);
+        const remMs=Math.min(reqTimeout,remainingBudget);
+        const r=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reqBody)},remMs);
         if(!r.ok){
           let errMsg="";
           try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
@@ -3922,6 +3910,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         const parsed=parseAndSanitizeAiReply(d,false);
         if(parsed){
           geminiModelCooldownUntil.delete(pairKey);
+          geminiTimeoutGuardUntil.delete(m);
           ls("tara_working_model",m);
           saveCachedGeminiModel(k,m);
           pendingRelEvent=null;
@@ -3931,41 +3920,33 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         return null;
       }catch(e){
         lastApiError=e;
+        if(e?.name==="AbortError"||/timeout|abort/i.test(String(e?.message||""))){
+          timeoutCount++;
+          timedOutModels.add(m);
+          geminiTimeoutGuardUntil.set(m,Date.now()+20000);
+        }
         return null;
       }
     };
-    let workingModelTimedOutOrEmpty=false;
-    let workingModelRateLimited=false;
-    if(cachedWorkingModel&&keys.length){
-      for(const k of keys){
-        const res=await tryChatGemini(k,cachedWorkingModel);
-        if(res)return res;
-        const errText=String(lastApiError?.message||lastApiError||"");
-        if(lastApiError?.status===429||/quota|resource_exhausted|rate[_ ]?limit/i.test(errText)){
-          workingModelRateLimited=true;
-        }else if(lastApiError?.isEmpty||lastApiError?.name==="AbortError"||/timeout|abort|empty/i.test(errText)){
-          workingModelTimedOutOrEmpty=true;
-        }
-      }
-    }
-    if((workingModelRateLimited||workingModelTimedOutOrEmpty)&&keys.length){
-      for(const retryModel of ["gemini-2.5-flash","gemini-flash-latest"]){
+    if(keys.length){
+      if(cachedWorkingModel){
         for(const k of keys){
+          if(timedOutModels.has(cachedWorkingModel)||Date.now()>=chatDeadline||timeoutCount>=2)break;
           if(deadKeys.has(k))continue;
-          const res=await tryChatGemini(k,retryModel);
+          const res=await tryChatGemini(k,cachedWorkingModel);
           if(res)return res;
         }
       }
-    }
-    if(!workingModelTimedOutOrEmpty&&keys.length){
       for(const k of keys){
+        if(Date.now()>=chatDeadline||timeoutCount>=2)break;
         if(deadKeys.has(k))continue;
         const models=getOrderedGeminiModels(k,false);
         for(let mi=0;mi<models.length;mi++){
-          if(deadKeys.has(k))break;
-          const res=await tryChatGemini(k,models[mi]);
+          if(deadKeys.has(k)||Date.now()>=chatDeadline||timeoutCount>=2)break;
+          const m=models[mi];
+          if(timedOutModels.has(m))continue;
+          const res=await tryChatGemini(k,m);
           if(res)return res;
-          if(lastApiError?.name==="AbortError"||/timeout|abort/i.test(String(lastApiError?.message||"")))break;
         }
       }
     }
