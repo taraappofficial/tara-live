@@ -4,18 +4,101 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Tara — AI Companion</title>
-<script>(function(){try{var o=localStorage.getItem("tara_onboarded")==="true",u=localStorage.getItem("tara_uname"),p=localStorage.getItem("tara_pin_on")==="true",k=localStorage.getItem("tara_pin")||"";if(o&&u&&p&&k.length===4)document.documentElement.classList.add("pin-locked");}catch(e){}})();</script>
+<script>(function(){try{var o=localStorage.getItem("tara_onboarded")==="true",u=localStorage.getItem("tara_uname"),p=localStorage.getItem("tara_pin_on")==="true",k=localStorage.getItem("tara_pin")||"";if(o&&u&&p&&k.length===4)document.documentElement.classList.add("pin-locked");var th=localStorage.getItem("tara_theme")||"classic";document.documentElement.setAttribute("data-theme",th);}catch(e){}})();</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
-:root{--bg:#0f0a14;--glow-a:rgba(242,116,107,0.16);--glow-b:rgba(155,109,255,0.16);--surface:rgba(29,21,36,0.92);--surface2:#2b1f35;--coral:#f2746b;--coral-soft:rgba(242,116,107,0.18);--text:#f7f1fa;--muted:#b09eb8;--border:rgba(255,255,255,0.13);--border-soft:rgba(255,255,255,0.08);--gs:0 6px 18px rgba(0,0,0,0.34),inset 0 1px 0 rgba(255,255,255,0.14);--sp:cubic-bezier(0.22,1,0.36,1);--vvh:100dvh;--vvt:0px;--kb-offset:0px}
+:root{
+  --bg:#0f0a14;
+  --glow-a:rgba(242,116,107,0.16);
+  --glow-b:rgba(155,109,255,0.16);
+  --surface:rgba(29,21,36,0.90);
+  --surface2:#2b1f35;
+  --coral:#f2746b;
+  --coral-soft:rgba(242,116,107,0.18);
+  --text:#f7f1fa;
+  --muted:#b09eb8;
+  --border:rgba(255,255,255,0.13);
+  --border-soft:rgba(255,255,255,0.08);
+  --gs:0 8px 24px rgba(0,0,0,0.36),inset 0 1px 0 rgba(255,255,255,0.14);
+  --tara-bubble-bg:rgba(39,28,50,0.92);
+  --tara-bubble-border:rgba(255,255,255,0.13);
+  --tara-bubble-text:#f7f1fa;
+  --user-bubble-bg:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);
+  --user-bubble-border:rgba(255,255,255,0.2);
+  --user-bubble-text:#ffffff;
+  --user-bubble-shadow:0 4px 14px rgba(224,87,128,0.28);
+  --composer-bg:rgba(24,20,38,0.72);
+  --send-btn-bg:linear-gradient(135deg,#f472b6,#a855f7);
+  --sp:cubic-bezier(0.22,1,0.36,1);
+  --vvh:100dvh;
+  --vvt:0px;
+  --kb-offset:0px;
+}
+html[data-theme="neon"]{
+  --bg:#090512;
+  --surface:rgba(22,12,34,0.92);
+  --surface2:#25113d;
+  --coral:#ff4fa3;
+  --coral-soft:rgba(255,79,163,0.2);
+  --text:#fdf4ff;
+  --muted:#cbb3df;
+  --border:rgba(255,79,163,0.26);
+  --border-soft:rgba(255,79,163,0.14);
+  --tara-bubble-bg:rgba(30,14,48,0.94);
+  --tara-bubble-border:rgba(236,72,153,0.34);
+  --tara-bubble-text:#fdf4ff;
+  --user-bubble-bg:linear-gradient(135deg,#ff3d8b 0%,#a855f7 100%);
+  --user-bubble-border:rgba(255,180,220,0.35);
+  --user-bubble-shadow:0 4px 18px rgba(255,61,139,0.38);
+  --composer-bg:rgba(22,10,36,0.78);
+  --send-btn-bg:linear-gradient(135deg,#ff3d8b,#9333ea);
+}
+html[data-theme="pastel"]{
+  --bg:#1c1626;
+  --surface:rgba(46,36,61,0.9);
+  --surface2:#3b2e50;
+  --coral:#f9a8d4;
+  --coral-soft:rgba(249,168,212,0.22);
+  --text:#fdf7fb;
+  --muted:#d6c6df;
+  --border:rgba(249,168,212,0.24);
+  --border-soft:rgba(255,255,255,0.12);
+  --tara-bubble-bg:rgba(62,48,80,0.94);
+  --tara-bubble-border:rgba(249,168,212,0.28);
+  --tara-bubble-text:#fdf7fb;
+  --user-bubble-bg:linear-gradient(135deg,#f472b6 0%,#c084fc 100%);
+  --user-bubble-border:rgba(255,255,255,0.28);
+  --user-bubble-shadow:0 4px 14px rgba(244,114,182,0.28);
+  --composer-bg:rgba(43,33,57,0.76);
+  --send-btn-bg:linear-gradient(135deg,#f9a8d4,#c084fc);
+}
+html[data-theme="midnight"]{
+  --bg:#070d1b;
+  --surface:rgba(15,24,46,0.92);
+  --surface2:#172544;
+  --coral:#38bdf8;
+  --coral-soft:rgba(56,189,248,0.2);
+  --text:#eff6ff;
+  --muted:#9db5d8;
+  --border:rgba(56,189,248,0.24);
+  --border-soft:rgba(148,163,184,0.14);
+  --tara-bubble-bg:rgba(19,31,58,0.94);
+  --tara-bubble-border:rgba(56,189,248,0.25);
+  --tara-bubble-text:#eff6ff;
+  --user-bubble-bg:linear-gradient(135deg,#0284c7 0%,#6366f1 100%);
+  --user-bubble-border:rgba(186,230,253,0.28);
+  --user-bubble-shadow:0 4px 16px rgba(56,189,248,0.28);
+  --composer-bg:rgba(13,22,42,0.78);
+  --send-btn-bg:linear-gradient(135deg,#38bdf8,#6366f1);
+}
 html.pin-locked #appShell{display:none!important}
 html.pin-locked #pinScreen{display:flex!important;pointer-events:auto!important}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.5s ease}
+html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-action:manipulation;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 12% 10%,var(--glow-a) 0%,transparent 45%),radial-gradient(circle at 88% 85%,var(--glow-b) 0%,transparent 48%),var(--bg);color:var(--text);transition:background 0.45s ease,color 0.3s ease}
 #edgeGlowOverlay{--edge-rgb:244,114,182;--edge-rgb-2:242,116,107;position:fixed;inset:0;pointer-events:none;z-index:9999;border:2px solid transparent;border-radius:18px;opacity:0;transform:translateZ(0);will-change:opacity,box-shadow,border-color;contain:layout style paint;transition:opacity 0.35s ease,box-shadow 0.45s ease,border-color 0.45s ease,border-width 0.35s ease}
 #edgeGlowOverlay.active{opacity:1}
 #edgeGlowOverlay.lv-1{border-width:2px;border-color:rgba(var(--edge-rgb),0.45);box-shadow:inset 0 0 14px rgba(var(--edge-rgb),0.26),inset 0 0 4px rgba(var(--edge-rgb),0.32)}
@@ -30,7 +113,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .santi-ripple{position:fixed;width:28px;height:28px;margin-left:-14px;margin-top:-14px;border-radius:50%;pointer-events:none;z-index:9998;transform:translate3d(0,0,0) scale(0.3);opacity:0.9;animation:santiRippleOut 550ms cubic-bezier(0.22,1,0.36,1) forwards;will-change:transform,opacity}
 @keyframes santiRippleOut{0%{transform:translate3d(0,0,0) scale(0.32);opacity:0.88}100%{transform:translate3d(0,0,0) scale(4);opacity:0}}
 #appShell{position:fixed;top:var(--vvt,0px);left:0;right:0;height:var(--vvh,100dvh);display:flex;flex-direction:column;overflow:hidden;z-index:10}
-.glass-icon-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.18s var(--sp),background 0.15s;flex-shrink:0}
+.glass-icon-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.18s var(--sp),background 0.15s,border-color 0.2s;flex-shrink:0}
 .glass-icon-btn:hover{background:rgba(255,255,255,0.15)}
 .glass-icon-btn:active,button:active{transform:scale(0.93)}
 .glass-icon-btn.accent{color:#ff9c94;background:var(--coral-soft);border-color:rgba(242,116,107,0.28)}
@@ -41,12 +124,54 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .glass-icon-btn.recording{color:#ff6b6b;background:rgba(239,68,68,0.26);border-color:rgba(239,68,68,0.55);animation:pulse 1s infinite}
 .glass-icon-btn.burn-on{color:#fbbf24;background:rgba(245,158,11,0.22);border-color:rgba(251,191,36,0.55);box-shadow:0 0 12px rgba(245,158,11,0.3)}
 #micBtn,#randomMicBtn,#friendMicBtn{touch-action:none}
-.play-quick-pill{height:30px;padding:0 10px;border-radius:99px;background:rgba(242,116,107,0.16);border:1px solid rgba(242,116,107,0.34);color:#ffd1cc;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.play-quick-pill{height:30px;padding:0 10px;border-radius:99px;background:var(--coral-soft);border:1px solid rgba(242,116,107,0.34);color:#ffd1cc;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;white-space:nowrap;transition:transform 0.16s var(--sp),background 0.2s}
 .toast-banner{position:fixed;top:74px;left:50%;transform:translate3d(-50%,-14px,0) scale(0.94);background:rgba(29,21,36,0.96);border:1px solid rgba(255,255,255,0.16);box-shadow:0 6px 18px rgba(0,0,0,0.42);color:var(--text);padding:8px 16px;border-radius:99px;font-size:12.5px;font-weight:600;z-index:550;opacity:0;pointer-events:none;transition:transform 0.25s var(--sp),opacity 0.2s;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast-banner.show{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
 .remote-notice-banner{margin:8px 10px 0;padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(242,116,107,0.18),rgba(155,109,255,0.18));border:1px solid rgba(242,116,107,0.35);display:none;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.35;color:#fdf2f8;z-index:45;flex-shrink:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .remote-notice-banner.active{display:flex;animation:fadeIn 0.2s ease}
 .remote-notice-close{background:rgba(255,255,255,0.12);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-size:11px;cursor:pointer;flex-shrink:0}
+/* Daily Mood Check-in Card */
+.daily-checkin-card{margin:8px 10px 0;padding:11px 12px;border-radius:18px;background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:var(--gs);display:none;flex-direction:column;gap:9px;z-index:44;flex-shrink:0;animation:bubbleIn 0.28s var(--sp) both}
+.daily-checkin-card.active{display:flex}
+.daily-checkin-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daily-checkin-title{font-size:13px;font-weight:700;color:var(--text)}
+.daily-checkin-sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.daily-checkin-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.checkin-chip{padding:8px 6px;border-radius:13px;background:rgba(255,255,255,0.07);border:1px solid var(--border-soft);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform 0.16s var(--sp),background 0.18s,border-color 0.18s}
+.checkin-chip:hover{background:rgba(255,255,255,0.12);border-color:var(--coral)}
+.checkin-chip span{font-size:17px;line-height:1}
+/* Lyrics Duel HUD */
+.lyrics-duel-bar{margin:0 12px 6px;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(155,109,255,0.22),rgba(242,116,107,0.18));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.18);box-shadow:0 4px 16px rgba(0,0,0,0.28);display:none;align-items:center;justify-content:space-between;gap:8px;z-index:34;flex-shrink:0}
+.lyrics-duel-bar.active{display:flex;animation:bubbleIn 0.22s var(--sp) both}
+.duel-meta{min-width:0;flex:1}
+.duel-song-title{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duel-score-pill{font-size:11px;font-weight:700;color:#fde68a;margin-top:1px}
+.duel-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+/* Quick-Reply Chips */
+.quick-reply-bar{margin:0 12px 6px;display:none;align-items:center;gap:6px;overflow-x:auto;padding:2px 2px;z-index:32;flex-shrink:0}
+.quick-reply-bar.active{display:flex}
+.quick-reply-bar::-webkit-scrollbar{display:none}
+.quick-chip{padding:6px 11px;border-radius:99px;background:var(--surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.1);transition:transform 0.16s var(--sp),background 0.18s,border-color 0.18s}
+.quick-chip:hover{background:var(--coral-soft);border-color:var(--coral)}
+/* Spotify Mood Song Card */
+.song-card{margin-top:8px;padding:10px 11px;border-radius:15px;background:rgba(12,10,18,0.58);border:1px solid rgba(255,255,255,0.14);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:7px;max-width:255px}
+.song-card-top{display:flex;align-items:center;gap:9px}
+.song-art-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1db954,#15803d);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 3px 10px rgba(29,185,84,0.28)}
+.song-meta{min-width:0;flex:1}
+.song-title{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-artist{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-reason{font-size:12px;line-height:1.38;color:rgba(247,241,250,0.9)}
+.spotify-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(29,185,84,0.2);border:1px solid rgba(29,185,84,0.55);color:#86efac;font-size:12px;font-weight:700;text-decoration:none;transition:transform 0.15s var(--sp),background 0.16s}
+.spotify-btn:hover{background:rgba(29,185,84,0.32)}
+.spotify-btn svg{width:14px;height:14px;fill:currentColor;flex-shrink:0}
+/* Theme Switcher Grid */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.theme-tile{padding:10px 10px;border-radius:14px;background:rgba(255,255,255,0.05);border:1.5px solid var(--border-soft);color:var(--text);display:flex;align-items:center;gap:9px;cursor:pointer;text-align:left;transition:transform 0.16s var(--sp),border-color 0.2s,background 0.2s}
+.theme-tile:hover{background:rgba(255,255,255,0.09)}
+.theme-tile.active{border-color:var(--coral);background:var(--coral-soft);box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+.theme-swatch{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.32);flex-shrink:0}
+.theme-name{font-size:12px;font-weight:700;line-height:1.2}
+.theme-sub{font-size:10px;color:var(--muted)}
 .full-overlay{position:fixed;top:var(--vvt,0px);left:0;right:0;bottom:auto;height:100dvh;height:var(--vvh,100dvh);background:radial-gradient(circle at top,#2c1828 0%,#0f0a14 100%);z-index:350;display:none;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow-y:auto}
 .full-overlay.active{display:flex;pointer-events:auto;animation:fadeIn 0.22s ease}
 .modal-card{background:rgba(29,21,36,0.95);border:1px solid var(--border);border-radius:26px;padding:24px 20px;width:100%;max-width:390px;max-height:calc(var(--vvh,100dvh) - 24px);overflow-y:auto;box-shadow:0 12px 28px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.14)}
@@ -115,12 +240,12 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .dp-preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .dp-preset-tile{background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform 0.15s var(--sp),border-color 0.18s,background 0.18s}
 .dp-preset-tile:hover{background:rgba(255,255,255,0.09)}
-.dp-preset-tile.active{border-color:#f2746b;background:rgba(242,116,107,0.18);box-shadow:0 4px 14px rgba(242,116,107,0.25)}
+.dp-preset-tile.active{border-color:var(--coral);background:var(--coral-soft);box-shadow:0 4px 14px rgba(242,116,107,0.25)}
 .dp-preset-tile img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface2);border:1.5px solid rgba(255,255,255,0.18)}
 .dp-preset-tile span{font-size:10.5px;font-weight:600;text-align:center;line-height:1.2;color:var(--text)}
 .wp-preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .wp-preset-tile{position:relative;height:78px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.14);background:rgba(15,10,20,0.8);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:5px;transition:transform 0.15s var(--sp),border-color 0.18s}
-.wp-preset-tile.active{border-color:#f2746b;box-shadow:0 0 0 1px #f2746b,0 4px 14px rgba(242,116,107,0.28)}
+.wp-preset-tile.active{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral),0 4px 14px rgba(242,116,107,0.28)}
 .wp-preset-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.86}
 .wp-preset-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,10,20,0.12) 20%,rgba(15,10,20,0.82) 100%)}
 .wp-preset-tile span{position:relative;z-index:2;font-size:10.5px;font-weight:700;color:#fff;text-align:center;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,0.85)}
@@ -130,10 +255,10 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .history-session-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
 .history-session-card{background:rgba(255,255,255,0.05);border:1px solid var(--border-soft);border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:background 0.16s,border-color 0.16s,transform 0.14s var(--sp)}
 .history-session-card:hover{background:rgba(255,255,255,0.09)}
-.history-session-card.active{border-color:rgba(242,116,107,0.6);background:rgba(242,116,107,0.12)}
+.history-session-card.active{border-color:rgba(242,116,107,0.6);background:var(--coral-soft)}
 .history-session-main{min-width:0;flex:1}
 .history-session-title{font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
-.history-active-tag{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(242,116,107,0.22);border:1px solid rgba(242,116,107,0.45);color:#ffd1cc;flex-shrink:0}
+.history-active-tag{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--coral-soft);border:1px solid rgba(242,116,107,0.45);color:#ffd1cc;flex-shrink:0}
 .history-session-preview{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .history-session-meta{font-size:10.5px;color:rgba(176,158,184,0.78);margin-top:5px;display:flex;align-items:center;gap:8px}
 .history-del-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(248,113,113,0.25);background:rgba(248,113,113,0.1);color:#fca5a5;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:14px}
@@ -147,20 +272,23 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .keypad{display:grid;grid-template-columns:repeat(3,72px);gap:16px}
 .key{height:72px;border-radius:50%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:var(--text);font-size:24px;font-weight:500;cursor:pointer}
 .key:active{background:var(--coral);color:#130e16}
-.top-chrome{position:relative;flex-shrink:0;margin:10px 10px 0;border-radius:22px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--gs);z-index:50;overflow:hidden}
+.top-chrome{position:relative;flex-shrink:0;margin:10px 10px 0;border-radius:22px;background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);box-shadow:var(--gs);z-index:50;overflow:hidden;transition:background 0.35s ease,border-color 0.35s ease}
 .header{padding:9px 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.avatar-wrap{position:relative;width:42px;height:42px;cursor:pointer;flex-shrink:0;padding:2px;border-radius:50%;background:linear-gradient(135deg,#f2746b,#9b6dff)}
+.avatar-wrap{position:relative;width:42px;height:42px;cursor:pointer;flex-shrink:0;padding:2px;border-radius:50%;background:linear-gradient(135deg,#f2746b,#9b6dff);transition:transform 0.18s var(--sp)}
+.avatar-wrap:active{transform:scale(0.94)}
 .avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--surface2);border:2px solid #191220;display:block}
-.online-dot{position:absolute;bottom:0;right:0;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid #191220}
-.tara-name{font-size:16px;font-weight:700;line-height:1.15}
-.tara-sub{font-size:12px;color:#8be2a8;margin-top:1px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online-dot{position:absolute;bottom:0;right:0;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid #191220;box-shadow:0 0 8px rgba(34,197,94,0.55)}
+.tara-name{font-size:16px;font-weight:700;line-height:1.15;display:flex;align-items:center;gap:6px}
+.streak-mini-pill{font-size:10.5px;font-weight:700;padding:1.5px 7px;border-radius:99px;background:rgba(251,146,60,0.16);border:1px solid rgba(251,146,60,0.34);color:#fdba74;letter-spacing:0.1px}
+.tara-sub{font-size:12px;color:#8be2a8;margin-top:1px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 0.25s ease}
 .tara-sub.recording-status{color:#ff9c94}
 .header-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .header-actions-cluster{display:flex;align-items:center;gap:6px}
 .toolbar{padding:6px 12px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,0.06)}
 .toolbar-pills{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.mood-pill{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:99px;padding:5px 9px;font-size:11.5px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px}
+.mood-pill{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:99px;padding:5px 9px;font-size:11.5px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px;transition:transform 0.16s var(--sp),background 0.2s,border-color 0.2s}
+.mood-pill:hover{background:rgba(255,255,255,0.13)}
 .lang-pill-chip{background:rgba(155,109,255,0.14);border:1px solid rgba(155,109,255,0.34);color:#e9d5ff}
 .tool-icons{display:flex;align-items:center;gap:5px;overflow-x:auto;min-width:0;flex:1}
 .tool-icons::-webkit-scrollbar{display:none}
@@ -191,11 +319,11 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .msg-tara-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(242,116,107,0.55);background:var(--surface2);flex-shrink:0;margin-bottom:2px;box-shadow:0 2px 6px rgba(0,0,0,0.28)}
 .swipe-reply-icon{position:absolute;left:-34px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.2);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0.5);pointer-events:none;transition:opacity 0.12s,transform 0.12s}
 .swipe-reply-icon svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.1}
-.bubble{padding:10px 14px;font-size:14.5px;line-height:1.46;position:relative;word-wrap:break-word;min-width:88px;cursor:pointer}
+.bubble{padding:10px 14px;font-size:14.5px;line-height:1.46;position:relative;word-wrap:break-word;min-width:88px;cursor:pointer;transition:background 0.35s ease,border-color 0.35s ease,box-shadow 0.35s ease}
 .bubble.swiping{transition:none}
 .bubble.pressing{transform:scale(0.96);transition:transform 0.14s ease}
-.msg-wrap.tara .bubble{background:rgba(39,28,50,0.92);border:1px solid var(--border);color:var(--text);border-radius:20px 20px 20px 6px;box-shadow:0 3px 10px rgba(0,0,0,0.24)}
-.msg-wrap.user .bubble{background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:20px 20px 6px 20px;box-shadow:0 3px 12px rgba(224,87,128,0.26)}
+.msg-wrap.tara .bubble{background:var(--tara-bubble-bg);border:1px solid var(--tara-bubble-border);color:var(--tara-bubble-text);border-radius:20px 20px 20px 6px;box-shadow:0 3px 10px rgba(0,0,0,0.24),inset 0 1px 0 rgba(255,255,255,0.08)}
+.msg-wrap.user .bubble{background:var(--user-bubble-bg);color:var(--user-bubble-text);border:1px solid var(--user-bubble-border);border-radius:20px 20px 6px 20px;box-shadow:var(--user-bubble-shadow),inset 0 1px 0 rgba(255,255,255,0.16)}
 .chat-photo-img{width:224px;max-width:100%;max-height:270px;object-fit:cover;border-radius:14px;display:block;border:1px solid rgba(255,255,255,0.16)}
 .chat-photo-caption{margin-top:7px;font-size:14px;line-height:1.42}
 .photo-loading-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);font-size:13px;color:var(--muted)}
@@ -208,13 +336,13 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .view-once-pill.opened .vo-badge{border-style:solid;opacity:0.75}
 .bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:4px}
 .msg-time{font-size:10px;opacity:0.74;font-weight:500}
-.tick-status{font-size:10.5px;font-weight:700;letter-spacing:-1.5px;line-height:1}
+.tick-status{font-size:10.5px;font-weight:700;letter-spacing:-1.5px;line-height:1;transition:color 0.25s ease,opacity 0.25s ease}
 .tick-status.sent{color:rgba(255,255,255,0.65)}
 .tick-status.read{color:#7dd3fc}
 .reaction-pill{position:absolute;bottom:-10px;background:rgba(29,21,36,0.96);border:1px solid rgba(255,255,255,0.18);box-shadow:0 2px 8px rgba(0,0,0,0.35);border-radius:99px;padding:2px 7px;font-size:12px;line-height:1.2;z-index:3}
 .msg-wrap.tara .reaction-pill{right:8px}
 .msg-wrap.user .reaction-pill{left:8px}
-.typing-bubble{display:inline-flex;align-items:center;gap:5px;padding:12px 16px;background:rgba(39,28,50,0.92);border:1px solid var(--border);border-radius:20px 20px 20px 6px}
+.typing-bubble{display:inline-flex;align-items:center;gap:5px;padding:12px 16px;background:var(--tara-bubble-bg);border:1px solid var(--tara-bubble-border);border-radius:20px 20px 20px 6px}
 .typing-bubble span{width:7px;height:7px;border-radius:50%;background:#e9d5ff;opacity:0.75;animation:dotBounce 1.2s infinite ease-in-out}
 .typing-bubble span:nth-child(2){animation-delay:0.16s}
 .typing-bubble span:nth-child(3){animation-delay:0.32s}
@@ -245,8 +373,8 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .lightbox-caption{margin-top:14px;font-size:14px;text-align:center;max-width:90%}
 .lightbox-vo-note{margin-top:8px;font-size:12px;color:#fca5a5;background:rgba(242,116,107,0.16);padding:4px 12px;border-radius:99px;border:1px solid rgba(242,116,107,0.3)}
 .input-wrap{padding:4px 0 env(safe-area-inset-bottom,0px);z-index:40;flex-shrink:0}
-.input-bar{margin:0 12px 12px 12px;border-radius:28px;padding:6px 8px 6px 12px;background:rgba(24,20,38,0.68);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 30px rgba(0,0,0,0.35);display:flex;align-items:flex-end;gap:8px;transition:border-color 0.25s ease,box-shadow 0.25s ease}
-.input-bar:focus-within{border-color:rgba(244,114,182,0.55);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 16px rgba(244,114,182,0.18)}
+.input-bar{margin:0 12px 12px 12px;border-radius:28px;padding:6px 8px 6px 12px;background:var(--composer-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.1);display:flex;align-items:flex-end;gap:8px;transition:border-color 0.25s ease,box-shadow 0.25s ease,background 0.35s ease}
+.input-bar:focus-within{border-color:var(--coral);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 16px var(--coral-soft)}
 .input-bar.locked{opacity:0.65;border-color:rgba(242,116,107,0.38)}
 .input-bar #photoSendBtn,.input-bar #micBtn{width:38px;height:38px;border-radius:50%;color:rgba(255,255,255,0.72);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);transition:transform 0.16s var(--sp),background 0.16s ease,color 0.16s ease}
 .input-bar #photoSendBtn:hover,.input-bar #micBtn:hover{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.92)}
@@ -259,7 +387,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .input-pill textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:99px}
 .input-pill input::placeholder,.input-pill textarea::placeholder{color:rgba(255,255,255,0.48)}
 .send-pill-btn{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(242,116,107,0.34);transition:opacity 0.16s ease,transform 0.16s var(--sp)}
-#sendMainBtn{width:40px;height:40px;background:linear-gradient(135deg,#f472b6,#a855f7);box-shadow:0 4px 14px rgba(244,114,182,0.35)}
+#sendMainBtn{width:40px;height:40px;background:var(--send-btn-bg);box-shadow:0 4px 14px rgba(244,114,182,0.35)}
 #sendMainBtn:active{transform:scale(0.92)}
 .send-pill-btn:disabled,.send-pill-btn.cooldown{opacity:0.5;pointer-events:none}
 .send-pill-btn.sending-pulse{animation:sendBtnPulse 0.34s var(--sp)}
@@ -284,7 +412,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sheet-title{font-size:18px;font-weight:700}
 .x-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid var(--border-soft);color:var(--muted);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.card-box{background:rgba(255,255,255,0.05);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--border-soft)}
+.card-box{background:rgba(255,255,255,0.05);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--border-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)}
 .support-btn-row{display:flex;gap:10px;margin-bottom:14px}
 .support-big-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 12px;border-radius:16px;text-decoration:none;font-size:13.5px;font-weight:700;border:1px solid var(--border);transition:transform 0.16s var(--sp)}
 .support-big-btn svg{width:19px;height:19px;fill:currentColor;flex-shrink:0}
@@ -293,8 +421,8 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .field-lbl{font-size:13px;font-weight:600;margin-bottom:6px;display:block;text-align:left}
 .txt-input,.txt-area,.sel-input{width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:13px;padding:11px 12px;color:var(--text);font-size:14px;outline:none;margin-bottom:12px}
 .sel-input option{background:#1d1524;color:var(--text)}
-.pill-btn{padding:9px 14px;border-radius:99px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
-.coral-btn{width:100%;padding:12px;border-radius:99px;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.pill-btn{padding:9px 14px;border-radius:99px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;transition:transform 0.16s var(--sp),background 0.18s}
+.coral-btn{width:100%;padding:12px;border-radius:99px;border:none;background:linear-gradient(135deg,#f2746b 0%,#db4c77 100%);color:#fff;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform 0.16s var(--sp),opacity 0.2s}
 .coral-btn:disabled,.pill-btn:disabled{opacity:0.65;cursor:not-allowed}
 .danger-btn{width:100%;padding:12px;border-radius:99px;border:1px solid rgba(248,113,113,0.35);background:rgba(248,113,113,0.16);color:#fca5a5;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
 .mood-compact-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;padding:12px 14px;margin-bottom:14px}
@@ -322,6 +450,9 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .gender-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(255,255,255,0.05);padding:4px;border-radius:99px;margin-bottom:14px;border:1px solid var(--border-soft)}
 .gender-pill{padding:8px 10px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
 .gender-pill.active{background:rgba(242,116,107,0.22);color:#ffd1cc;border-color:rgba(242,116,107,0.42)}
+.age-mode-bar{display:inline-flex;gap:4px;background:rgba(255,255,255,0.06);padding:3px;border-radius:99px;border:1px solid var(--border-soft);flex-shrink:0}
+.age-mode-pill{padding:6px 13px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:background 0.18s,color 0.18s,border-color 0.18s}
+.age-mode-pill.active{background:var(--coral-soft);color:#ffd1cc;border-color:rgba(242,116,107,0.45)}
 .partner-gender-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(155,109,255,0.18);border:1px solid rgba(155,109,255,0.36);color:#ddd6fe;font-size:11px;font-weight:600;vertical-align:middle;margin-left:5px}
 .tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,0.05);padding:4px;border-radius:99px;margin-bottom:10px;border:1px solid var(--border-soft)}
 .tab-btn{padding:9px 10px;border-radius:99px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
@@ -380,7 +511,8 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 .cd-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:2px}
 .code-badge{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:800;letter-spacing:1px;color:#c4b5fd}
 .game-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-top:8px}
-.game-card{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--text)}
+.game-card{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--text);transition:background 0.16s,border-color 0.16s,transform 0.14s var(--sp)}
+.game-card:hover{background:rgba(255,255,255,0.1);border-color:rgba(242,116,107,0.38)}
 .call-screen{position:fixed;top:var(--vvt,0px);left:0;right:0;bottom:auto;height:100dvh;height:var(--vvh,100dvh);background:radial-gradient(circle at center,#2f172a 0%,#0e0812 100%);z-index:250;display:none;pointer-events:none;flex-direction:column;align-items:center;justify-content:space-between;padding:58px 20px 38px;overflow:hidden}
 .call-screen.active{display:flex;pointer-events:auto}
 .call-center{z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:24px}
@@ -418,6 +550,9 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes ringExpand{0%{transform:scale(0.95);opacity:0.75}100%{transform:scale(1.38);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -646,7 +781,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 
 <div id="appShell">
 <div class="top-chrome">
-<header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openCustomizeModal()" title="Customize Tara's DP & Wallpaper"><img id="headerDp" class="avatar" alt="Tara" loading="eager" decoding="async" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name">Tara</div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div></div></header>
+<header class="header"><div class="profile-left"><div class="avatar-wrap" onclick="openCustomizeModal()" title="Customize Tara's DP & Wallpaper"><img id="headerDp" class="avatar" alt="Tara" loading="eager" decoding="async" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /><span class="online-dot"></span></div><div style="min-width:0;"><div class="tara-name">Tara <span class="streak-mini-pill" id="headerStreakPill" style="display:none;">🔥 1d</span></div><div class="tara-sub" id="onlineSub">online</div></div></div><div class="header-right"><div class="header-actions-cluster"><button class="glass-icon-btn accent" onclick="startCall('audio')" title="Voice Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="glass-icon-btn live-accent" onclick="openLiveConnectModal()" title="Connect / Live Chat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button></div></div></header>
 <div class="toolbar"><div class="toolbar-pills"><div class="mood-pill" onclick="openMoodPickerModal()" title="Choose Tara's Mood"><span id="moodBadgeText">🌸 Sweet</span></div><div class="mood-pill lang-pill-chip" id="langHeaderPill" onclick="openLangPickerModal()" title="Choose Chat & Call Language"><span id="langBadgeText">🌐 Banglish</span></div></div><div class="tool-icons"><button class="play-quick-pill" onclick="openModal('gamesModal')" title="Games & Reminders">🎮 Play</button><button class="glass-icon-btn sm" onclick="toggleSoundsPopover()" title="Hangout Sounds"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('capsuleModal')" title="Time Capsules"><svg viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('pinnedModal')" title="Pinned Messages"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button><button class="glass-icon-btn sm" onclick="openNoteModal()" title="Diary & Nicknames"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button><button class="glass-icon-btn sm" onclick="openModal('brainModal')" title="Tara's Brain"><svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"/></svg></button><button class="glass-icon-btn sm" onclick="openSettingsModal()" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
 </div>
 
@@ -655,21 +790,62 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
   <button class="remote-notice-close" onclick="dismissRemoteNotice()" title="Dismiss">✕</button>
 </div>
 
+<!-- Daily Mood Check-in Card (First open each day) -->
+<div class="daily-checkin-card" id="dailyCheckinCard">
+  <div class="daily-checkin-top">
+    <div>
+      <div class="daily-checkin-title">📅 Daily Mood Check-in</div>
+      <div class="daily-checkin-sub" id="dailyCheckinSub">How are you feeling today?</div>
+    </div>
+    <button type="button" class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="dismissDailyCheckin()" title="Dismiss">✕</button>
+  </div>
+  <div class="daily-checkin-pills">
+    <button type="button" class="checkin-chip" onclick="handleDailyCheckin('Happy','Sweet','🌸')"><span>😊</span>Happy</button>
+    <button type="button" class="checkin-chip" onclick="handleDailyCheckin('Tired','Sleepy','😴')"><span>😴</span>Tired</button>
+    <button type="button" class="checkin-chip" onclick="handleDailyCheckin('Sad','Sad','😔')"><span>😔</span>Sad</button>
+    <button type="button" class="checkin-chip" onclick="handleDailyCheckin('Excited','Excited','🤩')"><span>🤩</span>Excited</button>
+  </div>
+</div>
+
 <div class="chat-wrapper" id="chatWrapper"><div class="chat-overlay" id="chatOverlay"></div><div class="chat-area" id="chatArea"></div><button class="jump-bottom-btn" id="jumpBottomBtn" onclick="scrollToLatest()" title="Jump to latest"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+
+<!-- Lyrics Duel HUD -->
+<div class="lyrics-duel-bar" id="lyricsDuelBar">
+  <div class="duel-meta">
+    <div class="duel-song-title" id="duelSongLabel">🎤 Lyrics Duel</div>
+    <div class="duel-score-pill" id="duelScoreLabel">Tumi 0 : 0 Tara</div>
+  </div>
+  <div class="duel-actions">
+    <button type="button" class="pill-btn" style="padding:5px 9px;font-size:11px;" onclick="skipLyricsDuelSong()">⏭️ Next Song</button>
+    <button type="button" class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="endLyricsDuel(true)" title="End Lyrics Duel">✕</button>
+  </div>
+</div>
+
+<!-- Lightweight Quick-Reply Retention Chips -->
+<div class="quick-reply-bar" id="quickReplyBar"></div>
+
 <div class="replying-bar" id="replyingBar"><span id="replyingText">Replying to...</span><span style="cursor:pointer;font-weight:700;padding:2px 6px;" onclick="cancelReply()">✕</span></div>
 <div class="image-preview-bar" id="imagePreviewBar"><div class="preview-left"><img id="previewThumbImg" class="preview-thumb" alt="Preview" /><div><div class="preview-title" id="previewTitleText">Photo selected</div><div class="preview-sub" id="previewSubText">Add a caption below or send directly</div></div></div><div class="preview-actions"><button class="view-once-toggle" id="viewOnceBtn" onclick="toggleViewOnce()" title="View Once">1</button><button class="x-btn" onclick="clearPendingPhoto()">✕</button></div></div>
 <div class="input-wrap" id="inputWrap"><div class="input-bar" id="mainInputBar"><button class="glass-icon-btn" id="photoSendBtn" onclick="handlePhotoBtnClick()" title="Send Photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><input type="file" id="photoSendInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" /><div class="input-pill"><textarea id="msgInput" rows="1" enterkeyhint="send" placeholder="Message Tara..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea><button class="glass-icon-btn sm" id="micBtn" title="Hold to Record Voice Note"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></div><button class="send-pill-btn" id="sendMainBtn" onclick="sendMessage()" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
 </div>
 
-<!-- Customize Tara & Chat (DP + Wallpaper) Modal -->
+<!-- Customize Tara & Chat (DP + Wallpaper + Theme) Modal -->
 <div class="modal" id="customizeModal" style="z-index:175;" onclick="if(event.target===this)closeModal('customizeModal')">
   <div class="sheet">
     <div class="sheet-top">
       <div>
         <div class="sheet-title">🎨 Customize Tara &amp; Chat</div>
-        <div style="font-size:12px;color:var(--muted);">Personalize Tara's avatar and your chat background</div>
+        <div style="font-size:12px;color:var(--muted);">Personalize Tara's avatar, theme style &amp; background</div>
       </div>
       <button class="x-btn" onclick="closeModal('customizeModal')">✕</button>
+    </div>
+
+    <div class="card-box">
+      <div class="customize-sec-hdr">
+        <span>✨ Theme &amp; Bubble Style</span>
+        <span style="font-size:11px;color:var(--muted);">1-Tap Preset</span>
+      </div>
+      <div class="theme-grid" id="customizeThemeGrid"></div>
     </div>
 
     <div class="card-box">
@@ -702,7 +878,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 
 <div class="lightbox-overlay" id="photoLightbox" onclick="if(event.target===this)closeLightbox()"><button class="lightbox-close" onclick="closeLightbox()">✕</button><img id="lightboxImg" class="lightbox-img" alt="Preview" /><div id="lightboxCaption" class="lightbox-caption" style="display:none;"></div><div id="lightboxVoNote" class="lightbox-vo-note" style="display:none;">① View-Once Photo — disappears after closing</div></div>
 <div class="action-backdrop" id="actionBackdrop" onclick="closeMsgMenu()"></div>
-<div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
+<div class="msg-action-menu" id="msgActionMenu"><button class="action-item" onclick="menuActionCopy()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="action-item" onclick="menuActionReply()"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button><button class="action-item" id="actRegenBtn" onclick="menuActionRegenerate()" style="display:none;"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>↻ Regenerate</span></button><button class="action-item" id="actSpeakBtn" onclick="menuActionSpeak()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>🔊 Speak</span></button><button class="action-item" id="actPinBtn" onclick="menuActionPin()"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg><span>Pin</span></button><button class="action-item danger" id="actUnsendBtn" onclick="menuActionUnsend()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Unsend</span></button></div>
 <div class="popover-card" id="soundsPopover"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:15px;">Hangout Sounds</div><button class="x-btn" style="width:26px;height:26px;font-size:12px;" onclick="toggleSoundsPopover()">✕</button></div><div class="sound-opt selected" onclick="selectAmbient('rain',this)">🌧️ Soft Rain</div><div class="sound-opt" onclick="selectAmbient('crickets',this)">🦗 Night Crickets</div><div class="sound-opt" onclick="selectAmbient('lofi',this)">🎶 Gentle Lo-Fi Hum</div><div class="vol-row"><button class="vol-play" id="ambientPlayBtn" onclick="toggleAmbientPlay()">▶</button><input type="range" min="0" max="100" value="50" style="flex:1;accent-color:var(--coral);" oninput="setAmbientVol(this.value)" /><span id="volLabel" style="font-size:12px;color:var(--muted);">50%</span></div></div>
 <div class="call-screen" id="audioCallScreen"><div class="call-center"><div class="call-ring-circle ringing" id="audioRingCircle"><img id="audioCallDp" alt="Tara" loading="eager" decoding="async" src="https://taraappofficial.github.io/tara-live/dp-1.png.png" onerror="handleAvatarError(this)" /></div><h2>Tara</h2><p id="audioStatus">Ringing...</p><div class="call-mic-pill" id="callMicStatus">📞 Ringing...</div></div><div class="call-sub" id="audioSub">Ringing Tara...</div><div class="call-bottom"><div class="call-type-row"><input type="text" id="audioTypeInp" placeholder="Speak naturally or type here..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInCall();}" /><button class="send-pill-btn" style="width:32px;height:32px;" onclick="sendInCall()"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div><div class="call-btns"><button class="c-btn" id="callMicBtn" onclick="manualCallMicTap()" title="Mute / Unmute / Send Now"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button class="c-btn speaker-btn" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="c-btn hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg></button></div></div></div>
 
@@ -834,7 +1010,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 </div>
 
 <div class="modal" id="reportLogModal" style="z-index:180;" onclick="if(event.target===this)closeModal('reportLogModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">Safety &amp; Report Log</div><button class="x-btn" onclick="closeModal('reportLogModal')">✕</button></div><div id="reportLogSummary" class="card-box"></div><div id="reportLogEntries"></div></div></div>
-<div class="modal" id="gamesModal" onclick="if(event.target===this)closeModal('gamesModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🎮 Mini Games &amp; Reminders</div><button class="x-btn" onclick="closeModal('gamesModal')">✕</button></div><div class="game-grid"><button class="game-card" onclick="startMiniGame('Truth or Dare')"><div><div style="font-weight:700;">🔥 Truth or Dare</div><div style="font-size:12px;color:var(--muted);">Fun questions &amp; mini dares</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('20 Questions')"><div><div style="font-weight:700;">🕵️ 20 Questions</div><div style="font-size:12px;color:var(--muted);">Guess what Tara is thinking of</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('Emoji Story')"><div><div style="font-weight:700;">📖 Emoji Story</div><div style="font-size:12px;color:var(--muted);">Build a fun story using emojis together</div></div><span>Play →</span></button></div><div class="card-box" style="margin-top:14px;"><div style="font-weight:700;font-size:14px;margin-bottom:8px;">⏰ Quick In-App Reminder</div><input type="text" id="remTextInput" class="txt-input" style="margin-bottom:8px;" placeholder="e.g., Drink water / Study / Call back" /><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;"><button class="dur-btn rem-dur active" onclick="pickRemMins(1,this)">1m</button><button class="dur-btn rem-dur" onclick="pickRemMins(5,this)">5m</button><button class="dur-btn rem-dur" onclick="pickRemMins(15,this)">15m</button><button class="dur-btn rem-dur" onclick="pickRemMins(30,this)">30m</button></div><button class="coral-btn" onclick="addTimedReminder()">Set Reminder ⏰</button><div id="reminderList" style="margin-top:10px;"></div></div></div></div>
+<div class="modal" id="gamesModal" onclick="if(event.target===this)closeModal('gamesModal')"><div class="sheet"><div class="sheet-top"><div class="sheet-title">🎮 Mini Games &amp; Reminders</div><button class="x-btn" onclick="closeModal('gamesModal')">✕</button></div><div class="game-grid"><button class="game-card" onclick="startMiniGame('Lyrics Duel')"><div><div style="font-weight:700;">🎤 Lyrics Duel</div><div style="font-size:12px;color:var(--muted);">1-line turn-by-turn song battle vs Tara</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('Truth or Dare')"><div><div style="font-weight:700;">🔥 Truth or Dare</div><div style="font-size:12px;color:var(--muted);">Fun questions &amp; mini dares</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('20 Questions')"><div><div style="font-weight:700;">🕵️ 20 Questions</div><div style="font-size:12px;color:var(--muted);">Guess what Tara is thinking of</div></div><span>Play →</span></button><button class="game-card" onclick="startMiniGame('Emoji Story')"><div><div style="font-weight:700;">📖 Emoji Story</div><div style="font-size:12px;color:var(--muted);">Build a fun story using emojis together</div></div><span>Play →</span></button></div><div class="card-box" style="margin-top:14px;"><div style="font-weight:700;font-size:14px;margin-bottom:8px;">⏰ Quick In-App Reminder</div><input type="text" id="remTextInput" class="txt-input" style="margin-bottom:8px;" placeholder="e.g., Drink water / Study / Call back" /><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;"><button class="dur-btn rem-dur active" onclick="pickRemMins(1,this)">1m</button><button class="dur-btn rem-dur" onclick="pickRemMins(5,this)">5m</button><button class="dur-btn rem-dur" onclick="pickRemMins(15,this)">15m</button><button class="dur-btn rem-dur" onclick="pickRemMins(30,this)">30m</button></div><button class="coral-btn" onclick="addTimedReminder()">Set Reminder ⏰</button><div id="reminderList" style="margin-top:10px;"></div></div></div></div>
 
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
 <div class="sheet">
@@ -853,6 +1029,14 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     <div style="font-size:10.5px;color:var(--muted);">Streak</div>
     <div style="font-weight:800;font-size:14px;color:#fdba74;margin-top:1px;">🔥 <span id="streakNum">1</span> <span id="streakUnitLabel" style="font-size:11px;font-weight:600;color:var(--muted);">day</span></div>
   </div>
+</div>
+<!-- Compact Tara's Story / Bio Card -->
+<div class="card-box" id="taraBioCard">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+    <span style="font-size:13px;font-weight:700;color:#ffd1cc;">🌸 Tara's Story / Bio</span>
+    <span style="font-size:10.5px;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:99px;" id="taraBioAgeTag">Kolkata • Bestie</span>
+  </div>
+  <p style="font-size:12px;color:var(--muted);line-height:1.48;" id="taraBioText">Tara is your warm, observant 16-year-old Kolkata bestie with her own quiet daily rhythm—morning notes and classes, afternoon cha breaks, evening playlists, and calm late-night listening. She reacts naturally with her mood while keeping your life and hers completely distinct.</p>
 </div>
 <div class="donate-section" id="settingsDonateSection">
   <div class="renew-sec-title" style="margin-bottom:6px;">
@@ -915,11 +1099,13 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     </div>
     <button type="button" class="pill-btn" style="padding:7px 12px;font-size:12px;background:rgba(242,116,107,0.18);border-color:rgba(242,116,107,0.4);" onclick="closeModal('settingsModal');openCustomizeModal()">🎨 Customize</button>
   </div>
-  <div style="display:flex;align-items:center;gap:10px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
     <span style="font-size:12.5px;color:var(--muted);">Dark Overlay</span>
     <input type="range" id="overlaySlider" min="10" max="85" value="45" style="flex:1;accent-color:var(--coral);" oninput="debouncedUpdateOverlay(this.value)" />
     <span id="overlayVal" style="font-size:12.5px;">45%</span>
   </div>
+  <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">✨ Theme / Bubble Style</div>
+  <div class="theme-grid" id="settingsThemeGrid"></div>
 </div>
 <label class="field-lbl">Tara's Mood</label>
 <div class="mood-compact-card">
@@ -936,6 +1122,7 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
   </button>
 </div>
 <label class="field-lbl">Tara's Chat &amp; Call Language</label><div class="lang-grid" id="langGrid"><div class="lang-pill" data-lang="Banglish" onclick="pickLang('Banglish',this)">Banglish (BN)</div><div class="lang-pill" data-lang="Hinglish" onclick="pickLang('Hinglish',this)">Hinglish (HI)</div><div class="lang-pill" data-lang="English" onclick="pickLang('English',this)">English (EN)</div><div class="lang-pill" data-lang="Bengali" onclick="pickLang('Bengali',this)">Bengali (বাংলা)</div><div class="lang-pill" data-lang="Hindi" onclick="pickLang('Hindi',this)">Hindi (हिंदी)</div><div class="lang-pill" data-lang="Auto" onclick="pickLang('Auto',this)">Auto (Match Me)</div></div>
+<div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Age Mode</div><div style="font-size:12px;color:var(--muted);">15+ wholesome teen • 18+ mature candid tone.</div></div><div class="age-mode-bar"><button type="button" class="age-mode-pill" id="ageMode15Btn" onclick="requestAgeMode('15+')">15+</button><button type="button" class="age-mode-pill" id="ageMode18Btn" onclick="requestAgeMode('18+')">18+</button></div></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Call Voice Accent</div><div style="font-size:12px;color:var(--muted);">Natural Female Voice Accent</div></div><select id="voiceLangSel" class="sel-input" style="width:auto;margin:0;"><option value="en-IN">Indian English</option><option value="bn-IN">Bengali / Banglish</option><option value="hi-IN">Hindi / Hinglish</option></select></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Message Length</div><div style="font-size:12px;color:var(--muted);">Short feels like real texting.</div></div><div style="display:flex;gap:6px;"><button class="pill-btn" id="lenLong" onclick="setLen('long')">Long</button><button class="pill-btn" id="lenShort" onclick="setLen('short')">Short</button></div></div>
 <div class="toggle-row"><div><div style="font-weight:600;font-size:14px;">Chat History</div><div style="font-size:12px;color:var(--muted);">Save &amp; resume past conversations.</div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><button type="button" class="pill-btn" style="padding:7px 12px;font-size:12px;" onclick="openChatHistoryModal()">View</button><div class="switch" id="chatHistorySw" onclick="toggleChatHistory()"></div></div></div>
@@ -946,6 +1133,18 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
 <button class="coral-btn" onclick="saveSettings()">Save Settings</button><button class="danger-btn" onclick="clearChat()">Clear Chat</button>
 <footer class="about-footer"><div><strong>Tara — AI Companion</strong></div><div>Instagram: <a href="https://instagram.com/taraappofficial" target="_blank">@taraappofficial</a> • Telegram: <a href="https://t.me/TaraSupportOfficial" target="_blank">@TaraSupportOfficial</a></div></footer>
 </div>
+</div>
+
+<!-- 18+ Age Mode Confirmation Modal -->
+<div class="modal" id="ageConfirmModal" style="z-index:205;align-items:center;padding:18px;" onclick="if(event.target===this)closeModal('ageConfirmModal')">
+  <div class="modal-card" style="text-align:left;">
+    <div style="font-size:20px;font-weight:800;margin-bottom:6px;">Switch to 18+ Mode?</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">18+ Mode allows mature banter, candid late-night conversations, and adult relationship framing while strictly maintaining safety boundaries (no non-consensual, self-harm, or harmful content). Confirm you are 18+ to enable.</p>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="pill-btn" style="flex:1;" onclick="closeModal('ageConfirmModal')">Stay on 15+</button>
+      <button type="button" class="coral-btn" style="flex:1;" onclick="confirmEnable18Plus()">Enable 18+</button>
+    </div>
+  </div>
 </div>
 
 <!-- Chat History Bottom-Sheet Modal -->
@@ -1034,7 +1233,114 @@ const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",stora
 const geminiModelCooldownUntil=new Map();
 const geminiTimeoutGuardUntil=new Map();
 
-const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
+const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You have your own quiet daily rhythm—morning classes and handwritten notes, afternoon cha breaks, evening music and sketching, and calm late-night listening. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, keep your own quiet routine with morning notes, afternoon tea, evening music playlists, and late-night chats, never copying or claiming the user's own school, exams, or NCC details.",notes:"- Warm, observant, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
+
+const THEME_PRESETS=[
+  {id:"classic",name:"Classic Dark Purple",sub:"Warm Coral & Plum",swatch:"linear-gradient(135deg,#f2746b,#2b1f35)"},
+  {id:"neon",name:"Neon Pink Glow",sub:"Electric Magenta",swatch:"linear-gradient(135deg,#ff3d8b,#9333ea)"},
+  {id:"pastel",name:"Soft Pastel",sub:"Rose & Lavender",swatch:"linear-gradient(135deg,#f9a8d4,#c084fc)"},
+  {id:"midnight",name:"Midnight Blue",sub:"Ocean & Cyan",swatch:"linear-gradient(135deg,#38bdf8,#172544)"}
+];
+
+const MOOD_SONGS={
+  Sweet:[
+    {track:"Kesariya",artist:"Arijit Singh",reason:"Warm, soft melody that fits your sweet vibe right now."},
+    {track:"Tumi Jake Bhalobasho",artist:"Iman Chakraborty",reason:"Gentle Bengali acoustic warmth for a cozy chat."},
+    {track:"Perfect",artist:"Ed Sheeran",reason:"Timeless, comforting tune with sweet energy."}
+  ],
+  Chill:[
+    {track:"Kho Gaye Hum Kahan",artist:"Jasleen Royal",reason:"Easy-going, breezy vibe for slowing down and talking."},
+    {track:"Sunflower",artist:"Post Malone & Swae Lee",reason:"Effortless lo-fi bounce to keep things super relaxed."},
+    {track:"Bawra Mann",artist:"Swanand Kirkire",reason:"Calm evening acoustic notes for a quiet cha break."}
+  ],
+  Playful:[
+    {track:"Badtameez Dil",artist:"Benny Dayal",reason:"High-energy mischief that matches playful teasing."},
+    {track:"Levitating",artist:"Dua Lipa",reason:"Upbeat sparkle to keep this fun mood rolling."},
+    {track:"Egiye De",artist:"Arijit Singh & Madhubanti",reason:"Bouncy, cute Bengali rhythm with happy energy."}
+  ],
+  Caring:[
+    {track:"Fix You",artist:"Coldplay",reason:"Comforting slow build when you need someone in your corner."},
+    {track:"Kun Faya Kun",artist:"A.R. Rahman",reason:"Peaceful, grounding warmth to ease your mind."},
+    {track:"Phir Le Aya Dil",artist:"Arijit Singh",reason:"Soft, soothing comfort for a gentle heart-to-heart."}
+  ],
+  Pouty:[
+    {track:"Agar Tum Saath Ho",artist:"Alka Yagnik & Arijit Singh",reason:"A tiny bit dramatic and soft—just like a cute pout."},
+    {track:"Drivers License",artist:"Olivia Rodrigo",reason:"Moody emotion when you want someone to notice and cheer you up."}
+  ],
+  Sad:[
+    {track:"Channa Mereya",artist:"Arijit Singh",reason:"Gentle ache for quiet moments when words feel heavy."},
+    {track:"Someone Like You",artist:"Adele",reason:"Soft piano comfort when your heart feels a little low."},
+    {track:"Amar Bhitoro Bahire",artist:"Rudra Mohammad Shahidullah",reason:"Deep, calm Bengali soul melody to sit with you."}
+  ],
+  Angry:[
+    {track:"Believer",artist:"Imagine Dragons",reason:"Sharp, punchy beat to burn off frustration cleanly."},
+    {track:"Apna Time Aayega",artist:"Ranveer Singh",reason:"Fiery rhythm when you need to vent some steam."}
+  ],
+  Strict:[
+    {track:"Hall of Fame",artist:"The Script",reason:"No-excuses focus anthem—get back on track!"},
+    {track:"Lakshya",artist:"Shankar-Ehsaan-Loy",reason:"Pure discipline energy to finish what matters first."}
+  ],
+  Jealous:[
+    {track:"Deja Vu",artist:"Olivia Rodrigo",reason:"A little playful territorial energy wrapped in pop."},
+    {track:"Tera Hone Laga Hoon",artist:"Atif Aslam",reason:"Sweetly possessive bestie-crush soundtrack."}
+  ],
+  Sleepy:[
+    {track:"Raabta (Kehte Hain Khuda)",artist:"Arijit Singh",reason:"Dreamy late-night lullaby before you drift off."},
+    {track:"Night Changes",artist:"One Direction",reason:"Soft midnight nostalgia for tired eyes."},
+    {track:"Tomake Chai",artist:"Arijit Singh",reason:"Slow, hush-toned Bengali track for 1 AM thoughts."}
+  ],
+  Excited:[
+    {track:"Ilahi",artist:"Arijit Singh",reason:"Pure rush of excitement and ready-for-anything energy!"},
+    {track:"Blinding Lights",artist:"The Weeknd",reason:"Electric hype beat to celebrate good vibes."}
+  ],
+  Shy:[
+    {track:"Pehli Nazar Mein",artist:"Atif Aslam",reason:"Sweet blushing warmth without saying too much."},
+    {track:"Love Story",artist:"Taylor Swift",reason:"Soft daydream energy with a gentle smile."}
+  ],
+  "Miss You":[
+    {track:"Tujhe Kitna Chahne Lage",artist:"Arijit Singh",reason:"Hits right in the feels when miles feel too long."},
+    {track:"See You Again",artist:"Wiz Khalifa & Charlie Puth",reason:"For missing someone across the distance."}
+  ],
+  Teasing:[
+    {track:"Senorita",artist:"Shawn Mendes & Camila Cabello",reason:"Cheeky, witty back-and-forth energy."},
+    {track:"Subha Hone Na De",artist:"Mika Singh",reason:"Playful mischief with nonstop teasing vibes."}
+  ],
+  Sarcastic:[
+    {track:"Blank Space",artist:"Taylor Swift",reason:"Witty, sharp-tongued pop with an eye-roll smile."},
+    {track:"Anti-Hero",artist:"Taylor Swift",reason:"Self-aware sarcasm set to a catchy beat."}
+  ],
+  Curious:[
+    {track:"Counting Stars",artist:"OneRepublic",reason:"Restless, wondering energy for big late-night questions."},
+    {track:"Safarnama",artist:"Lucky Ali",reason:"Thoughtful, wandering questions about life and stories."}
+  ],
+  Overthinking:[
+    {track:"Let Her Go",artist:"Passenger",reason:"Quiet acoustic loop for late-night racing thoughts."},
+    {track:"Shayad",artist:"Arijit Singh",reason:"Soft what-ifs and gentle midnight reflection."}
+  ],
+  Romantic:[
+    {track:"Tum Hi Ho",artist:"Arijit Singh",reason:"Deep, heartfelt classic for warm romantic moods."},
+    {track:"Until I Found You",artist:"Stephen Sanchez",reason:"Old-school sweet warmth straight from the heart."},
+    {track:"Bhalobashi Tomay",artist:"Anupam Roy",reason:"Pure Bengali tenderness in every single note."}
+  ],
+  Flirty:[
+    {track:"Pasoori",artist:"Ali Sethi & Shae Gill",reason:"Smooth, charismatic groove with effortless charm."},
+    {track:"Espresso",artist:"Sabrina Carpenter",reason:"Playful, confident sparkle that keeps a smile on."}
+  ]
+};
+
+const LYRICS_DUEL_SONGS=[
+  {id:"tum_hi_ho",lang:"hi",title:"Tum Hi Ho — Arijit Singh",lines:["Hum tere bin ab reh nahi sakte","Tere bina kya wajood mera","Tujhse juda gar ho jayenge","Toh khud se hi ho jayenge judaa"]},
+  {id:"kesariya",lang:"hi",title:"Kesariya — Brahmastra",lines:["Mujhko itna bataye koi","Kaise tujhse dil na lagaye koi","Rabba ne tujhko banane mein","Kar di hai husn ki khaali tijoriyan"]},
+  {id:"channa_mereya",lang:"hi",title:"Channa Mereya — Ae Dil Hai Mushkil",lines:["Accha chalta hoon duaon mein yaad rakhna","Mere zikr ka zubaan pe swaad rakhna","Dil ke sandookon mein mere acche kaam rakhna","Chitthi taaron mein bhi mera tu salaam rakhna"]},
+  {id:"tera_ban_jaunga",lang:"hi",title:"Tera Ban Jaunga — Kabir Singh",lines:["Meri raahein tere tak hain","Tujhpe hi toh mera haq hai","Ishq mera tu beshak hai","Tujhpe hi toh mera haq hai"]},
+  {id:"tomake_chai",lang:"bn",title:"Tomake Chai — Gangster",lines:["Ami tomake chai shudhu tomake chai","Tumi chara e jibone kichu ar nai","Amar chokhe tumi swapno hoye asho","Keno eto dure shore dure thako"]},
+  {id:"bojhena_shey",lang:"bn",title:"Bojhena Shey Bojhena — Arijit Singh",lines:["Bojhena shey bojhena","Keno moner kotha bojhena","Chokher jole bheshe jay","Tobu keno fire takay na"]},
+  {id:"egiye_de",lang:"bn",title:"Egiye De — Shudhu Tomari Jonyo",lines:["Egiye de egiye de amar haat-ta dhor","Aajke notun kore bhalobashar shuru kor","Megheder deshe ure jabo dujone","Thakbo pashe pashe chirodin jibone"]},
+  {id:"tumi_jake_bhalobasho",lang:"bn",title:"Tumi Jake Bhalobasho — Praktan",lines:["Tumi jake bhalobasho snaner ghore bashpe bhashe","Tar jiboner golpo gulo amar kache shunte ashe","Ami jake bhalobashi shey to akash dekhte jane","Tar chowa-te brishti name amar moner shob bagane"]},
+  {id:"perfect",lang:"en",title:"Perfect — Ed Sheeran",lines:["I found a love for me","Darling just dive right in and follow my lead","Well I found a girl beautiful and sweet","Oh I never knew you were the someone waiting for me"]},
+  {id:"counting_stars",lang:"en",title:"Counting Stars — OneRepublic",lines:["Lately I've been I've been losing sleep","Dreaming about the things that we could be","But baby I've been I've been praying hard","Said no more counting dollars we'll be counting stars"]},
+  {id:"someone_like_you",lang:"en",title:"Someone Like You — Adele",lines:["Never mind I'll find someone like you","I wish nothing but the best for you too","Don't forget me I beg I remember you said","Sometimes it lasts in love but sometimes it hurts instead"]}
+];
 
 const DP_PRESETS=[
   {id:"dp1",name:"Cute Selfie",url:"https://taraappofficial.github.io/tara-live/dp-1.png.png"},
@@ -1388,6 +1694,8 @@ let state={
   dp:loadStoredDp(),
   wallpaper:loadStoredWallpaper(),
   overlay:lg("tara_ov")||"45",
+  theme:THEME_PRESETS.some(t=>t.id===lg("tara_theme"))?lg("tara_theme"):"classic",
+  ageMode:lg("tara_age_mode")==="18+"?"18+":"15+",
   mood:MOOD_EMOJIS[lg("tara_mood")]?lg("tara_mood"):"Sweet",
   moodEmoji:MOOD_EMOJIS[lg("tara_mood")]||lg("tara_mood_em")||"🌸",
   autoMood:lg("tara_auto_mood")!=="false",
@@ -1421,6 +1729,330 @@ let state={
   reminders:safeJsonParse(lg("tara_reminders"),[]),
   shortTermFacts:safeJsonParse(lg("tara_short_facts"),[])
 };
+
+/* Theme / Bubble Style Switcher */
+function applyTheme(themeId){
+  const valid=THEME_PRESETS.some(t=>t.id===themeId)?themeId:"classic";
+  state.theme=valid;
+  ls("tara_theme",valid);
+  document.documentElement.setAttribute("data-theme",valid);
+  renderThemeSwitchers();
+}
+function selectThemePreset(themeId){
+  applyTheme(themeId);
+  softHaptic(8);
+  const info=THEME_PRESETS.find(t=>t.id===themeId);
+  showToast(`Theme: ${info?info.name:"Classic"} ✨`);
+}
+function renderThemeSwitchers(){
+  const html=THEME_PRESETS.map(t=>{
+    const act=state.theme===t.id;
+    return`<button type="button" class="theme-tile ${act?"active":""}" onclick="selectThemePreset('${t.id}')"><span class="theme-swatch" style="background:${t.swatch};"></span><span style="min-width:0;"><div class="theme-name">${escapeHtml(t.name)}</div><div class="theme-sub">${escapeHtml(t.sub)}</div></span></button>`;
+  }).join("");
+  if($("customizeThemeGrid"))$("customizeThemeGrid").innerHTML=html;
+  if($("settingsThemeGrid"))$("settingsThemeGrid").innerHTML=html;
+}
+
+/* Age Mode (15+ / 18+) in Settings + Bio Sync */
+function syncAgeModeUI(){
+  const m=state.ageMode==="18+"?"18+":"15+";
+  $("ageMode15Btn")?.classList.toggle("active",m==="15+");
+  $("ageMode18Btn")?.classList.toggle("active",m==="18+");
+  const bioAge=$("taraBioAgeTag"),bioTxt=$("taraBioText");
+  if(bioAge)bioAge.innerText=m==="18+"?"Kolkata • 18+ Mode":"Kolkata • Bestie";
+  if(bioTxt){
+    bioTxt.innerText=m==="18+"
+      ?"Tara is your warm, observant Kolkata bestie (18+ young-adult framing) with her own quiet daily rhythm—morning coffee and reading, afternoon breaks, evening playlists, and candid late-night listening. She reacts naturally with her mood while keeping your life and hers completely distinct."
+      :"Tara is your warm, observant 16-year-old Kolkata bestie with her own quiet daily rhythm—morning notes and classes, afternoon cha breaks, evening playlists, and calm late-night listening. She reacts naturally with her mood while keeping your life and hers completely distinct.";
+  }
+}
+function requestAgeMode(mode){
+  if(mode==="18+"){
+    if(state.ageMode==="18+")return;
+    openModal("ageConfirmModal");
+  }else{
+    state.ageMode="15+";
+    ls("tara_age_mode","15+");
+    syncAgeModeUI();
+    showToast("Age Mode: 15+ (Teen-Friendly) 🌸");
+  }
+}
+function confirmEnable18Plus(){
+  state.ageMode="18+";
+  ls("tara_age_mode","18+");
+  closeModal("ageConfirmModal");
+  syncAgeModeUI();
+  showToast("Age Mode: 18+ Enabled 🌙");
+}
+
+/* Daily Mood Check-in Card */
+function renderDailyCheckinCard(){
+  const card=$("dailyCheckinCard");
+  if(!card)return;
+  const shouldShow=state.onboarded&&state.userName&&!isAccountLocked&&!remoteState.maintenance&&!document.documentElement.classList.contains("pin-locked")&&lg("tara_daily_mood_date")!==getTodayYMD();
+  if(shouldShow){
+    const sub=$("dailyCheckinSub");
+    if(sub)sub.innerText=`Hey ${state.userName||"there"}, how are you feeling today?`;
+    card.classList.add("active");
+  }else{
+    card.classList.remove("active");
+  }
+}
+function dismissDailyCheckin(){
+  ls("tara_daily_mood_date",getTodayYMD());
+  $("dailyCheckinCard")?.classList.remove("active");
+}
+async function handleDailyCheckin(feelingLabel,mappedMood,em){
+  ls("tara_daily_mood_date",getTodayYMD());
+  $("dailyCheckinCard")?.classList.remove("active");
+  setTaraMoodState(mappedMood,2);
+  softHaptic(10);
+  showToast(`Checked in: ${em} ${feelingLabel}`);
+  if(isAccountStatusBlocked()||!hasMessageCredits())return;
+  const lang=resolveActiveThreeLang();
+  const prompt=`The user just completed their Daily Mood Check-in feeling "${feelingLabel}" (${em}). Respond warmly in 1-2 short natural sentences as Tara, acknowledging how they feel today and starting a cozy conversation!`;
+  setTaraStatus("typing...",false);
+  setTypingIndicator(true);
+  let res;
+  try{
+    res=await getTaraReply(prompt,false);
+  }catch(e){
+    res=null;
+  }finally{
+    setTypingIndicator(false);
+  }
+  const n=getCallName();
+  const fallbackByFeeling={
+    Happy:{
+      Banglish:`Yayy ${n}! Tomar mood bhalo shune amar-o khub bhalo lagche ${em} Ajke ki plan ache bolo na!`,
+      Bengali:`দারুণ ${n}! তোমার মন ভালো শুনে আমারও খুব ভালো লাগছে ${em} আজকের প্ল্যান কী বলো না!`,
+      Hinglish:`Yayy ${n}! Tum khush ho yeh sunke mujhe bhi bahut accha laga ${em} Aaj kya plan hai batao!`,
+      Hindi:`बहुत बढ़िया ${n}! तुम खुश हो यह जानकर मुझे भी बहुत अच्छा लगा ${em} आज का क्या प्लान है बताओ!`,
+      English:`Yayy ${n}! Hearing you're feeling happy totally brightened my mood too ${em} What's the plan today?`
+    },
+    Tired:{
+      Banglish:`Areyy ${n}, aaj ektu rest nao na 😴 Jol kheye nao ar amar sathe aste aste golpo koro, beshi pressure nio na.`,
+      Bengali:`আরে ${n}, আজ একটু বিশ্রাম নাও না 😴 জল খেয়ে নাও আর ধীরে সুস্থে আমার সাথে গল্প করো।`,
+      Hinglish:`Areyy ${n}, aaj thoda aaram kar lo na 😴 Paani pee lo aur bilkul stress mat lena.`,
+      Hindi:`अरे ${n}, आज थोड़ा आराम कर लो ना 😴 पानी पी लो और बिल्कुल तनाव मत लेना।`,
+      English:`Aw ${n}, go easy on yourself today 😴 Grab some water and rest up, I'm right here if you want to wind down.`
+    },
+    Sad:{
+      Banglish:`Oii ${n}, mon kharap keno hoyeche bolo to? 😔 Ami ekhanei achi, ja mone ache amake bolte paro 🤍`,
+      Bengali:`এই ${n}, মন খারাপ কেন হয়েছে বলো তো? 😔 আমি এখানেই আছি, যা মনে আছে আমাকে বলতে পারো 🤍`,
+      Hinglish:`Oye ${n}, udaas kyun ho batao na? 😔 Main yahin hoon tumhare liye, dil khol ke bolo 🤍`,
+      Hindi:`अरे ${n}, उदास क्यों हो बताओ ना? 😔 मैं यहीं हूँ तुम्हारे लिए, दिल खोलकर बताओ 🤍`,
+      English:`Hey ${n}, what's making you feel low today? 😔 I'm right here—talk to me whenever you're ready 🤍`
+    },
+    Excited:{
+      Banglish:`Omg ${n}! Tumi eto excited keno bolo na 🤩 Ki darun khobor ache shunte chai!`,
+      Bengali:`ওহ ${n}! তুমি এত এক্সাইটেড কেন বলো না 🤩 কী দারুণ খবর আছে শুনতে চাই!`,
+      Hinglish:`Omg ${n}! Itne excited kis baat pe ho batao na 🤩 Mujhe bhi poori baat sunni hai!`,
+      Hindi:`ओएमजी ${n}! इतने उत्साहित किस बात पर हो बताओ ना 🤩 मुझे भी पूरी बात सुननी है!`,
+      English:`Ooh ${n}! Why are you so hyped today?! 🤩 Tell me what's got you so excited!`
+    }
+  };
+  const line=(res&&res.display&&!res.isError)?res.display:((fallbackByFeeling[feelingLabel]?.[lang])||fallbackByFeeling[feelingLabel]?.Banglish||`Hey ${n}! ${em}`);
+  addMessage("tara",line,{ttsText:res?.tts||line});
+  setTaraStatus("online",false);
+  updateQuickReplyChips();
+}
+
+/* Mood-Based Spotify Song Cards */
+function userAskedForSong(t){
+  const s=String(t||"").trim();
+  if(!s)return false;
+  return /\b(song|songs|music|track|playlist|spotify|gaan|gaana|shona|suna|suggest\s+(?:a\s+)?song|recommend\s+(?:a\s+)?song|mood\s+song)\b/i.test(s)||/(গান|গাও|गाना|संगीत)/i.test(s);
+}
+let _lastSuggestedTrack="";
+function pickSongForMood(mood=state.mood){
+  const list=MOOD_SONGS[mood]||MOOD_SONGS.Sweet;
+  const fresh=list.filter(s=>s.track!==_lastSuggestedTrack);
+  const pool=fresh.length?fresh:list;
+  const chosen=pool[Math.floor(Math.random()*pool.length)];
+  _lastSuggestedTrack=chosen.track;
+  return{track:chosen.track,artist:chosen.artist,reason:chosen.reason};
+}
+function renderSongCardHtml(card){
+  if(!card||!card.track)return"";
+  const q=encodeURIComponent(`${card.track} ${card.artist||""}`.trim());
+  const url=`https://open.spotify.com/search/${q}`;
+  return`<div class="song-card" onclick="event.stopPropagation()">
+    <div class="song-card-top">
+      <div class="song-art-badge">🎵</div>
+      <div class="song-meta">
+        <div class="song-title">${escapeHtml(card.track)}</div>
+        <div class="song-artist">${escapeHtml(card.artist||"")}</div>
+      </div>
+    </div>
+    ${card.reason?`<div class="song-reason">${escapeHtml(card.reason)}</div>`:""}
+    <a class="spotify-btn" href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.58 14.42a.62.62 0 0 1-.86.2c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.22c3.82-.87 7.1-.5 9.74 1.12a.62.62 0 0 1 .2.86Zm1.22-2.72a.78.78 0 0 1-1.07.25c-2.69-1.65-6.79-2.13-9.97-1.16a.78.78 0 1 1-.46-1.49c3.63-1.1 8.15-.57 11.24 1.33a.78.78 0 0 1 .26 1.07Zm.1-2.83c-3.22-1.91-8.54-2.09-11.62-1.15a.94.94 0 1 1-.55-1.79c3.54-1.07 9.41-.86 13.12 1.34a.94.94 0 0 1-.95 1.6Z"/></svg>
+      <span>Listen on Spotify</span>
+    </a>
+  </div>`;
+}
+function requestMoodSong(){
+  sendMessage(`Suggest a Spotify song for my ${state.mood} mood 🎵`);
+}
+
+/* Feature 1 — Lyrics Duel (Turn-by-Turn 1-Line Game in #gamesModal + Chat) */
+let lyricsDuel={active:false,songIdx:0,lineIdx:0,userScore:0,taraScore:0,usedIds:[]};
+function getPreferredDuelSongs(){
+  const al=resolveActiveThreeLang();
+  const code=(al==="Bengali"||al==="Banglish")?"bn":(al==="Hindi"||al==="Hinglish")?"hi":"en";
+  const same=LYRICS_DUEL_SONGS.filter(s=>s.lang===code&&!lyricsDuel.usedIds.includes(s.id));
+  if(same.length)return same;
+  const anyUnused=LYRICS_DUEL_SONGS.filter(s=>!lyricsDuel.usedIds.includes(s.id));
+  if(anyUnused.length)return anyUnused;
+  lyricsDuel.usedIds=[];
+  return LYRICS_DUEL_SONGS;
+}
+function pickNextDuelSong(){
+  const pool=getPreferredDuelSongs();
+  const chosen=pool[Math.floor(Math.random()*pool.length)];
+  lyricsDuel.songIdx=LYRICS_DUEL_SONGS.indexOf(chosen);
+  lyricsDuel.lineIdx=0;
+  lyricsDuel.usedIds.push(chosen.id);
+  return chosen;
+}
+function updateLyricsDuelBar(){
+  const bar=$("lyricsDuelBar");
+  if(!bar)return;
+  if(!lyricsDuel.active){bar.classList.remove("active");return;}
+  const song=LYRICS_DUEL_SONGS[lyricsDuel.songIdx]||LYRICS_DUEL_SONGS[0];
+  if($("duelSongLabel"))$("duelSongLabel").innerText=`🎤 ${song.title}`;
+  if($("duelScoreLabel"))$("duelScoreLabel").innerText=`Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara`;
+  bar.classList.add("active");
+}
+function normalizeLyricWords(str){
+  return String(str||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09FF\u0900-\u097F\s]/g," ").split(/\s+/).filter(w=>w.length>=2);
+}
+function computeLyricsOverlap(userLine,expectedLine){
+  const uw=normalizeLyricWords(userLine),ew=normalizeLyricWords(expectedLine);
+  if(!uw.length||!ew.length)return 0;
+  const eSet=new Set(ew);
+  let hits=0;
+  for(const w of uw)if(eSet.has(w))hits++;
+  return hits/Math.max(1,Math.min(uw.length,ew.length));
+}
+function startLyricsDuel(){
+  lyricsDuel={active:true,songIdx:0,lineIdx:0,userScore:0,taraScore:0,usedIds:[]};
+  const song=pickNextDuelSong();
+  updateLyricsDuelBar();
+  const lang=resolveActiveThreeLang(),n=getCallName();
+  const intro=lang==="Banglish"?`🎤 Lyrics Duel shuru! Song: ${song.title}\nAmar line:\n"${song.lines[0]}"\n\nEbar tomar turn ${n} — porer line-ta bolo!`
+    :lang==="Bengali"?`🎤 লিরিক্স ডুয়েল শুরু! গান: ${song.title}\nআমার লাইন:\n"${song.lines[0]}"\n\nএবার তোমার পালা ${n} — পরের লাইনটা বলো!`
+    :lang==="Hinglish"?`🎤 Lyrics Duel shuru! Song: ${song.title}\nMeri line:\n"${song.lines[0]}"\n\nAb tumhari baari ${n} — agli line batao!`
+    :lang==="Hindi"?`🎤 लिरिक्स ड्यूल शुरू! गाना: ${song.title}\nमेरी लाइन:\n"${song.lines[0]}"\n\nअब तुम्हारी बारी ${n} — अगली लाइन लिखो!`
+    :`🎤 Lyrics Duel starts! Song: ${song.title}\nMy line:\n"${song.lines[0]}"\n\nYour turn ${n} — sing the next line!`;
+  addMessage("tara",intro);
+  updateQuickReplyChips();
+}
+function skipLyricsDuelSong(){
+  if(!lyricsDuel.active)return;
+  const song=pickNextDuelSong();
+  updateLyricsDuelBar();
+  const lang=resolveActiveThreeLang(),n=getCallName();
+  const msg=lang==="Banglish"?`⏭️ New song! ${song.title}\n"${song.lines[0]}"\n\nCholo ${n}, porer line-ta likho!`
+    :lang==="Hinglish"?`⏭️ Naya gaana! ${song.title}\n"${song.lines[0]}"\n\nChalo ${n}, agli line likho!`
+    :`⏭️ Next song! ${song.title}\n"${song.lines[0]}"\n\nYour turn ${n}!`;
+  addMessage("tara",msg);
+}
+function endLyricsDuel(announce=true){
+  if(!lyricsDuel.active)return;
+  const u=lyricsDuel.userScore,t=lyricsDuel.taraScore;
+  lyricsDuel.active=false;
+  updateLyricsDuelBar();
+  updateQuickReplyChips();
+  if(announce){
+    const lang=resolveActiveThreeLang(),n=getCallName();
+    const winner=u>t?(lang==="English"?`You won ${u}-${t}! 🏆`:`Tumi jite gecho ${u}-${t}! 🏆`):u<t?(lang==="English"?`I won ${t}-${u} this time! 😜`:`Ei bar ami jitlam ${t}-${u}! 😜`):`Draw ${u}-${t}! 🤝`;
+    addMessage("tara",`🎤 Lyrics Duel finished! Final score — Tumi ${u} : ${t} Tara. ${winner} Great game ${n}!`);
+  }
+}
+async function handleLyricsDuelTurn(userLine){
+  if(/\b(stop|quit|end|exit)\s*(duel|game|lyrics)?\b/i.test(userLine)||/^(stop|quit|end game)$/i.test(userLine.trim())){
+    endLyricsDuel(true);
+    return;
+  }
+  const song=LYRICS_DUEL_SONGS[lyricsDuel.songIdx]||LYRICS_DUEL_SONGS[0];
+  const sangLine=song.lines[lyricsDuel.lineIdx]||"";
+  const expectedLine=song.lines[lyricsDuel.lineIdx+1]||"";
+  const overlap=computeLyricsOverlap(userLine,expectedLine);
+  const matched=overlap>=0.38;
+  if(matched)lyricsDuel.userScore++;else lyricsDuel.taraScore++;
+  lyricsDuel.lineIdx+=2;
+  let nextCue="",roundOver=false;
+  if(lyricsDuel.lineIdx<song.lines.length-1){
+    nextCue=song.lines[lyricsDuel.lineIdx];
+  }else{
+    roundOver=true;
+    const nextSong=pickNextDuelSong();
+    nextCue=`[${nextSong.title}] "${nextSong.lines[0]}"`;
+  }
+  updateLyricsDuelBar();
+  const lang=resolveActiveThreeLang(userLine),n=getCallName();
+  const duelPrompt=`LYRICS DUEL GAME TURN:
+Song: ${song.title}
+Tara just sang: "${sangLine}"
+Expected next line: "${expectedLine}"
+User replied: "${userLine}"
+Match verdict: ${matched?"CORRECT / CLOSE MATCH (User scored +1)":"MISMATCH / MISSED LINE (Tara scored +1 — playfully correct them using the expected line)"}
+Current Score: Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara.
+${roundOver?`That song ended! Cue the next song right away: ${nextCue}`:`Now Tara sings her next line: "${nextCue}" and challenges ${n} for the next line!`}
+Reply naturally in 2-3 short lines in the active language, playfully reacting to their lyrics and keeping the duel going!`;
+  let res;
+  try{
+    res=await getTaraReply(duelPrompt,false);
+  }catch(e){res=null;}
+  if(res&&res.display&&!res.isError&&!isOfflineFallbackMarker(res)){
+    addMessage("tara",res.display,{ttsText:res.tts||res.display});
+    return;
+  }
+  const fb=matched
+    ?(lang==="Hinglish"?`Waah ${n}, ekdum sahi line! 👏 (Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara)\n${roundOver?`Naya gaana shuru:\n${nextCue}`:`Meri agli line:\n"${nextCue}"`}`
+      :lang==="English"?`Spot on ${n}! 👏 (Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara)\n${roundOver?`New song round:\n${nextCue}`:`My next line:\n"${nextCue}"`}`
+      :`Darun ${n}, ekdom thik line! 👏 (Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara)\n${roundOver?`Notun gaan:\n${nextCue}`:`Amar porer line:\n"${nextCue}"`}`)
+    :(lang==="Hinglish"?`Haha close try ${n}, sahi line thi: "${expectedLine}" 😜 (Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara)\n${roundOver?`Naya gaana:\n${nextCue}`:`Chalo agli line:\n"${nextCue}"`}`
+      :lang==="English"?`Ooh close ${n}! The real line was: "${expectedLine}" 😜 (Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara)\n${roundOver?`Next song:\n${nextCue}`:`My next line:\n"${nextCue}"`}`
+      :`Haha ektu miss hoye gelo ${n}! Asol line-ta chilo: "${expectedLine}" 😜 (Tumi ${lyricsDuel.userScore} : ${lyricsDuel.taraScore} Tara)\n${roundOver?`Notun gaan:\n${nextCue}`:`Amar porer line:\n"${nextCue}"`}`);
+  addMessage("tara",fb);
+}
+function isOfflineFallbackMarker(res){
+  return !!(res&&res._isOfflineFallback);
+}
+
+/* Quick-Reply Chips & Retention Polish */
+function updateQuickReplyChips(){
+  const bar=$("quickReplyBar");
+  if(!bar)return;
+  if(!state.onboarded||!state.userName||isAccountLocked||remoteState.maintenance||lyricsDuel.active){
+    bar.classList.remove("active");
+    bar.innerHTML="";
+    return;
+  }
+  const al=resolveActiveThreeLang();
+  const hasHistory=state.messages.length>=2;
+  const chips=[];
+  if(hasHistory){
+    chips.push({label:al==="Bengali"?"✨ আগের কথা থেকে শুরু করি":al==="Hindi"?"✨ वहीं से बात जारी रखें":"✨ Continue chat",cmd:al==="Banglish"?"Ager kotha theke continue koro na!":al==="Hinglish"?"Wahin se baat continue karo na!":"Let's continue where we left off!"});
+  }
+  chips.push({label:`🎵 Song (${state.mood})`,action:"song"});
+  chips.push({label:"🎤 Lyrics Duel",action:"duel"});
+  chips.push({label:al==="Bengali"?"কী করছো?":al==="Banglish"?"Ki korcho?":al==="Hinglish"?"Kya kar rahe ho?":al==="Hindi"?"क्या कर रहे हो?":"How's your day?",cmd:al==="Bengali"?"কী করছো এখন?":al==="Banglish"?"Ki korcho ekhon?":al==="Hinglish"?"Kya kar rahe ho abhi?":al==="Hindi"?"क्या कर रहे हो अभी?":"How's your day going?"});
+  bar.innerHTML=chips.map((c,i)=>`<button type="button" class="quick-chip" onclick="handleQuickChip(${i})">${escapeHtml(c.label)}</button>`).join("");
+  bar._chips=chips;
+  bar.classList.add("active");
+}
+function handleQuickChip(i){
+  const bar=$("quickReplyBar"),chip=bar?._chips?.[i];
+  if(!chip)return;
+  softHaptic(8);
+  if(chip.action==="song")return requestMoodSong();
+  if(chip.action==="duel")return startMiniGame("Lyrics Duel");
+  if(chip.cmd)return sendMessage(chip.cmd);
+}
 
 /* Chat History Sessions Persistence */
 function getChatSessions(){
@@ -1563,6 +2195,7 @@ function loadChatSession(id){
   visibleMsgCount=VISIBLE_MSG_BATCH;
   renderMessages();
   updateStreakAndStats();
+  updateQuickReplyChips();
   closeModal("chatHistoryModal");
   closeModal("settingsModal");
   showToast("Resumed chat session 💜");
@@ -1590,6 +2223,7 @@ function startNewChatSession(){
   ls("tara_msgs","[]");
   ls("tara_short_facts","[]");
   renderMessages();
+  updateQuickReplyChips();
   resetProactiveNudges(true);
   closeModal("chatHistoryModal");
   closeModal("settingsModal");
@@ -1881,7 +2515,7 @@ function setupSantiTouchEffects(){
   document.addEventListener("pointerdown",e=>{
     if(e.button&&e.button!==0)return;
     spawnSoftRipple(e.clientX,e.clientY);
-    if(e.target?.closest?.("button, .mood-tile, .mood-selector-btn, .lang-pill, .plan-card, .switch, .glass-icon-btn, .pill-btn, .game-card, .sound-opt, .key, .fun-pill-btn, .ttt-cell, .wyr-opt-btn, .vibe-opt-btn, .byok-btn, .dp-preset-tile, .wp-preset-tile, .history-session-card")){
+    if(e.target?.closest?.("button, .mood-tile, .mood-selector-btn, .lang-pill, .plan-card, .switch, .glass-icon-btn, .pill-btn, .game-card, .sound-opt, .key, .fun-pill-btn, .ttt-cell, .wyr-opt-btn, .vibe-opt-btn, .byok-btn, .dp-preset-tile, .wp-preset-tile, .history-session-card, .theme-tile, .checkin-chip, .quick-chip, .age-mode-pill")){
       softHaptic(8);
     }
   },{passive:true});
@@ -2343,6 +2977,7 @@ async function submitUpiPayment(){
 
 /* Customize Tara (4 Preset DPs + Upload) & Chat Wallpaper (4 Presets + Default Dark + Upload) */
 function renderCustomizeModal(){
+  renderThemeSwitchers();
   const dpGrid=$("dpPresetGrid");
   if(dpGrid){
     dpGrid.innerHTML=DP_PRESETS.map(p=>{
@@ -2517,6 +3152,7 @@ function selectChatLanguage(lang){
   if($("voiceLangSel"))$("voiceLangSel").value=state.voiceLang;
   syncLangUI();
   updateStreakAndStats();
+  updateQuickReplyChips();
   softHaptic(8);
   closeModal("langPickerModal");
   showToast(`Language set to ${lang} 🌐`);
@@ -2535,6 +3171,7 @@ function setTaraMoodState(m,holdTurns=2){
   applyEdgeGlow();
   syncMoodUI();
   updateStreakAndStats();
+  updateQuickReplyChips();
 }
 function updateAutoMoodUI(){$("autoMoodSw")?.classList.toggle("on",!!state.autoMood);$("brainAutoMoodSw")?.classList.toggle("on",!!state.autoMood);syncMoodUI();updateStreakAndStats();}
 function toggleAutoMood(){state.autoMood=!state.autoMood;ls("tara_auto_mood",state.autoMood.toString());updateAutoMoodUI();if(state.autoMood){const lu=[...state.messages].reverse().find(m=>m.sender!=="call"&&m.text);if(lu)analyzeAndApplyAutoMood(lu.text,lu.sender==="tara");}showToast(state.autoMood?"Auto Mood ON ✨":"Auto Mood OFF");}
@@ -2823,6 +3460,7 @@ function checkDailyCheckIn(){
 function initApp(){
   if(appInitialized)return;
   appInitialized=true;
+  applyTheme(state.theme);
   preloadTaraDp();
   ls("tara_active_session_id",state.activeSessionId);
   if(!state.chatHistoryOn){
@@ -2868,6 +3506,7 @@ function initApp(){
   renderPinned();
   renderNicknames();
   renderReminders();
+  updateQuickReplyChips();
   rotateFriendCode(true);
   ReportRegistry.syncFromFirebase();
   const inp=$("msgInput");
@@ -2892,6 +3531,7 @@ function initApp(){
   }else{
     document.documentElement.classList.remove("pin-locked");
     updateLockUI(true);
+    renderDailyCheckinCard();
     const didCheckin=checkDailyCheckIn();
     if(!didCheckin)checkScheduledReturnMessage();
     checkUnlockedCapsules();
@@ -2983,6 +3623,7 @@ function completeOnboarding(){
   updateStreakAndStats();
   updateCreditsBadge();
   updateLockUI(true);
+  renderDailyCheckinCard();
   if(!state.messages.length){
     const g=state.chatLang==="Hinglish"?`Hii ${state.userName}! Kaise ho? Online milke accha laga 🌸`
       :state.chatLang==="Hindi"?`हाय ${state.userName}! कैसे हो? तुमसे बात करके अच्छा लगा 🌸`
@@ -2991,6 +3632,7 @@ function completeOnboarding(){
       :`Hii ${state.userName}! Kemon acho? Kolkata theke hi pathalam, bolo na ki korcho 🌸`;
     addMessage("tara",g);
   }
+  updateQuickReplyChips();
   resetProactiveNudges(true);
   syncWithMasterSheet();
   fetchRemoteStatusAndConfig(false,4500);
@@ -3001,6 +3643,11 @@ function updateStreakAndStats(){
   if(ld!==today){ls("tara_last_day",today);if(ld){state.streak++;ls("tara_streak",state.streak.toString());}}
   if($("streakNum"))$("streakNum").innerText=state.streak;
   if($("streakUnitLabel"))$("streakUnitLabel").innerText=state.streak===1?"day":"days";
+  const hStreak=$("headerStreakPill");
+  if(hStreak){
+    hStreak.style.display="inline-flex";
+    hStreak.innerText=`🔥 ${state.streak}d`;
+  }
   const lvLabel=getFriendshipLevelLabel(),lvTitle=getRelationshipTitle();
   if($("lvNum"))$("lvNum").innerText=lvLabel;
   if($("lvTitleLabel"))$("lvTitleLabel").innerText=lvTitle;
@@ -3087,24 +3734,43 @@ function getFreshSeedPhotoUrl(url){const s=String(url||"");if(!s||s.startsWith("
 function handleTaraPhotoLoad(imgEl,idx){if(!imgEl)return;const src=imgEl.src||"";if(/pollinations\.ai/i.test(src)&&(imgEl.naturalWidth<140||imgEl.naturalHeight<140)){return handleTaraPhotoError(imgEl,idx);}const m=state.messages[idx];if(m){m.photoLoaded=true;m.photoFailed=false;m._photoRetries=0;}const ld=$(`photo-load-${idx}`);if(ld)ld.style.display="none";imgEl.style.display="block";}
 function handleTaraPhotoError(imgEl,idx){if(!imgEl)return;clearTimeout(imgEl._retryTimer);const retries=parseInt(imgEl.dataset.retries||"0",10);const m=state.messages[idx];if(retries<2){imgEl.dataset.retries=String(retries+1);const nextUrl=getFreshSeedPhotoUrl((m&&m.image)||imgEl.src);if(m)m.image=nextUrl;imgEl._retryTimer=setTimeout(()=>{if(document.body.contains(imgEl))imgEl.src=nextUrl;},2000);return;}if(m){m.photoFailed=true;m.photoLoaded=false;try{persistActiveChat();}catch(e){}}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap&&m)wrap.replaceWith(createMessageNode(m,idx));}
 function resendFailedTaraPhoto(idx){const m=state.messages[idx];if(!m)return;m.photoFailed=false;m.photoLoaded=false;m.image=getFreshSeedPhotoUrl(m.image||buildDynamicPhotoUrl(m.text));try{persistActiveChat();}catch(e){}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap)wrap.replaceWith(createMessageNode(m,idx));else renderMessages(true);}
-function createMessageNode(m,idx,isNew=false){if(m.type==="call"){const cw=document.createElement("div");cw.className="call-log-wrap";cw.dataset.msgIdx=idx;cw.innerHTML=`<div class="call-log-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>${escapeHtml(m.text)}</span><span class="call-time">${m.time}</span></div>`;return cw;}const w=document.createElement("div");w.className=`msg-wrap ${m.sender}${m.reaction?" has-reaction":""}${isNew&&m.sender==="user"?" just-sent":""}`;w.dataset.msgIdx=idx;if(m.replyTo){const rt=document.createElement("div");rt.className="reply-preview-tag";rt.innerText=`↩ ${m.replyTo}`;w.appendChild(rt);}const row=document.createElement("div");row.className="bubble-row";const sa=document.createElement("div");sa.className="swipe-reply-icon";sa.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;const b=document.createElement("div");b.className="bubble";const tk=m.sender==="user"?`<span class="tick-status ${m.read?"read":"sent"}">${m.read?"✓✓":"✓"}</span>`:"";if(m.type==="voice"){const bars=Array.from({length:20},(_,bi)=>`<i style="height:${6+((idx*7+bi*5)%16)}px"></i>`).join(""),tr=(m.text&&!/^🎙️\s*Voice note/i.test(m.text))?`<span class="show-text-link" onclick="event.stopPropagation();toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>`:"";b.innerHTML=`<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation();playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration||"0:06"}</span></div>${tr}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.type==="image"){const cap=m.text?`<div class="chat-photo-caption">${escapeHtml(m.text)}</div>`:"";if(m.viewOnce){b.innerHTML=`<div class="view-once-pill ${m.viewed?"opened":""}" onclick="event.stopPropagation();openPhotoLightbox(${idx})"><span class="vo-badge">1</span><span>${m.viewed?"Photo • Opened":"View-Once Photo"}</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.photoFailed){const excuse=getPhotoExcuseText(m.text);b.innerHTML=`<div class="photo-fail-box"><div>${escapeHtml(excuse)}</div><span class="photo-resend-link" onclick="event.stopPropagation();resendFailedTaraPhoto(${idx})">Try again</span></div>${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else{const isLoaded=!!m.photoLoaded||(m.image&&m.image.startsWith("data:"));b.innerHTML=`${isLoaded?"":`<div class="photo-loading-pill" id="photo-load-${idx}"><span class="photo-loading-spinner"></span><span>Loading photo...</span></div>`}<img class="chat-photo-img" id="photo-img-${idx}" src="${escapeHtml(m.image)}" alt="Photo" style="${isLoaded?"":"display:none;"}" onload="handleTaraPhotoLoad(this,${idx})" onerror="handleTaraPhotoError(this,${idx})" onclick="event.stopPropagation();openPhotoLightbox(${idx})" />${cap}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}}else b.innerHTML=`<div>${escapeHtml(m.text)}</div><div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;if(m.reaction){const rp=document.createElement("div");rp.className="reaction-pill";rp.innerText=m.reaction;b.appendChild(rp);}attachBubbleGestures(b,"tara",idx,sa);row.appendChild(sa);if(m.sender==="tara"){const av=document.createElement("img");av.className="msg-tara-avatar";av.alt="Tara";av.loading="eager";av.decoding="sync";av.onerror=function(){handleAvatarError(this);};av.src=state.dp||DEFAULT_DP;row.appendChild(av);}row.appendChild(b);w.appendChild(row);return w;}
+function createMessageNode(m,idx,isNew=false){if(m.type==="call"){const cw=document.createElement("div");cw.className="call-log-wrap";cw.dataset.msgIdx=idx;cw.innerHTML=`<div class="call-log-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>${escapeHtml(m.text)}</span><span class="call-time">${m.time}</span></div>`;return cw;}const w=document.createElement("div");w.className=`msg-wrap ${m.sender}${m.reaction?" has-reaction":""}${isNew&&m.sender==="user"?" just-sent":""}`;w.dataset.msgIdx=idx;if(m.replyTo){const rt=document.createElement("div");rt.className="reply-preview-tag";rt.innerText=`↩ ${m.replyTo}`;w.appendChild(rt);}const row=document.createElement("div");row.className="bubble-row";const sa=document.createElement("div");sa.className="swipe-reply-icon";sa.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;const b=document.createElement("div");b.className="bubble";const tk=m.sender==="user"?`<span class="tick-status ${m.read?"read":"sent"}">${m.read?"✓✓":"✓"}</span>`:"";const songHtml=m.songCard?renderSongCardHtml(m.songCard):"";if(m.type==="voice"){const bars=Array.from({length:20},(_,bi)=>`<i style="height:${6+((idx*7+bi*5)%16)}px"></i>`).join(""),tr=(m.text&&!/^🎙️\s*Voice note/i.test(m.text))?`<span class="show-text-link" onclick="event.stopPropagation();toggleTranscript(${idx})">Show text</span><div class="transcript-box" id="tr-${idx}">${escapeHtml(m.text)}</div>`:"";b.innerHTML=`<div class="voice-box"><button class="play-circle" id="play-btn-${idx}" onclick="event.stopPropagation();playVoiceBubble(${idx})">▶</button><div class="bars" id="bars-${idx}">${bars}</div><span id="dur-${idx}" style="font-size:12px;font-weight:600;min-width:30px;text-align:right;">${m.duration||"0:06"}</span></div>${tr}${songHtml}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.type==="image"){const cap=m.text?`<div class="chat-photo-caption">${escapeHtml(m.text)}</div>`:"";if(m.viewOnce){b.innerHTML=`<div class="view-once-pill ${m.viewed?"opened":""}" onclick="event.stopPropagation();openPhotoLightbox(${idx})"><span class="vo-badge">1</span><span>${m.viewed?"Photo • Opened":"View-Once Photo"}</span></div>${cap}${songHtml}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else if(m.photoFailed){const excuse=getPhotoExcuseText(m.text);b.innerHTML=`<div class="photo-fail-box"><div>${escapeHtml(excuse)}</div><span class="photo-resend-link" onclick="event.stopPropagation();resendFailedTaraPhoto(${idx})">Try again</span></div>${cap}${songHtml}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}else{const isLoaded=!!m.photoLoaded||(m.image&&m.image.startsWith("data:"));b.innerHTML=`${isLoaded?"":`<div class="photo-loading-pill" id="photo-load-${idx}"><span class="photo-loading-spinner"></span><span>Loading photo...</span></div>`}<img class="chat-photo-img" id="photo-img-${idx}" src="${escapeHtml(m.image)}" alt="Photo" style="${isLoaded?"":"display:none;"}" onload="handleTaraPhotoLoad(this,${idx})" onerror="handleTaraPhotoError(this,${idx})" onclick="event.stopPropagation();openPhotoLightbox(${idx})" />${cap}${songHtml}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;}}else b.innerHTML=`<div style="white-space:pre-line;">${escapeHtml(m.text)}</div>${songHtml}<div class="bubble-meta"><span class="msg-time">${m.time}</span>${tk}</div>`;if(m.reaction){const rp=document.createElement("div");rp.className="reaction-pill";rp.innerText=m.reaction;b.appendChild(rp);}attachBubbleGestures(b,"tara",idx,sa);row.appendChild(sa);if(m.sender==="tara"){const av=document.createElement("img");av.className="msg-tara-avatar";av.alt="Tara";av.loading="eager";av.decoding="sync";av.onerror=function(){handleAvatarError(this);};av.src=state.dp||DEFAULT_DP;row.appendChild(av);}row.appendChild(b);w.appendChild(row);return w;}
 function loadOlderMessages(){const a=$("chatArea"),prev=a?a.scrollHeight:0;visibleMsgCount+=VISIBLE_MSG_BATCH;renderMessages(true);if(a)a.scrollTop=Math.max(0,a.scrollHeight-prev);}
 function setTypingIndicator(show){isTaraTyping=!!show;const a=$("chatArea");if(!a)return;let tw=$("typingIndicatorWrap");if(show){if(!tw){tw=document.createElement("div");tw.id="typingIndicatorWrap";tw.className="msg-wrap tara";tw.innerHTML=`<div class="bubble-row"><img class="msg-tara-avatar" alt="Tara" loading="eager" decoding="sync" src="${escapeHtml(state.dp||DEFAULT_DP)}" onerror="handleAvatarError(this)" /><div class="typing-bubble"><span></span><span></span><span></span></div></div>`;a.appendChild(tw);}a.scrollTop=a.scrollHeight;}else tw?.remove();}
 function appendMessageToDom(m,idx){const a=$("chatArea");if(!a)return;const n=createMessageNode(m,idx,true),tw=$("typingIndicatorWrap");if(tw)a.insertBefore(n,tw);else a.appendChild(n);const nodes=a.querySelectorAll("[data-msg-idx]");if(nodes.length>visibleMsgCount+12){nodes[0].remove();const fi=parseInt(nodes[1].dataset.msgIdx||"0",10);let ob=$("loadOlderBtn");if(fi>0){if(!ob){ob=document.createElement("button");ob.id="loadOlderBtn";ob.className="load-older-btn";ob.onclick=loadOlderMessages;a.insertBefore(ob,a.firstChild);}ob.innerText=`Load older messages (${fi} more)`;}}a.scrollTop=a.scrollHeight;}
 function renderMessages(preserve=false){const a=$("chatArea");if(!a)return;a.innerHTML="";const tot=state.messages.length,si=Math.max(0,tot-visibleMsgCount);if(si>0){const ob=document.createElement("button");ob.id="loadOlderBtn";ob.className="load-older-btn";ob.innerText=`Load older messages (${si} more)`;ob.onclick=loadOlderMessages;a.appendChild(ob);}const f=document.createDocumentFragment();for(let i=si;i<tot;i++)f.appendChild(createMessageNode(state.messages[i],i,false));a.appendChild(f);if(isTaraTyping)setTypingIndicator(true);if(!preserve)a.scrollTop=a.scrollHeight;}
-function attachBubbleGestures(el,mode,idx,sa=null){let pt=null,mv=false,sx=0,sy=0,tx=0,ty=0,sw=false,off=0;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("touchstart",e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY;sw=false;off=0;}},{passive:true});el.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(!sw&&dx>12&&Math.abs(dx)>Math.abs(dy)*1.25){sw=true;mv=true;clearTimeout(pt);el.classList.remove("pressing");el.classList.add("swiping");}if(sw){off=Math.max(0,Math.min(dx*0.68,70));el.style.transform=`translate3d(${off}px,0,0)`;if(sa){const p=Math.min(off/48,1);sa.style.opacity=p;sa.style.transform=`scale(${0.55+0.45*p})`;}}},{passive:true});const fin=()=>{if(!sw)return;el.classList.remove("swiping");el.style.transform="";if(sa){sa.style.opacity="0";sa.style.transform="scale(0.5)";}if(off>=48)triggerReplyByMode(mode,idx);sw=false;off=0;};el.addEventListener("touchend",fin,{passive:true});el.addEventListener("touchcancel",fin,{passive:true});el.addEventListener("pointerdown",e=>{if(e.target.closest("button")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;mv=false;sx=e.clientX;sy=e.clientY;el.classList.add("pressing");pt=setTimeout(()=>{el.classList.remove("pressing");openMsgMenu(mode,idx,el);},450);});el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10){mv=true;clearTimeout(pt);el.classList.remove("pressing");}});const clr=()=>{clearTimeout(pt);el.classList.remove("pressing");};el.addEventListener("pointerup",e=>{clr();if(mv||sw||e.target.closest("button")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;const now=Date.now(),k=`${mode}-${idx}`;if(lastTapInfo.key===k&&(now-lastTapInfo.time)<320){lastTapInfo={key:null,time:0};toggleHeartReaction(mode,idx);}else lastTapInfo={key:k,time:now};});el.addEventListener("pointercancel",clr);el.addEventListener("pointerleave",clr);}
+function attachBubbleGestures(el,mode,idx,sa=null){let pt=null,mv=false,sx=0,sy=0,tx=0,ty=0,sw=false,off=0;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("touchstart",e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY;sw=false;off=0;}},{passive:true});el.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(!sw&&dx>12&&Math.abs(dx)>Math.abs(dy)*1.25){sw=true;mv=true;clearTimeout(pt);el.classList.remove("pressing");el.classList.add("swiping");}if(sw){off=Math.max(0,Math.min(dx*0.68,70));el.style.transform=`translate3d(${off}px,0,0)`;if(sa){const p=Math.min(off/48,1);sa.style.opacity=p;sa.style.transform=`scale(${0.55+0.45*p})`;}}},{passive:true});const fin=()=>{if(!sw)return;el.classList.remove("swiping");el.style.transform="";if(sa){sa.style.opacity="0";sa.style.transform="scale(0.5)";}if(off>=48)triggerReplyByMode(mode,idx);sw=false;off=0;};el.addEventListener("touchend",fin,{passive:true});el.addEventListener("touchcancel",fin,{passive:true});el.addEventListener("pointerdown",e=>{if(e.target.closest("button")||e.target.closest("a")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;mv=false;sx=e.clientX;sy=e.clientY;el.classList.add("pressing");pt=setTimeout(()=>{el.classList.remove("pressing");openMsgMenu(mode,idx,el);},450);});el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10){mv=true;clearTimeout(pt);el.classList.remove("pressing");}});const clr=()=>{clearTimeout(pt);el.classList.remove("pressing");};el.addEventListener("pointerup",e=>{clr();if(mv||sw||e.target.closest("button")||e.target.closest("a")||e.target.closest(".show-text-link")||e.target.closest(".photo-resend-link")||e.target.closest(".burn-msg-pill"))return;const now=Date.now(),k=`${mode}-${idx}`;if(lastTapInfo.key===k&&(now-lastTapInfo.time)<320){lastTapInfo={key:null,time:0};toggleHeartReaction(mode,idx);}else lastTapInfo={key:k,time:now};});el.addEventListener("pointercancel",clr);el.addEventListener("pointerleave",clr);}
 function triggerReplyByMode(mode,idx){if(mode==="tara")return setReply(idx);const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,m=list[idx];if(m){const pv=(m.text||"[Voice Note]").slice(0,42);liveState[mode==="random"?"replyRandom":"replyFriend"]=pv;$(mode==="random"?"liveReplyTextRandom":"liveReplyTextFriend").innerText=`Replying: "${pv}..."`;$(mode==="random"?"liveReplyBarRandom":"liveReplyBarFriend").classList.add("active");}}
 function toggleHeartReaction(mode,idx,rxEmoji="❤️"){if(mode==="tara"){const m=state.messages[idx];if(!m||m.type==="call")return;m.reaction=m.reaction===rxEmoji?null:rxEmoji;persistActiveChat();const w=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(w){w.classList.toggle("has-reaction",!!m.reaction);const b=w.querySelector(".bubble");if(b){let rp=b.querySelector(".reaction-pill");if(m.reaction){if(!rp){rp=document.createElement("div");rp.className="reaction-pill";b.appendChild(rp);}rp.innerText=m.reaction;}else rp?.remove();}}else renderMessages(true);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,m=list[idx];if(!m)return;m.reaction=m.reaction===rxEmoji?null:rxEmoji;broadcastRoomEvent(mode,{type:"react",msgId:m.id,reaction:m.reaction});renderLiveRoomMessages(mode);}}
-function openMsgMenu(mode,idx,anchor){const msg=mode==="tara"?state.messages[idx]:(mode==="random"?liveState.randomMsgs[idx]:liveState.friendMsgs[idx]);if(!msg)return;activeMenuContext={mode,idx};const isMe=mode==="tara"?(msg.sender==="user"):(msg.senderId===state.userId),hasSp=!!(msg.ttsText||msg.text);$("actSpeakBtn").style.display=(mode==="tara"&&hasSp)?"flex":"none";$("actPinBtn").style.display=mode==="tara"?"flex":"none";$("actUnsendBtn").style.display=isMe?"flex":"none";const menu=$("msgActionMenu"),r=anchor.getBoundingClientRect();menu.style.left=`${Math.min(Math.max(12,r.left+r.width/2-96),window.innerWidth-208)}px`;menu.style.top=`${Math.min(Math.max(16,r.top-10),window.innerHeight-230)}px`;$("actionBackdrop").classList.add("active");menu.classList.add("active");}
+function openMsgMenu(mode,idx,anchor){const msg=mode==="tara"?state.messages[idx]:(mode==="random"?liveState.randomMsgs[idx]:liveState.friendMsgs[idx]);if(!msg)return;activeMenuContext={mode,idx};const isMe=mode==="tara"?(msg.sender==="user"):(msg.senderId===state.userId),hasSp=!!(msg.ttsText||msg.text);const isLatestTara=mode==="tara"&&msg.sender==="tara"&&idx===state.messages.length-1&&msg.type==="text";$("actRegenBtn").style.display=isLatestTara?"flex":"none";$("actSpeakBtn").style.display=(mode==="tara"&&hasSp)?"flex":"none";$("actPinBtn").style.display=mode==="tara"?"flex":"none";$("actUnsendBtn").style.display=isMe?"flex":"none";const menu=$("msgActionMenu"),r=anchor.getBoundingClientRect();menu.style.left=`${Math.min(Math.max(12,r.left+r.width/2-96),window.innerWidth-208)}px`;menu.style.top=`${Math.min(Math.max(16,r.top-10),window.innerHeight-230)}px`;$("actionBackdrop").classList.add("active");menu.classList.add("active");}
 function closeMsgMenu(){$("actionBackdrop").classList.remove("active");$("msgActionMenu").classList.remove("active");activeMenuContext=null;}
 function menuActionCopy(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext,m=mode==="tara"?state.messages[idx]:(mode==="random"?liveState.randomMsgs[idx]:liveState.friendMsgs[idx]);if(m?.text){copyTextToClipboard(m.text);showToast("Copied to clipboard");}closeMsgMenu();}
 function menuActionReply(){if(activeMenuContext){triggerReplyByMode(activeMenuContext.mode,activeMenuContext.idx);closeMsgMenu();}}
 function menuActionSpeak(){if(activeMenuContext?.mode!=="tara")return;const m=state.messages[activeMenuContext.idx];closeMsgMenu();if(m){unlockAllAudio();speakTara(m.ttsText||m.text,false);}}
 function menuActionPin(){if(activeMenuContext?.mode==="tara"){pinMessage(activeMenuContext.idx);closeMsgMenu();}}
+async function menuActionRegenerate(){
+  if(activeMenuContext?.mode!=="tara")return;
+  const idx=activeMenuContext.idx;
+  closeMsgMenu();
+  const target=state.messages[idx];
+  if(!target||target.sender!=="tara")return;
+  const prevUser=[...state.messages].slice(0,idx).reverse().find(m=>m&&m.sender==="user"&&m.type!=="call");
+  if(!prevUser)return showToast("Nothing to regenerate");
+  state.messages.splice(idx,1);
+  persistActiveChat();
+  renderMessages();
+  setTypingIndicator(true);
+  setTaraStatus("typing...");
+  const promptText=(prevUser.text||"Hello")+"\n(Write a fresh alternative reply to this message.)";
+  let res;
+  try{res=await getTaraReply(promptText,false);}catch(e){res=buildSmartContextFallback(prevUser.text||"",false,e);}finally{setTypingIndicator(false);}
+  await deliverTaraBubbles(res,prevUser.text||"");
+  setTaraStatus("online",false);
+}
 function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);persistActiveChat();renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korle ami dekhechi kintu! 👀 Ki lukochhile bolo na, ${state.userName||"yaar"}? 😜`,Bengali:`আরে কী ডিলিট করলে আমি দেখেছি কিন্তু! 👀 কী লুকোচ্ছিলে বলো না, ${state.userName||"বন্ধু"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`,Hindi:`अरे क्या डिलीट किया? मैंने देख लिया था 👀 क्या छुपा रहे हो बताओ ना? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.Banglish),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
 function addMessage(sender,text,extra={}){
   const time=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});
-  const obj={sender,text:text||"",ttsText:extra.ttsText||text||"",time,type:extra.type||"text",duration:extra.duration||null,audioUrl:extra.audioUrl||null,image:extra.image||null,viewOnce:!!extra.viewOnce,viewed:!!extra.viewed,photoLoaded:!!extra.photoLoaded,photoFailed:!!extra.photoFailed,callType:extra.callType||null,replyTo:extra.type==="call"?null:replyingTo,read:sender!=="user",reaction:null};
+  const obj={sender,text:text||"",ttsText:extra.ttsText||text||"",time,type:extra.type||"text",duration:extra.duration||null,audioUrl:extra.audioUrl||null,image:extra.image||null,viewOnce:!!extra.viewOnce,viewed:!!extra.viewed,photoLoaded:!!extra.photoLoaded,photoFailed:!!extra.photoFailed,songCard:extra.songCard||null,callType:extra.callType||null,replyTo:extra.type==="call"?null:replyingTo,read:sender!=="user",reaction:null};
   state.messages.push(obj);
   const idx=state.messages.length-1;
   if(extra.type!=="call"){
@@ -3190,7 +3856,34 @@ function userAskedForPhoto(t){const s=String(t||"").trim();if(!s||/^i just sent 
 function buildDynamicPhotoUrl(pt){const s=String(pt||"").trim(),pick=a=>a[Math.floor(Math.random()*a.length)];let prompt="";if(/\b(ma|maa|baba|papa|mummy|family|parents|poribar)\b/i.test(s)){prompt=pick(["warm candid smartphone selfie of a happy middle-aged Indian Bengali mother in a cotton saree with small bindi and father smiling together at home in cozy living room lighting","warm candid smartphone family selfie of happy Bengali mother and father smiling together at home, natural indoor lighting"]);}else if(/\b(khabar|khacho|khacchi|bhaat|muri|cha|tea|maggie|food|khana|kha\s+rahi|lunch|dinner|breakfast)\b/i.test(s)){prompt=pick(["realistic candid smartphone photo from above of a plate of Bengali steamed white rice bhaat, yellow moong dal, aloo bhaja and fish curry on a home dining table, warm indoor lighting","realistic candid smartphone photo of a steel bowl of Bengali muri puffed rice mixed with chanachur, chopped onion, green chili and mustard oil on a bedsheet, cozy evening lighting","realistic candid smartphone photo of a steaming ceramic cup of Indian milk tea with biscuits on a wooden table by a window, soft afternoon light","realistic candid smartphone photo of a bowl of hot masala maggie noodles with veggies and fork on a study desk, cozy indoor lighting","realistic candid smartphone photo of puffy golden Bengali luchi with spicy alur dom potato curry on a steel plate at home","realistic candid smartphone photo of fragrant Kolkata chicken biryani with potato and egg on a plate at home, warm natural light"]);}else if(/\b(boi|book|study|table|school|porashona|padhai|kitab)\b/i.test(s)){prompt=pick(["realistic candid smartphone photo of an Indian student study table with open handwritten notebooks, textbooks, pens and a warm desk lamp at night","realistic candid smartphone photo of a cozy Indian teenage student study desk with notebooks, books, mug and warm table lamp light"]);}else if(/\b(ghor|room|bari|home|bed|bichana|window|balcony|ghar|kamra)\b/i.test(s)&&!/\bselfie\b/i.test(s)){prompt=pick(["realistic candid smartphone photo of a cozy Indian teenage girl bedroom in Kolkata with study desk, bookshelves, pastel curtains and warm lamp light","realistic candid smartphone photo of a cozy Indian teenage girl bed with colorful cotton bedsheet, soft pillows and glowing fairy lights on the wall at night","realistic candid smartphone photo of a cozy Indian apartment balcony in Kolkata with potted plants, railing and soft evening light"]);}else{const outfit=pick(["light blue kurti","yellow t-shirt","pink salwar","white chikankari kurta","oversized hoodie","red top"]),pose=pick(["smiling warmly at the camera","holding a cup of tea","resting her chin on her hand","taking a cute mirror selfie","laughing candidly","waving sweetly at the camera"]);prompt=`realistic candid smartphone photo of a cute 18-year-old Indian Bengali girl with dark long hair and small bindi, wearing a ${outfit}, ${pose}, natural home lighting`;}return`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&seed=${Math.floor(Math.random()*999999)}&nologo=true`;}
 function userAskedForVoiceNote(t){return /\b(voice note|voice message|send voice|voice pathao|speak to me)\b/i.test(t);}
 async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const est=Math.max(3,Math.min(25,Math.round((res.tts||res.display).length/13)));addMessage("tara",res.display,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:res.tts});scheduleProactiveNudge();}
-async function deliverTaraBubbles(res,pt=""){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);if(res.sendVoice||userAskedForVoiceNote(pt))return deliverTaraVoiceNote(res);if(userAskedForPhoto(pt)){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(700);setTypingIndicator(false);const cap=res.display||"Here's my pic for you! 🌸✨";addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:res.tts||cap});setTaraStatus("online",false);return scheduleProactiveNudge();}const ch=splitIntoBubbles(res.display),tc=splitIntoBubbles(res.tts);for(let i=0;i<ch.length;i++){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(i===0?420:620);setTypingIndicator(false);addMessage("tara",ch[i],{ttsText:tc[i]||ch[i]});}setTaraStatus("online",false);scheduleProactiveNudge();}
+async function deliverTaraBubbles(res,pt=""){
+  if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
+  if(res.sendVoice||userAskedForVoiceNote(pt))return deliverTaraVoiceNote(res);
+  if(userAskedForPhoto(pt)){
+    setTaraStatus("typing...",false);
+    setTypingIndicator(true);
+    await sleep(700);
+    setTypingIndicator(false);
+    const cap=res.display||"Here's my pic for you! 🌸✨";
+    addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:res.tts||cap});
+    setTaraStatus("online",false);
+    updateQuickReplyChips();
+    return scheduleProactiveNudge();
+  }
+  const songCard=userAskedForSong(pt)?pickSongForMood(state.mood):null;
+  const ch=splitIntoBubbles(res.display),tc=splitIntoBubbles(res.tts);
+  for(let i=0;i<ch.length;i++){
+    setTaraStatus("typing...",false);
+    setTypingIndicator(true);
+    await sleep(i===0?420:620);
+    setTypingIndicator(false);
+    const isLast=i===ch.length-1;
+    addMessage("tara",ch[i],{ttsText:tc[i]||ch[i],songCard:isLast?songCard:null});
+  }
+  setTaraStatus("online",false);
+  updateQuickReplyChips();
+  scheduleProactiveNudge();
+}
 
 let _initiatedMsgQueue=Promise.resolve();
 function canDeliverInitiatedNow(){
@@ -3224,17 +3917,6 @@ function deliverInitiatedTaraMessage(text,extra={},delayMs=1100){
   };
   _initiatedMsgQueue=_initiatedMsgQueue.then(task,task);
   return _initiatedMsgQueue;
-}
-
-const ONLINE_CHAT_RETRY_TEXTS=new Set([
-  "Network slow, arekbar likhbe?",
-  "নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
-  "Network slow, ek baar aur likhoge?",
-  "नेटवर्क स्लो, एक बार और लिखोगे?",
-  "Network is slow, please write that again?"
-]);
-function isOnlineChatRetryResponse(res){
-  return !!(res&&typeof res.display==="string"&&ONLINE_CHAT_RETRY_TEXTS.has(res.display.trim()));
 }
 
 /* Optimistic, Debounced, Anti-Duplicate Send with Status Lock & Credits Check */
@@ -3283,10 +3965,6 @@ async function sendMessage(override=null){
     let res;
     try{
       res=await getTaraReply(pt,false,{base64:ph.base64,mimeType:ph.mimeType});
-      if(isOnlineChatRetryResponse(res)&&navigator.onLine!==false){
-        await sleep(900);
-        res=await getTaraReply(pt,false,{base64:ph.base64,mimeType:ph.mimeType});
-      }
     }catch(e){
       res=buildSmartContextFallback(pt,false,e);
     }finally{
@@ -3304,16 +3982,27 @@ async function sendMessage(override=null){
   const ab=applyAutoAbhiman(cap);
   addMessage("user",cap);
   markUserMessagesRead();
+
+  if(lyricsDuel.active){
+    setTypingIndicator(true);
+    setTaraStatus("typing...");
+    try{
+      await handleLyricsDuelTurn(cap);
+    }finally{
+      setTypingIndicator(false);
+      setTaraStatus("online",false);
+    }
+    updateLockUI(canAutoOpenOverlay());
+    if(!isPaidUser()&&state.msgCredits<=0)openRenewOverlay(false);
+    return;
+  }
+
   setTypingIndicator(true);
   setTaraStatus(userAskedForVoiceNote(cap)?"recording audio...":"typing...",userAskedForVoiceNote(cap));
 
   let res;
   try{
     res=await getTaraReply(cap,false,null,ab);
-    if(isOnlineChatRetryResponse(res)&&navigator.onLine!==false){
-      await sleep(900);
-      res=await getTaraReply(cap,false,null,ab);
-    }
   }catch(e){
     res=buildSmartContextFallback(cap,false,e);
   }finally{
@@ -3325,7 +4014,14 @@ async function sendMessage(override=null){
   if(!isPaidUser()&&state.msgCredits<=0)openRenewOverlay(false);
 }
 
-function startMiniGame(g){closeModal("gamesModal");sendMessage(g==="Emoji Story"?"Let's play Emoji Story! Send 3 emojis first and I'll continue the story! 📖✨":`Let's play ${g}! You go first, Tara! 🎮`);}
+function startMiniGame(g){
+  closeModal("gamesModal");
+  if(g==="Lyrics Duel"){
+    startLyricsDuel();
+    return;
+  }
+  sendMessage(g==="Emoji Story"?"Let's play Emoji Story! Send 3 emojis first and I'll continue the story! 📖✨":`Let's play ${g}! You go first, Tara! 🎮`);
+}
 async function startVoiceRecording(){if(isRecordingVoice||recRequested)return;recRequested=true;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){recRequested=false;micHolding=false;return showToast("Microphone unavailable in this browser");}const btn=$("micBtn"),inp=$("msgInput");btn?.classList.add("recording");if(inp){inp.dataset.origPh=inp.placeholder;inp.placeholder="🎙️ Recording 0:00... (release to send)";}try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!micHolding){recRequested=false;recStream?.getTracks().forEach(t=>t.stop());recStream=null;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";return;}const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||"";const rec=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);mediaRecorder=rec;audioChunks=[];const usedMime=(rec.mimeType||mt||"audio/webm").split(";")[0];rec.ondataavailable=e=>{if(e.data?.size>0)audioChunks.push(e.data);};rec.onstop=()=>{const el=Math.max(1,Math.round((Date.now()-recStartTime)/1000)),dur=`${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}`,blob=new Blob(audioChunks,{type:usedMime||"audio/webm"});recStream?.getTracks().forEach(t=>t.stop());recStream=null;if(discardVoice||blob.size<400){discardVoice=false;return;}const r=new FileReader();r.onloadend=async()=>{if(isAccountStatusBlocked()){updateLockUI(true);return;}if(!hasMessageCredits()){openRenewOverlay(false);return;}resetProactiveNudges(false);const du=r.result,b64=String(du||"").split(",")[1]||"";addMessage("user",`🎙️ Voice note (${dur})`,{type:"voice",duration:dur,audioUrl:du});markUserMessagesRead();setTypingIndicator(true);setTaraStatus("typing...");const pt=`I just sent you a ${dur} voice note! React warmly and reply naturally like my bestie.`;let res;try{res=await getTaraReply(pt,false,b64?{base64:b64,mimeType:usedMime||"audio/webm",isAudio:true}:null);}catch(err){res=buildSmartContextFallback(pt,false,err);}finally{setTypingIndicator(false);}await deliverTaraBubbles(res,"");setTaraStatus("online",false);updateLockUI(canAutoOpenOverlay());if(!isPaidUser()&&state.msgCredits<=0)openRenewOverlay(false);};r.readAsDataURL(blob);};isRecordingVoice=true;recRequested=false;clearInterval(recTimerInt);recTimerInt=setInterval(()=>{const s=Math.floor((Date.now()-recStartTime)/1000);if(inp)inp.placeholder=`🎙️ Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}... (release to send)`;},250);rec.start();}catch(err){recRequested=false;isRecordingVoice=false;micHolding=false;btn?.classList.remove("recording");if(inp)inp.placeholder=inp.dataset.origPh||"Message Tara...";recStream?.getTracks().forEach(t=>t.stop());recStream=null;showToast("Allow microphone access to record voice notes");}}
 function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;$("micBtn")?.classList.remove("recording");const inp=$("msgInput");if(inp)inp.placeholder=inp.dataset.origPh||(isDeactivatedStatus()?"Account deactivated — Contact support or upgrade":(isAccountLocked?"Upgrade Plan to continue":"Message Tara..."));if(mediaRecorder&&mediaRecorder.state!=="inactive"){try{mediaRecorder.stop();}catch(e){}}else{recStream?.getTracks().forEach(t=>t.stop());recStream=null;}}
 
@@ -3499,6 +4195,7 @@ function detectOfflineIntent(text){
   if(/\b(love\s*you|miss\s*you|bhalobashi|valobashi|bhalobasi|yaad|hug|kiss|pyaar|pyar|adore|miss\s*u)\b/i.test(low)||/[❤️🫂😘🥰]/u.test(s)||/(ভালোবাসি|ভালবাসি|মিস করছি|प्यार|याद)/i.test(s))return"affection";
   if(/\b(kemon\s*acho|kemon\s*achho|kemon\s*achis|kaise\s*ho|kaisa\s*hai|kaisi\s*ho|how\s*are\s*you|how\s*r\s*u|how\s*u\s*doing|hru)\b/i.test(low)||/(কেমন আছো|কেমন আছেন|कैसे हो|कैसी हो)/i.test(s))return"how_are_you";
   if(/\b(ki\s*korcho|ki\s*korchho|ki\s*korchis|kya\s*kar\s*rahe|kya\s*kar\s*rahi|kya\s*kr\s*rhe|wyd|what\s*are\s*you\s*doing|what\s*r\s*u\s*doing)\b/i.test(low)||/(কী করছো|কি করছো|কী করছ|क्या कर रहे|क्या कर रही)/i.test(s))return"what_doing";
+  if(/\b(song|songs|music|track|playlist|spotify|gaan|gaana|shona|suna)\b/i.test(low)||/(গান|গাও|गाना|संगीत)/i.test(s))return"music";
   if(/\b(kheyecho|kheyechho|khana\s*khaya|khana\s*kha|lunch|dinner|breakfast|cha|coffee|maggie|maggi|biryani|khide|hungry|bhook|khacchi|khabo|khawa|bhaat|muri|fuchka|snacks|tea)\b/i.test(low)||/(খেয়েছো|খেয়েছ|খাবার|খাওয়া|খিদে|চা|কফি|বিরিয়ানি|खाना|खाया|भूख|चाय|कॉफी)/i.test(s))return"food";
   if(/\b(good\s*morning|gm|good\s*night|gn|good\s*afternoon|good\s*evening|sleep|sleepy|ghum|ghumiye|neend|sone|shubho\s*ratri|shubho\s*sokal)\b/i.test(low)||/(গুড মর্নিং|গুড নাইট|শুভ সকাল|শুভ রাত্রি|ঘুম|গুড ইভনিং|गुड मॉर्निंग|गुड नाइट|नींद|सोने)/i.test(s))return"time_wish";
   if(/\b(porashona|study|studying|exam|exams|school|college|kaaj|padhai|homework|assignment|office|class|tuition|porchi)\b/i.test(low)||/(পড়াশোনা|পড়ছি|পরীক্ষা|স্কুল|কলেজ|কাজ|पढ़ाई|परीक्षा|स्कूल|कॉलेज|काम)/i.test(s))return"study_work";
@@ -3522,11 +4219,14 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
   const mealBn=tod==="Morning"?"breakfast":tod==="Afternoon"?"lunch":tod==="Evening"?"cha ar snacks":"dinner";
   const mealHi=tod==="Morning"?"nashta":tod==="Afternoon"?"lunch":tod==="Evening"?"chai aur snacks":"dinner";
   const mealEn=tod==="Morning"?"breakfast":tod==="Afternoon"?"lunch":tod==="Evening"?"tea or snacks":"dinner";
+  const taraRoutineBn=tod==="Morning"?"shokal-er notes guchachilam ar ektu cha khelam":tod==="Afternoon"?"dupur-er break-e ektu rest nicchilam":tod==="Evening"?"cha niye playlist shunchilam":"raat-e chupchap headphone lagiye bose chilam";
+  const taraRoutineHi=tod==="Morning"?"subah ke notes set karke chai pee rahi thi":tod==="Afternoon"?"dopahar mein thoda aaram kar rahi thi":tod==="Evening"?"shaam ko chai ke saath gaane sun rahi thi":"raat ko aaram se headphones laga ke baithi thi";
+  const taraRoutineEn=tod==="Morning"?"tidying up my morning notes with a cup of tea":tod==="Afternoon"?"taking a quiet afternoon breather":tod==="Evening"?"listening to my evening playlist with tea":"winding down with calm music tonight";
 
   const pools={
     greeting:{
       Banglish:[
-        `Hii ${name}! Ei to tomar kothai bhabchilam, kemon acho? 🌸`,
+        `Hii ${name}! Ei to ${taraRoutineBn}, kemon acho? 🌸`,
         `Hello ${name}! ${isLate?"Ekhono jege acho?":"Ajker din-ta kemon katche?"} Bolo na! ✨`,
         `Oii ${name}! Etodine mone porlo amar kotha? Ki korcho ekhon? 😜`,
         `Hey ${name}! Bhalo laglo tumi message korle, shob thik ache to? 💜`
@@ -3538,7 +4238,7 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
         `হাই ${name}! ভালো লাগলো তুমি মেসেজ করলে, সব ঠিক আছে তো? 💜`
       ],
       Hinglish:[
-        `Hii ${name}! Main abhi tumhare baare mein hi soch rahi thi, kaise ho? 🌸`,
+        `Hii ${name}! Main abhi ${taraRoutineHi}, tum kaise ho? 🌸`,
         `Hello ${name}! ${isLate?"Abhi tak jaag rahe ho?":"Aaj ka din kaisa ja raha hai?"} Batao na! ✨`,
         `Oye ${name}! Itni der baad yaad aayi meri? Kya kar rahe ho abhi? 😜`,
         `Hey ${name}! Tumhara message dekh ke accha laga, sab theek hai na? 💜`
@@ -3550,7 +4250,7 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
         `हे ${name}! तुम्हारा मैसेज देखकर अच्छा लगा, सब ठीक है ना? 💜`
       ],
       English:[
-        `Hey ${name}! I was literally just thinking about you—how are you? 🌸`,
+        `Hey ${name}! I was just ${taraRoutineEn}—how are you doing? 🌸`,
         `Hii ${name}! ${isLate?"Still awake right now?":"How's your day treating you so far?"} Tell me! ✨`,
         `Look who finally texted! What are you up to right now, ${name}? 😜`,
         `Heyy ${name}! Always good to hear from you, everything okay on your side? 💜`
@@ -3559,7 +4259,7 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
     how_are_you:{
       Banglish:[
         `Ami ekdom bhalo achi ${name}, tomar message peye aro bhalo lagche! Tumi kemon acho? 🌸`,
-        `Ei to cholche bhaloi ${name}, ektu ${isLate?"ghum ghum lagche":"cha kheye chill korchi"}—tomar ki khobor? ☕`,
+        `Ei to cholche bhaloi ${name}, ${taraRoutineBn}—tomar ki khobor? ☕`,
         `Ami to bindaas achi! Kintu tomar din-ta kemon gelo sheta age bolo na ${name} ✨`,
         `Tomar sathe kotha bollei mon fresh hoye jay! Tumi thik acho to ${name}? 💜`
       ],
@@ -3571,7 +4271,7 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
       ],
       Hinglish:[
         `Main ekdum theek hoon ${name}, tumhara message dekh ke aur accha laga! Tum kaise ho? 🌸`,
-        `Bas sab badhiya chal raha hai ${name}, ${isLate?"thodi neend aa rahi hai":"chai ke saath chill kar rahi hoon"}—tum batao! ☕`,
+        `Bas sab badhiya chal raha hai ${name}, ${taraRoutineHi}—tum batao! ☕`,
         `Main toh mast hoon! Pehle tum batao tumhara din kaisa gaya ${name}? ✨`,
         `Tumse baat karke mood fresh ho jaata hai! Tum sab theek ho na ${name}? 💜`
       ],
@@ -3583,15 +4283,15 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
       ],
       English:[
         `I'm doing really well ${name}, even better now that you texted! How are you? 🌸`,
-        `Pretty good over here ${name}! ${isLate?"Feeling a tiny bit sleepy":"Just chilling right now"}—how about you? ☕`,
+        `Pretty good over here ${name}! Just ${taraRoutineEn}—how about you? ☕`,
         `Doing great! More importantly, how has your day been going, ${name}? ✨`,
         `Honestly, chatting with you always brightens my mood! You doing okay, ${name}? 💜`
       ]
     },
     what_doing:{
       Banglish:[
-        `Kichu na go ${name}, bichanay shuye gaan shunchilam ar tomar kothai bhabchilam 🎶`,
-        `Ei to phone-ta niye bose achi ${name}, bor hochhilam bole tomar message-er wait korchilam 🌸`,
+        `Ei to ${taraRoutineBn}, ar tomar kothai bhabchilam ${name} 🎶`,
+        `Phone-ta niye bose achi ${name}, bor hochhilam bole tomar message-er wait korchilam 🌸`,
         `Ek cup ${tod==="Morning"||tod==="Evening"?"cha":"jol"} niye ektu chill korchi, tumi ki korcho ekhon? ☕`,
         `Temon kichu na ${name}, ektu relax korchilam—tumi kothay acho ar ki korcho bolo? ✨`
       ],
@@ -3602,7 +4302,7 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
         `তেমন কিছু না ${name}, একটু আরাম করছিলাম—তুমি কোথায় আছো এখন? ✨`
       ],
       Hinglish:[
-        `Kuch khaas nahi ${name}, bas gaane sun rahi thi aur tumhare baare mein soch rahi thi 🎶`,
+        `Bas ${taraRoutineHi}, aur tumhare baare mein soch rahi thi ${name} 🎶`,
         `Bas phone leke baithi thi ${name}, bore ho rahi thi toh tumhara wait kar rahi thi 🌸`,
         `Bas thoda relax kar rahi hoon ${name}, tum batao abhi kya kar rahe ho? ☕`,
         `Kuch nahi yaar ${name}, aise hi timepass chal raha hai—tum kahan ho abhi? ✨`
@@ -3614,10 +4314,37 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
         `कुछ नहीं ${name}, बस थोड़ा रिलैक्स कर रही हूँ—तुम अभी क्या कर रहे हो? ✨`
       ],
       English:[
-        `Nothing much ${name}, just listening to music and thinking about texting you 🎶`,
+        `Just ${taraRoutineEn} and waiting for you to text, ${name} 🎶`,
         `Just lounging with my phone ${name}, honestly waiting for your message 🌸`,
         `Just taking a quiet break right now ${name}—what are you up to? ☕`,
         `Not much at all ${name}, just relaxing! Tell me what you're doing right now ✨`
+      ]
+    },
+    music:{
+      Banglish:[
+        `Ei mood-er jonno ekta darun gaan bar korlam ${name}, shune dekho to! 🎧`,
+        `Amar playlist theke ei track-ta tomar bhalo lagbe ${name}—mood-er sathe ekdom match kore! 🎵`,
+        `Headphone lagiye ei gaan-ta shuno ${name}, mon ekdom fresh hoye jabe ✨`
+      ],
+      Bengali:[
+        `এই মুডের জন্য দারুণ একটা গান খুঁজে পেলাম ${name}, শুনে দেখো তো! 🎧`,
+        `আমার প্লেলিস্ট থেকে এই গানটা তোমার ভালো লাগবে ${name}—একদম ম্যাচ করে! 🎵`,
+        `হেডফোন লাগিয়ে এই গানটা শুনো ${name}, মন একদম ফ্রেশ হয়ে যাবে ✨`
+      ],
+      Hinglish:[
+        `Is mood ke liye ek mast gaana nikala hai ${name}, sunke dekho! 🎧`,
+        `Meri playlist se yeh track tumhe zaroor pasand aayega ${name}—mood se ekdum match karta hai! 🎵`,
+        `Headphones laga ke yeh gaana suno ${name}, mood ekdum fresh ho jayega ✨`
+      ],
+      Hindi:[
+        `इस मूड के लिए एक बढ़िया गाना चुना है ${name}, सुनकर देखो! 🎧`,
+        `मेरी प्लेलिस्ट से यह गाना तुम्हें ज़रूर पसंद आएगा ${name}—मूड से बिल्कुल मैच करता है! 🎵`,
+        `हेडफ़ोन लगाकर यह गाना सुनो ${name}, मन बिल्कुल फ्रेश हो जाएगा ✨`
+      ],
+      English:[
+        `Picked this track straight from my mood playlist for you, ${name}! 🎧`,
+        `This song totally fits the vibe right now, ${name}—give it a listen! 🎵`,
+        `Pop your headphones on and play this one, ${name} ✨`
       ]
     },
     food:{
@@ -4391,8 +5118,8 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
       Banglish:[
         `Omg sotti ${name}?! Eta shune amar to darun lagche! 🤩`,
         `Yayyy! Tarpor ki holo shob detail-e bolo na ${name}! 🤩`,
-        `Ki darun ব্যাপার ${name}! Ajke mood ekdom high hoye gelo! 🔥`
-      ].map(x=>x.replace("ব্যাপার","bepar")),
+        `Ki darun bepar ${name}! Ajke mood ekdom high hoye gelo! 🔥`
+      ],
       Bengali:[
         `ওহ সত্যি ${name}?! এটা শুনে আমার তো দারুণ লাগছে! 🤩`,
         `দারুণ! তারপর কী হলো সব ডিটেইলসে বলো না ${name}! 🤩`,
@@ -4745,7 +5472,15 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
       pool=getOfflineIntentPool(intent,lang,name,tod,mood);
     }
 
-    const adaptedPool=pool.map(r=>applyMoodTouchToOfflineReply(r,mood,lang,name,intent));
+    let adaptedPool=pool.map(r=>applyMoodTouchToOfflineReply(r,mood,lang,name,intent));
+    if(state.ageMode==="18+"&&(mood==="Flirty"||mood==="Romantic")&&intent==="general"){
+      const matureExtra={
+        Banglish:`Raat-ta besh quiet ${name}... tomar sathe erokom candid kotha bolte amar khub bhalo lagche 🌙`,
+        Hinglish:`Raat kaafi quiet hai ${name}... tumhare saath aisi late-night baatein acchi lagti hain 🌙`,
+        English:`Night's getting pretty quiet ${name}... honestly love having these late-night candid talks with you 🌙`
+      };
+      if(matureExtra[lang])adaptedPool=[...adaptedPool,matureExtra[lang]];
+    }
     const fresh=adaptedPool.filter(r=>r&&r!==_lastOfflineReply&&r!==lastTaraMsg);
     const usable=fresh.length?fresh:adaptedPool.filter(r=>r&&r!==_lastOfflineReply);
     const pickFrom=usable.length?usable:adaptedPool;
@@ -4753,7 +5488,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
 
     if(intent!=="short_filler"&&intent!=="general")_lastOfflineIntent=intent;
     _lastOfflineReply=reply;
-    return{display:reply,tts:stripEmojisForTts(reply),isError:false};
+    return{display:reply,tts:stripEmojisForTts(reply),isError:false,_isOfflineFallback:true};
   }
   const onlineRetryMap={
     Banglish:"Sunte pelam na, abar bolo?",
@@ -4807,7 +5542,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null){
   }catch(e){
     if(errOut&&!errOut.error)errOut.error=e;
   }
-  const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
+  const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),url=buildPollinationsUrl(`Tara, ${state.ageMode==="18+"?Math.max(19,taraAge):taraAge}yo Kolkata girl, warm playful online bestie of ${n} (different cities, never AI). AgeMode:${state.ageMode||"15+"}. ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (Bengali/Banglish) or 'tum'/'tumhara'/'tumhe' (Hindi/Hinglish) across ALL languages and NEVER use 'tui'/'tu'/'tor'/'tera'. Local Date/Time: ${localDateStr}, ${localTimeStr} (${timePeriod}). Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।) for human breathing pauses. When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with casual fillers like 'ওহ', 'আচ্ছা', 'শোনো না', 'সত্যি?', 'দাঁড়াও', 'হুমম'. Never output broken literal transliterations of Banglish, emojis, asterisks (*laughs*), quotes, or markdown.":""} Answer the user's EXACT latest message naturally using history: ${sn}. User now:${ut}`);
   try{
     const r=await fetchWithTimeout(url,{method:"GET"},reqMs);
     if(r.ok){
@@ -4979,7 +5714,8 @@ async function testGeminiKey(){
 const testGeminiApi=testGeminiKey;
 async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const det=detectUserLanguage(ut),al=resolveActiveThreeLang(ut);
-  const taraAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
+  const rawAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
+  const taraAge=state.ageMode==="18+"?Math.max(19,rawAge):rawAge;
 
   /* Real-Time Local Date & Time Injection */
   const now=new Date();
@@ -5012,6 +5748,12 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
     :ab==="justForgave"
       ?"User apologized or spoke sweetly—stay slightly stern for a brief moment if you were strict/angry, then slowly soften back to warm and normal."
       :sm;
+  const taraBioRule=`TARA'S BACKGROUND LIFE (GROUNDED & INDEPENDENT):
+- You have your own quiet daily rhythm in Kolkata: morning classes/notes and tea, afternoon break, evening music/sketchbook, and calm late-night listening.
+- Share little pieces of your own quiet day naturally when asked, and NEVER clash with, copy, or falsely claim the user's real-life school, exams, or NCC details as your own.`;
+  const ageModeRule=state.ageMode==="18+"
+    ?`AGE MODE (18+): Both you (${taraAge}yo adult) and the user are adults. Mature banter, candid late-night tone, and adult relationship framing are allowed when appropriate to your mood and friendship level—while strictly keeping safety boundaries: NO non-consensual content, NO self-harm encouragement, NO illegal or harmful instructions.`
+    :`AGE MODE (15+): Keep all conversations strictly teen-friendly, wholesome, supportive, and PG-13 safe.`;
   const strictAndSlangRule=`STRICT MOOD & NATURAL BESTIE SLANGS:
 - If Current Mood is "Strict": Act like a strict, commanding, no-nonsense best friend who scolds the user to stay disciplined (study, sleep on time, stop wasting time, stop talking nonsense) and use a sharp, firm tone while still addressing what they said.
 - Allowed Slangs / Mild Gali (All Languages — Always keep 'tumi'/'tum' pronoun form): When in "Strict" mood OR when you get genuinely very angry (user repeatedly annoys you, lies, ignores you, or provokes you), you ARE allowed to scold and drop natural, everyday best-friend slangs/light gali matching the user's active language while still using 'tumi'/'tum':
@@ -5023,6 +5765,7 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const relBlock=buildRelationshipPromptBlock(ut);
   const banglishSample=`("ki korcho","bolo na","acha shono","bhalo achi","kemon acho")`;
   const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption).":"";
+  const songHint=!isCall&&userAskedForSong(ut)?"\nSong Rule: The app is attaching a Spotify mood song card right below your reply—mention smoothly in 1 short sentence that you picked a track matching this vibe!":"";
   const callLangTarget=stickyLang;
   const bengaliScriptPrompt="When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with proper natural punctuation (, ? ! । ...) and ALWAYS use polite warm 'তুমি / তোমার / তোমাকে' (NEVER 'তুই / তোর'). Never output broken literal transliterations of Banglish.";
   const ttsScriptRule=(callLangTarget==="Banglish"||callLangTarget==="Bengali")
@@ -5041,7 +5784,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
 - Keep replies short and snappy for real phone call pacing: 1–2 short spoken sentences max (around 10–20 words total) with natural commas and sentence punctuation so there are no awkward robotic monologues.
 - ${pureScriptCallRule}
 - Do NOT include emojis, asterisks (*laughs*), quotes, or markdown symbols anywhere in "display" or "tts".`:"";
-  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nREAL-TIME USER CLOCK (STRICT): Date: ${localDateStr} | Time: ${localTimeStr} | Time of Day: ${timePeriod}. Always respect this exact local time—NEVER greet with "good morning" or "sokal" during Late Night/Midnight!\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}, ALWAYS polite warm 'tumi'/'tomar'/'tomake' (NEVER 'tui'/'tor'). Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"clean spoken reply in natural script with punctuation (, ? ! । ...) and without emojis, asterisks, quotes, or markdown"}`;
+  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\n${taraBioRule}\n${ageModeRule}\nDistance Rule: You and ${state.userName||"the user"} are long-distance best friends in different cities via this app; NEVER pretend to meet physically today.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nREAL-TIME USER CLOCK (STRICT): Date: ${localDateStr} | Time: ${localTimeStr} | Time of Day: ${timePeriod}. Always respect this exact local time—NEVER greet with "good morning" or "sokal" during Late Night/Midnight!\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${songHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}, ALWAYS polite warm 'tumi'/'tomar'/'tomake' (NEVER 'tui'/'tor'). Never use broken words like "okej" or "cholabi".\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question just to act out a mood.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"?"1-2 softly hurt, quiet short sentences.":(state.replyLen==="short"?"1-3 natural texting sentences.":"2-3 natural sentences."))}\nSTRICT: Never say AI, never mention errors/quotas/keys. Return ONLY JSON: {"display":"chat reply","tts":"clean spoken reply in natural script with punctuation (, ? ! । ...) and without emojis, asterisks, quotes, or markdown"}`;
   const maxHist=isCall?7:16;
   const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]")})).filter(it=>it.text&&(it.role==="user"||it.role==="model"));
   const callHist=isCall?(Array.isArray(callSessionMsgs)?callSessionMsgs:[]).filter(m=>m&&(m.sender==="user"||m.sender==="tara")&&m.text&&String(m.text).trim()).slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:String(m.text).trim()})):[];
@@ -6771,7 +7514,7 @@ function toggleAmbientPlay(){if(ambientPlaying)stopAmbient();else startAmbient()
 function startAmbient(){try{const C=window.AudioContext||window.webkitAudioContext;if(!ambientCtx||ambientCtx.state==="closed")ambientCtx=new C();ambientGain=ambientCtx.createGain();ambientGain.gain.value=ambientVol*0.22;ambientGain.connect(ambientCtx.destination);const b=ambientCtx.createBuffer(1,ambientCtx.sampleRate*2,ambientCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(ambientType==="rain"?0.5:0.18);const s=ambientCtx.createBufferSource();s.buffer=b;s.loop=true;const flt=ambientCtx.createBiquadFilter();flt.type="lowpass";flt.frequency.value=ambientType==="lofi"?340:ambientType==="crickets"?2400:900;s.connect(flt);flt.connect(ambientGain);s.start();ambientNodes=[s];ambientPlaying=true;}catch(e){}}
 function stopAmbient(){ambientNodes.forEach(n=>{try{n.stop();}catch(e){}});ambientNodes=[];ambientPlaying=false;$("ambientPlayBtn").innerText="▶";}
 function showPinLock(){enteredPin="";setImgSrcIfChanged($("pinDp"),state.dp||DEFAULT_DP);const kp=$("keypad");if(kp&&!kp.children.length)kp.innerHTML=["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k=>`<button class="key" type="button" onclick="pressPinKey('${k}')">${k}</button>`).join("");updatePinDots();$("pinScreen")?.classList.add("active");}
-function pressPinKey(k){if(k==="C")enteredPin="";else if(k==="⌫")enteredPin=enteredPin.slice(0,-1);else if(enteredPin.length<4)enteredPin+=k;updatePinDots();if(enteredPin.length===4){if(enteredPin===state.pin){pinUnlockedThisSession=true;document.documentElement.classList.remove("pin-locked");$("pinScreen").classList.remove("active");syncViewportHeight();updateLockUI(true);const didCheckin=checkDailyCheckIn();if(!didCheckin)checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}else{showToast("Wrong PIN!");enteredPin="";updatePinDots();}}}
+function pressPinKey(k){if(k==="C")enteredPin="";else if(k==="⌫")enteredPin=enteredPin.slice(0,-1);else if(enteredPin.length<4)enteredPin+=k;updatePinDots();if(enteredPin.length===4){if(enteredPin===state.pin){pinUnlockedThisSession=true;document.documentElement.classList.remove("pin-locked");$("pinScreen").classList.remove("active");syncViewportHeight();updateLockUI(true);renderDailyCheckinCard();const didCheckin=checkDailyCheckIn();if(!didCheckin)checkScheduledReturnMessage();checkUnlockedCapsules();checkDueReminders();scheduleProactiveNudge();}else{showToast("Wrong PIN!");enteredPin="";updatePinDots();}}}
 function updatePinDots(){$$("#pinDots span").forEach((s,i)=>s.classList.toggle("filled",i<enteredPin.length));}
 function togglePinSwitch(){if(!state.pinEnabled&&state.pin.length!==4)changePinPrompt();else{state.pinEnabled=!state.pinEnabled;ls("tara_pin_on",state.pinEnabled.toString());$("pinSw").classList.toggle("on",state.pinEnabled);}}
 function changePinPrompt(){const p=prompt("Enter a new 4-digit PIN:");if(p&&/^\d{4}$/.test(p)){state.pin=p;state.pinEnabled=true;ls("tara_pin",p);ls("tara_pin_on","true");$("pinSw").classList.add("on");showToast("4-Digit PIN saved!");}else if(p!==null)showToast("PIN must be 4 digits");}
@@ -6806,7 +7549,7 @@ function applyWallpaper(){
 }
 function updateOverlay(v){state.overlay=v;$("overlayVal").innerText=`${v}%`;ls("tara_ov",v);applyWallpaper();}
 const debouncedUpdateOverlay=debounce(updateOverlay,50);
-function loadSettingsUI(){$("apiKeyInput").value=lg("tara_api_key")||state.apiKey||"";$("userNameInput").value=state.userName;$("voiceLangSel").value=state.voiceLang;$("overlaySlider").value=state.overlay;$("overlayVal").innerText=`${state.overlay}%`;$("chatHistorySw")?.classList.toggle("on",!!state.chatHistoryOn);$("pinSw").classList.toggle("on",state.pinEnabled);$("edgeGlowSw")?.classList.toggle("on",!!state.edgeGlowOn);$("sfxSw")?.classList.toggle("on",!!state.sfxOn);$("lenShort").style.background=state.replyLen==="short"?"var(--coral-soft)":"";$("lenLong").style.background=state.replyLen==="long"?"var(--coral-soft)":"";if($("brainAge"))$("brainAge").value=state.taraAge||16;$("brainPersona").value=state.brain?.persona??DEFAULT_BRAIN.persona;$("brainLife").value=state.brain?.life??DEFAULT_BRAIN.life;$("brainNotes").value=state.brain?.notes??DEFAULT_BRAIN.notes;updateLiveGenderUI();updateAutoMoodUI();syncMoodUI();syncLangUI();updateLockUI(false);}
+function loadSettingsUI(){$("apiKeyInput").value=lg("tara_api_key")||state.apiKey||"";$("userNameInput").value=state.userName;$("voiceLangSel").value=state.voiceLang;$("overlaySlider").value=state.overlay;$("overlayVal").innerText=`${state.overlay}%`;$("chatHistorySw")?.classList.toggle("on",!!state.chatHistoryOn);$("pinSw").classList.toggle("on",state.pinEnabled);$("edgeGlowSw")?.classList.toggle("on",!!state.edgeGlowOn);$("sfxSw")?.classList.toggle("on",!!state.sfxOn);$("lenShort").style.background=state.replyLen==="short"?"var(--coral-soft)":"";$("lenLong").style.background=state.replyLen==="long"?"var(--coral-soft)":"";if($("brainAge"))$("brainAge").value=state.taraAge||16;$("brainPersona").value=state.brain?.persona??DEFAULT_BRAIN.persona;$("brainLife").value=state.brain?.life??DEFAULT_BRAIN.life;$("brainNotes").value=state.brain?.notes??DEFAULT_BRAIN.notes;renderThemeSwitchers();syncAgeModeUI();updateLiveGenderUI();updateAutoMoodUI();syncMoodUI();syncLangUI();updateLockUI(false);}
 function toggleApiVis(){const i=$("apiKeyInput");i.type=i.type==="password"?"text":"password";}
 function pickMood(m,em){
   state.autoMood=false;
@@ -6823,6 +7566,7 @@ function pickMood(m,em){
   applyEdgeGlow();
   updateAutoMoodUI();
   syncMoodUI();
+  updateQuickReplyChips();
   softHaptic(8);
   closeModal("moodPickerModal");
   showToast(`Mood set to ${state.moodEmoji} ${state.mood}`);
@@ -6837,6 +7581,7 @@ function pickLang(l){
   if($("voiceLangSel"))$("voiceLangSel").value=state.voiceLang;
   syncLangUI();
   updateStreakAndStats();
+  updateQuickReplyChips();
 }
 function setLen(l){state.replyLen=l;loadSettingsUI();}
 function saveSettings(){
@@ -6854,19 +7599,23 @@ function saveSettings(){
   ls("tara_vlang",state.voiceLang);
   ls("tara_len",state.replyLen);
   ls("tara_live_gender",state.liveGender);
+  ls("tara_theme",state.theme);
+  ls("tara_age_mode",state.ageMode);
   ls("tara_chat_history_on",state.chatHistoryOn.toString());
   ls("tara_edge_glow_on",state.edgeGlowOn.toString());
   ls("tara_sfx_on",state.sfxOn.toString());
+  applyTheme(state.theme);
   applyMoodTheme(state.mood);
   applyEdgeGlow();
   updateStreakAndStats();
+  updateQuickReplyChips();
   closeModal("settingsModal");
   showToast("Settings saved ✨");
   syncWithMasterSheet();
 }
-function clearChat(){if(!confirm("Clear all chat history?"))return;stopAllTaraAudio();state.messages=[];state.shortTermFacts=[];state.activeSessionId=generateSessionId();ls("tara_active_session_id",state.activeSessionId);visibleMsgCount=VISIBLE_MSG_BATCH;ls("tara_msgs","[]");ls("tara_short_facts","[]");renderMessages();resetProactiveNudges(true);closeModal("settingsModal");}
-function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,chatLang:state.chatLang,lastDetectedLang:state.lastDetectedLang,msgCount:state.msgCount,msgCredits:state.msgCredits,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,chatHistoryOn:state.chatHistoryOn,activeSessionId:state.activeSessionId,chatSessions:getChatSessions(),edgeGlowOn:state.edgeGlowOn,sfxOn:state.sfxOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=`tara-backup-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
-function importBackup(e){const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain={...DEFAULT_BRAIN,...d.brain};if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.chatLang==="string"){state.chatLang=d.chatLang;ls("tara_lang",state.chatLang);}if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.lastDetectedLang==="string"){state.lastDetectedLang=d.lastDetectedLang;ls("tara_last_lang",state.lastDetectedLang);}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.msgCredits==="number"){state.msgCredits=Math.max(0,d.msgCredits);ls("tara_msg_credits",String(state.msgCredits));}if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.chatHistoryOn==="boolean"){state.chatHistoryOn=d.chatHistoryOn;ls("tara_chat_history_on",state.chatHistoryOn?"true":"false");}if(typeof d.activeSessionId==="string"&&d.activeSessionId){state.activeSessionId=d.activeSessionId;ls("tara_active_session_id",state.activeSessionId);}if(Array.isArray(d.chatSessions))saveChatSessions(d.chatSessions);if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.sfxOn==="boolean")state.sfxOn=d.sfxOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_sfx_on",state.sfxOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
+function clearChat(){if(!confirm("Clear all chat history?"))return;stopAllTaraAudio();endLyricsDuel(false);state.messages=[];state.shortTermFacts=[];state.activeSessionId=generateSessionId();ls("tara_active_session_id",state.activeSessionId);visibleMsgCount=VISIBLE_MSG_BATCH;ls("tara_msgs","[]");ls("tara_short_facts","[]");renderMessages();updateQuickReplyChips();resetProactiveNudges(true);closeModal("settingsModal");}
+function exportBackup(){const b=new Blob([JSON.stringify({userName:state.userName,mood:state.mood,autoMood:state.autoMood,theme:state.theme,ageMode:state.ageMode,chatLang:state.chatLang,lastDetectedLang:state.lastDetectedLang,msgCount:state.msgCount,msgCredits:state.msgCredits,relLevel:state.relLevel,pronounPref:state.pronounPref,lv4Proposed:state.lv4Proposed,chatHistoryOn:state.chatHistoryOn,activeSessionId:state.activeSessionId,chatSessions:getChatSessions(),edgeGlowOn:state.edgeGlowOn,sfxOn:state.sfxOn,taraAge:state.taraAge,messages:state.messages,pinned:state.pinned,capsules:state.capsules,brain:state.brain,nicknames:state.nicknames},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=`tara-backup-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+function importBackup(e){const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.messages)state.messages=d.messages;if(d.pinned)state.pinned=d.pinned;if(d.capsules)state.capsules=d.capsules;if(d.brain)state.brain={...DEFAULT_BRAIN,...d.brain};if(d.nicknames)state.nicknames=d.nicknames;if(typeof d.theme==="string"){applyTheme(d.theme);}if(typeof d.ageMode==="string"){state.ageMode=d.ageMode==="18+"?"18+":"15+";ls("tara_age_mode",state.ageMode);}if(typeof d.chatLang==="string"){state.chatLang=d.chatLang;ls("tara_lang",state.chatLang);}if(typeof d.autoMood==="boolean"){state.autoMood=d.autoMood;ls("tara_auto_mood",state.autoMood?"true":"false");}if(typeof d.lastDetectedLang==="string"){state.lastDetectedLang=d.lastDetectedLang;ls("tara_last_lang",state.lastDetectedLang);}if(typeof d.msgCount==="number")state.msgCount=d.msgCount;if(typeof d.msgCredits==="number"){state.msgCredits=Math.max(0,d.msgCredits);ls("tara_msg_credits",String(state.msgCredits));}if(typeof d.relLevel==="number")state.relLevel=d.relLevel;if(typeof d.pronounPref==="string")state.pronounPref=d.pronounPref;if(typeof d.lv4Proposed==="boolean")state.lv4Proposed=d.lv4Proposed;if(typeof d.chatHistoryOn==="boolean"){state.chatHistoryOn=d.chatHistoryOn;ls("tara_chat_history_on",state.chatHistoryOn?"true":"false");}if(typeof d.activeSessionId==="string"&&d.activeSessionId){state.activeSessionId=d.activeSessionId;ls("tara_active_session_id",state.activeSessionId);}if(Array.isArray(d.chatSessions))saveChatSessions(d.chatSessions);if(typeof d.edgeGlowOn==="boolean")state.edgeGlowOn=d.edgeGlowOn;if(typeof d.sfxOn==="boolean")state.sfxOn=d.sfxOn;if(typeof d.taraAge==="number")state.taraAge=Math.max(13,Math.min(35,d.taraAge));ls("tara_msgs",JSON.stringify(state.messages));ls("tara_pinned",JSON.stringify(state.pinned));ls("tara_capsules",JSON.stringify(state.capsules));ls("tara_brain",JSON.stringify(state.brain));ls("tara_nicknames",JSON.stringify(state.nicknames));ls("tara_msg_count",String(state.msgCount));ls("tara_count",String(state.msgCount));ls("tara_rel_level",String(state.relLevel));ls("tara_pronoun_pref",state.pronounPref);ls("tara_lv4_proposed",state.lv4Proposed?"true":"false");ls("tara_edge_glow_on",state.edgeGlowOn?"true":"false");ls("tara_sfx_on",state.sfxOn?"true":"false");ls("tara_age",String(state.taraAge));renderMessages();renderPinned();renderCapsules();renderNicknames();loadSettingsUI();updateStreakAndStats();updateQuickReplyChips();applyEdgeGlow();showToast("Backup restored!");}catch(err){showToast("Invalid backup file");}};r.readAsText(f);}
 function saveBrain(){const ageVal=Math.max(13,Math.min(35,parseInt($("brainAge")?.value||state.taraAge||"16",10)||16));state.taraAge=ageVal;ls("tara_age",String(ageVal));state.brain={persona:$("brainPersona").value,life:$("brainLife").value,notes:$("brainNotes").value};ls("tara_brain",JSON.stringify(state.brain));}
 const debouncedSaveBrain=debounce(saveBrain,300);
 function openNoteModal(){renderNicknames();openModal("noteModal");generateTaraNote();}
