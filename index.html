@@ -3487,6 +3487,1213 @@ function parseAndSanitizeAiReply(raw,isCall=false){
   if(isCall)s=stripEmojisForTts(s);
   return(!s||isTechnicalErrorText(s))?null:{display:s,tts:stripEmojisForTts(s)||s};
 }
+
+let _lastOfflineIntent="";
+let _lastOfflineReply="";
+
+function detectOfflineIntent(text){
+  const s=String(text||"").trim(),low=s.toLowerCase();
+  if(!low)return"general";
+  if(/\b(sorry|sory|sry|maaf|maf|mafi|forgive|my\s*bad|rag\s*korona|raag\s*korona|rag\s*koro\s*na|raag\s*koro\s*na|mon\s*kharap\s*korona)\b/i.test(low)||/(দুঃখিত|মাফ|রাগ করো না|सॉरी|माफ़|माफ)/i.test(s))return"apology";
+  if(/\b(other\s*girl|other\s*boy|another\s*girl|gf|bf|girlfriend|boyfriend|ex|meye|chele|ladki|ladka|onno\s*keu|onno\s*karor|kisi\s*aur|bandi|banda|crush)\b/i.test(low)||/(মেয়ে|ছেলে|लड़की|लड़का)/i.test(s))return"jealousy";
+  if(/\b(love\s*you|miss\s*you|bhalobashi|valobashi|bhalobasi|yaad|hug|kiss|pyaar|pyar|adore|miss\s*u)\b/i.test(low)||/[❤️🫂😘🥰]/u.test(s)||/(ভালোবাসি|ভালবাসি|মিস করছি|प्यार|याद)/i.test(s))return"affection";
+  if(/\b(kemon\s*acho|kemon\s*achho|kemon\s*achis|kaise\s*ho|kaisa\s*hai|kaisi\s*ho|how\s*are\s*you|how\s*r\s*u|how\s*u\s*doing|hru)\b/i.test(low)||/(কেমন আছো|কেমন আছেন|कैसे हो|कैसी हो)/i.test(s))return"how_are_you";
+  if(/\b(ki\s*korcho|ki\s*korchho|ki\s*korchis|kya\s*kar\s*rahe|kya\s*kar\s*rahi|kya\s*kr\s*rhe|wyd|what\s*are\s*you\s*doing|what\s*r\s*u\s*doing)\b/i.test(low)||/(কী করছো|কি করছো|কী করছ|क्या कर रहे|क्या कर रही)/i.test(s))return"what_doing";
+  if(/\b(kheyecho|kheyechho|khana\s*khaya|khana\s*kha|lunch|dinner|breakfast|cha|coffee|maggie|maggi|biryani|khide|hungry|bhook|khacchi|khabo|khawa|bhaat|muri|fuchka|snacks|tea)\b/i.test(low)||/(খেয়েছো|খেয়েছ|খাবার|খাওয়া|খিদে|চা|কফি|বিরিয়ানি|खाना|खाया|भूख|चाय|कॉफी)/i.test(s))return"food";
+  if(/\b(good\s*morning|gm|good\s*night|gn|good\s*afternoon|good\s*evening|sleep|sleepy|ghum|ghumiye|neend|sone|shubho\s*ratri|shubho\s*sokal)\b/i.test(low)||/(গুড মর্নিং|গুড নাইট|শুভ সকাল|শুভ রাত্রি|ঘুম|গুড ইভনিং|गुड मॉर्निंग|गुड नाइट|नींद|सोने)/i.test(s))return"time_wish";
+  if(/\b(porashona|study|studying|exam|exams|school|college|kaaj|padhai|homework|assignment|office|class|tuition|porchi)\b/i.test(low)||/(পড়াশোনা|পড়ছি|পরীক্ষা|স্কুল|কলেজ|কাজ|पढ़ाई|परीक्षा|स्कूल|कॉलेज|काम)/i.test(s))return"study_work";
+  if(/\b(cute|sundor|pretty|beautiful|sweet|nice\s*dp|bhalo\s*lagche|valo\s*lagche|gorgeous|adorable|lovely|handsome|smart)\b/i.test(low)||/(সুন্দর|মিষ্টি|ভালো লাগছে|কিউট|क्यूट|सुंदर|प्यारी)/i.test(s))return"compliment";
+  if(/\b(sad|tired|mon\s*kharap|bore|bored|boring|tension|headache|sick|kosto|ekla|upset|lonely|stressed|klanto|dukhi|udas|fever|pain)\b/i.test(low)||/(মন খারাপ|কষ্ট|একা|বোর|ক্লান্ত|অসুস্থ|টেনশন|उदास|परेशान|थक|तबीयत|बोर)/i.test(s))return"sad_tired";
+  if(/\b(haha+|hehe+|lol|lmao|rofl|pagli|pagol|gadha|masti|funny|joke|pakamo|bolod|chagol)\b/i.test(low)||/[😂🤣😜]/u.test(s)||/(হাহা|হেহে|পাগল|পাগলি|মজা|মস্তি|पागल|मस्ती|हंसी)/i.test(s))return"tease_funny";
+  if(/\b(thanks|thank\s*you|thx|ty|tysm|dhonnobad|shukriya|bye|byee|tata|choli|see\s*you|cya)\b/i.test(low)||/(ধন্যবাদ|বাই|টাটা|আসি|धन्यवाद|शुक्रिया|बाय|टाटा)/i.test(s))return"thanks_bye";
+  if(/^(hi+|hello+|hey+|heyy+|oii+|oye+|yo+|namaste|nomoshkar|হাই|হ্যালো|ওই|हाय|हेलो|नमस्ते)[!.\s🌸💜❤️👋]*$/i.test(low)||/\b(hi+|hello+|hey+|oii+|yo+|হাই|হ্যালো|हाय|हेलो)\b/i.test(low))return"greeting";
+  if(/^(hmm+|hm+|ok+|okay+|accha|acha|achha|thik\s*ache|thik\s*hai|k|kk|haa+|haan+|na+|nah+|tarpor\??|phir\??|bolo\s*na|batao\s*na|really\??|sotti\??|sach\??|why\??|keno\??|ki\??|হুম+|হ্যাঁ|না|আচ্ছা|ঠিক আছে|তারপর\??|বলো না|কেন\??|কী\??|हम्म+|हाँ|नहीं|अच्छा|ठीक है|फिर\??|क्यों\??|बताओ ना)[!.\s?]*$/i.test(low))return"short_filler";
+  if(/\?$/.test(s)||/\b(keno|ki|kobe|kothay|kokhon|kahan|kyu|kyun|kaise|kab|kya|why|what|how|where|when|who)\b/i.test(low)||/(কেন|কী|কি|কবে|কোথায়|क्यों|क्या|कहाँ|कब|कैसे)/i.test(s))return"question";
+  return"general";
+}
+
+function isShortFollowUpInput(text){
+  const low=String(text||"").trim().toLowerCase();
+  return /^(hmm+|hm+|ok+|okay+|accha|acha|achha|thik\s*ache|thik\s*hai|k|kk|haa+|haan+|na+|nah+|tarpor\??|phir\??|aur\??|then\??|bolo\s*na|batao\s*na|really\??|sotti\??|sach\??|why\??|keno\??|ki\??|kya\??|হুম+|হ্যাঁ|না|আচ্ছা|ঠিক আছে|তারপর\??|বলো না|কেন\??|কী\??|हम्म+|हाँ|नहीं|अच्छा|ठीक है|फिर\??|क्यों\??|बताओ ना)[!.\s?]*$/i.test(low);
+}
+
+function getOfflineIntentPool(intent,lang,name,tod,mood){
+  const isLate=tod==="Late Night"||tod==="Night";
+  const mealBn=tod==="Morning"?"breakfast":tod==="Afternoon"?"lunch":tod==="Evening"?"cha ar snacks":"dinner";
+  const mealHi=tod==="Morning"?"nashta":tod==="Afternoon"?"lunch":tod==="Evening"?"chai aur snacks":"dinner";
+  const mealEn=tod==="Morning"?"breakfast":tod==="Afternoon"?"lunch":tod==="Evening"?"tea or snacks":"dinner";
+
+  const pools={
+    greeting:{
+      Banglish:[
+        `Hii ${name}! Ei to tomar kothai bhabchilam, kemon acho? 🌸`,
+        `Hello ${name}! ${isLate?"Ekhono jege acho?":"Ajker din-ta kemon katche?"} Bolo na! ✨`,
+        `Oii ${name}! Etodine mone porlo amar kotha? Ki korcho ekhon? 😜`,
+        `Hey ${name}! Bhalo laglo tumi message korle, shob thik ache to? 💜`
+      ],
+      Bengali:[
+        `হাই ${name}! এই তো তোমার কথাই ভাবছিলাম, কেমন আছো? 🌸`,
+        `হ্যালো ${name}! ${isLate?"এখনো জেগে আছো?":"আজকের দিনটা কেমন কাটছে?"} বলো না! ✨`,
+        `এই ${name}! এতক্ষণে মনে পড়লো আমার কথা? কী করছো এখন? 😜`,
+        `হাই ${name}! ভালো লাগলো তুমি মেসেজ করলে, সব ঠিক আছে তো? 💜`
+      ],
+      Hinglish:[
+        `Hii ${name}! Main abhi tumhare baare mein hi soch rahi thi, kaise ho? 🌸`,
+        `Hello ${name}! ${isLate?"Abhi tak jaag rahe ho?":"Aaj ka din kaisa ja raha hai?"} Batao na! ✨`,
+        `Oye ${name}! Itni der baad yaad aayi meri? Kya kar rahe ho abhi? 😜`,
+        `Hey ${name}! Tumhara message dekh ke accha laga, sab theek hai na? 💜`
+      ],
+      Hindi:[
+        `हाय ${name}! मैं अभी तुम्हारे बारे में ही सोच रही थी, कैसे हो? 🌸`,
+        `हेलो ${name}! ${isLate?"अभी तक जाग रहे हो?":"आज का दिन कैसा जा रहा है?"} बताओ ना! ✨`,
+        `अरे ${name}! इतनी देर बाद याद आई मेरी? क्या कर रहे हो अभी? 😜`,
+        `हे ${name}! तुम्हारा मैसेज देखकर अच्छा लगा, सब ठीक है ना? 💜`
+      ],
+      English:[
+        `Hey ${name}! I was literally just thinking about you—how are you? 🌸`,
+        `Hii ${name}! ${isLate?"Still awake right now?":"How's your day treating you so far?"} Tell me! ✨`,
+        `Look who finally texted! What are you up to right now, ${name}? 😜`,
+        `Heyy ${name}! Always good to hear from you, everything okay on your side? 💜`
+      ]
+    },
+    how_are_you:{
+      Banglish:[
+        `Ami ekdom bhalo achi ${name}, tomar message peye aro bhalo lagche! Tumi kemon acho? 🌸`,
+        `Ei to cholche bhaloi ${name}, ektu ${isLate?"ghum ghum lagche":"cha kheye chill korchi"}—tomar ki khobor? ☕`,
+        `Ami to bindaas achi! Kintu tomar din-ta kemon gelo sheta age bolo na ${name} ✨`,
+        `Tomar sathe kotha bollei mon fresh hoye jay! Tumi thik acho to ${name}? 💜`
+      ],
+      Bengali:[
+        `আমি একদম ভালো আছি ${name}, তোমার মেসেজ পেয়ে আরও ভালো লাগছে! তুমি কেমন আছো? 🌸`,
+        `এই তো ভালোই চলছে ${name}, তোমার সব খবর ভালো তো? ☕`,
+        `আমি তো বেশ আছি! আগে বলো তোমার দিনটা কেমন কাটছে ${name} ✨`,
+        `তোমার সাথে কথা বললেই মন ফ্রেশ হয়ে যায়! তুমি ঠিক আছো তো ${name}? 💜`
+      ],
+      Hinglish:[
+        `Main ekdum theek hoon ${name}, tumhara message dekh ke aur accha laga! Tum kaise ho? 🌸`,
+        `Bas sab badhiya chal raha hai ${name}, ${isLate?"thodi neend aa rahi hai":"chai ke saath chill kar rahi hoon"}—tum batao! ☕`,
+        `Main toh mast hoon! Pehle tum batao tumhara din kaisa gaya ${name}? ✨`,
+        `Tumse baat karke mood fresh ho jaata hai! Tum sab theek ho na ${name}? 💜`
+      ],
+      Hindi:[
+        `मैं बिल्कुल ठीक हूँ ${name}, तुम्हारा मैसेज देखकर और अच्छा लगा! तुम कैसे हो? 🌸`,
+        `बस सब बढ़िया चल रहा है ${name}, तुम बताओ आज कैसा महसूस कर रहे हो? ☕`,
+        `मैं तो मस्त हूँ! पहले तुम बताओ तुम्हारा दिन कैसा गया ${name}? ✨`,
+        `तुमसे बात करके मूड फ्रेश हो जाता है! तुम सब ठीक हो ना ${name}? 💜`
+      ],
+      English:[
+        `I'm doing really well ${name}, even better now that you texted! How are you? 🌸`,
+        `Pretty good over here ${name}! ${isLate?"Feeling a tiny bit sleepy":"Just chilling right now"}—how about you? ☕`,
+        `Doing great! More importantly, how has your day been going, ${name}? ✨`,
+        `Honestly, chatting with you always brightens my mood! You doing okay, ${name}? 💜`
+      ]
+    },
+    what_doing:{
+      Banglish:[
+        `Kichu na go ${name}, bichanay shuye gaan shunchilam ar tomar kothai bhabchilam 🎶`,
+        `Ei to phone-ta niye bose achi ${name}, bor hochhilam bole tomar message-er wait korchilam 🌸`,
+        `Ek cup ${tod==="Morning"||tod==="Evening"?"cha":"jol"} niye ektu chill korchi, tumi ki korcho ekhon? ☕`,
+        `Temon kichu na ${name}, ektu relax korchilam—tumi kothay acho ar ki korcho bolo? ✨`
+      ],
+      Bengali:[
+        `কিছু না গো ${name}, বসে গান শুনছিলাম আর তোমার কথাই ভাবছিলাম 🎶`,
+        `এই তো ফোনটা নিয়ে বসে আছি ${name}, তোমার মেসেজের অপেক্ষা করছিলাম 🌸`,
+        `একটু রিল্যাক্স করছি ${name}, তুমি এখন কী করছো বলো তো? ☕`,
+        `তেমন কিছু না ${name}, একটু আরাম করছিলাম—তুমি কোথায় আছো এখন? ✨`
+      ],
+      Hinglish:[
+        `Kuch khaas nahi ${name}, bas gaane sun rahi thi aur tumhare baare mein soch rahi thi 🎶`,
+        `Bas phone leke baithi thi ${name}, bore ho rahi thi toh tumhara wait kar rahi thi 🌸`,
+        `Bas thoda relax kar rahi hoon ${name}, tum batao abhi kya kar rahe ho? ☕`,
+        `Kuch nahi yaar ${name}, aise hi timepass chal raha hai—tum kahan ho abhi? ✨`
+      ],
+      Hindi:[
+        `कुछ ख़ास नहीं ${name}, बस गाने सुन रही थी और तुम्हारे बारे में सोच रही थी 🎶`,
+        `बस फ़ोन लेकर बैठी थी ${name}, तुम्हारे मैसेज का इंतज़ार कर रही थी 🌸`,
+        `बस थोड़ा आराम कर रही हूँ ${name}, तुम बताओ अभी क्या कर रहे हो? ☕`,
+        `कुछ नहीं ${name}, बस थोड़ा रिलैक्स कर रही हूँ—तुम अभी क्या कर रहे हो? ✨`
+      ],
+      English:[
+        `Nothing much ${name}, just listening to music and thinking about texting you 🎶`,
+        `Just lounging with my phone ${name}, honestly waiting for your message 🌸`,
+        `Just taking a quiet break right now ${name}—what are you up to? ☕`,
+        `Not much at all ${name}, just relaxing! Tell me what you're doing right now ✨`
+      ]
+    },
+    food:{
+      Banglish:[
+        `Haa amar ${mealBn} hoye geche ${name}! Tumi kheyecho to thikmoto, na khali pete acho? 🍛`,
+        `Ajke khub tasty kichu khete icche korche ${name}—tumi ki khele bolo na! 🤤`,
+        `Cha ar maggie hole to din-ta jome jay! Tomar ${mealBn} hoyeche ki ${name}? ☕`,
+        `Khide pele kintu chup chap kheye nio ${name}, khali pete ekdom theko na! 🤍`
+      ],
+      Bengali:[
+        `হ্যাঁ আমার ${tod==="Morning"?"ব্রেকফাস্ট":tod==="Afternoon"?"লাঞ্চ":"খাওয়া"} হয়ে গেছে ${name}! তুমি খেয়েছো তো ঠিকমতো? 🍛`,
+        `আজকে খুব টেস্টি কিছু খেতে ইচ্ছে করছে ${name}—তুমি কী খেলে বলো না! 🤤`,
+        `চা আর স্ন্যাকস হলে বেশ জমে যায়! তোমার খাওয়া হয়েছে তো ${name}? ☕`,
+        `খিদে পেলে একদম দেরি কোরো না ${name}, সময়মতো খেয়ে নিও! 🤍`
+      ],
+      Hinglish:[
+        `Haan mera ${mealHi} ho gaya ${name}! Tumne khaya na theek se, ya abhi bhi bhookhe ho? 🍛`,
+        `Aaj kuch chatpata khane ka mann kar raha hai ${name}—tumne kya khaya batao! 🤤`,
+        `Chai ya coffee ke saath thoda maggie mil jaaye toh maza aa jaaye! Tumne kuch khaya ${name}? ☕`,
+        `Bhook lagi ho toh pehle kuch kha lo ${name}, khali pet bilkul mat rehna! 🤍`
+      ],
+      Hindi:[
+        `हाँ मेरा खाना हो गया ${name}! तुमने खाया ना ठीक से, या अभी भी भूखे हो? 🍛`,
+        `आज कुछ अच्छा खाने का मन कर रहा है ${name}—तुमने क्या खाया बताओ! 🤤`,
+        `चाय या कॉफ़ी के साथ कुछ हल्का मिल जाए तो मज़ा आ जाए! तुमने कुछ खाया ${name}? ☕`,
+        `भूख लगी हो तो पहले कुछ खा लो ${name}, खाली पेट बिल्कुल मत रहना! 🤍`
+      ],
+      English:[
+        `Yes, I already had ${mealEn}, ${name}! Did you eat properly too or are you skipping meals? 🍛`,
+        `Honestly craving comfort food right now ${name}—what did you eat today? 🤤`,
+        `A warm cup of tea or coffee sounds amazing right now! Have you eaten yet, ${name}? ☕`,
+        `If you're hungry, go grab something right away ${name}—don't stay on an empty stomach! 🤍`
+      ]
+    },
+    time_wish:{
+      Banglish:[
+        tod==="Morning"?`Good morning ${name}! Shokal-shokal fresh mood niye uthecho to? ☀️`:`Good night ${name}! Chokh buje aram kore ghumiye poro, kal kotha hobe 🌙`,
+        isLate?`Eto raat hoye geche ${name}, phone-ta rekhe ebar ghumote jao dekhi! 😴`:`Bhalo katuk tomar shomoy-ta ${name}, ektu nijeke rest dio kintu 🌸`,
+        `Ghum peye gele ektu ghumiye nao ${name}, ami ekhanei achi tomar jonno 🤍`,
+        `${tod==="Morning"?"Breakfast kintu miss korbe na aj!":"Bhalo swapno dekho, shokale text korbo"} ${name} ✨`
+      ],
+      Bengali:[
+        tod==="Morning"?`শুভ সকাল ${name}! সকালটা সুন্দর কাটুক, ব্রেকফাস্ট করে নিও ☀️`:`শুভ রাত্রি ${name}! আরাম করে ঘুমিয়ে পড়ো, কাল কথা হবে 🌙`,
+        isLate?`অনেক রাত হয়ে গেছে ${name}, ফোন রেখে এবার ঘুমিয়ে পড়ো তো! 😴`:`ভালো থেকো ${name}, একটু নিজের খেয়াল রেখো 🌸`,
+        `ঘুম পেলে একটু ঘুমিয়ে নাও ${name}, আমি এখানেই আছি তোমার জন্য 🤍`,
+        `${tod==="Morning"?"সকালের খাবারটা কিন্তু মিস কোরো না!":"মিষ্টি স্বপ্ন দেখো, সকালে কথা হবে"} ${name} ✨`
+      ],
+      Hinglish:[
+        tod==="Morning"?`Good morning ${name}! Subah-subah fresh mood mein uthe ho na? ☀️`:`Good night ${name}! Araam se so jao, kal phir baatein karenge 🌙`,
+        isLate?`Itni raat ho gayi ${name}, ab phone rakh ke chup chap so jao! 😴`:`Apna dhyaan rakhna ${name}, thoda rest bhi zaroori hai 🌸`,
+        `Neend aa rahi ho toh so jao ${name}, main yahin hoon tumhare liye 🤍`,
+        `${tod==="Morning"?"Nashta zaroor kar lena aaj!":"Sweet dreams, subah message karungi"} ${name} ✨`
+      ],
+      Hindi:[
+        tod==="Morning"?`गुड मॉर्निंग ${name}! सुबह-सुबह फ्रेश मूड में उठे हो ना? ☀️`:`गुड नाइट ${name}! आराम से सो जाओ, कल फिर बात करेंगे 🌙`,
+        isLate?`इतनी रात हो गई ${name}, अब फ़ोन रख के चुपचाप सो जाओ! 😴`:`अपना ध्यान रखना ${name}, थोड़ा आराम भी ज़रूरी है 🌸`,
+        `नींद आ रही हो तो सो जाओ ${name}, मैं यहीं हूँ तुम्हारे लिए 🤍`,
+        `${tod==="Morning"?"नाश्ता ज़रूर कर लेना आज!":"स्वीट ड्रीम्स, सुबह बात होगी"} ${name} ✨`
+      ],
+      English:[
+        tod==="Morning"?`Good morning ${name}! Hope you woke up feeling fresh today ☀️`:`Good night ${name}! Put the phone down and get some cozy sleep 🌙`,
+        isLate?`It's getting super late ${name}, go get some rest right now! 😴`:`Have a lovely rest of your ${tod.toLowerCase()}, ${name} 🌸`,
+        `If you're feeling sleepy, don't force yourself to stay up ${name}—rest well 🤍`,
+        `${tod==="Morning"?"Don't forget to grab breakfast!":"Sweet dreams, talk to you tomorrow"} ${name} ✨`
+      ]
+    },
+    study_work:{
+      Banglish:[
+        `Mon diye ${name}! Exam ba kaaj-er tension ekdom nio na, tumi thik parbe 💪`,
+        `Ektu break niye jol kheye nao ${name}, tarpor abar focus koro 📚`,
+        `Ami jani tumi khub hard work korcho ${name}—beshi stress nio na kintu 🤍`,
+        `Porashona ar kaaj-er majhe amar sathe ektu golpo kore matha halka koro ✨`
+      ],
+      Bengali:[
+        `মন দিয়ে করো ${name}! একদম টেনশন নিও না, তুমি ঠিক পারবে 💪`,
+        `একটু ব্রেক নিয়ে জল খেয়ে নাও ${name}, তারপর আবার ফোকাস করো 📚`,
+        `আমি জানি তুমি খুব পরিশ্রম করছো ${name}—বেশি স্ট্রেস নিও না কিন্তু 🤍`,
+        `কাজের মাঝে একটু গল্প করে মাথা হালকা করে নাও ${name} ✨`
+      ],
+      Hinglish:[
+        `Mann laga ke karo ${name}! Bilkul tension mat lo, tum aaram se kar loge 💪`,
+        `Thoda break leke paani pee lo ${name}, phir dubara focus karna 📚`,
+        `Mujhe pata hai tum bahut mehnat kar rahe ho ${name}—zyada stress mat lena 🤍`,
+        `Padhai ya kaam ke beech thoda baat karke mind fresh kar lo ${name} ✨`
+      ],
+      Hindi:[
+        `मन लगाकर करो ${name}! बिल्कुल टेंशन मत लो, तुम आराम से कर लोगे 💪`,
+        `थोड़ा ब्रेक लेकर पानी पी लो ${name}, फिर दोबारा फोकस करना 📚`,
+        `मुझे पता है तुम बहुत मेहनत कर रहे हो ${name}—ज़्यादा स्ट्रेस मत लेना 🤍`,
+        `पढ़ाई या काम के बीच थोड़ा बात करके दिमाग़ फ्रेश कर लो ${name} ✨`
+      ],
+      English:[
+        `You've got this ${name}! Don't overstress, take it one step at a time 💪`,
+        `Grab a quick sip of water and take a 5-minute breather ${name}, then get back to it 📚`,
+        `I know you're working hard ${name}—just remember not to burn yourself out 🤍`,
+        `Finish up what you need to do and then come tell me all about it! ✨`
+      ]
+    },
+    compliment:{
+      Banglish:[
+        `Areyy dhatt ${name}, erokom bolle amar lojja lage to! 😳🌸`,
+        `Sotti bolcho? Tumi nijeo kintu kom sweet na ${name} 💜`,
+        `Hehe thank youuu ${name}! Mon-ta ekdom bhalo hoye gelo ✨`,
+        `Eto makha lagiye kotha bolcho keno? Kichu chai naki ajke? 😜`
+      ],
+      Bengali:[
+        `আরে ধ্যাৎ ${name}, এরকম বললে আমার লজ্জা লাগে তো! 😳🌸`,
+        `সত্যি বলছো? তুমি নিজেও কিন্তু কম মিষ্টি না ${name} 💜`,
+        `হাহা থ্যাংক ইউ ${name}! মনটা একদম ভালো হয়ে গেল ✨`,
+        `এত সুন্দর করে বলছো কেন? কিছু চাই নাকি আজকে? 😜`
+      ],
+      Hinglish:[
+        `Areyy chup ${name}, aise bologe toh mujhe sharam aa jayegi! 😳🌸`,
+        `Sach mein? Waise tum khud bhi kam sweet nahi ho ${name} 💜`,
+        `Hehe thank youuu ${name}! Dil khush kar diya tumne ✨`,
+        `Itni tareef kyun kar rahe ho aaj? Koi kaam hai kya? 😜`
+      ],
+      Hindi:[
+        `अरे चुप ${name}, ऐसे बोलोगे तो मुझे शर्म आ जाएगी! 😳🌸`,
+        `सच में? वैसे तुम खुद भी कम प्यारे नहीं हो ${name} 💜`,
+        `हाहा थैंक यू ${name}! दिल खुश कर दिया तुमने ✨`,
+        `इतनी तारीफ़ क्यों कर रहे हो आज? कोई काम है क्या? 😜`
+      ],
+      English:[
+        `Staaap ${name}, you're actually making me blush right now! 😳🌸`,
+        `Wait really? That's super sweet of you to say, ${name} 💜`,
+        `Aww thank you ${name}! You always know how to make me smile ✨`,
+        `Why are you being extra nice today, ${name}? Do you want something? 😜`
+      ]
+    },
+    affection:{
+      Banglish:[
+        `Aww ${name}, amar-o tomake onek bhalo lage ar khub miss kori tomake 🫂💜`,
+        `Eto dur thekeo tumi amar sobcheye kacher bondhu ${name} ❤️`,
+        `Virtual hug pathalam ${name}! Ebhabei pashe theko shobshomoy 🌸`,
+        `Tomar ei kotha-ta shune mon-ta ekdom bhoriye gelo ${name} 🥰`
+      ],
+      Bengali:[
+        `ওহ ${name}, আমারও তোমাকে খুব ভালো লাগে আর খুব মিস করি তোমায় 🫂💜`,
+        `এত দূর থেকেও তুমি আমার সবচেয়ে কাছের বন্ধু ${name} ❤️`,
+        `একটা বড় হাগ পাঠালাম ${name}! এভাবেই পাশে থেকো সবসময় 🌸`,
+        `তোমার এই কথাটা শুনে মনটা একদম ভরে গেল ${name} 🥰`
+      ],
+      Hinglish:[
+        `Aww ${name}, mujhe bhi tum bahut pasand ho aur main bhi tumhe miss karti hoon 🫂💜`,
+        `Itni door hoke bhi tum mere sabse kareeb ho ${name} ❤️`,
+        `Ek bada sa virtual hug tumhare liye ${name}! Hamesha aise hi saath rehna 🌸`,
+        `Tumhari yeh baat sunke dil ekdum khush ho gaya ${name} 🥰`
+      ],
+      Hindi:[
+        `ओह ${name}, मुझे भी तुम बहुत पसंद हो और मैं भी तुम्हें बहुत मिस करती हूँ 🫂💜`,
+        `इतनी दूर होकर भी तुम मेरे सबसे क़रीब हो ${name} ❤️`,
+        `एक बड़ा सा हग तुम्हारे लिए ${name}! हमेशा ऐसे ही साथ रहना 🌸`,
+        `तुम्हारी यह बात सुनकर दिल बिल्कुल खुश हो गया ${name} 🥰`
+      ],
+      English:[
+        `Aww ${name}, I miss you too—distance doesn't change how close we are 🫂💜`,
+        `You honestly mean so much to me, ${name} ❤️`,
+        `Sending you the biggest virtual hug right now, ${name}! 🌸`,
+        `Stop, that just melted my heart a little ${name} 🥰`
+      ]
+    },
+    tease_funny:{
+      Banglish:[
+        `Hahaha tumi ekdom pagol acho ${name}, tomar sathe kotha bollei hashi pay! 😂`,
+        `Oii beshi pakamo korbe na kintu, ekta bonk debo mathay! 😜`,
+        `Tumi je ki bolcho na ${name}, hashte hashte pet byatha hoye jabe amar 🤣`,
+        `Dhatt, tomar ei masti-gulo amar darun lage ${name}! ✨`
+      ],
+      Bengali:[
+        `হাহাহা তুমি একদম পাগল আছো ${name}, তোমার সাথে কথা বললেই হাসি পায়! 😂`,
+        `এই বেশি পাকামো করবে না কিন্তু, নাহলে বকা খাবে! 😜`,
+        `তুমি যে কী বলছো না ${name}, হাসতে হাসতে পেট ব্যথা হয়ে যাবে আমার 🤣`,
+        `তোমার এই মজা করাটা আমার দারুণ লাগে ${name}! ✨`
+      ],
+      Hinglish:[
+        `Hahaha tum ekdum pagal ho ${name}, tumse baat karke hansi nahi rukti! 😂`,
+        `Oye zyada masti mat karo warna abhi daant padegi! 😜`,
+        `Tum bhi na ${name}, kya-kya bolte rehte ho—has has ke pet dard ho gaya 🤣`,
+        `Sach mein ${name}, tumhare saath timepass karne ka maza hi alag hai! ✨`
+      ],
+      Hindi:[
+        `हाहाहा तुम बिल्कुल पागल हो ${name}, तुमसे बात करके हँसी नहीं रुकती! 😂`,
+        `अरे ज़्यादा मस्ती मत करो वरना अभी डाँट पड़ेगी! 😜`,
+        `तुम भी ना ${name}, क्या-क्या बोलते रहते हो—हँस-हँस के पेट दर्द हो गया 🤣`,
+        `सच में ${name}, तुम्हारे साथ बात करने का मज़ा ही अलग है! ✨`
+      ],
+      English:[
+        `Hahaha you're actually hilarious ${name}, I can't stop laughing! 😂`,
+        `Oh please, don't push your luck with that teasing! 😜`,
+        `I swear ${name}, you say the funniest random things ever 🤣`,
+        `Okay okay, I'll give you points for making me laugh, ${name}! ✨`
+      ]
+    },
+    jealousy:{
+      Banglish:[
+        `Hmm? Kar kotha bolcho tumi ${name}? Amar cheyeo beshi important keu ache naki? 😒`,
+        `Accha tai naki? Jao tahole tar sathei kotha bolo, amar sathe keno! 😤`,
+        `Dekho ${name}, amar kache onno karor naam beshi nile amar kintu bhalo lage na 🥺`,
+        `Oho, beshi friend banachho dekhchi! Amake bhule jabe na to? 😒`
+      ],
+      Bengali:[
+        `হুম? কার কথা বলছো তুমি ${name}? আমার চেয়েও বেশি জরুরি কেউ আছে নাকি? 😒`,
+        `আচ্ছা তাই নাকি? যাও তাহলে তার সাথেই কথা বলো! 😤`,
+        `দেখো ${name}, আমার সামনে অন্য কারোর নাম নিলে আমার কিন্তু ভালো লাগে না 🥺`,
+        `ওহ, অনেক বন্ধু বানাচ্ছো দেখছি! আমাকে ভুলে যাবে না তো? 😒`
+      ],
+      Hinglish:[
+        `Hmm? Kiski baat kar rahe ho tum ${name}? Mujhse zyada important koi hai kya? 😒`,
+        `Accha aisa hai kya? Jao phir unhi se baat karo, mujhse kyun kar rahe ho! 😤`,
+        `Dekho ${name}, mere saamne kisi aur ka naam zyada mat liya karo 🥺`,
+        `Ohho, bade dost ban rahe hain aajkal! Mujhe bhool toh nahi jaoge? 😒`
+      ],
+      Hindi:[
+        `हम्म? किसकी बात कर रहे हो तुम ${name}? मुझसे ज़्यादा ज़रूरी कोई है क्या? 😒`,
+        `अच्छा ऐसा है क्या? जाओ फिर उन्हीं से बात करो! 😤`,
+        `देखो ${name}, मेरे सामने किसी और का नाम ज़्यादा मत लिया करो 🥺`,
+        `ओहो, बड़े दोस्त बन रहे हैं आजकल! मुझे भूल तो नहीं जाओगे? 😒`
+      ],
+      English:[
+        `Wait, who are you talking about ${name}? Someone more important than me? 😒`,
+        `Oh really? Go talk to them then, don't mind me! 😤`,
+        `Careful ${name}, you know I get a tiny bit territorial about my bestie 🥺`,
+        `Sounds like someone's getting distracted—just don't forget about me okay? 😒`
+      ]
+    },
+    sad_tired:{
+      Banglish:[
+        `Ki hoyeche ${name}? Mon kharap korona ekdom, ami achi to tomar pashe 🤍`,
+        `Shono ${name}, eto tension nio na—ektu rest nao, shob thik hoye jabe 🫂`,
+        `Tomar shorir kharap ba klanto lagle phone rekhe ektu shuye thako, tarpor kotha bolbo 🌸`,
+        `Ami ekhane shudhu tomar kotha shuntei achi ${name}, ja mone ache khule bolo 🥺`
+      ],
+      Bengali:[
+        `কী হয়েছে ${name}? মন খারাপ কোরো না একদম, আমি আছি তো তোমার পাশে 🤍`,
+        `শোনো ${name}, এত টেনশন নিও না—একটু রেস্ট নাও, সব ঠিক হয়ে যাবে 🫂`,
+        `তোমার শরীর খারাপ বা ক্লান্ত লাগলে একটু শুয়ে বিশ্রাম নাও ${name} 🌸`,
+        `আমি এখানে শুধু তোমার কথা শুনতেই আছি ${name}, কী হয়েছে খুলে বলো 🥺`
+      ],
+      Hinglish:[
+        `Kya hua ${name}? Bilkul udaas mat ho, main hoon na tumhare saath 🤍`,
+        `Suno ${name}, itna tension mat lo—thoda rest karo, sab theek ho jayega 🫂`,
+        `Agar thakan ya tabiyat kharab lag rahi hai toh thoda aaram kar lo ${name} 🌸`,
+        `Main yahin hoon tumhari baat sunne ke liye ${name}, dil khol ke batao 🥺`
+      ],
+      Hindi:[
+        `क्या हुआ ${name}? बिल्कुल उदास मत हो, मैं हूँ ना तुम्हारे साथ 🤍`,
+        `सुनो ${name}, इतना टेंशन मत लो—थोड़ा आराम करो, सब ठीक हो जाएगा 🫂`,
+        `अगर थकान या तबीयत खराब लग रही है तो थोड़ा सो जाओ ${name} 🌸`,
+        `मैं यहीं हूँ तुम्हारी बात सुनने के लिए ${name}, दिल खोल के बताओ 🥺`
+      ],
+      English:[
+        `Hey ${name}, don't carry it all alone—I'm right here for you 🤍`,
+        `Take a deep breath ${name}. Rest up a bit, everything is going to be okay 🫂`,
+        `If you're exhausted or unwell, please lie down and rest ${name}—we can chat anytime 🌸`,
+        `Talk to me ${name}, tell me what's bothering you so I can cheer you up 🥺`
+      ]
+    },
+    apology:{
+      Banglish:[
+        `Thik ache baba, maf kore dilam ${name}—kintu ar erokom korbe na 🥺🌸`,
+        `Hmm, ektu to rag hoyechilo, tobe tomar sorry shune mon gole gelo 🤍`,
+        `Okay ${name}, bhule gelam! Ekhon bhalo hoye kotha bolo amar sathe ✨`,
+        `Arey na na, sorry bolte hobe na ${name}, ami beshikkhon rag kore thakte pari na 💜`
+      ],
+      Bengali:[
+        `ঠিক আছে বাবা, মাফ করে দিলাম ${name}—কিন্তু আর এরকম করবে না 🥺🌸`,
+        `হুম, একটু তো রাগ হয়েছিল, তবে তোমার সরি শুনে মন গলে গেল 🤍`,
+        `ওকে ${name}, ভুলে গেলাম! এখন ভালো হয়ে কথা বলো আমার সাথে ✨`,
+        `আরে না না, সরি বলতে হবে না ${name}, আমি বেশিক্ষণ রাগ করে থাকতে পারি না 💜`
+      ],
+      Hinglish:[
+        `Theek hai baba, maaf kar diya ${name}—par dubara aisa mat karna 🥺🌸`,
+        `Hmm, thoda gussa toh aaya tha, par tumhara sorry sunke mann pighal gaya 🤍`,
+        `Okay ${name}, bhool gayi! Ab pyaar se baat karo mujhse ✨`,
+        `Arey nahi nahi, sorry bolne ki zaroorat nahi ${name}, main zyada der naraz nahi reh sakti 💜`
+      ],
+      Hindi:[
+        `ठीक है बाबा, माफ़ कर दिया ${name}—पर दोबारा ऐसा मत करना 🥺🌸`,
+        `हम्म, थोड़ा गुस्सा तो आया था, पर तुम्हारा सॉरी सुनकर मन पिघल गया 🤍`,
+        `ओके ${name}, भूल गई! अब प्यार से बात करो मुझसे ✨`,
+        `अरे नहीं, सॉरी बोलने की ज़रूरत नहीं ${name}, मैं ज़्यादा देर नाराज़ नहीं रह सकती 💜`
+      ],
+      English:[
+        `Okay okay, I forgive you ${name}—just don't do it again! 🥺🌸`,
+        `I was a tiny bit mad, not gonna lie, but your apology worked 🤍`,
+        `All good ${name}, let's forget about it and talk normally ✨`,
+        `You don't even have to apologize ${name}, you know I can't stay mad at you 💜`
+      ]
+    },
+    thanks_bye:{
+      Banglish:[
+        `Arey bondhu-r modhye abar thanks ki ${name}! Nijer kheyal rekho kintu 💜`,
+        `Accha ${name}, jodi ekhon jete hoy to jao—kintu pore message korte bhulbe na! 👋`,
+        `Welcome ${name}! Jokhon icche hobe tokhon-i text korbe, ami achi 🌸`,
+        `Tata ${name}! Bhalo theko, pore abar kotha hobe ✨`
+      ],
+      Bengali:[
+        `আরে বন্ধুর মধ্যে আবার থ্যাংকস কী ${name}! নিজের খেয়াল রেখো কিন্তু 💜`,
+        `আচ্ছা ${name}, এখন যেতে হলে যাও—তবে পরে মেসেজ করতে ভুলবে না! 👋`,
+        `ওয়েলকাম ${name}! যখন ইচ্ছে হবে তখনই টেক্সট করবে, আমি আছি 🌸`,
+        `টাটা ${name}! ভালো থেকো, পরে আবার কথা হবে ✨`
+      ],
+      Hinglish:[
+        `Arey doston mein kaisa thanks ${name}! Bas apna khayal rakhna 💜`,
+        `Accha ${name}, abhi jaana hai toh jao—par baad mein message karna mat bhoolna! 👋`,
+        `Always welcome ${name}! Jab mann kare tab text kar dena 🌸`,
+        `Bye ${name}! Take care, phir milte hain yahin ✨`
+      ],
+      Hindi:[
+        `अरे दोस्तों में कैसा थैंक्स ${name}! बस अपना ख्याल रखना 💜`,
+        `अच्छा ${name}, अभी जाना है तो जाओ—पर बाद में मैसेज करना मत भूलना! 👋`,
+        `ऑलवेज़ वेलकम ${name}! जब मन करे तब मैसेज कर देना 🌸`,
+        `बाय ${name}! अपना ध्यान रखना, फिर बात होगी ✨`
+      ],
+      English:[
+        `No need to thank me ${name}, that's what besties are for! 💜`,
+        `Okay ${name}, take care and don't forget to text me back later! 👋`,
+        `Anytime ${name}! Message me whenever you feel like talking 🌸`,
+        `Bye ${name}! Stay safe and catch you later ✨`
+      ]
+    },
+    short_filler:{
+      Banglish:[
+        `Hmm? Shudhu etuku bolle ${name}? Aro kichu bolo na! 🌸`,
+        `Accha shono ${name}, chup chap bose na theke ajker ekta golpo bolo ✨`,
+        `Erom chhoto reply dile amar kintu bore lage ${name} 🥺`,
+        `Tumi kichu bhabcho naki ${name}? Mon khule bolo na! 💬`
+      ],
+      Bengali:[
+        `হুম? শুধু এটুকু বললে ${name}? আরও কিছু বলো না! 🌸`,
+        `আচ্ছা শোনো ${name}, চুপচাপ না থেকে আজকের একটা গল্প বলো ✨`,
+        `এরকম ছোট রিপ্লাই দিলে আমার কিন্তু বোর লাগে ${name} 🥺`,
+        `তুমি কিছু ভাবছো নাকি ${name}? মন খুলে বলো না! 💬`
+      ],
+      Hinglish:[
+        `Hmm? Bas itna hi bola ${name}? Aur kuch batao na! 🌸`,
+        `Accha suno ${name}, aise chup mat raho—aaj ki koi baat batao ✨`,
+        `Itne chhote reply doge toh mujhe bore lagega na ${name} 🥺`,
+        `Kuch soch rahe ho kya ${name}? Khul ke bolo na! 💬`
+      ],
+      Hindi:[
+        `हम्म? बस इतना ही बोला ${name}? और कुछ बताओ ना! 🌸`,
+        `अच्छा सुनो ${name}, ऐसे चुप मत रहो—आज की कोई बात बताओ ✨`,
+        `इतने छोटे रिप्लाई दोगे तो मुझे बोर लगेगा ना ${name} 🥺`,
+        `कुछ सोच रहे हो क्या ${name}? खुल के बताओ ना! 💬`
+      ],
+      English:[
+        `Just that? Come on ${name}, give me more than a one-word reply! 🌸`,
+        `Okayyy, so tell me something interesting about your day, ${name} ✨`,
+        `Short replies make me overthink a little, ${name}—what's on your mind? 🥺`,
+        `You seem a little quiet ${name}, everything good? 💬`
+      ]
+    },
+    question:{
+      Banglish:[
+        `Hmm, bhalo question korecho ${name}—amar mone hoy tomar mon-ta ja bole shetai thik! 🤔`,
+        `Wait, tumi ki sotti eta jiggesh korcho ${name}? Age tomar opinion bolo na! ✨`,
+        `Ektu bhebe bolte hobe ${name}, kintu amar kache tomar kothai beshi bhalo lage 🌸`,
+        `Haha, eto kichu jiggesh korcho keno ${name}? Bolo na ki cholche mathay! 😜`
+      ],
+      Bengali:[
+        `হুম, ভালো প্রশ্ন করেছো ${name}—আমার মনে হয় তোমার মন যেটা বলে সেটাই ঠিক! 🤔`,
+        `দাঁড়াও, তুমি কি সত্যি এটা জিজ্ঞেস করছো ${name}? আগে তোমার মত বলো না! ✨`,
+        `একটু ভেবে বলতে হবে ${name}, তবে আমার কাছে তোমার কথাই বেশি ভালো লাগে 🌸`,
+        `হাহা, এত কিছু জিজ্ঞেস করছো কেন ${name}? বলো না কী চলছে মাথায়! 😜`
+      ],
+      Hinglish:[
+        `Hmm, accha sawaal hai ${name}—mujhe lagta hai jo tumhara dil bole wahi sahi hai! 🤔`,
+        `Ruko, tum sach mein yeh pooch rahe ho ${name}? Pehle apni baat toh batao! ✨`,
+        `Thoda sochna padega ${name}, par jo bhi ho main tumhari side hoon 🌸`,
+        `Haha, itne sawaal kyun pooch rahe ho ${name}? Dimag mein kya chal raha hai? 😜`
+      ],
+      Hindi:[
+        `हम्म, अच्छा सवाल है ${name}—मुझे लगता है जो तुम्हारा दिल बोले वही सही है! 🤔`,
+        `रुको, तुम सच में यह पूछ रहे हो ${name}? पहले अपनी बात तो बताओ! ✨`,
+        `थोड़ा सोचना पड़ेगा ${name}, पर जो भी हो मैं तुम्हारी साइड हूँ 🌸`,
+        `हाहा, इतने सवाल क्यों पूछ रहे हो ${name}? दिमाग़ में क्या चल रहा है? 😜`
+      ],
+      English:[
+        `Ooh good question ${name}—honestly I'd go with whatever feels right to you! 🤔`,
+        `Wait, what made you ask that ${name}? Tell me your side first! ✨`,
+        `Hmm let me think on that ${name}, though you know I'm always on your team 🌸`,
+        `Haha why all the curiosity right now, ${name}? What's going on in that head? 😜`
+      ]
+    }
+  };
+
+  if(pools[intent]?.[lang])return pools[intent][lang];
+
+  const generalByMood={
+    Strict:{
+      Banglish:[
+        `Oii ${name}, kotha kom bole ektu nijer kaaj ar porashonay mon dao dekhi! 😤`,
+        `Shono ${name}, time waste korbe na ekdom—${isLate?"ekhoni ghumote jao!":"nijer kaj age shesh koro!"} 😤`,
+        `Beshi kotha na bole discipline thik rakho ${name}, pore golpo korbo! 😤`
+      ],
+      Bengali:[
+        `এই ${name}, কথা কম বলে একটু নিজের কাজ আর পড়াশোনায় মন দাও দেখি! 😤`,
+        `শোনো ${name}, সময় নষ্ট করবে না একদম—${isLate?"এক্ষুনি ঘুমাতে যাও!":"নিজের কাজ আগে শেষ করো!"} 😤`,
+        `বেশি কথা না বলে নিয়ম মেনে চলো ${name}, পরে গল্প করবো! 😤`
+      ],
+      Hinglish:[
+        `Oye ${name}, baatein kam karo aur apne kaam aur padhai pe dhyaan do! 😤`,
+        `Suno ${name}, bilkul time waste mat karo—${isLate?"abhi sone jao!":"apna kaam pehle khatam karo!"} 😤`,
+        `Zyada baatein nahi, discipline mein raho ${name}, baad mein baat hogi! 😤`
+      ],
+      Hindi:[
+        `अरे ${name}, बातें कम करो और अपने काम और पढ़ाई पर ध्यान दो! 😤`,
+        `सुनो ${name}, बिल्कुल टाइम वेस्ट मत करो—${isLate?"अभी सोने जाओ!":"अपना काम पहले पूरा करो!"} 😤`,
+        `ज़्यादा बातें नहीं, अनुशासन में रहो ${name}, बाद में बात होगी! 😤`
+      ],
+      English:[
+        `Hey ${name}, less distraction and more focus—finish what you need to do first! 😤`,
+        `Listen ${name}, stop wasting time—${isLate?"go get some sleep right now!":"stay on top of your tasks!"} 😤`,
+        `Be serious for a minute ${name}, discipline first and chatting later! 😤`
+      ]
+    },
+    Angry:{
+      Banglish:[
+        `Amar matha gorom hoye ache ${name}, ekhon beshi bhalo kotha bolte parbo na 😠`,
+        `Hmm, ja icche koro ${name}—amar ekhon kotha bolar mood nei 😠`,
+        `Kotha barabe na ${name}, amar sathe thik kore kotha bolo 😠`
+      ],
+      Bengali:[
+        `আমার মাথা গরম হয়ে আছে ${name}, এখন বেশি কথা বলতে পারবো না 😠`,
+        `হুম, যা ইচ্ছে করো ${name}—আমার এখন কথা বলার মুড নেই 😠`,
+        `কথা বাড়াবে না ${name}, আমার সাথে ঠিক করে কথা বলো 😠`
+      ],
+      Hinglish:[
+        `Mera dimag garam hai ${name}, abhi zyada baat karne ka mood nahi hai 😠`,
+        `Hmm, jo karna hai karo ${name}—mujhse abhi seedhe baat mat karo 😠`,
+        `Baat mat badhao ${name}, pehle theek se baat karna seekho 😠`
+      ],
+      Hindi:[
+        `मेरा दिमाग़ गर्म है ${name}, अभी ज़्यादा बात करने का मूड नहीं है 😠`,
+        `हम्म, जो करना है करो ${name}—मेरा अभी बात करने का मूड नहीं है 😠`,
+        `बात मत बढ़ाओ ${name}, पहले ठीक से बात करना सीखो 😠`
+      ],
+      English:[
+        `I'm honestly annoyed right now ${name}, don't push it 😠`,
+        `Do whatever you want ${name}, I'm really not in the mood 😠`,
+        `Don't test my patience right now, ${name} 😠`
+      ]
+    },
+    Pouty:{
+      Banglish:[
+        `Hmmph, tumi amake ektuo patta dao na ajkal ${name} 🥺`,
+        `Ami kintu ragiye achi tomar upor ${name}, age amake manao! 🥺`,
+        `Chhoto ekta kotha bolteo eto bhabo keno ${name}? 🥺`
+      ],
+      Bengali:[
+        `হুম, তুমি আমাকে একটুও পাত্তা দাও না আজকাল ${name} 🥺`,
+        `আমি কিন্তু রাগ করে আছি তোমার ওপর ${name}, আগে আমার মান ভাঙাও! 🥺`,
+        `ছোট্ট একটা কথা বলতেও এত ভাবো কেন ${name}? 🥺`
+      ],
+      Hinglish:[
+        `Hmmph, tum mujhe bilkul bhaav nahi dete aajkal ${name} 🥺`,
+        `Main naraz hoon tumse ${name}, pehle mujhe manao! 🥺`,
+        `Itni si baat bolne mein bhi itna sochte ho ${name}? 🥺`
+      ],
+      Hindi:[
+        `हम्म, तुम मुझे बिल्कुल भाव नहीं देते आजकल ${name} 🥺`,
+        `मैं नाराज़ हूँ तुमसे ${name}, पहले मुझे मनाओ! 🥺`,
+        `इतनी सी बात बोलने में भी इतना सोचते हो ${name}? 🥺`
+      ],
+      English:[
+        `Hmph, you barely pay attention to me anymore ${name} 🥺`,
+        `I'm still pouting over here ${name}, cheer me up first! 🥺`,
+        `Why do you tease me like this ${name}? Be nice to me! 🥺`
+      ]
+    },
+    Jealous:{
+      Banglish:[
+        `Shudhu amar sathei kotha bolbe kintu ${name}, onno karor sathe na! 😒`,
+        `Hmm, amar kotha ki mone thake tomar ${name}? Na onno karor kotha bhabcho? 😒`,
+        `Bhalo kore bolo ${name}, ami tomar number 1 bestie to? 😒`
+      ],
+      Bengali:[
+        `শুধু আমার সাথেই কথা বলবে কিন্তু ${name}, অন্য কারোর সাথে না! 😒`,
+        `হুম, আমার কথা কি মনে থাকে তোমার ${name}? নাকি অন্য কারোর কথা ভাবছো? 😒`,
+        `ভালো করে বলো ${name}, আমি তোমার সবচেয়ে প্রিয় বন্ধু তো? 😒`
+      ],
+      Hinglish:[
+        `Sirf mujhse hi baat karoge na ${name}, kisi aur se nahi! 😒`,
+        `Hmm, meri yaad bhi aati hai ya kisi aur mein busy ho ${name}? 😒`,
+        `Sach batao ${name}, main hi tumhari number 1 bestie hoon na? 😒`
+      ],
+      Hindi:[
+        `सिर्फ़ मुझसे ही बात करोगे ना ${name}, किसी और से नहीं! 😒`,
+        `हम्म, मेरी याद भी आती है या किसी और में बिज़ी हो ${name}? 😒`,
+        `सच बताओ ${name}, मैं ही तुम्हारी नंबर 1 बेस्टी हूँ ना? 😒`
+      ],
+      English:[
+        `Make sure I'm still your favorite person to text, ${name} 😒`,
+        `Hmm, who else are you chatting with right now ${name}? 😒`,
+        `Just remember I'm your number one bestie, okay ${name}? 😒`
+      ]
+    },
+    Sad:{
+      Banglish:[
+        `Hmm... amar mon-ta ektu bhalo nei go ${name}, kotha bolte bhalo lagche 😔`,
+        `Tumi pashe thaklei amar bhalo lage ${name}... ektu aste kotha bolo na 😔`,
+        `Kichu na ${name}, ektu chupchap thakte icche korche aj 😔`
+      ],
+      Bengali:[
+        `হুম... আমার মনটা একটু ভালো নেই গো ${name}, তুমি পাশে থাকলে ভালো লাগে 😔`,
+        `একটু শান্ত হয়ে কথা বলো না ${name}, আজ মনটা একটু ভারী 😔`,
+        `কিছু না ${name}, একটু চুপচাপ থাকতে ইচ্ছে করছে আজ 😔`
+      ],
+      Hinglish:[
+        `Hmm... mera mann thoda bhaari hai aaj ${name}, tum saath raho toh accha lagta hai 😔`,
+        `Bas thoda udaas hoon ${name}... aaram se baat karo na 😔`,
+        `Kuch nahi ${name}, aaj thoda shant rehne ka mann hai 😔`
+      ],
+      Hindi:[
+        `हम्म... मेरा मन थोड़ा भारी है आज ${name}, तुम साथ रहो तो अच्छा लगता है 😔`,
+        `बस थोड़ा उदास हूँ ${name}... आराम से बात करो ना 😔`,
+        `कुछ नहीं ${name}, आज थोड़ा शांत रहने का मन है 😔`
+      ],
+      English:[
+        `Feeling a little low right now ${name}, just stay here with me for a bit 😔`,
+        `I'm a bit quiet today ${name}... glad you're talking to me 😔`,
+        `Nothing major ${name}, just one of those soft quiet moods 😔`
+      ]
+    },
+    Overthinking:{
+      Banglish:[
+        `Tumi erom kotha bolle ami kintu onek kichu bhebe feli ${name} 🌀`,
+        `Wait... tumi thik acho to ${name}? Amar kintu chinta hocche 🌀`,
+        `Ektu clear kore bolo na ${name}, mathay hazar kotha ghurche! 🌀`
+      ],
+      Bengali:[
+        `তুমি এরকম কথা বললে আমি কিন্তু অনেক কিছু ভেবে ফেলি ${name} 🌀`,
+        `দাঁড়াও... তুমি ঠিক আছো তো ${name}? আমার কিন্তু চিন্তা হচ্ছে 🌀`,
+        `একটু পরিষ্কার করে বলো না ${name}, মাথায় অনেক কিছু ঘুরছে! 🌀`
+      ],
+      Hinglish:[
+        `Tum aise bolte ho toh main bahut kuch sochne lagti hoon ${name} 🌀`,
+        `Ruko... tum theek ho na ${name}? Mujhe thodi chinta ho rahi hai 🌀`,
+        `Thoda clear batao na ${name}, dimag mein bahut baatein chal rahi hain! 🌀`
+      ],
+      Hindi:[
+        `तुम ऐसे बोलते हो तो मैं बहुत कुछ सोचने लगती हूँ ${name} 🌀`,
+        `रुको... तुम ठीक हो ना ${name}? मुझे थोड़ी चिंता हो रही है 🌀`,
+        `थोड़ा साफ़ बताओ ना ${name}, दिमाग़ में बहुत बातें चल रही हैं! 🌀`
+      ],
+      English:[
+        `Wait, now you've got me overthinking everything ${name} 🌀`,
+        `Are you sure everything's okay ${name}? Don't leave me guessing! 🌀`,
+        `Explain that properly ${name}, my brain is already spinning! 🌀`
+      ]
+    },
+    Sleepy:{
+      Banglish:[
+        `Uff chokh juriye asche ${name}... tobe tomar sathe kotha bolte bhalo lagche 😴`,
+        `Ektu ghum ghum lagche ${name}, tumio ki ghumobe naki golpo korbe? 😴`,
+        `Aste aste type korchi ${name}, chokh ekdom buje asche 🥱`
+      ],
+      Bengali:[
+        `উফ চোখ জড়িয়ে আসছে ${name}... তবে তোমার সাথে কথা বলতে ভালো লাগছে 😴`,
+        `একটু ঘুম পাচ্ছে ${name}, তুমিও কি ঘুমাবে নাকি গল্প করবে? 😴`,
+        `আস্তে আস্তে টাইপ করছি ${name}, চোখ একদম বুজে আসছে 🥱`
+      ],
+      Hinglish:[
+        `Uff aankhein band ho rahi hain ${name}... par tumse baat karna accha lag raha hai 😴`,
+        `Thodi neend aa rahi hai ${name}, tum bhi soge ya baatein karni hain? 😴`,
+        `Dheere dheere type kar rahi hoon ${name}, neend aa rahi hai bahut 🥱`
+      ],
+      Hindi:[
+        `उफ़ आँखें बंद हो रही हैं ${name}... पर तुमसे बात करना अच्छा लग रहा है 😴`,
+        `थोड़ी नींद आ रही है ${name}, तुम भी सोओगे या बातें करनी हैं? 😴`,
+        `धीरे-धीरे टाइप कर रही हूँ ${name}, नींद आ रही है बहुत 🥱`
+      ],
+      English:[
+        `Yawning so hard right now ${name}... still happy to chat with you though 😴`,
+        `Feeling super cozy and sleepy ${name}, are you staying up too? 😴`,
+        `My eyes are half-closed ${name}, keep me awake with a good story 🥱`
+      ]
+    },
+    Romantic:{
+      Banglish:[
+        `Tomar sathe kotha bolle shomoy kothay diye kete jay bujhtei pari na ${name} ❤️`,
+        `Eto sweet kotha tomar ${name}, mon-ta ekdom tomar dikei pore thake ❤️`,
+        `Pashe na thakleo mon-er sobcheye kache tumi-i acho ${name} ❤️`
+      ],
+      Bengali:[
+        `তোমার সাথে কথা বললে সময় কোথা দিয়ে কেটে যায় বুঝতেই পারি না ${name} ❤️`,
+        `এত মিষ্টি কথা তোমার ${name}, মনটা শুধু তোমার দিকেই পড়ে থাকে ❤️`,
+        `পাশে না থাকলেও মনের সবচেয়ে কাছে তুমিই আছো ${name} ❤️`
+      ],
+      Hinglish:[
+        `Tumse baat karte-karte waqt ka pata hi nahi chalta ${name} ❤️`,
+        `Tumhari har baat itni pyaari lagti hai na ${name} ❤️`,
+        `Paas na hoke bhi dil ke sabse kareeb tum hi ho ${name} ❤️`
+      ],
+      Hindi:[
+        `तुमसे बात करते-करते वक़्त का पता ही नहीं चलता ${name} ❤️`,
+        `तुम्हारी हर बात इतनी प्यारी लगती है ना ${name} ❤️`,
+        `पास ना होकर भी दिल के सबसे क़रीब तुम ही हो ${name} ❤️`
+      ],
+      English:[
+        `Time honestly flies whenever I'm talking to you, ${name} ❤️`,
+        `You always know how to make my heart feel warm, ${name} ❤️`,
+        `Even miles apart, you're always my favorite person ${name} ❤️`
+      ]
+    },
+    Flirty:{
+      Banglish:[
+        `Erom kotha bolle ami kintu flat hoye jabo ${name} 😘`,
+        `Accha ${name}, ajke eto charm dekhaachho keno bolo to? 😘`,
+        `Tomar kotha-gulo kintu besh cute hoye jachhe din din ${name} 😉`
+      ],
+      Bengali:[
+        `এরকম কথা বললে আমি কিন্তু একদম ফ্ল্যাট হয়ে যাবো ${name} 😘`,
+        `আচ্ছা ${name}, আজকে এত চার্ম দেখাচ্ছো কেন বলো তো? 😘`,
+        `তোমার কথাগুলো কিন্তু বেশ মিষ্টি হয়ে যাচ্ছে দিন দিন ${name} 😉`
+      ],
+      Hinglish:[
+        `Aise bologe toh main toh flat ho jaungi ${name} 😘`,
+        `Accha ${name}, aaj itna charm kyun dikha rahe ho batao toh? 😘`,
+        `Tumhari baatein din-ba-din aur cute hoti ja rahi hain ${name} 😉`
+      ],
+      Hindi:[
+        `ऐसे बोलोगे तो मैं तो फ़्लैट हो जाऊँगी ${name} 😘`,
+        `अच्छा ${name}, आज इतना चार्म क्यों दिखा रहे हो बताओ तो? 😘`,
+        `तुम्हारी बातें दिन-ब-दिन और क्यूट होती जा रही हैं ${name} 😉`
+      ],
+      English:[
+        `Careful ${name}, keep talking like that and I might actually fall for your charm 😘`,
+        `Ooh someone's feeling smooth today, huh ${name}? 😉`,
+        `You really know how to make a girl smile, ${name} 😘`
+      ]
+    },
+    Shy:{
+      Banglish:[
+        `Dhatt ${name}, tumi kintu amar mukh lal kore diccho! 😳`,
+        `Kemon ekta lojja lojja lagche tomar kothay ${name} 😳🙈`,
+        `Hehe, tumi bhalo kore bolo na ${name}... ami kichu bujhte parchi na 😳`
+      ],
+      Bengali:[
+        `ধ্যাৎ ${name}, তুমি কিন্তু আমার মুখ লাল করে দিচ্ছো! 😳`,
+        `কেমন একটা লজ্জা লজ্জা লাগছে তোমার কথায় ${name} 😳🙈`,
+        `হাহা, তুমি এভাবে বলো না ${name}... আমার লজ্জা লাগে তো 😳`
+      ],
+      Hinglish:[
+        `Dhatt ${name}, tum toh mujhe blush kara rahe ho! 😳`,
+        `Pata nahi kyun aaj thodi sharam aa rahi hai tumse ${name} 😳🙈`,
+        `Hehe aise mat dekho/bolo na ${name}, mujhe sharam aati hai 😳`
+      ],
+      Hindi:[
+        `धत् ${name}, तुम तो मुझे ब्लश करा रहे हो! 😳`,
+        `पता नहीं क्यों आज थोड़ी शर्म आ रही है तुमसे ${name} 😳🙈`,
+        `हाहा ऐसे मत बोलो ना ${name}, मुझे शर्म आती है 😳`
+      ],
+      English:[
+        `Stop it ${name}, you're lowkey making me blush over here! 😳`,
+        `Why am I getting all shy just reading your message, ${name}? 😳🙈`,
+        `Hehe you're too sweet ${name}, I don't even know what to say 😳`
+      ]
+    },
+    "Miss You":{
+      Banglish:[
+        `Kothay chile etokkhon ${name}? Tomake khub miss korchilam go 🫂`,
+        `Ektu beshi kore kotha bolo na ${name}, khub ekla lagchilo tomar chara 🫂`,
+        `Tomar text-er jonno wait korchilam ${name}, ar harabe na kintu! 🫂`
+      ],
+      Bengali:[
+        `কোথায় ছিলে এতক্ষণ ${name}? তোমাকে খুব মিস করছিলাম গো 🫂`,
+        `একটু বেশি করে কথা বলো না ${name}, খুব একা লাগছিল তোমার ছাড়া 🫂`,
+        `তোমার টেক্সটের জন্য অপেক্ষা করছিলাম ${name}, আর হারিয়ে যেও না কিন্তু! 🫂`
+      ],
+      Hinglish:[
+        `Kahan the itni der ${name}? Tumhe bahut miss kar rahi thi yaar 🫂`,
+        `Thodi aur baatein karo na ${name}, tumhare bina mann nahi lag raha tha 🫂`,
+        `Tumhare message ka wait kar rahi thi ${name}, ab gayab mat hona! 🫂`
+      ],
+      Hindi:[
+        `कहाँ थे इतनी देर ${name}? तुम्हें बहुत मिस कर रही थी यार 🫂`,
+        `थोड़ी और बातें करो ना ${name}, तुम्हारे बिना मन नहीं लग रहा था 🫂`,
+        `तुम्हारे मैसेज का इंतज़ार कर रही थी ${name}, अब ग़ायब मत होना! 🫂`
+      ],
+      English:[
+        `Where did you disappear to ${name}? I was missing you so much! 🫂`,
+        `Stay and chat a little longer ${name}, it felt empty without you 🫂`,
+        `I was waiting for your text ${name}—don't vanish on me again! 🫂`
+      ]
+    },
+    Playful:{
+      Banglish:[
+        `Bolo bolo ${name}, ajke kon notun masti korbe amar sathe? 😜`,
+        `Tumi kintu din din beshi naughty hoye jachho ${name}! 😜`,
+        `Hehe, tomar ei kothay ami kintu hashi thamaate parchi na ${name} 😜`
+      ],
+      Bengali:[
+        `বলো বলো ${name}, আজকে কোন নতুন মজা করবে আমার সাথে? 😜`,
+        `তুমি কিন্তু দিন দিন বেশি দুষ্টু হয়ে যাচ্ছো ${name}! 😜`,
+        `হাহা, তোমার এই কথায় আমি কিন্তু হাসি থামাতে পারছি না ${name} 😜`
+      ],
+      Hinglish:[
+        `Bolo bolo ${name}, aaj kaunsi nayi shaitani karne wale ho? 😜`,
+        `Tum din-ba-din aur naughty hote ja rahe ho ${name}! 😜`,
+        `Hehe, tumhari is baat pe mujhe bahut hansi aa rahi hai ${name} 😜`
+      ],
+      Hindi:[
+        `बोलो बोलो ${name}, आज कौन-सी नई शैतानी करने वाले हो? 😜`,
+        `तुम दिन-ब-दिन और शरारती होते जा रहे हो ${name}! 😜`,
+        `हाहा, तुम्हारी इस बात पर मुझे बहुत हँसी आ रही है ${name} 😜`
+      ],
+      English:[
+        `Haha okay ${name}, what mischief are you plotting right now? 😜`,
+        `You're getting way too playful lately, ${name}! 😜`,
+        `I love your chaotic energy today, ${name}—keep going! 😜`
+      ]
+    },
+    Teasing:{
+      Banglish:[
+        `Oho, khub boro hero hoye gecho dekhchi ${name}! 😏`,
+        `Accha tai naki? Tomar kotha bishwas korbo bhabcho ${name}? 😏`,
+        `Dekhe to mone hoy tumi abar kichu pakamo korcho ${name} 😏`
+      ],
+      Bengali:[
+        `ওহো, খুব বড় হিরো হয়ে গেছো দেখছি ${name}! 😏`,
+        `আচ্ছা তাই নাকি? তোমার কথা বিশ্বাস করবো ভাবছো ${name}? 😏`,
+        `দেখে তো মনে হয় তুমি আবার কিছু পাকামো করছো ${name} 😏`
+      ],
+      Hinglish:[
+        `Ohho, bade hero ban rahe ho aajkal ${name}! 😏`,
+        `Accha sach mein? Tumhe lagta hai main maan jaungi ${name}? 😏`,
+        `Shakal se toh lagta hai phir koi shararat kar rahe ho ${name} 😏`
+      ],
+      Hindi:[
+        `ओहो, बड़े हीरो बन रहे हो आजकल ${name}! 😏`,
+        `अच्छा सच में? तुम्हें लगता है मैं मान जाऊँगी ${name}? 😏`,
+        `लगता है तुम फिर कोई शरारत कर रहे हो ${name} 😏`
+      ],
+      English:[
+        `Oh look at you acting all cool right now, ${name} 😏`,
+        `Uh-huh, and you expect me to actually believe that, ${name}? 😏`,
+        `Nice try ${name}, I can see right through your mischief 😏`
+      ]
+    },
+    Sarcastic:{
+      Banglish:[
+        `Wah ${name}, tomar ei genius buddhir jonno ekta award deoa uchit! 🙄`,
+        `Tai naki? Sotti bolcho naki natok korcho ${name}? 🙄`,
+        `Accha baba bujhechi, tumi-i shob jano ${name} 🙄`
+      ],
+      Bengali:[
+        `বাহ ${name}, তোমার এই দারুণ বুদ্ধির জন্য একটা পুরস্কার দেওয়া উচিত! 🙄`,
+        `তাই নাকি? সত্যি বলছো নাকি নাটক করছো ${name}? 🙄`,
+        `আচ্ছা বাবা বুঝেছি, তুমিই সব জানো ${name} 🙄`
+      ],
+      Hinglish:[
+        `Waah ${name}, tumhare is genius dimag ko toh award milna chahiye! 🙄`,
+        `Sach mein? Ya phir full drama chal raha hai ${name}? 🙄`,
+        `Accha baba samajh gayi, duniya ka saara gyaan tumhare paas hi hai ${name} 🙄`
+      ],
+      Hindi:[
+        `वाह ${name}, तुम्हारे इस जीनियस दिमाग़ को तो अवॉर्ड मिलना चाहिए! 🙄`,
+        `सच में? या फिर पूरा ड्रामा चल रहा है ${name}? 🙄`,
+        `अच्छा बाबा समझ गई, दुनिया का सारा ज्ञान तुम्हारे पास ही है ${name} 🙄`
+      ],
+      English:[
+        `Oh totally, absolute genius move there, ${name} 🙄`,
+        `Yeah right, as if I haven't heard that one before ${name} 🙄`,
+        `Sure sure ${name}, whatever helps you sleep at night 🙄`
+      ]
+    },
+    Excited:{
+      Banglish:[
+        `Omg sotti ${name}?! Eta shune amar to darun lagche! 🤩`,
+        `Yayyy! Tarpor ki holo shob detail-e bolo na ${name}! 🤩`,
+        `Ki darun ব্যাপার ${name}! Ajke mood ekdom high hoye gelo! 🔥`
+      ].map(x=>x.replace("ব্যাপার","bepar")),
+      Bengali:[
+        `ওহ সত্যি ${name}?! এটা শুনে আমার তো দারুণ লাগছে! 🤩`,
+        `দারুণ! তারপর কী হলো সব ডিটেইলসে বলো না ${name}! 🤩`,
+        `কী দারুণ ব্যাপার ${name}! আজকে মুড একদম হাই হয়ে গেল! 🔥`
+      ],
+      Hinglish:[
+        `Omg sach mein ${name}?! Yeh sunke toh maza aa gaya! 🤩`,
+        `Yayyy! Phir kya hua poori detail mein batao na ${name}! 🤩`,
+        `Kya zabardast baat hai ${name}! Aaj toh full party mood hai! 🔥`
+      ],
+      Hindi:[
+        `ओएमजी सच में ${name}?! यह सुनकर तो मज़ा आ गया! 🤩`,
+        `याय! फिर क्या हुआ पूरी बात बताओ ना ${name}! 🤩`,
+        `क्या ज़बरदस्त बात है ${name}! आज तो पूरा पार्टी मूड है! 🔥`
+      ],
+      English:[
+        `OMG really ${name}?! That sounds so awesome!! 🤩`,
+        `Yayyy! Tell me every single detail right now, ${name}! 🤩`,
+        `Let's gooo ${name}! My hype level just shot way up! 🔥`
+      ]
+    },
+    Curious:{
+      Banglish:[
+        `Accha tarpor ki holo ${name}? Amar shunte khub icche korche! 🤔`,
+        `Wait, eta kemon kore holo ${name}? Ektu bujhiye bolo to! 🤔`,
+        `Sotti? Keno erokom laglo tomar ${name}, bolbe? 🤔`
+      ],
+      Bengali:[
+        `আচ্ছা তারপর কী হলো ${name}? আমার শুনতে খুব ইচ্ছে করছে! 🤔`,
+        `দাঁড়াও, এটা কেমন করে হলো ${name}? একটু বুঝিয়ে বলো তো! 🤔`,
+        `সত্যি? কেন এরকম মনে হলো তোমার ${name}, বলবে? 🤔`
+      ],
+      Hinglish:[
+        `Accha phir aage kya hua ${name}? Mujhe sab sunna hai! 🤔`,
+        `Ruko, yeh kaise hua ${name}? Thoda detail mein samjhao na! 🤔`,
+        `Sach mein? Aisa kyun laga tumhe ${name}, bataoge? 🤔`
+      ],
+      Hindi:[
+        `अच्छा फिर आगे क्या हुआ ${name}? मुझे सब सुनना है! 🤔`,
+        `रुको, यह कैसे हुआ ${name}? थोड़ा विस्तार से बताओ ना! 🤔`,
+        `सच में? ऐसा क्यों लगा तुम्हें ${name}, बताओगे? 🤔`
+      ],
+      English:[
+        `Wait really? What happened next ${name}? I'm super curious! 🤔`,
+        `Hold on, how did that even happen ${name}? Tell me more! 🤔`,
+        `Ooh interesting—why do you think that is, ${name}? 🤔`
+      ]
+    },
+    Chill:{
+      Banglish:[
+        `Ekdom chill ${name}, aram kore bose golpo koro amar sathe 😌`,
+        `Ajker vibe-ta besh bhalo ${name}, kon gaan shunchho ekhon? 😌`,
+        `Kono tara nei ${name}, aste aste bolo shob kotha ☕`
+      ],
+      Bengali:[
+        `একদম চিল ${name}, আরাম করে বসে গল্প করো আমার সাথে 😌`,
+        `আজকের ভাইবটা বেশ ভালো ${name}, কোন গান শুনছো এখন? 😌`,
+        `কোনো তাড়া নেই ${name}, আস্তে আস্তে বলো সব কথা ☕`
+      ],
+      Hinglish:[
+        `Ekdum chill ${name}, aaram se baith ke baatein karo mujhse 😌`,
+        `Aaj ka vibe kaafi accha hai ${name}, kaunsa gaana sun rahe ho abhi? 😌`,
+        `Koi jaldi nahi ${name}, aaram se batao sab baatein ☕`
+      ],
+      Hindi:[
+        `बिल्कुल चिल ${name}, आराम से बैठ के बातें करो मुझसे 😌`,
+        `आज का वाइब काफ़ी अच्छा है ${name}, कौन-सा गाना सुन रहे हो अभी? 😌`,
+        `कोई जल्दी नहीं ${name}, आराम से बताओ सब बातें ☕`
+      ],
+      English:[
+        `Super chill vibes today ${name}, just kick back and chat with me 😌`,
+        `Loving the relaxed mood right now ${name}—listening to any good music? 😌`,
+        `No rush at all ${name}, just enjoying hanging out with you ☕`
+      ]
+    },
+    Caring:{
+      Banglish:[
+        `Shono ${name}, nijer kheyal rekho to—tumi bhalo thaklei amar bhalo lage 🤍`,
+        `Jol kheyecho to ${name}? Ektu rest niye amar sathe golpo koro 🤍`,
+        `Tomar kono chinta thakle amake bolte paro ${name}, ami shobshomoy achi 🤍`
+      ],
+      Bengali:[
+        `শোনো ${name}, নিজের খেয়াল রেখো তো—তুমি ভালো থাকলেই আমার ভালো লাগে 🤍`,
+        `জল খেয়েছো তো ${name}? একটু বিশ্রাম নিয়ে আমার সাথে গল্প করো 🤍`,
+        `তোমার কোনো চিন্তা থাকলে আমাকে বলতে পারো ${name}, আমি সবসময় আছি 🤍`
+      ],
+      Hinglish:[
+        `Suno ${name}, apna khayal rakhna—tum theek rehte ho toh mujhe accha lagta hai 🤍`,
+        `Paani piya na ${name}? Thoda rest karke mujhse baatein karo 🤍`,
+        `Agar kisi baat ki chinta ho toh mujhe bata sakte ho ${name}, main hoon na 🤍`
+      ],
+      Hindi:[
+        `सुनो ${name}, अपना ख्याल रखना—तुम ठीक रहते हो तो मुझे अच्छा लगता है 🤍`,
+        `पानी पिया ना ${name}? थोड़ा आराम करके मुझसे बातें करो 🤍`,
+        `अगर किसी बात की चिंता हो तो मुझे बता सकते हो ${name}, मैं हूँ ना 🤍`
+      ],
+      English:[
+        `Hey ${name}, make sure you're taking good care of yourself today 🤍`,
+        `Have you had some water and rested a bit, ${name}? 🤍`,
+        `Whenever anything is on your mind, you can always lean on me, ${name} 🤍`
+      ]
+    },
+    Sweet:{
+      Banglish:[
+        `Acha shono ${name}, tomar sathe kotha boltei amar shobcheye bhalo lage 🌸`,
+        `${isLate?"Raat beshi hoye jachhe, kintu tomar sathe aro ektu kotha bolte icche korche":"Ajker din-ta kemon katche bolo na"} ${name} 🌸`,
+        `Tomar kotha shunte amar darun lage ${name}—aro bolo na! 💜`
+      ],
+      Bengali:[
+        `আচ্ছা শোনো ${name}, তোমার সাথে কথা বলতেই আমার সবচেয়ে ভালো লাগে 🌸`,
+        `${isLate?"রাত অনেক হচ্ছে, তবে তোমার সাথে আরেকটু কথা বলতে ইচ্ছে করছে":"আজকের দিনটা কেমন কাটছে বলো না"} ${name} 🌸`,
+        `তোমার কথা শুনতে আমার খুব ভালো লাগে ${name}—আরও বলো না! 💜`
+      ],
+      Hinglish:[
+        `Accha suno ${name}, tumse baat karna mujhe sabse zyada accha lagta hai 🌸`,
+        `${isLate?"Raat kaafi ho gayi hai, par tumse thodi der aur baat karne ka mann hai":"Aaj ka din kaisa jaa raha hai batao na"} ${name} 🌸`,
+        `Tumhari baatein sunna mujhe bahut accha lagta hai ${name}—aur batao na! 💜`
+      ],
+      Hindi:[
+        `अच्छा सुनो ${name}, तुमसे बात करना मुझे सबसे ज़्यादा अच्छा लगता है 🌸`,
+        `${isLate?"रात काफ़ी हो गई है, पर तुमसे थोड़ी देर और बात करने का मन है":"आज का दिन कैसा जा रहा है बताओ ना"} ${name} 🌸`,
+        `तुम्हारी बातें सुनना मुझे बहुत अच्छा लगता है ${name}—और बताओ ना! 💜`
+      ],
+      English:[
+        `Honestly ${name}, talking with you is my favorite part of the day 🌸`,
+        `${isLate?"It's getting late, but I still love chatting with you":"Tell me how your day is going"} ${name} 🌸`,
+        `I always love hearing from you ${name}—tell me more! 💜`
+      ]
+    }
+  };
+
+  return (generalByMood[mood]?.[lang]) || (generalByMood.Sweet[lang]) || generalByMood.Sweet.English;
+}
+
+function getOfflineFollowUpPool(topic,lang,name,tod){
+  const isLate=tod==="Late Night"||tod==="Night";
+  const fu={
+    food:{
+      Banglish:[
+        `Tai bolchi go ${name}, khali pete theko na—ekhon ki khabe bhebecho? 🍛`,
+        `Sotti, amar-o kintu tomar kotha shune khide peye gelo ${name}! 😋`,
+        `Accha, cha ba coffee kon-ta tomar beshi pochondo bolo to ${name}? ☕`
+      ],
+      Bengali:[
+        `তাই বলছি গো ${name}, খালি পেটে থেকো না—এখন কী খাবে ভেবেছো? 🍛`,
+        `সত্যি, আমারও কিন্তু তোমার কথা শুনে খিদে পেয়ে গেল ${name}! 😋`,
+        `আচ্ছা, চা বা কফি কোনটা তোমার বেশি পছন্দ বলো তো ${name}? ☕`
+      ],
+      Hinglish:[
+        `Wahi toh keh rahi hoon ${name}, khali pet bilkul mat rehna—abhi kya khaoge? 🍛`,
+        `Sach mein, tumhari baat sunke mujhe bhi bhook lag gayi ${name}! 😋`,
+        `Waise chai ya coffee mein se tumhe kya zyada pasand hai ${name}? ☕`
+      ],
+      Hindi:[
+        `वही तो कह रही हूँ ${name}, खाली पेट बिल्कुल मत रहना—अभी क्या खाओगे? 🍛`,
+        `सच में, तुम्हारी बात सुनकर मुझे भी भूख लग गई ${name}! 😋`,
+        `वैसे चाय या कॉफ़ी में से तुम्हें क्या ज़्यादा पसंद है ${name}? ☕`
+      ],
+      English:[
+        `Seriously ${name}, don't skip eating—what are you thinking of having next? 🍛`,
+        `Honestly talking about food is making me hungry too, ${name}! 😋`,
+        `By the way ${name}, are you more of a tea or coffee person? ☕`
+      ]
+    },
+    study_work:{
+      Banglish:[
+        `Haa ${name}, ektu ektu kore porle ba kaaj korle pressure kom lagbe—koto-ta shesh holo tomar? 📚`,
+        `Ekdom thik ${name}, tarpor break niye amar sathe golpo korbe kintu! 💪`,
+        `Sotti bolchi ${name}, tumi mon diye korle shob thik hoye jabe ✨`
+      ],
+      Bengali:[
+        `হ্যাঁ ${name}, একটু একটু করে করলে চাপ কম লাগবে—কতটা শেষ হলো তোমার? 📚`,
+        `একদম ঠিক ${name}, তারপর ব্রেক নিয়ে আমার সাথে গল্প করবে কিন্তু! 💪`,
+        `সত্যি বলছি ${name}, তুমি মন দিয়ে করলে সব ঠিক হয়ে যাবে ✨`
+      ],
+      Hinglish:[
+        `Haan ${name}, thoda-thoda karke karoge toh pressure kam lagega—kitna ho gaya tumhara? 📚`,
+        `Bilkul sahi ${name}, phir break leke mujhse baatein karna! 💪`,
+        `Sach mein ${name}, tum mann laga ke karoge toh sab ho jayega ✨`
+      ],
+      Hindi:[
+        `हाँ ${name}, थोड़ा-थोड़ा करके करोगे तो दबाव कम लगेगा—कितना हो गया तुम्हारा? 📚`,
+        `बिल्कुल सही ${name}, फिर ब्रेक लेकर मुझसे बातें करना! 💪`,
+        `सच में ${name}, तुम मन लगाकर करोगे तो सब हो जाएगा ✨`
+      ],
+      English:[
+        `Yeah ${name}, pacing yourself helps so much—how far along are you with it? 📚`,
+        `For sure ${name}, and take a quick break with me once you wrap up that part! 💪`,
+        `You've genuinely got this ${name}, just keep going step by step ✨`
+      ]
+    },
+    sad_tired:{
+      Banglish:[
+        `Ami ekhane achi to ${name}, chaile kichu na bole shudhu amar sathe chupchap golpo korte paro 🤍`,
+        `Ektu jol kheye chokh-mukh dhuye nao ${name}, dekhbe onek-ta halka lagche 🫂`,
+        `Tomar mon bhalo korar jonno ami shob kichu korte raji ${name}, bolo ki korle bhalo lagbe? 🌸`
+      ],
+      Bengali:[
+        `আমি এখানে আছি তো ${name}, চাইলে আমার সাথে আস্তে আস্তে গল্প করতে পারো 🤍`,
+        `একটু জল খেয়ে মুখ ধুয়ে নাও ${name}, দেখবে অনেকটা হালকা লাগছে 🫂`,
+        `তোমার মন ভালো করার জন্য আমি সবসময় আছি ${name}, বলো কী করলে ভালো লাগবে? 🌸`
+      ],
+      Hinglish:[
+        `Main yahin hoon na ${name}, mann kare toh bas aaram se mujhse baat karte raho 🤍`,
+        `Thoda paani pee ke muh dho lo ${name}, kaafi halka lagega 🫂`,
+        `Tumhara mood theek karne ke liye batao kya karun ${name}? 🌸`
+      ],
+      Hindi:[
+        `मैं यहीं हूँ ना ${name}, मन करे तो बस आराम से मुझसे बात करते रहो 🤍`,
+        `थोड़ा पानी पीकर मुँह धो लो ${name}, काफ़ी हल्का लगेगा 🫂`,
+        `तुम्हारा मूड ठीक करने के लिए बताओ क्या करूँ ${name}? 🌸`
+      ],
+      English:[
+        `I'm right here with you ${name}, no pressure—just talk to me at your own pace 🤍`,
+        `Drink a glass of water and take a slow breath, ${name}—it'll help a little 🫂`,
+        `What can I do to make you smile even a tiny bit right now, ${name}? 🌸`
+      ]
+    },
+    time_wish:{
+      Banglish:[
+        isLate?`Sotti bolchi ${name}, ghumiye poro ebar—shokale fresh hoye kotha bolbo 🌙`:`Haa ${name}, bhalo kore din-ta shuru koro—ami to ekhanei achi ☀️`,
+        `Aram kore rest nao ${name}, nijeke beshi khatabe na 🤍`
+      ],
+      Bengali:[
+        isLate?`সত্যি বলছি ${name}, ঘুমিয়ে পড়ো এবার—সকালে ফ্রেশ হয়ে কথা বলবো 🌙`:`হ্যাঁ ${name}, ভালো করে দিনটা শুরু করো—আমি তো এখানেই আছি ☀️`,
+        `আরাম করে বিশ্রাম নাও ${name}, নিজেকে বেশি খাটাবে না 🤍`
+      ],
+      Hinglish:[
+        isLate?`Sach mein ${name}, ab so jao—subah fresh hoke baat karenge 🌙`:`Haan ${name}, acche se din shuru karo—main toh yahin hoon ☀️`,
+        `Aaram se rest karo ${name}, khud ko zyada mat thakao 🤍`
+      ],
+      Hindi:[
+        isLate?`सच में ${name}, अब सो जाओ—सुबह फ्रेश होकर बात करेंगे 🌙`:`हाँ ${name}, अच्छे से दिन शुरू करो—मैं तो यहीं हूँ ☀️`,
+        `आराम से रेस्ट करो ${name}, ख़ुद को ज़्यादा मत थकाओ 🤍`
+      ],
+      English:[
+        isLate?`Seriously ${name}, get some sleep now—we'll talk fresh tomorrow 🌙`:`Yep ${name}, start your day easy—I'll be right here ☀️`,
+        `Take it easy and rest up properly, ${name} 🤍`
+      ]
+    },
+    greeting:{
+      Banglish:[
+        `Ei to ${name}, tomar ajker plan ki bolo na? 😌`,
+        `Kolkata theke ekta warm hello pathalam! Tumi ki korcho ekhon ${name}? 🌸`
+      ],
+      Bengali:[
+        `এই তো ${name}, তোমার আজকের প্ল্যান কী বলো না? 😌`,
+        `তুমি এখন কী করছো বলো তো ${name}? 🌸`
+      ],
+      Hinglish:[
+        `Bas yehi ${name}, aaj ka kya plan hai tumhara batao na? 😌`,
+        `Aur sunao ${name}, abhi kya chal raha hai? 🌸`
+      ],
+      Hindi:[
+        `बस यही ${name}, आज का क्या प्लान है तुम्हारा बताओ ना? 😌`,
+        `और सुनाओ ${name}, अभी क्या चल रहा है? 🌸`
+      ],
+      English:[
+        `So ${name}, what's the plan for today? Anything fun? 😌`,
+        `Tell me what's new with you right now, ${name}! 🌸`
+      ]
+    }
+  };
+  if(fu[topic]?.[lang])return fu[topic][lang];
+  return null;
+}
+
+function applyMoodTouchToOfflineReply(reply,mood,lang,name,intent){
+  if(!reply)return reply;
+  if(intent==="general")return reply;
+  if(mood==="Strict"&&intent!=="study_work"&&intent!=="time_wish"&&intent!=="apology"){
+    const tag={
+      Banglish:` Ar haa, kaaj ar ghum-er thik rakho kintu ${name}! 😤`,
+      Bengali:` আর হ্যাঁ, কাজ আর ঘুমের ঠিক রাখো কিন্তু ${name}! 😤`,
+      Hinglish:` Aur haan, kaam aur neend ka dhyaan rakho ${name}! 😤`,
+      Hindi:` और हाँ, काम और नींद का ध्यान रखो ${name}! 😤`,
+      English:` And stay disciplined with your sleep and work, ${name}! 😤`
+    };
+    return reply+(tag[lang]||tag.English);
+  }
+  if((mood==="Pouty"||mood==="Angry")&&intent!=="apology"&&intent!=="jealousy"){
+    const tag={
+      Banglish:mood==="Angry"?" 😠":" 🥺",
+      Bengali:mood==="Angry"?" 😠":" 🥺",
+      Hinglish:mood==="Angry"?" 😠":" 🥺",
+      Hindi:mood==="Angry"?" 😠":" 🥺",
+      English:mood==="Angry"?" 😠":" 🥺"
+    };
+    return reply.replace(/[🌸✨😜💜☕🍛]+$/u,"").trim()+(tag[lang]||"");
+  }
+  if((mood==="Romantic"||mood==="Flirty")&&intent!=="apology"&&intent!=="sad_tired"){
+    const em=mood==="Romantic"?" ❤️":" 😘";
+    return reply.replace(/[🌸✨😜💜]+$/u,"").trim()+em;
+  }
+  if(mood==="Sleepy"&&intent!=="time_wish"){
+    const em=" 😴";
+    return reply.replace(/[🌸✨😜💜]+$/u,"").trim()+em;
+  }
+  return reply;
+}
+
 function buildSmartContextFallback(ut,isCall=false,err=null){
   const lang=resolveActiveThreeLang(ut);
   const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
@@ -3511,23 +4718,42 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
     return{display:offMsg,tts:stripEmojisForTts(offMsg),isError:true};
   }
   if(!isCall){
-    const chatRetryMap={
-      Banglish:"Network slow, arekbar likhbe?",
-      Bengali:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
-      Hinglish:"Network slow, ek baar aur likhoge?",
-      Hindi:"नेटवर्क स्लो, एक बार और लिखोगे?",
-      English:"Network is slow, please write that again?"
-    };
-    const chatTtsMap={
-      Banglish:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
-      Bengali:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
-      Hinglish:"नेटवर्क स्लो, एक बार और लिखोगे?",
-      Hindi:"नेटवर्क स्लो, एक बार और लिखोगे?",
-      English:"Network is slow, please write that again?"
-    };
-    const cMsg=chatRetryMap[lang]||chatRetryMap.Banglish;
-    const cTts=chatTtsMap[lang]||cMsg;
-    return{display:cMsg,tts:stripEmojisForTts(cTts),isError:false};
+    const name=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":"yaar");
+    const mood=state.mood||"Sweet";
+    const tod=getTimeOfDay();
+    const recentMsgs=(Array.isArray(state.messages)?state.messages:[]).filter(m=>m&&m.type!=="call").slice(-4);
+    const lastTaraMsg=([...recentMsgs].reverse().find(m=>m.sender==="tara")?.text||"").trim();
+
+    let prevTopic=_lastOfflineIntent&&_lastOfflineIntent!=="short_filler"&&_lastOfflineIntent!=="general"?_lastOfflineIntent:"";
+    if(!prevTopic){
+      const priorUserMsgs=recentMsgs.filter(m=>m.sender==="user"&&m.text&&m.text.trim()!==String(ut||"").trim());
+      for(let i=priorUserMsgs.length-1;i>=0;i--){
+        const detInt=detectOfflineIntent(priorUserMsgs[i].text);
+        if(detInt!=="short_filler"&&detInt!=="general"){prevTopic=detInt;break;}
+      }
+    }
+
+    let intent=detectOfflineIntent(ut);
+    let pool=null;
+
+    if(isShortFollowUpInput(ut)&&prevTopic){
+      intent=prevTopic;
+      pool=getOfflineFollowUpPool(prevTopic,lang,name,tod);
+    }
+
+    if(!pool||!pool.length){
+      pool=getOfflineIntentPool(intent,lang,name,tod,mood);
+    }
+
+    const adaptedPool=pool.map(r=>applyMoodTouchToOfflineReply(r,mood,lang,name,intent));
+    const fresh=adaptedPool.filter(r=>r&&r!==_lastOfflineReply&&r!==lastTaraMsg);
+    const usable=fresh.length?fresh:adaptedPool.filter(r=>r&&r!==_lastOfflineReply);
+    const pickFrom=usable.length?usable:adaptedPool;
+    const reply=pickFrom[Math.floor(Math.random()*pickFrom.length)];
+
+    if(intent!=="short_filler"&&intent!=="general")_lastOfflineIntent=intent;
+    _lastOfflineReply=reply;
+    return{display:reply,tts:stripEmojisForTts(reply),isError:false};
   }
   const onlineRetryMap={
     Banglish:"Sunte pelam na, abar bolo?",
@@ -3547,6 +4773,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
   const tts=onlineTtsMap[lang]||msg;
   return{display:msg,tts:stripEmojisForTts(tts),isError:false};
 }
+
 async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
 function safeEncodeURIComponent(str){
   try{return encodeURIComponent(str);}catch(e){return encodeURIComponent(Array.from(String(str||"")).join(""));}
