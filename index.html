@@ -3510,6 +3510,20 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
     return{display:offMsg,tts:stripEmojisForTts(offMsg),isError:true};
   }
   if(!isCall){
+    const chatBusyMap={
+      Banglish:"Busy chilam tai.",
+      Bengali:"বিজি ছিলাম তাই।",
+      Hinglish:"Busy thi isliye.",
+      Hindi:"बिज़ी थी इसलिए।",
+      English:"Was busy, that's why."
+    };
+    const chatBusyTtsMap={
+      Banglish:"বিজি ছিলাম তাই।",
+      Bengali:"বিজি ছিলাম তাই।",
+      Hinglish:"बिज़ी थी इसलिए।",
+      Hindi:"बिज़ी थी इसलिए।",
+      English:"Was busy, that's why."
+    };
     const chatRetryMap={
       Banglish:"Network slow, arekbar likhbe?",
       Bengali:"নেটওয়ার্ক স্লো, আরেকবার লিখবে?",
@@ -3524,9 +3538,20 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
       Hindi:"नेटवर्क स्लो, एक बार और लिखोगे?",
       English:"Network is slow, please write that again?"
     };
-    const cMsg=chatRetryMap[lang]||chatRetryMap.Banglish;
-    const cTts=chatTtsMap[lang]||cMsg;
-    return{display:cMsg,tts:stripEmojisForTts(cTts),isError:false};
+    const count=(buildSmartContextFallback._chatCount||0)+1;
+    buildSmartContextFallback._chatCount=count;
+    const netMsg=chatRetryMap[lang]||chatRetryMap.Banglish;
+    const lastTaraMsg=([...(state.messages||[])].reverse().find(m=>m&&m.sender==="tara")?.text||"").trim();
+    const useNetwork=(count%5===0)&&(buildSmartContextFallback._lastNetMsg!==netMsg)&&(lastTaraMsg!==netMsg);
+    if(useNetwork){
+      buildSmartContextFallback._lastNetMsg=netMsg;
+      const cTts=chatTtsMap[lang]||netMsg;
+      return{display:netMsg,tts:stripEmojisForTts(cTts),isError:false};
+    }
+    buildSmartContextFallback._lastNetMsg="";
+    const bMsg=chatBusyMap[lang]||chatBusyMap.Banglish;
+    const bTts=chatBusyTtsMap[lang]||bMsg;
+    return{display:bMsg,tts:stripEmojisForTts(bTts),isError:false};
   }
   const onlineRetryMap={
     Banglish:"Sunte pelam na, abar bolo?",
