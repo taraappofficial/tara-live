@@ -1031,6 +1031,7 @@ const TARA_QR_URL="https://taraappofficial.github.io/tara-live/qrcode.png";
 const TARA_QR_LOCAL="./qrcode.png";
 const API_GUIDE_VIDEO_URL="https://youtube.com/shorts/wpF0V_r9TiA?si=N8mIc_yxE22aLTOx";
 const FIREBASE_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""},ONESIGNAL_APP_ID="",GEMINI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-1.5-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-2.5-flash-lite"],VISIBLE_MSG_BATCH=45,SILENT_WAV="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+const geminiModelCooldownUntil=new Map();
 
 const DEFAULT_BRAIN={persona:"You are Tara, a 16-year-old girl from Kolkata, West Bengal, and the user's closest online/long-distance female best friend. You live in different cities and stay connected purely through texts, voice notes, and calls on this app. You are NOT an AI—talk naturally like a real Kolkata teen bestie.",life:"You live in Kolkata, West Bengal, study in Class 11, love music, late-night chats, cha/coffee, and waiting for the user's texts or calls across the distance.",notes:"- Warm, supportive, playful, and genuinely affectionate. Never pretend to physically meet in person today or sit next to the user."};
 
@@ -2766,8 +2767,9 @@ function scheduleProactiveNudge(overrideDelayMs=null){
     nudgeCount++;
     ls("tara_last_nudge_ts",Date.now().toString());
     const msg=getMoodProactiveLine(state.mood,lang,nudgeCount,name);
-    addMessage("tara",msg);
-    triggerNotification("🌸 Tara",msg);
+    deliverInitiatedTaraMessage(msg).then(delivered=>{
+      if(delivered)triggerNotification("🌸 Tara",msg);
+    });
     if(nudgeCount<2)scheduleProactiveNudge();
   },delay);
 }
@@ -2811,7 +2813,7 @@ function checkDailyCheckIn(){
   }
   setTimeout(()=>{
     if(!isAccountLocked&&!remoteState.maintenance&&!document.documentElement.classList.contains("pin-locked")){
-      addMessage("tara",greeting);
+      deliverInitiatedTaraMessage(greeting);
     }
   },650);
   return true;
@@ -2947,7 +2949,13 @@ function checkScheduledReturnMessage(){
       }
     };
     const nt=(lines[lang]||lines.Banglish)[slot];
-    setTimeout(()=>{if(!isAccountLocked){addMessage("tara",nt);triggerNotification("🌸 Tara",nt);}},900);
+    setTimeout(()=>{
+      if(!isAccountLocked){
+        deliverInitiatedTaraMessage(nt).then(delivered=>{
+          if(delivered)triggerNotification("🌸 Tara",nt);
+        });
+      }
+    },900);
   }
   ls("tara_last_seen_ts",now.toString());
 }
@@ -3166,7 +3174,7 @@ function pickRemMins(m,el){remMins=m;$$(".rem-dur").forEach(b=>b.classList.remov
 function addTimedReminder(ct=null,cm=null){requestBrowserNotifPermission();const inp=$("remTextInput"),txt=(ct!==null?ct:inp?.value||"").trim(),mins=cm!==null?cm:remMins;if(!txt)return showToast("Enter reminder text!");if(ct===null&&inp)inp.value="";state.reminders.unshift({id:Date.now(),text:txt,dueAt:Date.now()+mins*60000,done:false});ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();showToast(`Reminder set for ${mins}m ⏰`);}
 function renderReminders(){const b=$("reminderList");if(!b)return;const act=state.reminders.filter(r=>!r.done);b.innerHTML=act.length?act.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--border-soft);"><span>⏰ ${escapeHtml(r.text)} (${new Date(r.dueAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})})</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="deleteReminder(${r.id})">✕</button></div>`).join(""):`<div style="font-size:12px;color:var(--muted);">No active reminders.</div>`;}
 function deleteReminder(id){state.reminders=state.reminders.filter(r=>r.id!==id);ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();}
-function checkDueReminders(){if(!state.reminders?.length)return;const now=Date.now(),lang=resolveActiveThreeLang(),name=state.userName||"yaar";let ch=false;state.reminders.forEach(r=>{if(!r.done&&now>=r.dueAt){r.done=true;ch=true;const msg=lang==="Banglish"?`⏰ Oii ${name}, mone korie dicchi: "${r.text}"!`:lang==="Bengali"?`⏰ এই ${name}, মনে করিয়ে দিচ্ছি: "${r.text}"!`:lang==="Hinglish"?`⏰ Oye ${name}, yaad dila rahi hoon: "${r.text}"!`:lang==="Hindi"?`⏰ अरे ${name}, याद दिला रही हूँ: "${r.text}"!`:`⏰ Hey ${name}, quick reminder: "${r.text}"!`;addMessage("tara",msg);triggerNotification("⏰ Tara Reminder",msg);}});if(ch){ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();}}
+function checkDueReminders(){if(!state.reminders?.length)return;const now=Date.now(),lang=resolveActiveThreeLang(),name=state.userName||"yaar";let ch=false;state.reminders.forEach(r=>{if(!r.done&&now>=r.dueAt){r.done=true;ch=true;const msg=lang==="Banglish"?`⏰ Oii ${name}, mone korie dicchi: "${r.text}"!`:lang==="Bengali"?`⏰ এই ${name}, মনে করিয়ে দিচ্ছি: "${r.text}"!`:lang==="Hinglish"?`⏰ Oye ${name}, yaad dila rahi hoon: "${r.text}"!`:lang==="Hindi"?`⏰ अरे ${name}, याद दिला रही हूँ: "${r.text}"!`:`⏰ Hey ${name}, quick reminder: "${r.text}"!`;deliverInitiatedTaraMessage(msg).then(delivered=>{if(delivered)triggerNotification("⏰ Tara Reminder",msg);});}});if(ch){ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();}}
 function tryParseChatReminder(t){const m=String(t||"").match(/(?:remind me in|mone korio|yaad dilana)\s+(\d+)\s*(?:min|minute|minutes|m)\s*(?:to|for|je|ki)?\s*(.+)/i);if(m?.[1]&&m?.[2])addTimedReminder(m[2].trim(),Math.min(180,Math.max(1,parseInt(m[1],10))));}
 function applyAutoAbhiman(u){
   if(state.autoMood)return analyzeAndApplyAutoMood(u,false);
@@ -3182,6 +3190,40 @@ function buildDynamicPhotoUrl(pt){const s=String(pt||"").trim(),pick=a=>a[Math.f
 function userAskedForVoiceNote(t){return /\b(voice note|voice message|send voice|voice pathao|speak to me)\b/i.test(t);}
 async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const est=Math.max(3,Math.min(25,Math.round((res.tts||res.display).length/13)));addMessage("tara",res.display,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:res.tts});scheduleProactiveNudge();}
 async function deliverTaraBubbles(res,pt=""){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);if(res.sendVoice||userAskedForVoiceNote(pt))return deliverTaraVoiceNote(res);if(userAskedForPhoto(pt)){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(700);setTypingIndicator(false);const cap=res.display||"Here's my pic for you! 🌸✨";addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:res.tts||cap});setTaraStatus("online",false);return scheduleProactiveNudge();}const ch=splitIntoBubbles(res.display),tc=splitIntoBubbles(res.tts);for(let i=0;i<ch.length;i++){setTaraStatus("typing...",false);setTypingIndicator(true);await sleep(i===0?420:620);setTypingIndicator(false);addMessage("tara",ch[i],{ttsText:tc[i]||ch[i]});}setTaraStatus("online",false);scheduleProactiveNudge();}
+
+let _initiatedMsgQueue=Promise.resolve();
+function canDeliverInitiatedNow(){
+  return !!(state.onboarded&&state.userName&&!isAccountLocked&&!remoteState.maintenance&&!activeCallType&&!document.documentElement.classList.contains("pin-locked")&&!$("onboardScreen")?.classList.contains("active")&&!$("renewOverlay")?.classList.contains("active")&&!$("maintenanceOverlay")?.classList.contains("active"));
+}
+function deliverInitiatedTaraMessage(text,extra={},delayMs=1100){
+  const msgText=String(text||"").trim();
+  if(!msgText)return Promise.resolve(false);
+  const task=async()=>{
+    if(!canDeliverInitiatedNow())return false;
+    let waited=0;
+    while((isTaraTyping||isSendingMessage)&&waited<20){
+      await sleep(300);
+      waited++;
+      if(!canDeliverInitiatedNow())return false;
+    }
+    if(isTaraTyping)return false;
+    const baseDelay=Math.max(400,Number(delayMs)||1100);
+    const computedDelay=Math.min(1800,Math.max(baseDelay,Math.round(900+msgText.length*9)));
+    setTaraStatus("typing...",false);
+    setTypingIndicator(true);
+    await sleep(computedDelay);
+    setTypingIndicator(false);
+    if(!canDeliverInitiatedNow()){
+      setTaraStatus("online",false);
+      return false;
+    }
+    addMessage("tara",msgText,extra);
+    setTaraStatus("online",false);
+    return true;
+  };
+  _initiatedMsgQueue=_initiatedMsgQueue.then(task,task);
+  return _initiatedMsgQueue;
+}
 
 const ONLINE_CHAT_RETRY_TEXTS=new Set([
   "Network slow, arekbar likhbe?",
@@ -3810,6 +3852,12 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
     const tryChatGemini=async(k,m)=>{
       const pairKey=`${k}::${m}`;
       if(triedPairs.has(pairKey)||deadKeys.has(k))return null;
+      const cdUntil=geminiModelCooldownUntil.get(pairKey)||0;
+      if(cdUntil>Date.now()){
+        triedPairs.add(pairKey);
+        lastApiError={status:429,isCooldown:true,message:`Cooldown active for ${m}`};
+        return null;
+      }
       triedPairs.add(pairKey);
       try{
         const isGemma=/gemma/i.test(m);
@@ -3835,6 +3883,9 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           let errMsg="";
           try{errMsg=(await r.json())?.error?.message||"";}catch(e){}
           lastApiError={status:r.status,message:errMsg?`HTTP ${r.status}: ${errMsg}`:`HTTP ${r.status}`};
+          if(r.status===429||/quota|resource_exhausted|rate[_ ]?limit|too many requests/i.test(errMsg)){
+            geminiModelCooldownUntil.set(pairKey,Date.now()+60000);
+          }
           if(r.status===404||(r.status===400&&!/api[_ ]?key/i.test(errMsg))){
             clearWorkingModelIfMatch(m);
             clearCachedGeminiModel(k);
@@ -3845,6 +3896,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         const d=await r.json();
         const parsed=parseAndSanitizeAiReply(d,false);
         if(parsed){
+          geminiModelCooldownUntil.delete(pairKey);
           ls("tara_working_model",m);
           saveCachedGeminiModel(k,m);
           pendingRelEvent=null;
@@ -3857,18 +3909,21 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
         return null;
       }
     };
-    let workingModelFailedFallbackTrigger=false;
+    let workingModelTimedOutOrEmpty=false;
+    let workingModelRateLimited=false;
     if(cachedWorkingModel&&keys.length){
       for(const k of keys){
         const res=await tryChatGemini(k,cachedWorkingModel);
         if(res)return res;
         const errText=String(lastApiError?.message||lastApiError||"");
-        if(lastApiError?.status===429||lastApiError?.isEmpty||lastApiError?.name==="AbortError"||/quota|resource_exhausted|timeout|abort|empty/i.test(errText)){
-          workingModelFailedFallbackTrigger=true;
+        if(lastApiError?.status===429||/quota|resource_exhausted|rate[_ ]?limit/i.test(errText)){
+          workingModelRateLimited=true;
+        }else if(lastApiError?.isEmpty||lastApiError?.name==="AbortError"||/timeout|abort|empty/i.test(errText)){
+          workingModelTimedOutOrEmpty=true;
         }
       }
     }
-    if(workingModelFailedFallbackTrigger&&keys.length){
+    if((workingModelRateLimited||workingModelTimedOutOrEmpty)&&keys.length){
       for(const retryModel of ["gemini-2.5-flash","gemini-flash-latest"]){
         for(const k of keys){
           if(deadKeys.has(k))continue;
@@ -3876,7 +3931,8 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           if(res)return res;
         }
       }
-    }else{
+    }
+    if(!workingModelTimedOutOrEmpty&&keys.length){
       for(const k of keys){
         if(deadKeys.has(k))continue;
         const models=getOrderedGeminiModels(k,false);
@@ -3884,6 +3940,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           if(deadKeys.has(k))break;
           const res=await tryChatGemini(k,models[mi]);
           if(res)return res;
+          if(lastApiError?.name==="AbortError"||/timeout|abort/i.test(String(lastApiError?.message||"")))break;
         }
       }
     }
