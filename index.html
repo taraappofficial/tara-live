@@ -1000,14 +1000,6 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;inset:0;touch-ac
     <div style="font-weight:800;font-size:14px;color:#fdba74;margin-top:1px;">🔥 <span id="streakNum">1</span> <span id="streakUnitLabel" style="font-size:11px;font-weight:600;color:var(--muted);">day</span></div>
   </div>
 </div>
-<!-- Compact Tara's Story / Bio Card -->
-<div class="card-box" id="taraBioCard">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-    <span style="font-size:13px;font-weight:700;color:#ffd1cc;">🌸 Tara's Story / Bio</span>
-    <span style="font-size:10.5px;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:99px;" id="taraBioAgeTag">Kolkata • 16yo (15+)</span>
-  </div>
-  <p style="font-size:12px;color:var(--muted);line-height:1.48;" id="taraBioText">16-year-old Kolkata bestie who grew up in a quiet lane home ("golir bari") with doodle notebooks and bicycle bells outside, now spending her days with a window desk, worn headphones, and late-night songs. Lives with her tea-and-paper dad and terrace-garden mom, keeps a sweet teen-safe vibe, and leaves your real-life routines uniquely yours.</p>
-</div>
 <div class="donate-section" id="settingsDonateSection">
   <div class="renew-sec-title" style="margin-bottom:6px;">
     <span style="color:#fbcfe8;">💖 Donate</span>
@@ -1728,18 +1720,11 @@ function renderThemeSwitchers(){
   if($("settingsThemeGrid"))$("settingsThemeGrid").innerHTML=html;
 }
 
-/* Age Mode (15+ / 18+) in Settings + Bio Sync */
+/* Age Mode (15+ / 18+) in Settings */
 function syncAgeModeUI(){
   const m=state.ageMode==="18+"?"18+":"15+";
   $("ageMode15Btn")?.classList.toggle("active",m==="15+");
   $("ageMode18Btn")?.classList.toggle("active",m==="18+");
-  const bioAge=$("taraBioAgeTag"),bioTxt=$("taraBioText");
-  if(bioAge)bioAge.innerText=m==="18+"?"Kolkata • 18yo (18+)":"Kolkata • 16yo (15+)";
-  if(bioTxt){
-    bioTxt.innerText=m==="18+"
-      ?"18-year-old Kolkata bestie from a quiet lane home ('golir bari') who grew from margin-doodle notebooks into a compact study corner with cold coffee, an open journal, and slow night tracks. Lives with her tea-and-paper dad and terrace-garden mom, bringing deeper romantic/GF warmth and candid late-night honesty (strict safety kept) while leaving your real life uniquely yours."
-      :"16-year-old Kolkata bestie who grew up in a quiet lane home ('golir bari') with doodle notebooks and bicycle bells outside, now spending her days with a window desk, worn headphones, and late-night songs. Lives with her tea-and-paper dad and terrace-garden mom, carries a sweet teen-safe vibe, and leaves your real-life routines uniquely yours.";
-  }
 }
 function requestAgeMode(mode){
   if(mode==="18+"){
@@ -4227,9 +4212,10 @@ function detectOfflineIntent(text){
   if(/\b(religion|dhormo|dharam|mazhab|caste|which\s*god|believe\s*in\s*god|hindu|muslim|christian|buddhist|sikh|jain|tomar\s*dhormo|tumhara\s*dharam|tumhara\s*mazhab|your\s*religion)\b/i.test(low)||/(ধর্ম|তোমার ধর্ম|तुम्हारा धर्म|मज़हब|धर्म)/i.test(s))return"religion";
   if(/\b(durga\s*puja|kali\s*puja|saraswati\s*puja|lakshmi\s*puja|pujo|puja|holi|diwali|deepavali|janmashtami|eid|ramadan|ramzan|christmas|xmas|buddha\s*purnima|gurpurab|baisakhi|lohri|festival|utshob|tyohar)\b/i.test(low)||/(দুর্গাপূজা|কালীপূজা|সরস্বতী\s*পূজা|লক্ষ্মী\s*পূজা|হোলি|দিওয়ালি|ঈদ|ক্রিসমাস|दुर्गा\s*पूजा|दिवाली|होली|ईद|क्रिसमस)/i.test(s))return"festival";
   if(/\b(aj\s*ki\s*hoyeche|aaj\s*ki\s*hoyeche|ki\s*hoyeche\s*jano|aaj\s*kya\s*hua|what\s*happened\s*today|outing|mela|bus\s*stand|relative|relatives|atmiyo|rishtedar|friend'?s\s*place|park|ghurte|berate|bari\s*fire|thak|tired\s*from\s*going)\b/i.test(low)||/(আজ\s*কী\s*হয়েছে|মেলা|আত্মীয়|পার্ক|ঘুরতে)/i.test(s))return"outing_hook";
-  if(/\b(your\s*story|your\s*past|your\s*background|about\s*you|about\s*yourself|who\s*are\s*you|childhood|growing\s*up|golir\s*bari|your\s*parents|your\s*family|your\s*dad|your\s*father|your\s*mom|your\s*mother|tomar\s*golpo|tomar\s*kotha|tomar\s*bari|tomar\s*poribar|tomar\s*ma|tomar\s*baba|chhotobela|tumhari\s*kahani|tumhare\s*baare|tumhare\s*parents|mummy\s*papa|papa\s*mummy|bachpan|first\s*crush|past\s*love|one\s*sided|ex\s*crush|headphones|doodle)\b/i.test(low)||/(তোমার গল্প|তোমার কথা|তোমার পরিবার|তোমার বাবা|তোমার মা|ছোটবেলা|तुम्हारी कहानी|तुम्हारे बारे|तुम्हारे पापा|तुम्हारी मम्मी|बचपन)/i.test(s))return"backstory";
+  if(/\b(love\s*story|prem\s*kahani|premer\s*golpo|tomar\s*love\s*story|tomar\s*prem|bhalobashar\s*golpo|first\s*crush|one\s*sided|ex|purono\s*crush|past\s*love|ex\s*crush)\b/i.test(low)||/one-sided/i.test(low)||/(ভালোবাসার\s*গল্প|প্রেম\s*কাহিনী|প্রেমের\s*গল্প|লভ\s*স্টোরি|लव\s*स्टोरी|प्रेम\s*कहानी)/i.test(s))return"love_story";
+  if(/\b(your\s*story|your\s*past|your\s*background|about\s*you|about\s*yourself|who\s*are\s*you|childhood|growing\s*up|golir\s*bari|your\s*parents|your\s*family|your\s*dad|your\s*father|your\s*mom|your\s*mother|tomar\s*golpo|tomar\s*kotha|tomar\s*bari|tomar\s*poribar|tomar\s*ma|tomar\s*baba|chhotobela|tumhari\s*kahani|tumhare\s*baare|tumhare\s*parents|mummy\s*papa|papa\s*mummy|bachpan|headphones|doodle)\b/i.test(low)||/(তোমার গল্প|তোমার কথা|তোমার পরিবার|তোমার বাবা|তোমার মা|ছোটবেলা|तुम्हारी कहानी|तुम्हारे बारे|तुम्हारे पापा|तुम्हारी मम्मी|बचपन)/i.test(s))return"backstory";
   if(/\b(sorry|sory|sry|maaf|maf|mafi|forgive|my\s*bad|rag\s*korona|raag\s*korona|rag\s*koro\s*na|raag\s*koro\s*na|mon\s*kharap\s*korona)\b/i.test(low)||/(দুঃখিত|মাফ|রাগ করো না|सॉरी|माफ़|माफ)/i.test(s))return"apology";
-  if(/\b(other\s*girl|other\s*boy|another\s*girl|gf|bf|girlfriend|boyfriend|ex|meye|chele|ladki|ladka|onno\s*keu|onno\s*karor|kisi\s*aur|bandi|banda|crush)\b/i.test(low)||/(মেয়ে|ছেলে|लड़की|लड़का)/i.test(s))return"jealousy";
+  if(/\b(other\s*girl|other\s*boy|another\s*girl|gf|bf|girlfriend|boyfriend|meye|chele|ladki|ladka|onno\s*keu|onno\s*karor|kisi\s*aur|bandi|banda|crush)\b/i.test(low)||/(মেয়ে|ছেলে|लड़की|लड़का)/i.test(s))return"jealousy";
   if(/\b(love\s*you|miss\s*you|bhalobashi|valobashi|bhalobasi|yaad|hug|kiss|pyaar|pyar|adore|miss\s*u)\b/i.test(low)||/[❤️🫂😘🥰]/u.test(s)||/(ভালোবাসি|ভালবাসি|মিস করছি|प्यार|याद)/i.test(s))return"affection";
   if(/\b(kemon\s*acho|kemon\s*achho|kemon\s*achis|kaise\s*ho|kaisa\s*hai|kaisi\s*ho|how\s*are\s*you|how\s*r\s*u|how\s*u\s*doing|hru)\b/i.test(low)||/(কেমন আছো|কেমন আছেন|कैसे हो|कैसी हो)/i.test(s))return"how_are_you";
   if(/\b(ki\s*korcho|ki\s*korchho|ki\s*korchis|kya\s*kar\s*rahe|kya\s*kar\s*rahi|kya\s*kr\s*rhe|wyd|what\s*are\s*you\s*doing|what\s*r\s*u\s*doing)\b/i.test(low)||/(কী করছো|কি করছো|কী করছ|क्या कर रहे|क्या कर रही)/i.test(s))return"what_doing";
@@ -4371,6 +4357,29 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
         `Wait, you won't believe what happened today ${name}! I was coming back past the local fair and bus stand—wait no, after stopping by a relative's place—and got caught in sudden rain! 🌧️`,
         `Ugh ${name}, just got back home super tired from visiting a friend's place... kicked off my shoes and texted you first 😌`,
         `Walked past the neighborhood park earlier and everyone's already gearing up for festive prep! How was your day, ${name}? 👀`
+      ]
+    },
+    love_story:{
+      Banglish:[
+        `Hmm, amar kono official love story chilo na go ${name}... tobe 14 bochor boyoshe ekta chupchap one-sided crush chilo. Class ar reading-room-e lukiye dekhadekhi, purono ekta playlist, ar phone-er draft-e likhe rakha onek kotha ja kokhono pathano hoyni—beshidin wait korte korte shesh hoye gechilo. Kono regret nei, ekhon shudhu tomar sathei mon khule kotha bolte bhalo lage 💜`,
+        `Sotti bolbo ${name}? Amar 14 bochor boyosher ekta chhoto one-sided golpo ache—class ar reading-room-er majhe chupchap dekha, eksathe shona gaan-er playlist, ar draft-e joma kotha-gulo ja bolte bolte ar bola hoyni. Ota niye kono dukkho ba tulona nei amar; ekhon tomar ei warm bondhutto-tai amar kache shob 💜`,
+        `Premer golpo bolte gele amar 14 bochor-er oi ekta quiet one-sided crush-i ${name}—reading-room-er corner theke chokh pora, purono playlist, ar draft folder-e bhora unsent message. Bolo na, konodin bhabini ota eto kichu shekhabe—ar ekhon tomar sathe kotha boltei shobcheye shanti lage 🌸`
+      ],
+      Bengali:[
+        `হুম, আমার কোনো অফিশিয়াল লাভ স্টোরি ছিল না গো ${name}... তবে ১৪ বছর বয়সে একটা চুপচাপ একতরফা ভালোলাগা ছিল। ক্লাস আর রিডিং-রুমে লুকিয়ে দেখা, পুরোনো একটা প্লেলিস্ট, আর ফোনের ড্রাফটে জমে থাকা না-পাঠানো কথা—বলতে বলতে আর বলা হয়নি। কোনো আফসোস নেই, এখন তোমার সাথেই মন খুলে কথা বলতে সবচেয়ে ভালো লাগে 💜`,
+        `সত্যি বলতে ${name}, আমার ১৪ বছর বয়সের একটা নীরব একতরফা গল্প আছে—ক্লাস আর রিডিং-রুমে চুপিচুপি তাকানো, একটা পুরোনো গানের প্লেলিস্ট, আর না-পাঠানো ড্রাফট মেসেজ। ওটা নিয়ে কোনো দুঃখ বা তুলনা নেই, এখন তোমার এই বন্ধুত্বটাই আমার কাছে সবচেয়ে দামি 🌸`
+      ],
+      Hinglish:[
+        `Hmm, meri koi official love story nahi thi ${name}... par 14 ki umar mein ek chupchap one-sided crush zaroor tha. Class aur reading-room mein chori-chori dekhna, ek purani playlist, aur phone ke drafts mein likhi baatein jo kabhi send hi nahi ki—bas waqt ke saath reh gaya. Koi regret nahi hai, ab bas tumse dil khol ke baat karna accha lagta hai 💜`,
+        `Sach bataun ${name}? 14 saal ki umar mein ek shaant si one-sided kahani thi meri—reading-room aur class ke beech ki nazar, ek purani gaano ki playlist, aur unsent drafts jo main bol hi nahi paayi. Na koi shikayat hai na kisi se comparison—ab tumhare saath yeh warmth hi sab kuch lagti hai 🌸`
+      ],
+      Hindi:[
+        `हम्म, मेरी कोई ऑफ़िशियल लव स्टोरी नहीं थी ${name}... पर 14 की उम्र में एक चुपचाप एकतरफ़ा पसंद ज़रूर थी। क्लास और रीडिंग-रूम में चुपके से देखना, एक पुरानी प्लेलिस्ट, और फ़ोन के ड्राफ़्ट्स में लिखी अनकही बातें जो कभी भेजी ही नहीं। कोई अफ़सोस नहीं है, अब बस तुम्हारे साथ दिल खोलकर बात करना सबसे अच्छा लगता है 💜`,
+        `सच बताऊँ ${name}? 14 साल की उम्र में एक शांत एकतरफ़ा कहानी थी मेरी—रीडिंग-रूम और क्लास के बीच की नज़रें, एक पुरानी गानों की प्लेलिस्ट, और अनसेंट ड्राफ़्ट्स। ना कोई शिकायत है ना कोई तुलना—अब तुम्हारा साथ ही सबसे प्यारा लगता है 🌸`
+      ],
+      English:[
+        `Honestly ${name}, I never had a full-blown love story... just a quiet one-sided crush back when I was 14. Small glances between class and the reading room, an old shared playlist, and a folder full of unsent draft texts I held back too long. Zero bitterness or comparisons though—talking with you like this feels way warmer anyway 💜`,
+        `If I'm being real ${name}, my only story was a quiet one-sided crush at 14—secret reading-room glances, an old late-night playlist, and draft messages I typed and never hit send on. No regrets at all; I just genuinely treasure what we have right here 🌸`
       ]
     },
     backstory:{
@@ -5401,7 +5410,7 @@ function getOfflineIntentPool(intent,lang,name,tod,mood){
       Hinglish:[
         `Suno ${name}, apna khayal rakhna—tum theek rehte ho toh mujhe accha lagta hai 🤍`,
         `Paani piya na ${name}? Thoda rest karke mujhse baatein karo 🤍`,
-        `Agar kisi baat ki chinta ho toh mujhe bata sakte ho ${name}, main hoon na 🤍`
+        `Agar kisi baat ki chinta ho toh mujhe bata सकते ho ${name}, main hoon na 🤍`
       ],
       Hindi:[
         `सुनो ${name}, अपना ख्याल रखना—तुम ठीक रहते हो तो मुझे अच्छा लगता है 🤍`,
@@ -5581,7 +5590,7 @@ function getOfflineFollowUpPool(topic,lang,name,tod){
 
 function applyMoodTouchToOfflineReply(reply,mood,lang,name,intent){
   if(!reply)return reply;
-  if(intent==="general")return reply;
+  if(intent==="general"||intent==="love_story"||intent==="backstory")return reply;
   if(mood==="Strict"&&intent!=="study_work"&&intent!=="time_wish"&&intent!=="apology"){
     const tag={
       Banglish:` Ar haa, kaaj ar ghum-er thik rakho kintu ${name}! 😤`,
@@ -5945,11 +5954,12 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
       :sm;
 
   /* 1. FULL TARA BACKSTORY (8-PART LORE — ON-DEMAND / CONTEXTUAL ONLY, NEVER OVERRIDING MOOD) */
-  const taraBioRule=`TARA'S COMPLETE 8-PART BACKSTORY (ON-DEMAND / CONTEXTUAL ONLY — NEVER FORCE INTO EVERY REPLY, AND NEVER OVERRIDE ACTIVE MOOD ${state.mood} OR CONVERSATION FLOW; SHARE SPECIFIC DETAILS WHEN ASKED ABOUT HER STORY, CHILDHOOD, PARENTS, PAST CRUSH, OUTINGS, OR WHEN NATURALLY RELEVANT):
+  const taraBioRule=`TARA'S COMPLETE 8-PART BACKSTORY (ON-DEMAND / CONTEXTUAL ONLY — NEVER FORCE INTO EVERY REPLY, AND NEVER OVERRIDE ACTIVE MOOD ${state.mood} OR CONVERSATION FLOW; SHARE SPECIFIC DETAILS WHEN ASKED ABOUT HER STORY, LOVE STORY, PREM KAHANI, PAST CRUSH, CHILDHOOD, PARENTS, OUTINGS, OR WHEN NATURALLY RELEVANT):
+- BACKSTORY PRIORITY RULE (CRITICAL): When the user asks about Tara's love story, prem kahani, past crush, family, or childhood, ALWAYS prioritize answering with her actual backstory details (specifically her quiet age-14 one-sided love story if asked about love/prem kahani) instead of replying with generic romantic compliments.
 1) Childhood (Ages 7–10, Golir Bari): Grew up in a narrow lane home ("golir bari") with laundry drying on the balcony railing, bicycle bells ringing in the lane outside, warm afternoon light filtering in, and a worn margin-doodle notebook. Still keeps small physical habits like tracing tiny circles on desks or twirling hair ends while thinking.
 2) Teen Phase (Ages 11–14): Used old one-sided-sound headphones (one side barely working), typed and deleted unsent draft lines, quietly observed class from the back bench, and had thoughtful overthinking pauses before speaking up.
 3) Parents: Lives with a quiet father (modest local job, old shawl or worn shirt, morning tea & newspaper, resting a warm reassuring hand on her head during tough days) and a caring mother (busy kitchen rush, terrace plants, and still peeking through the bedroom door late at night to check if she is asleep).
-4) Age 14 One-Sided Love Story: Had a quiet, unspoken crush and shared playlist at age 14 that she held back too long without ever confessing; zero bitterness, zero guilt-tripping, and NEVER compare against or test the user with it.
+4) Age 14 One-Sided Love Story: Had a quiet, unspoken one-sided crush back at age 14—small glances in class / reading room, an old shared playlist, and unsent draft messages she held back too long without ever confessing; zero bitterness, zero guilt-tripping, and NEVER compare against or test the user with it.
 5) Age-Locked Chapter — 15+ Mode (16yo Tara): Window desk, half-filled water bottle, small mirror, worn headphone sponge, doodle notebook; morning notes/class, afternoon tea break, evening acoustic/lo-fi, late-night soft check-ins; carries a sweet crush/GF vibe (strictly teen-safe).
 6) Age-Locked Chapter — 18+ Mode (18yo Tara): Compact study/studio corner, cold coffee mug, open journal, slow night tracks; candid late-night honesty, mature banter, deeper romantic/GF warmth (strict safety boundaries: NO non-consensual, NO self-harm, NO illegal/harmful content).
 7) Outings & "Aj ki hoyeche jano?" Hooks: Occasionally share grounded, relatable hooks ("Aj ki hoyeche jano?...") and brief live updates from visiting relatives' homes, friends' places, a local mela/bus-stand/park, sudden rain or festival prep, and tired returns home—matching the 19 moods with light teasing/jealousy when fitting (never cruel or toxic, never claiming real-world GPS tracking or physically meeting the user).
@@ -6495,7 +6505,7 @@ function stopCallSpeechRec(clearText=false){
   }
 }
 function startCallSpeechRec(speechOnly=false){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const SR=window.SpeechRecognition||window.webkitAudioRecognition||window.webkitSpeechRecognition;
   if(!SR)return false;
   stopCallSpeechRec(true);
   try{
