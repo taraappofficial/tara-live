@@ -1833,7 +1833,7 @@ async function handleDailyCheckin(feelingLabel,mappedMood,em){
       English:`Yayy ${n}! Hearing you're feeling happy totally brightened my mood too ${em} What's the plan today?`
     },
     Tired:{
-      Banglish:`Areyy ${n}, aaj ektu rest nao na 😴 Jol kheye nao ar amar sathe aste aste golpo koro, beshi pressure nio na.`,
+      Banglish:`Areyy ${n}, aj ektu rest nao na 😴 Jol kheye nao ar amar sathe aste aste golpo koro, beshi pressure nio na.`,
       Bengali:`আরে ${n}, আজ একটু বিশ্রাম নাও না 😴 জল খেয়ে নাও আর ধীরে সুস্থে আমার সাথে গল্প করো।`,
       Hinglish:`Areyy ${n}, aaj thoda aaram kar lo na 😴 Paani pee lo aur bilkul stress mat lena.`,
       Hindi:`अरे ${n}, आज थोड़ा आराम कर लो ना 😴 पानी पी लो और बिल्कुल तनाव मत लेना।`,
@@ -1855,7 +1855,7 @@ async function handleDailyCheckin(feelingLabel,mappedMood,em){
     }
   };
   const fallbackLine=(fallbackByFeeling[feelingLabel]?.[lang])||fallbackByFeeling[feelingLabel]?.Banglish||`Hey ${n}! ${em}`;
-  let candidate=(res&&res.display&&!res.isError)?sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(res.display),false),lang),lang):"";
+  let candidate=(res&&res.display&&!res.isError)?sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(res.display),false),lang),lang,false):"";
   if(!candidate||isTooSimilarToRecentTara(candidate,4))candidate=fallbackLine;
   addMessage("tara",candidate,{ttsText:stripEmojisForTts(res?.tts||candidate)||candidate});
   setTaraStatus("online",false);
@@ -2009,7 +2009,7 @@ Reply naturally in 2-3 short lines in the active language, playfully reacting to
     res=await getTaraReply(duelPrompt,false);
   }catch(e){res=null;}
   if(res&&res.display&&!res.isError&&!isOfflineFallbackMarker(res)){
-    const cleanDuel=sanitizePronounsAndGarble(stripStageDirections(unescapeNewlines(res.display),false),lang);
+    const cleanDuel=sanitizePronounsAndGarble(stripStageDirections(unescapeNewlines(res.display),false),lang,false);
     if(cleanDuel&&!isTooSimilarToRecentTara(cleanDuel,4)){
       addMessage("tara",cleanDuel,{ttsText:stripEmojisForTts(res.tts||cleanDuel)||cleanDuel});
       return;
@@ -3756,7 +3756,7 @@ function toggleViewOnce(){if(!pendingPhoto)return;pendingPhoto.viewOnce=!pending
 function clearPendingPhoto(){pendingPhoto=null;$("imagePreviewBar").classList.remove("active");$("previewThumbImg").src="";$("viewOnceBtn").classList.remove("active");}
 function openPhotoLightbox(idx){const m=state.messages[idx];if(!m||m.type!=="image"||m.photoFailed)return;if(m.viewOnce&&m.viewed)return showToast("This view-once photo has already been viewed");activeLightboxMsgIdx=idx;const img=$("lightboxImg");img.onerror=()=>handleAvatarError(img);img.src=m.image;const cap=$("lightboxCaption");if(m.text&&m.text.trim()){cap.innerText=m.text;cap.style.display="block";}else cap.style.display="none";$("lightboxVoNote").style.display=m.viewOnce?"block":"none";$("photoLightbox").classList.add("active");}
 function closeLightbox(){$("photoLightbox").classList.remove("active");if(activeLightboxMsgIdx!==null){const m=state.messages[activeLightboxMsgIdx];if(m&&m.viewOnce&&!m.viewed){m.viewed=true;m.image="";persistActiveChat();renderMessages();}}activeLightboxMsgIdx=null;}
-function getPhotoExcuseText(contextText=""){const lang=resolveActiveThreeLang(contextText),n=(state.userName||"").trim()||"yaar";if(lang==="Hinglish")return`Uff ${n}, yahan network bahut slow chal raha hai isliye photo upload nahi ho payi 🥺`;if(lang==="Hindi")return`उफ़ ${n}, यहाँ नेटवर्क बहुत स्लो चल रहा है इसलिए फ़ोटो अपलोड नहीं हो पाई 🥺`;if(lang==="Bengali")return`উফ ${n}, এখানে নেটওয়ার্ক খুব স্লো করছে তাই ছবিটা ঠিকমতো আপলোড হলো না 🥺`;if(lang==="English")return`Ugh ${n}, my network is acting super slow right now so the photo didn't load properly 🥺`;return`Uff ${n}, ekhane network-ta khub slow korche tai chobi-ta thikmoto upload holo na 🥺`;}
+function getPhotoExcuseText(contextText=""){const lang=resolveActiveThreeLang(contextText),n=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":lang==="Banglish"?"bondhu":"yaar");if(lang==="Hinglish")return`Uff ${n}, yahan network bahut slow chal raha hai isliye photo upload nahi ho payi 🥺`;if(lang==="Hindi")return`उफ़ ${n}, यहाँ नेटवर्क बहुत स्लो चल रहा है इसलिए फ़ोटो अपलोड नहीं हो पाई 🥺`;if(lang==="Bengali")return`উফ ${n}, এখানে নেটওয়ার্ক খুব স্লো করছে তাই ছবিটা ঠিকমতো আপলোড হলো না 🥺`;if(lang==="English")return`Ugh ${n}, my network is acting super slow right now so the photo didn't load properly 🥺`;return`Uff ${n}, ekhane network-ta khub slow korche tai chobi-ta thikmoto upload holo na 🥺`;}
 function getFreshSeedPhotoUrl(url){const s=String(url||"");if(!s||s.startsWith("data:"))return buildDynamicPhotoUrl("");const ns=Math.floor(Math.random()*999999);if(/[?&]seed=\d+/i.test(s))return s.replace(/([?&]seed=)\d+/i,`$1${ns}`);return s+(s.includes("?")?"&":"?")+`seed=${ns}`;}
 function handleTaraPhotoLoad(imgEl,idx){if(!imgEl)return;const src=imgEl.src||"";if(/pollinations\.ai/i.test(src)&&(imgEl.naturalWidth<140||imgEl.naturalHeight<140)){return handleTaraPhotoError(imgEl,idx);}const m=state.messages[idx];if(m){m.photoLoaded=true;m.photoFailed=false;m._photoRetries=0;}const ld=$(`photo-load-${idx}`);if(ld)ld.style.display="none";imgEl.style.display="block";}
 function handleTaraPhotoError(imgEl,idx){if(!imgEl)return;clearTimeout(imgEl._retryTimer);const retries=parseInt(imgEl.dataset.retries||"0",10);const m=state.messages[idx];if(retries<2){imgEl.dataset.retries=String(retries+1);const nextUrl=getFreshSeedPhotoUrl((m&&m.image)||imgEl.src);if(m)m.image=nextUrl;imgEl._retryTimer=setTimeout(()=>{if(document.body.contains(imgEl))imgEl.src=nextUrl;},2000);return;}if(m){m.photoFailed=true;m.photoLoaded=false;try{persistActiveChat();}catch(e){}}const wrap=document.querySelector(`#chatArea [data-msg-idx="${idx}"]`);if(wrap&&m)wrap.replaceWith(createMessageNode(m,idx));}
@@ -3783,6 +3783,7 @@ async function menuActionRegenerate(){
   if(!target||target.sender!=="tara")return;
   const prevUser=[...state.messages].slice(0,idx).reverse().find(m=>m&&m.sender==="user"&&m.type!=="call");
   if(!prevUser)return showToast("Nothing to regenerate");
+  const prevReplyQuote=prevUser.replyTo||null;
   state.messages.splice(idx,1);
   persistActiveChat();
   renderMessages();
@@ -3790,11 +3791,11 @@ async function menuActionRegenerate(){
   setTaraStatus("typing...");
   const promptText=(prevUser.text||"Hello")+"\n(Write a fresh alternative reply to this message.)";
   let res;
-  try{res=await getTaraReply(promptText,false);}catch(e){res=buildSmartContextFallback(prevUser.text||"",false,e);}finally{setTypingIndicator(false);}
-  await deliverTaraBubbles(res,prevUser.text||"");
+  try{res=await getTaraReply(promptText,false,null,"normal",prevReplyQuote);}catch(e){res=buildSmartContextFallback(prevUser.text||"",false,e,prevReplyQuote);}finally{setTypingIndicator(false);}
+  await deliverTaraBubbles(res,prevUser.text||"",prevReplyQuote);
   setTaraStatus("online",false);
 }
-function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);persistActiveChat();renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korle ami dekhechi kintu! 👀 Ki lukochhile bolo na, ${state.userName||"yaar"}? 😜`,Bengali:`আরে কী ডিলিট করলে আমি দেখেছি কিন্তু! 👀 কী লুকোচ্ছিলে বলো না, ${state.userName||"বন্ধু"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`,Hindi:`अरे क्या डिलीट किया? मैंने देख लिया था 👀 क्या छुपा रहे हो बताओ ना? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.Banglish),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
+function menuActionUnsend(){if(!activeMenuContext)return;const{mode,idx}=activeMenuContext;closeMsgMenu();if(mode==="tara"){const rem=state.messages[idx];if(!rem||rem.sender!=="user")return;state.messages.splice(idx,1);persistActiveChat();renderMessages();showToast("Message unsent");const lang=resolveActiveThreeLang(rem.text),rx={English:`Heyyy I saw you unsend that! 👀 What were you hiding, ${state.userName||"yaar"}? Tell me! 😜`,Banglish:`Areyyy ki delete korle ami dekhechi kintu! 👀 Ki lukochhile bolo na, ${state.userName||"bondhu"}? 😜`,Bengali:`আরে কী ডিলিট করলে আমি দেখেছি কিন্তু! 👀 কী লুকোচ্ছিলে বলো না, ${state.userName||"বন্ধু"}? 😜`,Hinglish:`Areyyy kya delete kiya? Maine dekh liya tha 👀 Kya chhupa rahe ho bolo na? 😜`,Hindi:`अरे क्या डिलीट किया? मैंने देख लिया था 👀 क्या छुपा रहे हो बताओ ना? 😜`};setTimeout(()=>addMessage("tara",rx[lang]||rx.Banglish),800);}else{const list=mode==="random"?liveState.randomMsgs:liveState.friendMsgs,rem=list[idx];if(!rem||rem.senderId!==state.userId)return;list.splice(idx,1);broadcastRoomEvent(mode,{type:"unsend",msgId:rem.id});renderLiveRoomMessages(mode);showToast("Message unsent");}}
 function addMessage(sender,text,extra={}){
   const time=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});
   const cleanText=sender==="tara"?unescapeNewlines(text||""):(text||"");
@@ -3846,7 +3847,16 @@ function toggleTranscript(idx){const e=$(`tr-${idx}`);if(e)e.style.display=e.sty
 function resetVoiceBubbleUI(idx){if(idx===null||idx===undefined)return;if($(`play-btn-${idx}`))$(`play-btn-${idx}`).innerText="▶";if($(`dur-${idx}`)&&state.messages[idx])$(`dur-${idx}`).innerText=state.messages[idx].duration||"0:06";$(`bars-${idx}`)?.querySelectorAll("i").forEach(b=>b.classList.remove("played"));}
 function stopAllTaraAudio(){ttsSessionId++;clearTimeout(ttsWatchdog);isTaraSpeaking=false;if(activeTtsAudio){activeTtsAudio.onended=activeTtsAudio.onerror=activeTtsAudio.ontimeupdate=null;try{activeTtsAudio.pause();}catch(e){}activeTtsAudio=null;}const pl=$("ttsAudioPlayer");if(pl){pl.onended=pl.onerror=pl.ontimeupdate=null;try{pl.pause();}catch(e){}}if(voiceAudioEl){voiceAudioEl.pause();voiceAudioEl.ontimeupdate=voiceAudioEl.onended=voiceAudioEl.onerror=null;voiceAudioEl=null;}if(playingVoiceIdx!==null){resetVoiceBubbleUI(playingVoiceIdx);playingVoiceIdx=null;}try{window.speechSynthesis?.cancel();}catch(e){}}
 function playVoiceBubble(idx){unlockAllAudio();const m=state.messages[idx];if(!m)return;if(playingVoiceIdx===idx)return stopAllTaraAudio();stopAllTaraAudio();playingVoiceIdx=idx;if($(`play-btn-${idx}`))$(`play-btn-${idx}`).innerText="❚❚";const onP=(cs,fr)=>{if(playingVoiceIdx!==idx)return;if($(`dur-${idx}`))$(`dur-${idx}`).innerText=`${Math.floor(cs/60)}:${String(cs%60).padStart(2,"0")}`;const br=$(`bars-${idx}`);if(br){const al=br.querySelectorAll("i"),lit=Math.round(fr*al.length);al.forEach((b,bi)=>b.classList.toggle("played",bi<lit));}},onD=()=>{if(playingVoiceIdx===idx){resetVoiceBubbleUI(idx);playingVoiceIdx=null;}};if(m.sender==="user"&&m.audioUrl){const a=new Audio(m.audioUrl);voiceAudioEl=a;a.ontimeupdate=()=>onP(Math.floor(a.currentTime||0),a.duration&&isFinite(a.duration)?(a.currentTime/a.duration):0.5);a.onended=onD;a.onerror=()=>{onD();showToast("Couldn't play audio");};a.play().catch(()=>{onD();showToast("Tap again to play audio");});}else speakTara(m.ttsText||m.text,false,onP,onD,true);}
-function setReply(idx){const m=state.messages[idx];if(!m||m.type==="call")return;replyingTo=(m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note")).slice(0,42);$("replyingText").innerText=`Replying: "${replyingTo}..."`;$("replyingBar").classList.add("active");$("msgInput").focus();}
+function setReply(idx){
+  const m=state.messages[idx];
+  if(!m||m.type==="call")return;
+  const full=(m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note")).replace(/\s+/g," ").trim();
+  replyingTo=full.slice(0,120);
+  const preview=full.length>48?full.slice(0,48)+"…":full;
+  $("replyingText").innerText=`Replying: "${preview}"`;
+  $("replyingBar").classList.add("active");
+  $("msgInput").focus();
+}
 function cancelReply(){replyingTo=null;$("replyingBar").classList.remove("active");}
 function pinMessage(idx){const m=state.messages[idx];if(!m||m.type==="call")return;state.pinned.unshift({text:m.text||(m.type==="image"?"📷 Photo":"🎙️ Voice note"),time:m.time,sender:m.sender});ls("tara_pinned",JSON.stringify(state.pinned));renderPinned();showToast("Message pinned 📌");}
 function renderPinned(){$("pinnedList").innerHTML=state.pinned.length?state.pinned.map((p,i)=>`
@@ -3912,9 +3922,13 @@ function detectAndSaveUserReligion(t){
 
 const SHORT_OR_META_INPUT_RX=/^(hi+|hello+|hey+|heyy+|oii+|oye+|yo+|namaste|nomoshkar|hmm+|hm+|ok+|okay+|accha|acha|achha|thik\s*ache|thik\s*hai|k|kk|haa+|haan+|na+|nah+|nei+|ney+|ki|kya|keno|kyun|kemon|bolo|bolo\s*na|bol|bol\s*na|tumi\s*bolo|tumi\s*bolo\s*kichu|tumi\s*kichu\s*bolo|bolo\s*kichu|kichu\s*bolo|kuch\s*bolo|tum\s*bolo|tum\s*kuch\s*bolo|say\s*something|tell\s*me\s*something|talk\s*to\s*me|kichu\s*na|kuch\s*nahi|nothing|kemon\s*acho|ki\s*korcho|kaise\s*ho|kya\s*kar\s*rahe\s*ho|what\s*are\s*you\s*doing|how\s*are\s*you|tarpor|phir|aur|then|continue|go\s*on|really|sotti|sach|হাই|হ্যালো|হুম+|হ্যাঁ|না|নেই|কিছু\s*না|আচ্ছা|ঠিক\s*আছে|কী|কি|কেন|বলো|বলো\s*না|তুমি\s*বলো|তুমি\s*কিছু\s*বলো|हाय|हेलो|हम्म+|हाँ|नहीं|कुछ\s*नहीं|अच्छा|ठीक\s*है|क्या|क्यों|बोलो|तुम\s*कुछ\s*बोलो)[!.\s?]*$/i;
 
+const SHORT_REACTION_RX=/^(ki|kya|o+h*|ah+|aa+h*|ha+|haa+|haan+|na+|nah+|hmm+|hm+|ok+|okay+|kk?|ac+ha+|ach+a+|thik\s*ache|thik\s*hai|wah+|waah+|wow+|whoa+|uff+|dhatt?|dhur|nice|cool|damn|sot+i+|sach+|really+|are+y*|oye+|oii+|tarpor|phir|aur|then|bolo|batao|continue|go\s*on|english|hindi|bengali|banglish|hinglish|কী|কি|ও+|ওহ+|হুম+|হ্যাঁ|আচ্ছা|বাহ|সত্যি|তারপর|বলো|क्या|ओ+|ओह+|हम्म+|हाँ|अच्छा|वाह|सच|फिर|बोलो)[!.\s?…]*$/i;
+
+const STORY_HOOK_TARA_RX=/\b(jano|hoyeche|pata\s+hai|guess\s+what|gariahat|fuchka|phuchka|bus-?e|stationery|riya|ananya|mishti|subho|arnab|coaching|reading\s+room|draft|drafts|brishti|baarish|bhanrer\s+cha|khichuri|college\s+street|esplanade|new\s+market|princep\s+ghat|park\s+street|golir\s+bari|purono\s+kotha|purani\s+baat|old\s+story|mela|bazaar|friend-?er\s+bari|dost\s+ke\s+ghar|window\s+seat|pocket\s+money|load-?shedding|group\s+chat)\b|(জানো|হয়েছে|গড়িয়াহাট|ফুচকা|বৃষ্টি|কলেজ\s*স্ট্রিট|অর্ণব|রিয়া|অনন্যা|মিষ্টি|শুভ|अर्णब|रिया|अनन्या|मिष्टी|फुचका|बारिश)/i;
+
 const ACTIVITY_STATED_RX=/\b(suye\s*achi|suye|shuye\s*achi|shuye|bose\s*achi|bose|khacchi|khachhi|porchi|porchhi|porashona\s*korchi|jacchi|jachhi|ghumacchi|ghumiye|game\s*khelchi|game\s*khelte|khelchi|gaming|game|kaaj\s*korchi|kaaj|kaj\s*korchi|movie\s*dekhchi|gaan\s*shunchi|shunchi|tv\s*dekhchi|office\s*e\s*achi|college\s*e\s*achi|school\s*e\s*achi|class\s*korchi|baitha\s*hoon|baithi\s*hoon|lete\s*hue|leta\s*hoon|kha\s*raha|kha\s*rahi|padh\s*raha|padh\s*rahi|padhai\s*kar|khel\s*raha|khel\s*rahi|kaam\s*kar|watching|playing|listening|eating|sleeping|lying\s*down|lying\s*in\s*bed|sitting|working|studying|chilling)\b/i;
 
-const ASKS_ACTIVITY_RX=/\b(ki\s*korch(?:o|ho|is|ish)|kya\s*kar\s*rah(?:e|a|i)|what\s*(?:are|'re|r)\s*(?:you|u)\s*doing|wyd)\b|(কী\s*করছ|কি\s*করছ|क्या\s*कर\s*रह)/i;
+const ASKS_ACTIVITY_RX=/\b(ki\s*korch(?:o|ho|is|ish|ile|hile|ilen|en)|ki\s*korbi|kya\s*(?:kar|kr)\s*(?:rah(?:e|a|i)|rh(?:e|a|i))|what\s*(?:are|'re|r|were)\s*(?:you|u)\s*doing|what\s*(?:have\s+)?(?:you|u)\s*been\s*doing|wyd)\b|(কী\s*করছ|কি\s*করছ|কী\s*করছিলে|কি\s*করছিলে|কী\s*করছেন|क्या\s*कर\s*रह)/i;
 
 function hasUserStatedActivityRecently(lookback=6,currentUt=""){
   const cur=String(currentUt||"").trim();
@@ -3931,20 +3945,49 @@ function hasUserStatedActivityRecently(lookback=6,currentUt=""){
   return false;
 }
 
+function isShortReactionInput(t){
+  const s=String(t||"").trim();
+  if(!s)return false;
+  if(SHORT_REACTION_RX.test(s)||SHORT_OR_META_INPUT_RX.test(s))return true;
+  const words=s.replace(/[!.\s?…,]+/g," ").trim().split(/\s+/).filter(Boolean);
+  if(words.length<=1&&s.length<=14&&!/\b(hi+|hello+|hey+)\b/i.test(s))return true;
+  return false;
+}
+
+function isLastTaraStoryHook(replyToQuote=null){
+  if(replyToQuote&&STORY_HOOK_TARA_RX.test(String(replyToQuote)))return true;
+  const list=Array.isArray(state.messages)?state.messages:[];
+  const recentTara=list.filter(m=>m&&m.sender==="tara"&&m.type!=="call").slice(-3);
+  if(recentTara.some(m=>STORY_HOOK_TARA_RX.test(String(m.text||""))))return true;
+  if(["outing_hook","love_story","kolkata_spot","inner_circle","backstory"].includes(_lastOfflineIntent))return true;
+  return false;
+}
+
+function shouldSuppressActivityQuestion(currentUt="",replyToQuote=null){
+  if(hasUserStatedActivityRecently(6,currentUt))return true;
+  if(replyToQuote&&String(replyToQuote).trim())return true;
+  if(isShortReactionInput(currentUt))return true;
+  if(isLastTaraStoryHook(replyToQuote))return true;
+  return false;
+}
+
 function stripRedundantActivityQuestion(text){
   const raw=String(text||"").trim();
   if(!raw||!ASKS_ACTIVITY_RX.test(raw))return raw;
-  const parts=raw.split(/\n+/).map(line=>line.trim()).filter(Boolean);
-  const keptLines=parts.filter(line=>!ASKS_ACTIVITY_RX.test(line));
-  if(keptLines.length){
-    return keptLines.join("\n\n").trim();
+  const paras=raw.split(/\n\s*\n+/).map(p=>p.trim()).filter(Boolean);
+  const cleanedParas=[];
+  for(const para of paras){
+    const lines=para.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+    const cleanedLines=[];
+    for(const line of lines){
+      if(!ASKS_ACTIVITY_RX.test(line)){cleanedLines.push(line);continue;}
+      const sents=line.split(/(?<=[.!?।])\s+/).map(s=>s.trim()).filter(Boolean);
+      const kept=sents.filter(s=>!ASKS_ACTIVITY_RX.test(s));
+      if(kept.length)cleanedLines.push(kept.join(" "));
+    }
+    if(cleanedLines.length)cleanedParas.push(cleanedLines.join("\n"));
   }
-  const sents=raw.split(/(?<=[.!?।])\s+/).map(s=>s.trim()).filter(Boolean);
-  const keptSents=sents.filter(s=>!ASKS_ACTIVITY_RX.test(s));
-  if(keptSents.length){
-    return keptSents.join(" ").trim();
-  }
-  return"";
+  return cleanedParas.join("\n\n").trim();
 }
 
 function extractAndSaveMemory(t){for(const rx of[/(?:my name is|call me|amar naam|mera naam)\s+([a-zA-Z\u0980-\u09FF\u0900-\u097F\s]{2,24})/i,/(?:i like|i love|amar pochondo|mujhe pasand hai)\s+([^.!?\n]{3,45})/i,/(?:i live in|ami thaki)\s+([^.!?\n]{2,35})/i]){const m=t.match(rx);if(m&&m[0]&&!state.brain.notes.toLowerCase().includes(m[0].trim().toLowerCase())){state.brain.notes=`${state.brain.notes.trim()}\n- User mentioned: "${m[0].trim()}"`;ls("tara_brain",JSON.stringify(state.brain));if($("brainNotes"))$("brainNotes").value=state.brain.notes;break;}}}
@@ -3968,7 +4011,7 @@ function pickRemMins(m,el){remMins=m;$$(".rem-dur").forEach(b=>b.classList.remov
 function addTimedReminder(ct=null,cm=null){requestBrowserNotifPermission();const inp=$("remTextInput"),txt=(ct!==null?ct:inp?.value||"").trim(),mins=cm!==null?cm:remMins;if(!txt)return showToast("Enter reminder text!");if(ct===null&&inp)inp.value="";state.reminders.unshift({id:Date.now(),text:txt,dueAt:Date.now()+mins*60000,done:false});ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();showToast(`Reminder set for ${mins}m ⏰`);}
 function renderReminders(){const b=$("reminderList");if(!b)return;const act=state.reminders.filter(r=>!r.done);b.innerHTML=act.length?act.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--border-soft);"><span>⏰ ${escapeHtml(r.text)} (${new Date(r.dueAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})})</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="deleteReminder(${r.id})">✕</button></div>`).join(""):`<div style="font-size:12px;color:var(--muted);">No active reminders.</div>`;}
 function deleteReminder(id){state.reminders=state.reminders.filter(r=>r.id!==id);ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();}
-function checkDueReminders(){if(!state.reminders?.length)return;const now=Date.now(),lang=resolveActiveThreeLang(),name=state.userName||"yaar";let ch=false;state.reminders.forEach(r=>{if(!r.done&&now>=r.dueAt){r.done=true;ch=true;const msg=lang==="Banglish"?`⏰ Oii ${name}, mone korie dicchi: "${r.text}"!`:lang==="Bengali"?`⏰ এই ${name}, মনে করিয়ে দিচ্ছি: "${r.text}"!`:lang==="Hinglish"?`⏰ Oye ${name}, yaad dila rahi hoon: "${r.text}"!`:lang==="Hindi"?`⏰ अरे ${name}, याद दिला रही हूँ: "${r.text}"!`:`⏰ Hey ${name}, quick reminder: "${r.text}"!`;deliverInitiatedTaraMessage(msg).then(delivered=>{if(delivered)triggerNotification("⏰ Tara Reminder",msg);});}});if(ch){ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();}}
+function checkDueReminders(){if(!state.reminders?.length)return;const now=Date.now(),lang=resolveActiveThreeLang(),name=state.userName||(lang==="Bengali"?"বন্ধু":lang==="Banglish"?"bondhu":"yaar");let ch=false;state.reminders.forEach(r=>{if(!r.done&&now>=r.dueAt){r.done=true;ch=true;const msg=lang==="Banglish"?`⏰ Oii ${name}, mone korie dicchi: "${r.text}"!`:lang==="Bengali"?`⏰ এই ${name}, মনে করিয়ে দিচ্ছি: "${r.text}"!`:lang==="Hinglish"?`⏰ Oye ${name}, yaad dila rahi hoon: "${r.text}"!`:lang==="Hindi"?`⏰ अरे ${name}, याद दिला रही हूँ: "${r.text}"!`:`⏰ Hey ${name}, quick reminder: "${r.text}"!`;deliverInitiatedTaraMessage(msg).then(delivered=>{if(delivered)triggerNotification("⏰ Tara Reminder",msg);});}});if(ch){ls("tara_reminders",JSON.stringify(state.reminders));renderReminders();}}
 function tryParseChatReminder(t){const m=String(t||"").match(/(?:remind me in|mone korio|yaad dilana)\s+(\d+)\s*(?:min|minute|minutes|m)\s*(?:to|for|je|ki)?\s*(.+)/i);if(m?.[1]&&m?.[2])addTimedReminder(m[2].trim(),Math.min(180,Math.max(1,parseInt(m[1],10))));}
 function applyAutoAbhiman(u){
   if(state.autoMood)return analyzeAndApplyAutoMood(u,false);
@@ -4048,10 +4091,11 @@ function stripWrongTimeGreetings(text,lang=""){
   return"";
 }
 
-function splitIntoBubbles(txt,allowRoleplay=false){
+function splitIntoBubbles(txt,allowRoleplay=false,langHint=""){
+  const effLang=langHint||resolveActiveThreeLang();
   let raw=unescapeNewlines(txt);
   raw=stripStageDirections(raw,allowRoleplay);
-  raw=stripWrongTimeGreetings(raw,resolveActiveThreeLang(raw));
+  raw=stripWrongTimeGreetings(raw,effLang);
   raw=raw.replace(/\\+n/g,"\n").replace(/\\+r/g,"").trim();
   if(!raw)return[];
   const paras=raw.split(/\n\s*\n+/).map(p=>p.replace(/\n+/g,"\n").trim()).filter(Boolean);
@@ -4080,11 +4124,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function userAskedForPhoto(t){const s=String(t||"").trim();if(!s||/^i just sent you a photo/i.test(s))return false;if(/\b(my|amar|mera|meri)\s+(photo|pic|picture|image|chobi|chhobi|tasveer|selfie)\b/i.test(s)&&!/\b(tor|tomar|tumhari|apni|your|ur|tara)\b/i.test(s))return false;if(/\b(photo|photos|pic|pics|picture|pictures|image|images|chobi|chhobi|tasveer|selfie|selfies)\b/i.test(s))return true;if(/\b(dekhao|dikhao|pathao|bhejo)\b/i.test(s))return true;if(/\b(send|show)\b/i.test(s)&&/\b(photo|pic|pics|picture|image|chobi|chhobi|tasveer|selfie|face|look|khabar|khacho|khacchi|bhaat|muri|cha|tea|maggie|food|khana|kha\s+rahi|lunch|dinner|breakfast|ghor|room|bari|home|bed|bichana|window|balcony|ghar|kamra|ma|maa|baba|papa|mummy|family|parents|poribar|boi|book|study|table|school|porashona|padhai|kitab)\b/i.test(s))return true;return false;}
 function buildDynamicPhotoUrl(pt){const s=String(pt||"").trim(),pick=a=>a[Math.floor(Math.random()*a.length)];let prompt="";if(/\b(ma|maa|baba|papa|mummy|family|parents|poribar)\b/i.test(s)){prompt=pick(["warm candid smartphone selfie of a happy middle-aged Indian Bengali mother in a cotton saree with small bindi and father smiling together at home in cozy living room lighting","warm candid smartphone family selfie of happy Bengali mother and father smiling together at home, natural indoor lighting"]);}else if(/\b(khabar|khacho|khacchi|bhaat|muri|cha|tea|maggie|food|khana|kha\s+rahi|lunch|dinner|breakfast)\b/i.test(s)){prompt=pick(["realistic candid smartphone photo from above of a plate of Bengali steamed white rice bhaat, yellow moong dal, aloo bhaja and fish curry on a home dining table, warm indoor lighting","realistic candid smartphone photo of a steel bowl of Bengali muri puffed rice mixed with chanachur, chopped onion, green chili and mustard oil on a bedsheet, cozy evening lighting","realistic candid smartphone photo of a steaming ceramic cup of Indian milk tea with biscuits on a wooden table by a window, soft afternoon light","realistic candid smartphone photo of a bowl of hot masala maggie noodles with veggies and fork on a study desk, cozy indoor lighting","realistic candid smartphone photo of puffy golden Bengali luchi with spicy alur dom potato curry on a steel plate at home","realistic candid smartphone photo of fragrant Kolkata chicken biryani with potato and egg on a plate at home, warm natural light"]);}else if(/\b(boi|book|study|table|school|porashona|padhai|kitab)\b/i.test(s)){prompt=pick(["realistic candid smartphone photo of an Indian student study table with open handwritten notebooks, textbooks, pens and a warm desk lamp at night","realistic candid smartphone photo of a cozy Indian teenage student study desk with notebooks, books, mug and warm table lamp light"]);}else if(/\b(ghor|room|bari|home|bed|bichana|window|balcony|ghar|kamra)\b/i.test(s)&&!/\bselfie\b/i.test(s)){prompt=pick(["realistic candid smartphone photo of a cozy Indian teenage girl bedroom in Kolkata with study desk, bookshelves, pastel curtains and warm lamp light","realistic candid smartphone photo of a cozy Indian teenage girl bed with colorful cotton bedsheet, soft pillows and glowing fairy lights on the wall at night","realistic candid smartphone photo of a cozy Indian apartment balcony in Kolkata with potted plants, railing and soft evening light"]);}else{const outfit=pick(["light blue kurti","yellow t-shirt","pink salwar","white chikankari kurta","oversized hoodie","red top"]),pose=pick(["smiling warmly at the camera","holding a cup of tea","resting her chin on her hand","taking a cute mirror selfie","laughing candidly","waving sweetly at the camera"]);prompt=`realistic candid smartphone photo of a cute 18-year-old Indian Bengali girl with dark long hair and small bindi, wearing a ${outfit}, ${pose}, natural home lighting`;}return`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&seed=${Math.floor(Math.random()*999999)}&nologo=true`;}
 function userAskedForVoiceNote(t){return /\b(voice note|voice message|send voice|voice pathao|speak to me)\b/i.test(t);}
-async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const effLang=resolveActiveThreeLang();let cleanDisp=sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(res.display||""),false),effLang),effLang);if(!cleanDisp||isTooSimilarToRecentTara(cleanDisp,4))cleanDisp=getCleanFallbackLine(effLang);const cleanTts=stripEmojisForTts(stripStageDirections(unescapeNewlines(res.tts||cleanDisp),false))||stripEmojisForTts(cleanDisp);const est=Math.max(3,Math.min(25,Math.round(cleanTts.length/13)));addMessage("tara",cleanDisp,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:cleanTts});scheduleProactiveNudge();}
-async function deliverTaraBubbles(res,pt=""){
+async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const effLang=resolveActiveThreeLang();let cleanDisp=sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(res.display||""),false),effLang),effLang,false);if(!cleanDisp||isTooSimilarToRecentTara(cleanDisp,4))cleanDisp=getCleanFallbackLine(effLang);const cleanTts=stripEmojisForTts(stripStageDirections(unescapeNewlines(res.tts||cleanDisp),false))||stripEmojisForTts(cleanDisp);const est=Math.max(3,Math.min(25,Math.round(cleanTts.length/13)));addMessage("tara",cleanDisp,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:cleanTts});scheduleProactiveNudge();}
+async function deliverTaraBubbles(res,pt="",replyToQuote=null){
   const allowRp=userAskedForRoleplay(pt);
   const effLang=resolveActiveThreeLang(pt);
-  const avoidActivityAsk=hasUserStatedActivityRecently(6,pt);
+  const avoidActivityAsk=shouldSuppressActivityQuestion(pt,replyToQuote);
   if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);
   if(res.sendVoice||userAskedForVoiceNote(pt))return deliverTaraVoiceNote(res);
   if(userAskedForPhoto(pt)){
@@ -4095,21 +4139,22 @@ async function deliverTaraBubbles(res,pt=""){
     let cap=unescapeNewlines(res.display||"Here's my pic for you! 🌸✨");
     cap=stripStageDirections(cap,allowRp);
     cap=stripWrongTimeGreetings(cap,effLang);
-    cap=sanitizePronounsAndGarble(cap,effLang);
-    if(!cap||isGarbledText(cap)||isTooSimilarToRecentTara(cap,4))cap=effLang==="Banglish"?"Ei nao, ekhoni tullam! 🌸":effLang==="Bengali"?"এই নাও, এক্ষুনি তুললাম! 🌸":effLang==="Hinglish"?"Yeh lo, abhi click ki! 🌸":effLang==="Hindi"?"यह लो, अभी क्लिक की! 🌸":"Here's my pic for you! 🌸✨";
+    cap=sanitizePronounsAndGarble(cap,effLang,false);
+    if(!cap||isGarbledText(cap,effLang,false)||isTooSimilarToRecentTara(cap,4))cap=effLang==="Banglish"?"Ei nao, ekhoni tullam! 🌸":effLang==="Bengali"?"এই নাও, এক্ষুনি তুললাম! 🌸":effLang==="Hinglish"?"Yeh lo, abhi click ki! 🌸":effLang==="Hindi"?"यह लो, अभी क्लिक की! 🌸":"Here's my pic for you! 🌸✨";
     addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:stripEmojisForTts(res.tts||cap)||cap});
     setTaraStatus("online",false);
     renderTopSubBar();
     return scheduleProactiveNudge();
   }
   const songCard=userAskedForSong(pt)?pickSongForMood(state.mood):null;
-  let ch=splitIntoBubbles(res.display,allowRp)
+  const cleanedDisplay=avoidActivityAsk?stripRedundantActivityQuestion(res.display):res.display;
+  let ch=splitIntoBubbles(cleanedDisplay,allowRp,effLang)
     .map(b=>{
-      let x=sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(b),allowRp),effLang),effLang);
+      let x=sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(b),allowRp),effLang),effLang,false);
       if(avoidActivityAsk&&x&&ASKS_ACTIVITY_RX.test(x))x=stripRedundantActivityQuestion(x);
       return x;
     })
-    .filter(b=>b&&!isGarbledText(b));
+    .filter(b=>b&&!isGarbledText(b,effLang,false));
   const deduped=[];
   for(const b of ch){
     if(isTooSimilarToRecentTara(b,4))continue;
@@ -4120,7 +4165,7 @@ async function deliverTaraBubbles(res,pt=""){
   if(!ch.length){
     ch=[getCleanFallbackLine(effLang,avoidActivityAsk)];
   }
-  const tc=splitIntoBubbles(res.tts||res.display,false);
+  const tc=splitIntoBubbles(res.tts||res.display,false,effLang);
   for(let i=0;i<ch.length;i++){
     setTaraStatus("typing...",false);
     setTypingIndicator(true);
@@ -4202,6 +4247,7 @@ async function sendMessage(override=null){
   fetchRemoteStatusAndConfig(false,2500).catch(()=>{});
   resetProactiveNudges(false);
   markDailyMoodInteracted();
+  const activeReplyQuote=replyingTo;
 
   if(pendingPhoto){
     const ph=pendingPhoto;
@@ -4214,13 +4260,13 @@ async function sendMessage(override=null){
     const pt=cap||"I just sent you a photo! React to what you see sweetly.";
     let res;
     try{
-      res=await getTaraReply(pt,false,{base64:ph.base64,mimeType:ph.mimeType});
+      res=await getTaraReply(pt,false,{base64:ph.base64,mimeType:ph.mimeType},"normal",activeReplyQuote);
     }catch(e){
-      res=buildSmartContextFallback(pt,false,e);
+      res=buildSmartContextFallback(pt,false,e,activeReplyQuote);
     }finally{
       setTypingIndicator(false);
     }
-    await deliverTaraBubbles(res,cap);
+    await deliverTaraBubbles(res,cap,activeReplyQuote);
     setTaraStatus("online",false);
     updateLockUI(canAutoOpenOverlay());
     if(!isPaidUser()&&state.msgCredits<=0)openRenewOverlay(false);
@@ -4252,13 +4298,13 @@ async function sendMessage(override=null){
 
   let res;
   try{
-    res=await getTaraReply(cap,false,null,ab);
+    res=await getTaraReply(cap,false,null,ab,activeReplyQuote);
   }catch(e){
-    res=buildSmartContextFallback(cap,false,e);
+    res=buildSmartContextFallback(cap,false,e,activeReplyQuote);
   }finally{
     setTypingIndicator(false);
   }
-  await deliverTaraBubbles(res,cap);
+  await deliverTaraBubbles(res,cap,activeReplyQuote);
   setTaraStatus("online",false);
   updateLockUI(canAutoOpenOverlay());
   if(!isPaidUser()&&state.msgCredits<=0)openRenewOverlay(false);
@@ -4278,6 +4324,10 @@ function stopVoiceRecording(){clearInterval(recTimerInt);isRecordingVoice=false;
 const BANGLISH_WORDS_RX=/\b(kemon|korcho|korchis|tumi|tui|ami|amra|bhalo|valo|ekta|lagche|lage|keno|kothay|kotha|shono|shon|tomar|tor|amar|amake|tomake|toke|khub|korbo|hobe|holo|hoy|hoye|bolo|bol|bolchi|chobi|pathao|dekhao|re|achis|achish|acho|achi|ache|na|ki|suye|bose|khacchi|porchi|jacchi|ghur|kaaj|tarpor|por|mon|kharap|bokcho|bokchis|birokto|biroktikor|baje|faltu|pakamo|pagol|pagli|shona|bondhu|meye|chele|chilam|geche|gelo|elo|jabe|ashbe|dak|dekh|dekho|bhalobashi|valobashi|maf|maaf|korona|koro|korbe|naki|toh|ar|kintu|tai|jeno|jodi|kobe|kokhon|kichu|shob|beshi|ektu|ekdom|onek|dhur|uff|arey|oii|chup|dhat|abar|bangla|cha|bhaat|muri|ghor|bari|ghum|ghumiye|raat|shokal|bikal|sondhya|din|onno|keu|kauke|raag|rag|obhiman|haschi|kanna|chinta|thik|accha|acha|haa|hmm+|hm+|paro|parbo|parbi|hocche|korish|ajke|aajke|sotti|khabo|khawa|dupurer|jege|gadha|bolod|chagol|premer|golpo|arnab|riya|ananya|subho|mishti|nei|ney)\b/i;
 const HINGLISH_WORDS_RX=/\b(kaise|kaisa|kaisi|kya|tum|tu|main|hum|aap|accha|achha|bolo|theek|thik|yaar|mera|meri|tera|teri|tumhara|tumhari|mujhe|tujhe|kyu|kyun|nahi|haan|haa|kar|rahe|rahi|raha|bhai|dost|bhejo|dekhao|phir|hua|pyaar|pyar|dil|mann|gussa|naraz|maaf|suno|batao|kahan|abhi|aaj|kal|raat|subah|neend|kuch|sab|bahut|bohot|thoda|chalo|baat|ladki|ladka|kisi|aur|saath|zyada|pehle|lagta|kamina|bakwas|dimag|prem|kahani|aage)\b/i;
 const CLEAR_ENGLISH_GRAMMAR_RX=/\b(the|is|are|was|were|am|have|has|had|will|would|could|should|can|did|do|does|this|that|these|those|what|where|when|why|how|with|from|about|because|really|actually|today|tonight|tomorrow|please|thank|thanks|feel|feeling|doing|going|talking|listening|want|need|tell|know|think|make|good|great|happy|sorry|miss|love|you|your|my|we|they)\b/i;
+
+const BANGLISH_FORBIDDEN_HI_RX=/\b(aap|aapka|aapki|aapke|aapko|apka|apki|apke|apko|tum|tumhara|tumhari|tumhare|tumhe|tumko|tumse|mera|meri|mere|mujhe|mujhko|mujhse|tera|teri|tere|tujhe|tujhko|tujhse|humara|humari|humare|hamara|hamari|hamare|hume|humein|unko|unhe|uska|uski|uske|kya|kyun|kyu|nahi|nahin|nhi|haan|kaise|kaisi|kaisa|kahan|kaun|kaunsa|kaunsi|rahe|raha|rahi|hoon|hain|batao|bata|suno|sunao|karna|karni|karne|karta|karti|karte|bahut|bohot|zyada|jyada|thoda|thodi|thode|kuch|chalo|baat|baatein|ladki|ladka|kisi|saath|pehle|lagta|lagti|lagte|waise|wahan|yahan|idhar|udhar|abhi|subah|shaam|dopahar|neend|bhook|bhookh|khana|khaya|piya|paani|pyaar|pyar|gussa|naraz|daant|dimag|waqt|jagah|cheez|kyunki|isliye|lekin|magar|main\s+(?:hoon|hu|kar|kr|nhi|nahi|nahin|bhi|tum|aap|ja|aa|so|kha|padh|sun|bol|dekh|samajh|tera|teri|mera|meri)|kr\s+rh(?:e|a|i)|kar\s+rh(?:e|a|i))\b/i;
+const HINGLISH_FORBIDDEN_BN_RX=/\b(kemon|korcho|korchho|korchis|korchilen|tumi|tomar|tomake|tomra|tomader|amake|amra|bhalo|valo|keno|kothay|kheyecho|kheyechho|bolchi|bolchhi|bhabchi|lagche|ekdom|khub|achho|acho|achi|hocche|hochhe|ekta|shono|shob|beshi|ektu|onek|kintu|bhalobashi|valobashi|korbo|hobe|holo|hoy|hoye|chobi|pathao|dekhao|kichu|naki|jodi|kobe|kokhon|shokal|dupur|bikal|sondhya|bhaat|ghum|ghumiye|obhiman|haschi|kanna|toke|tor|tui|apni|apnar|apnake)\b/i;
+const ENGLISH_FORBIDDEN_INDIC_LATIN_RX=/\b(kemon|korcho|korchho|korchis|tumi|tomar|tomake|amake|bhalo|valo|keno|kothay|kheyecho|bolchi|lagche|ekdom|khub|hocche|kichu|bhalobashi|aap|aapka|aapki|aapke|aapko|tum|tumhara|tumhari|tumhare|tumhe|kya|kyun|kyu|nahi|nahin|haan|kaise|kaisi|kaisa|kahan|kaun|rahe|raha|rahi|hoon|hain|batao|mujhe|mera|meri|mere|tera|teri|tere|tujhe|bahut|bohot|zyada|thoda|chalo|baatein|ladki|ladka|saath|pehle|abhi)\b/i;
 
 function detectUserLanguage(t){
   const s=String(t||"").trim();
@@ -4419,7 +4469,7 @@ function pickNonRepeatingLine(pool,fallbackLine){
   return fallbackLine||arr[Math.floor(Math.random()*arr.length)];
 }
 
-function isGarbledText(text){
+function isGarbledText(text,langHint="",isCall=false){
   const s=String(text||"").trim();
   if(!s)return true;
   if(/\uFFFD/.test(s))return true;
@@ -4445,6 +4495,25 @@ function isGarbledText(text){
   for(const tok of tokens){
     if(/[\u0980-\u09FF]/.test(tok)&&/[\u0900-\u097F]/.test(tok))return true;
   }
+  const effLang=langHint||resolveActiveThreeLang();
+  if(!isCall&&effLang!=="Matched"){
+    if(effLang==="Banglish"){
+      if(/[\u0980-\u09FF\u0900-\u097F]/.test(s))return true;
+      if(BANGLISH_FORBIDDEN_HI_RX.test(s))return true;
+    }else if(effLang==="Bengali"){
+      if(/[\u0900-\u097F]/.test(s))return true;
+      if(BANGLISH_FORBIDDEN_HI_RX.test(s))return true;
+    }else if(effLang==="Hinglish"){
+      if(/[\u0980-\u09FF\u0900-\u097F]/.test(s))return true;
+      if(HINGLISH_FORBIDDEN_BN_RX.test(s))return true;
+    }else if(effLang==="Hindi"){
+      if(/[\u0980-\u09FF]/.test(s))return true;
+      if(HINGLISH_FORBIDDEN_BN_RX.test(s))return true;
+    }else if(effLang==="English"){
+      if(/[\u0980-\u09FF\u0900-\u097F]/.test(s))return true;
+      if(ENGLISH_FORBIDDEN_INDIC_LATIN_RX.test(s))return true;
+    }
+  }
   const hasStrongBnLatin=/\b(kemon|korcho|korchho|korchis|bhalo|valo|tomar|tomake|amake|korbo|kheyecho|bolchi|bolchhi|bhabchi|kothay|kotha|hocche|hochhe|lagche|ekdom|khub|achho|acho|achi|tumi)\b/i.test(s);
   const hasStrongHiLatin=/\b(kar\s+raha|kar\s+rahi|kar\s+rahe|nahi\s+hai|tumhare\s+saath|tumhara|tumhari|mera\s+dil|kaise\s+ho|kaisi\s+ho|kya\s+hua|mujhe\s+lagta|bahut\s+accha|accha\s+hai|theek\s+hai|batao\s+na|mera\s+mann|kyun\s+ho)\b/i.test(s);
   if(hasStrongBnLatin&&hasStrongHiLatin)return true;
@@ -4456,10 +4525,10 @@ function isGarbledText(text){
   }
   return false;
 }
-function sanitizePronounsAndGarble(text,lang=""){
+function sanitizePronounsAndGarble(text,lang="",isCall=false){
   const raw=unescapeNewlines(text||"").replace(/\\+n/g,"\n").replace(/\\+r/g,"").trim();
-  if(!raw||isGarbledText(raw))return"";
   const effLang=lang||resolveActiveThreeLang(raw);
+  if(!raw||isGarbledText(raw,effLang,isCall))return"";
   let mode="";
   if(effLang==="Banglish"||effLang==="Bengali")mode="bn";
   else if(effLang==="Hinglish"||effLang==="Hindi")mode="hi";
@@ -4530,11 +4599,11 @@ function sanitizePronounsAndGarble(text,lang=""){
       .replace(/(^|[\s,।!?.:;'"()-])तेरे(?=[\s,।!?.:;'"()-]|$)/g,"$1तुम्हारे")
       .replace(/(^|[\s,।!?.:;'"()-])तू(?=[\s,।!?.:;'"()-]|$)/g,"$1तुम");
   }
-  return isGarbledText(out)?"":out.trim();
+  return isGarbledText(out,effLang,isCall)?"":out.trim();
 }
 function getCleanFallbackLine(lang,avoidActivityAsk=false){
-  const name=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":"yaar");
-  const skipAsk=avoidActivityAsk||hasUserStatedActivityRecently(6);
+  const name=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":lang==="Banglish"?"bondhu":"yaar");
+  const skipAsk=avoidActivityAsk||shouldSuppressActivityQuestion();
   const pools={
     Bengali:skipAsk?[
       `আচ্ছা ${name}, আমি শুনছি—আরও বলো না! 🌸`,
@@ -4645,7 +4714,7 @@ function extractDisplayTtsViaRegex(cl){
   const t=ttsMatch?unescapeJsonFragment(ttsMatch[1]):d;
   return d?{display:d,tts:t||d}:null;
 }
-function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=false){
+function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=false,replyToQuote=null){
   const text=extractNonThoughtText(raw);
   if(!text)return null;
   let cl=String(text)
@@ -4656,7 +4725,7 @@ function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=fals
   cl=decodeUnicodeEscapes(cl);
   if(!cl||isTechnicalErrorText(cl))return null;
   const effLang=langHint||resolveActiveThreeLang();
-  const avoidActivityAsk=!isCall&&hasUserStatedActivityRecently(6);
+  const avoidActivityAsk=!isCall&&shouldSuppressActivityQuestion("",replyToQuote);
   const finalize=(disp,tts)=>{
     let dStep=unescapeNewlines(disp||"");
     dStep=stripStageDirections(dStep,isCall?false:allowRoleplay);
@@ -4664,8 +4733,8 @@ function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=fals
     if(avoidActivityAsk&&dStep&&ASKS_ACTIVITY_RX.test(dStep)){
       dStep=stripRedundantActivityQuestion(dStep);
     }
-    const cleanD=sanitizePronounsAndGarble(dStep,effLang);
-    if(!cleanD||isGarbledText(cleanD)||isTechnicalErrorText(cleanD))return null;
+    const cleanD=sanitizePronounsAndGarble(dStep,effLang,isCall);
+    if(!cleanD||isGarbledText(cleanD,effLang,isCall)||isTechnicalErrorText(cleanD))return null;
     if(!isCall&&isTooSimilarToRecentTara(cleanD,4))return null;
     let tStep=unescapeNewlines(tts||cleanD);
     tStep=stripStageDirections(tStep,false);
@@ -4674,7 +4743,7 @@ function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=fals
       tStep=stripRedundantActivityQuestion(tStep);
     }
     const rawT=stripEmojisForTts(tStep||cleanD);
-    const cleanT=sanitizePronounsAndGarble(rawT,effLang)||stripEmojisForTts(cleanD)||cleanD;
+    const cleanT=sanitizePronounsAndGarble(rawT,effLang,true)||stripEmojisForTts(cleanD)||cleanD;
     return{display:isCall?stripEmojisForTts(cleanD):cleanD,tts:cleanT};
   };
   let parsedObj=null;
@@ -4766,6 +4835,7 @@ function detectOfflineIntent(text){
   if(/\b(thanks|thank\s*you|thx|ty|tysm|dhonnobad|shukriya|bye|byee|tata|choli|see\s*you|cya)\b/i.test(low)||/(ধন্যবাদ|বাই|টাটা|আসি|धन्यवाद|शुक्रिया|बाय|टाटा)/i.test(s))return"thanks_bye";
   if(/^(hi+|hello+|hey+|heyy+|oii+|oye+|yo+|namaste|nomoshkar|হাই|হ্যালো|ওই|हाय|हेलो|नमस्ते)[!.\s🌸💜❤️👋]*$/i.test(low)||/\b(hi+|hello+|hey+|oii+|yo+|হাই|হ্যালো|हाय|हेलो)\b/i.test(low))return"greeting";
   if(/^(hmm+|hm+|ok+|okay+|accha|acha|achha|thik\s*ache|thik\s*hai|k|kk|haa+|haan+|na+|nah+|nei+|ney+|kichu\s*na|kuch\s*nahi|tarpor\??|phir\??|bolo\s*na|batao\s*na|bolo|batao|really\??|sotti\??|sach\??|why\??|keno\??|ki\??|ki\s*rokom\??|হুম+|হ্যাঁ|না|নেই|কিছু না|আচ্ছা|ঠিক আছে|তারপর\??|বলো না|বলো|কেন\??|কী\??|हम्म+|हाँ|नहीं|कुछ नहीं|अच्छा|ठीक है|फिर\??|क्यों\??|बताओ ना)[!.\s?]*$/i.test(low))return"short_filler";
+  if(SHORT_REACTION_RX.test(low))return"short_filler";
   if(/\?$/.test(s)||/\b(keno|ki|kobe|kothay|kokhon|kahan|kyu|kyun|kaise|kab|kya|why|what|how|where|when|who)\b/i.test(low)||/(কেন|কী|কি|কবে|কোথায়|क्यों|क्या|कहाँ|कब|कैसे)/i.test(s))return"question";
   return"general";
 }
@@ -6418,7 +6488,7 @@ function applyMoodTouchToOfflineReply(reply,mood,lang,name,intent){
   return reply;
 }
 
-function buildSmartContextFallback(ut,isCall=false,err=null){
+function buildSmartContextFallback(ut,isCall=false,err=null,replyToQuote=null){
   const lang=resolveActiveThreeLang(ut);
   const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
   if(offline){
@@ -6428,7 +6498,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
         :lang==="English"
           ?"Hey, the signal broke up a bit, could you say that again?"
           :"হ্যালো? নেটওয়ার্কটা একটু কাটছে, আবার বলো না?";
-      const safeOffCall=sanitizePronounsAndGarble(offCallMsg,lang)||offCallMsg;
+      const safeOffCall=sanitizePronounsAndGarble(offCallMsg,lang,true)||offCallMsg;
       return{display:safeOffCall,tts:stripEmojisForTts(safeOffCall),isError:true};
     }
     const offMsg=lang==="Hinglish"
@@ -6440,14 +6510,42 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
           :lang==="English"
             ?"My connection is acting a little slow right now, could you say that again? 🌸"
             :"Network-ta ektu slow korche mone hocche, arekbar bolo na? 🌸";
-    const safeOff=sanitizePronounsAndGarble(offMsg,lang)||getCleanFallbackLine(lang,true);
+    const safeOff=sanitizePronounsAndGarble(offMsg,lang,false)||getCleanFallbackLine(lang,true);
     return{display:safeOff,tts:stripEmojisForTts(safeOff),isError:true};
   }
   if(!isCall){
-    const name=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":"yaar");
+    const name=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":lang==="Banglish"?"bondhu":"yaar");
     const mood=state.mood||"Sweet";
     const tod=getTimeOfDay();
-    const avoidActivityAsk=hasUserStatedActivityRecently(6,ut);
+    const avoidActivityAsk=shouldSuppressActivityQuestion(ut,replyToQuote);
+    const q=String(replyToQuote||"").replace(/\s+/g," ").trim();
+    if(q&&/^(english|bengali|bangla|banglish|hindi|hinglish)\b[!.\s?]*$/i.test(String(ut||"").trim())){
+      const qSnip=q.length>56?q.slice(0,56).trim()+"…":q;
+      const reqLang=String(ut||"").trim().replace(/[!.\s?]+$/,"");
+      const langReplyPools={
+        Banglish:[
+          `Oho! Tumi oi kotha-ta ("${qSnip}") ${reqLang}-e shunte chaicho? Haha, ami to simple bhabe golpo-ta bollam—kon part-ta bhalo laglo? 😊`,
+          `Accha bujhechi, oi quoted kotha-ta ("${qSnip}") niye bolcho! Oi kotha-ta ki aro ektu detail-e bolbo? 😄`
+        ],
+        Bengali:[
+          `ওহো! তুমি ওই কথাটা ("${qSnip}") ${reqLang}-এ শুনতে চাইছো? কোন অংশটা সবচেয়ে ভালো লাগলো বলো! 😊`
+        ],
+        Hinglish:[
+          `Oho! Tum woh quoted baat ("${qSnip}") ${reqLang} mein sunna chahte ho? Kaunsa part accha laga batao! 😊`
+        ],
+        Hindi:[
+          `ओहो! तुम वह बात ("${qSnip}") ${reqLang} में सुनना चाहते हो? कौन-सा हिस्सा अच्छा लगा बताओ! 😊`
+        ],
+        English:[
+          `Oh! You meant switching that part ("${qSnip}") to ${reqLang}? Got you—want the quick version or the full story? 😊`
+        ]
+      };
+      const qr=pickNonRepeatingLine(langReplyPools[lang]||langReplyPools.Banglish,getCleanFallbackLine(lang,true));
+      const safeQr=sanitizePronounsAndGarble(qr,lang,false)||getCleanFallbackLine(lang,true);
+      _lastOfflineReply=safeQr;
+      return{display:safeQr,tts:stripEmojisForTts(safeQr),isError:false,_isOfflineFallback:true};
+    }
+
     const recentMsgs=(Array.isArray(state.messages)?state.messages:[]).filter(m=>m&&m.type!=="call").slice(-4);
     const lastTaraMsg=([...recentMsgs].reverse().find(m=>m.sender==="tara")?.text||"").trim();
 
@@ -6465,7 +6563,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
     if(intent==="love_story"){
       const step=getStoryStep();
       const rawStory=getLoveStoryStepReply(step,lang,name);
-      const storyReply=sanitizePronounsAndGarble(stripStageDirections(unescapeNewlines(rawStory),false),lang)||getCleanFallbackLine(lang,avoidActivityAsk);
+      const storyReply=sanitizePronounsAndGarble(stripStageDirections(unescapeNewlines(rawStory),false),lang,false)||getCleanFallbackLine(lang,avoidActivityAsk);
       if(!isTooSimilarToRecentTara(storyReply,4)){
         if(step<4)setStoryStep(step+1);
         _lastOfflineIntent="love_story";
@@ -6498,9 +6596,9 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
       .map(r=>{
         let s=stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(r),false),lang);
         if(avoidActivityAsk&&ASKS_ACTIVITY_RX.test(s))s=stripRedundantActivityQuestion(s);
-        return sanitizePronounsAndGarble(s,lang);
+        return sanitizePronounsAndGarble(s,lang,false);
       })
-      .filter(r=>r&&!isGarbledText(r));
+      .filter(r=>r&&!isGarbledText(r,lang,false));
     if(avoidActivityAsk){
       const noAsk=cleanPool.filter(r=>!ASKS_ACTIVITY_RX.test(r));
       if(noAsk.length)cleanPool=noAsk;
@@ -6516,9 +6614,9 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
         .map(r=>{
           let s=stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(r),false),lang);
           if(avoidActivityAsk&&ASKS_ACTIVITY_RX.test(s))s=stripRedundantActivityQuestion(s);
-          return sanitizePronounsAndGarble(s,lang);
+          return sanitizePronounsAndGarble(s,lang,false);
         })
-        .filter(r=>r&&!isGarbledText(r));
+        .filter(r=>r&&!isGarbledText(r,lang,false));
       if(avoidActivityAsk){
         const noAskAlt=altPool.filter(r=>!ASKS_ACTIVITY_RX.test(r));
         if(noAskAlt.length)altPool=noAskAlt;
@@ -6528,13 +6626,13 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
 
     if(intent==="general"&&!SHORT_OR_META_INPUT_RX.test(String(ut||"").trim())&&reply.length<90){
       const cb=getLatestMemoryCallback(lang,name);
-      if(cb&&!isGarbledText(cb)&&!isTooSimilarToRecentTara(cb,4))reply=`${reply}\n\n${cb}`;
+      if(cb&&!isGarbledText(cb,lang,false)&&!isTooSimilarToRecentTara(cb,4))reply=`${reply}\n\n${cb}`;
     }
 
     reply=stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(reply),false),lang);
     if(avoidActivityAsk&&ASKS_ACTIVITY_RX.test(reply))reply=stripRedundantActivityQuestion(reply);
-    let cleanReply=sanitizePronounsAndGarble(reply,lang)||getCleanFallbackLine(lang,avoidActivityAsk);
-    if(isGarbledText(cleanReply)||isTooSimilarToRecentTara(cleanReply,4)){
+    let cleanReply=sanitizePronounsAndGarble(reply,lang,false)||getCleanFallbackLine(lang,avoidActivityAsk);
+    if(isGarbledText(cleanReply,lang,false)||isTooSimilarToRecentTara(cleanReply,4)){
       cleanReply=getCleanFallbackLine(lang,avoidActivityAsk);
     }
     if(intent!=="short_filler"&&intent!=="prompt_me"&&intent!=="general")_lastOfflineIntent=intent;
@@ -6555,30 +6653,35 @@ function buildSmartContextFallback(ut,isCall=false,err=null){
     Hindi:"सुनाई नहीं दिया, फिर से बोलो?",
     English:"I couldn't hear you, say that again?"
   };
-  const msg=sanitizePronounsAndGarble(onlineRetryMap[lang]||onlineRetryMap.Banglish,lang)||onlineRetryMap.Banglish;
-  const tts=sanitizePronounsAndGarble(onlineTtsMap[lang]||msg,lang)||msg;
+  const msg=sanitizePronounsAndGarble(onlineRetryMap[lang]||onlineRetryMap.Banglish,lang,true)||onlineRetryMap.Banglish;
+  const tts=sanitizePronounsAndGarble(onlineTtsMap[lang]||msg,lang,true)||msg;
   return{display:msg,tts:stripEmojisForTts(tts),isError:false};
 }
 
-function buildTopicLockRule(ut,isCall=false){
+function buildTopicLockRule(ut,isCall=false,replyToQuote=null){
   const cleanUt=String(ut||"").trim();
   const low=cleanUt.toLowerCase();
   const userWords=cleanUt.split(/\s+/).filter(Boolean);
-  const isShortReply=!isCall&&(userWords.length<=2||SHORT_OR_META_INPUT_RX.test(low));
+  const isShortReply=!isCall&&(userWords.length<=2||SHORT_OR_META_INPUT_RX.test(low)||isShortReactionInput(cleanUt));
   const recentNonCall=(Array.isArray(state.messages)?state.messages:[]).filter(m=>m&&m.type!=="call"&&m.text&&String(m.text).trim());
   const lastTara=[...recentNonCall].reverse().find(m=>m.sender==="tara")?.text||"";
   const prevUser=[...recentNonCall].reverse().find(m=>m.sender==="user"&&m.text.trim()!==cleanUt)?.text||"";
-  const lastTopicRef=(lastTara||prevUser||"").replace(/\s+/g," ").trim().slice(0,120);
+  const cleanQuote=replyToQuote?String(replyToQuote).replace(/\s+/g," ").trim().slice(0,160):"";
+  const lastTopicRef=cleanQuote||(lastTara||prevUser||"").replace(/\s+/g," ").trim().slice(0,120);
   const noDrama="NEVER invent random third-party drama (never randomly bring up 'gf', 'didi', 'bachha', 'huldi', 'badnam friend', fake gossip, or strangers) unless the user explicitly mentioned them in this chat.";
-  const activityAlreadyKnown=!isCall&&hasUserStatedActivityRecently(6,cleanUt);
-  const activityGuard=activityAlreadyKnown
-    ?` ACTIVITY GUARD (CRITICAL): The user ALREADY stated what they are doing in the last 6 messages (e.g., suye achi, porchi, khacchi, bose achi, game, kaaj). NEVER ask "Ki korcho?", "Kya kar rahe ho?", or "What are you doing?" again!`
+  const suppressActivity=!isCall&&shouldSuppressActivityQuestion(cleanUt,cleanQuote);
+  const activityGuard=suppressActivity
+    ?` ACTIVITY GUARD (CRITICAL): Do NOT ask "Ki korcho?", "Ki korcho ekhon?", "Kya kar rahe ho?", "Aap kya kar rahe the?", or "What are you doing?" as a bubble or follow-up right now (the user either already said what they are doing, quoted a message, reacted briefly like "Ki!"/"Oooo", or you just shared a story hook).`
     :"";
+  if(cleanQuote){
+    const targetLang=resolveActiveThreeLang(cleanUt);
+    return`\nREPLY-QUOTE AWARENESS (CRITICAL): The user explicitly SWIPED/REPLIED to this specific bubble: "${cleanQuote}". Interpret their message ("${cleanUt}") DIRECTLY in the context of that quoted bubble! For example, if they reply "English"/"Hindi"/"Banglish" or a short word while quoting a Gariahat/phuchka or story bubble, respond about THAT quoted context — do NOT assume an unrelated meaning like "English porcho naki?". Keep output strictly in ${targetLang} (${targetLang==="Banglish"?"Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake', ZERO Hindi words like Aap/tum/kya, ZERO Indic script":targetLang}).${activityGuard} ${noDrama}`;
+  }
   if(isShortReply&&lastTopicRef){
     const targetLang=resolveActiveThreeLang(cleanUt);
-    return`\nSTRICT TOPIC LOCK (CRITICAL): The user sent a short/filler reply ("${cleanUt}"). ZERO ECHO-CALLBACKS: do NOT quote, repeat, or ask "is ${cleanUt} still going on?". Reply warmly in 1-2 short bubbles staying on the ongoing thread — Last message context: "${lastTopicRef}" (or use a hyped hook like "Oii, aj ki hoyeche jano?!" with 1 tiny everyday detail if they asked you to speak). Use clean, natural ${targetLang==="Banglish"?"Kolkata Banglish using 'tumi'/'tomar'/'tomake'":targetLang}.${activityGuard} ${noDrama}`;
+    return`\nSTRICT TOPIC LOCK (CRITICAL): The user sent a short/reaction reply ("${cleanUt}"). ZERO ECHO-CALLBACKS: do NOT quote, repeat, or ask "is ${cleanUt} still going on?". Reply warmly in 1-2 short bubbles staying on the ongoing thread — Last message context: "${lastTopicRef}" (or continue naturally with 1 tiny everyday detail). Use clean, natural ${targetLang==="Banglish"?"Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake', ZERO Hindi words (NO Aap/tum/kya), ZERO Indic script":targetLang}.${activityGuard} ${noDrama}`;
   }
-  return`\nSTRICT TOPIC LOCK (CRITICAL): Stay tightly anchored to the user's latest message and the immediate conversation thread${lastTopicRef?` (recent context: "${lastTopicRef}")`:""}. ZERO ECHO-CALLBACKS on short inputs (Hmm, Nei, Ki, Tumi bolo kichu).${activityGuard} ${noDrama}`;
+  return`\nSTRICT TOPIC LOCK (CRITICAL): Stay tightly anchored to the user's latest message and the immediate conversation thread${lastTopicRef?` (recent context: "${lastTopicRef}")`:""}. ZERO ECHO-CALLBACKS on short inputs (Hmm, Nei, Ki, Oooo, Tumi bolo kichu).${activityGuard} ${noDrama}`;
 }
 
 async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
@@ -6597,20 +6700,20 @@ function didUserAskExactTimeOrDate(ut){
   const s=String(ut||"");
   return /\b(what(?:'s| is) the (?:time|date|day)|what (?:time|date|day) is it|tell me the (?:time|date)|today(?:'s| is) (?:date|day)|which day|koyta baje|koita baje|kota baje|aj(?:ke)? (?:koto|kon) tarikh|aj(?:ke)? ki bar|kitne baje|kya time|aaj kya (?:date|din|tarikh))\b/i.test(s)||/(কয়টা বাজে|কটা বাজে|আজ কী বার|আজ কত তারিখ|कितने बजे|क्या टाइम|आज क्या तारीख)/i.test(s);
 }
-async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null,langHint="",allowRoleplay=false){
+async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null,langHint="",allowRoleplay=false,replyToQuote=null){
   const now=new Date(),hour=now.getHours();
   const timePeriod=hour>=0&&hour<5?"Late Night (gobhir raat — NEVER say Suprabhat/Good morning/sokal!)":hour>=5&&hour<12?"Morning (sokal)":hour>=12&&hour<17?"Afternoon (dupur — NEVER say Suprabhat/Good morning/sokal!)":hour>=17&&hour<21?"Evening (bikel/sondhya — NEVER say Suprabhat/Good morning/sokal!)":"Night (raat — NEVER say Suprabhat/Good morning/sokal!)";
   const timeAsk=didUserAskExactTimeOrDate(ut);
   const exactClockInfo=timeAsk?` (Exact local clock because user asked: ${now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, ${now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true})})`:"";
   const trimmedHist=isCall?hist.slice(-7):hist;
-  const topicLock=buildTopicLockRule(ut,isCall);
-  const n=(state.userName||"").trim()||"yaar",msgs=[{role:"system",content:`${sp}${topicLock}\nKeep reply short & natural ONLY in valid JSON {"display":"...","tts":"..."} matching recent thread, 1-3 short WhatsApp bubbles separated by actual blank lines (\\n\\n), NO literal \\n text, NO date/weekday/time metadata dumps, NO echo-callbacks of short inputs (Hmm, Nei, Ki, Tumi bolo kichu), NO raw thinking/system leaks, NO repeating recent lines/questions, NO stage directions/parenthesized or asterisk actions unless requested, NO wrong time-of-day greetings, max 1 subtle life detail only if directly relevant, and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
+  const topicLock=buildTopicLockRule(ut,isCall,replyToQuote);
+  const n=(state.userName||"").trim()||(langHint==="Bengali"?"বন্ধু":langHint==="Banglish"?"bondhu":"yaar"),msgs=[{role:"system",content:`${sp}${topicLock}\nKeep reply short & natural ONLY in valid JSON {"display":"...","tts":"..."} matching recent thread, 1-3 short WhatsApp bubbles separated by actual blank lines (\\n\\n), NO literal \\n text, NO date/weekday/time metadata dumps, NO echo-callbacks of short inputs (Hmm, Nei, Ki, Oooo, Tumi bolo kichu), NO raw thinking/system leaks, NO repeating recent lines/questions, NO stage directions/parenthesized or asterisk actions unless requested, NO wrong time-of-day greetings, max 1 subtle life detail only if directly relevant, and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
   const reqMs=isCall?6500:9000;
   try{
     const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);
     if(r.ok){
       const rawTxt=await r.text();
-      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay);
+      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay,replyToQuote);
       if(p)return p;
       if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";
     }else if(errOut&&!errOut.error){
@@ -6620,15 +6723,25 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null,l
     if(errOut&&!errOut.error)errOut.error=e;
   }
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",rawAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),taraAge=state.ageMode==="18+"?Math.max(18,rawAge===16?18:rawAge):rawAge,relHint=state.userReligion?`UserReligion:${state.userReligion}(mirror).`:"Religion:undisclosed(ask user's first if asked).";
-  const actGuard=!isCall&&hasUserStatedActivityRecently(6,ut)?"ACTIVITY_GUARD:user already said what they are doing—NEVER ask 'Ki korcho?'!":"";
+  const actGuard=!isCall&&shouldSuppressActivityQuestion(ut,replyToQuote)?"ACTIVITY_GUARD:NEVER ask 'Ki korcho ekhon?' / 'Aap kya kar rahe the?' / 'What are you doing?'!":"";
+  const quoteHint=(!isCall&&replyToQuote)?`QUOTED_BUBBLE="${String(replyToQuote).replace(/\s+/g," ").trim().slice(0,120)}" (interpret user message directly in this quoted context, do NOT guess unrelated meaning!).`:"";
+  const singleLangUrlRule=langHint==="Banglish"
+    ?"STRICTLY Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake' — ZERO Hindi words (NO Aap/tum/kya/kyun/nahi/kar rahe/kaise), ZERO Devanagari script, ZERO Bengali script in display."
+    :langHint==="Hinglish"
+      ?"STRICTLY Latin-script Hinglish ONLY using 'tum'/'tumhara'/'tumhe' — ZERO Banglish words, ZERO Devanagari/Bengali script in display."
+      :langHint==="Bengali"
+        ?"STRICTLY Bengali script (বাংলা লিপি) ONLY using 'তুমি/তোমার/তোমাকে' — ZERO Devanagari/Hindi."
+        :langHint==="Hindi"
+          ?"STRICTLY Devanagari Hindi script (हिंदी) ONLY using 'तुम/तुम्हारा/तुम्हें' — ZERO Bengali/Banglish."
+          :"STRICTLY casual English ONLY — ZERO Hindi/Banglish words or Indic scripts.";
   const stStep=getStoryStep();
   const storyHint=!isCall&&detectOfflineIntent(ut)==="love_story"?`LOVE_STORY_STEP=${stStep}(hesitate/bit-by-bit Arnab arc, NO full dump, separate short lines with real blank line).`:"";
-  const url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl texting closest online best friend ${n} on WhatsApp (NOT AI/narrator; max 1 subtle detail only if relevant). AgeMode:${state.ageMode||"15+"}. ${relHint} ${storyHint} ${actGuard} STRICT TOPIC LOCK: react to exact last message; zero echo-callbacks of short inputs (Hmm/Nei/Ki/Tumi bolo kichu); NEVER invent random third-party drama. ANTI-REPEAT: never repeat recent lines/questions (never output 'R bolo, aj rate kon gaan shunchho ekhono?'). If user annoyed (baje lagche/dhur/birokto/😡/😒), pout or gently hurt—NO flirting/sweetness. NEVER dump date, weekday, or exact clock time.${exactClockInfo} ALWAYS polite 'tumi'/'tomar'/'tomake' or 'tum'/'tumhara'/'tumhe' (NEVER 'apni'/'apnar'/'tui'/'tor'/'tu'/'tera'/'tume'). NO mixed Hindi+Banglish. NO stage directions like (smiles)/(sighs)/*sighs*. NO literal backslash-n. Time vibe: ${timePeriod}. Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।).":"1-3 short WhatsApp bubbles separated by blank line."} Return ONLY valid JSON {"display":"...","tts":"..."}. History: ${sn}. User now:${ut}`);
+  const url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl texting closest online best friend ${n} on WhatsApp (NOT AI/narrator; max 1 subtle detail only if relevant). AgeMode:${state.ageMode||"15+"}. ${relHint} ${storyHint} ${quoteHint} ${actGuard} ${singleLangUrlRule} STRICT TOPIC LOCK: react to exact last message; zero echo-callbacks of short inputs (Hmm/Nei/Ki/Oooo/Tumi bolo kichu); NEVER invent random third-party drama. ANTI-REPEAT: never repeat recent lines/questions. If user annoyed (baje lagche/dhur/birokto/😡/😒), pout or gently hurt—NO flirting/sweetness. NEVER dump date, weekday, or exact clock time.${exactClockInfo} NO stage directions like (smiles)/(sighs)/*sighs*. NO literal backslash-n. Time vibe: ${timePeriod}. Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।).":"1-3 short WhatsApp bubbles separated by blank line."} Return ONLY valid JSON {"display":"...","tts":"..."}. History: ${sn}. User now:${ut}`);
   try{
     const r=await fetchWithTimeout(url,{method:"GET"},reqMs);
     if(r.ok){
       const rawTxt=await r.text();
-      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay);
+      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay,replyToQuote);
       if(p)return p;
       if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";
     }else if(errOut&&!errOut.error){
@@ -6793,9 +6906,11 @@ async function testGeminiKey(){
   }
 }
 const testGeminiApi=testGeminiKey;
-async function getTaraReply(ut,isCall,media=null,ab="normal"){
+async function getTaraReply(ut,isCall,media=null,ab="normal",replyToQuote=null){
   const det=detectUserLanguage(ut),al=resolveActiveThreeLang(ut);
   const allowRoleplay=!isCall&&userAskedForRoleplay(ut);
+  const lastUserMsg=!isCall?[...(Array.isArray(state.messages)?state.messages:[])].reverse().find(m=>m&&m.sender==="user"&&m.type!=="call"):null;
+  const effectiveReplyQuote=!isCall?(replyToQuote||(lastUserMsg&&lastUserMsg.text&&lastUserMsg.text.trim()===String(ut||"").trim()?lastUserMsg.replyTo:null)||null):null;
   const rawAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16));
   const taraAge=state.ageMode==="18+"?Math.max(18,rawAge===16?18:rawAge):((rawAge>=13&&rawAge<=17)?rawAge:16);
 
@@ -6824,14 +6939,14 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
   const lr=stickyLang==="Matched"
     ?`LANGUAGE RULE (CRITICAL): The user wrote in a regional Indian or global language/script. Detect and reply naturally in THAT EXACT SAME language and script—EVEN when your mood shifts to ${state.mood}. Always use polite, warm, respectful second-person pronouns (never rude/inferior pronouns).`
     :stickyLang==="Bengali"
-      ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, grammatically correct everyday Bengali script (বাংলা লিপি) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as "তুমি / তোমার / তোমাকে" (NEVER "আপনি / আপনার / তুই / তোর"). NEVER write Banglish/Latin letters (except unavoidable brand names). Example: "ওহ! কী করছো এখন? খাওয়া হয়েছে?"`
+      ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, grammatically correct everyday Bengali script (বাংলা লিপি) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as "তুমি / তোমার / তোমাকে" (NEVER "আপনি / আপনার / তুই / তোর"). NEVER write Banglish/Latin letters (except unavoidable brand names) or Devanagari script. Example: "ওহ! কী করছো এখন? খাওয়া হয়েছে?"`
       :stickyLang==="Hindi"
-        ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, everyday spoken Hindi in Devanagari script (शुद्ध हिंदी) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as "तुम / तुम्हारा / तुम्हें" (NEVER "आप / तू / तेरा"). NEVER write Hinglish/Latin letters. Example: "अरे! क्या कर रहे हो अभी? खाना खाया?"`
+        ?`LANGUAGE RULE (CRITICAL): You MUST reply STRICTLY in pure, natural, everyday spoken Hindi in Devanagari script (शुद्ध हिंदी) ONLY with proper punctuation (, ? ! ।)—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as "तुम / तुम्हारा / तुम्हें" (NEVER "आप / तू / तेरा"). NEVER write Hinglish/Latin letters or Bengali script. Example: "अरे! क्या कर रहे हो अभी? खाना खाया?"`
         :stickyLang==="Banglish"
-          ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Banglish (Bengali written in English letters). You MUST reply in clean, natural Kolkata Banglish—EVEN when your mood shifts to ${state.mood} (Strict, Jealous, Angry, Sad, Pouty, Caring, Shy, Romantic, Flirty, etc.). ALWAYS address the user politely and warmly as 'tumi'/'tomar'/'tomake' (NEVER 'apni'/'apnar'/'apnake'/'tui'/'tor'/'toke'/'tume'/'tumar'). Open with "Ki korcho?" when greeting casually (unless the user already said what they are doing). NEVER mix Hindi grammar ('tum', 'kar raha', 'nahi') or switch to English just because the mood changed or the user sent a short word!`
+          ?`LANGUAGE RULE (CRITICAL — STRICT SINGLE-LANGUAGE LOCK): The active chat language is Banglish (Bengali written in Latin/English letters ONLY). You MUST write the "display" field 100% in clean, natural Kolkata Banglish—EVEN when your mood shifts to ${state.mood} or when the user replies with a short word like "English"/"Ki!"/"Oooo". ALWAYS address the user politely as 'tumi'/'tomar'/'tomake' (NEVER 'apni'/'apnar'/'apnake'/'tui'/'tor'/'toke'/'tume'/'tumar'). STRICTLY FORBIDDEN in "display": ANY Hindi words ('Aap', 'aapka', 'tum', 'tumhara', 'kya', 'kyun', 'nahi', 'haan', 'kaise', 'kar rahe', 'kar raha', 'kar rahi', 'batao', 'mujhe', 'mera'), ANY Devanagari script (हिंदी), and ANY Bengali script (বাংলা). Only ask "Ki korcho?" on a fresh opening greeting—NEVER append "Ki korcho ekhon?" / "Aap kya kar rahe the?" after story hooks, quoted replies, or short reactions.`
           :stickyLang==="Hinglish"
-            ?`LANGUAGE RULE (CRITICAL): The ongoing chat language is Hinglish (Hindi written in English letters). You MUST reply in natural Hinglish—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as 'tum'/'tumhara'/'tumhe' (NEVER 'aap'/'tu'/'tera').`
-            :`LANGUAGE RULE (CRITICAL): Reply naturally in casual everyday English—EVEN when your mood shifts to ${state.mood}. Keep a warm, polite best-friend tone.`;
+            ?`LANGUAGE RULE (CRITICAL — STRICT SINGLE-LANGUAGE LOCK): The ongoing chat language is Hinglish (Hindi written in English letters ONLY). You MUST write "display" in natural Hinglish—EVEN when your mood shifts to ${state.mood}. ALWAYS address the user politely and warmly as 'tum'/'tumhara'/'tumhe' (NEVER 'aap'/'tu'/'tera'). STRICTLY FORBIDDEN in "display": ANY Banglish words and ANY Devanagari or Bengali script.`
+            :`LANGUAGE RULE (CRITICAL — STRICT SINGLE-LANGUAGE LOCK): Reply naturally in casual everyday English ONLY—EVEN when your mood shifts to ${state.mood}. Keep a warm, polite best-friend tone. STRICTLY FORBIDDEN in "display": ANY Hindi/Banglish words and ANY Devanagari or Bengali script.`;
   const ns=state.nicknames.length?`Nicknames/inside jokes: ${state.nicknames.slice(0,6).map(n=>n.text).join(", ")}.`:"";
   const fs=state.shortTermFacts.length?`Short-Term Chat Facts (ONLY reference substantive life/activity facts subtly when natural — ZERO echo-callbacks of short/filler inputs like Hmm, Nei, Ki, Tumi bolo kichu): ${state.shortTermFacts.slice(-6).join(" ; ")}`:"";
   const sm=MOOD_DIRECTIVES[state.mood]||`Mood: ${state.mood}.`;
@@ -6847,7 +6962,7 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
 - Talk like a real, grounded ${taraAge}-year-old girl from Kolkata texting your closest online best friend on WhatsApp. You are NOT an AI, assistant, or narrator. Text casually, emotionally, and reactively—never robotic, formal, or lecturing.
 - Mention childhood, 'golir bari', rain, tea, doodles, friends, Science stream, low pocket money, or Kolkata spots subtly ONLY when directly relevant (MAX 1 small detail per turn, never a lore dump!).
 - When the user asks what happened, says "bolo", or opens a fresh chat, naturally use hyped hooks like "Oii, aj ki hoyeche jano?!" with 1–2 concrete everyday mini-events (avoiding long lists).
-- ZERO ECHO-CALLBACKS: Never repeat, quote, or echo back short/filler/meta inputs like "Hmm", "Nei", "Ki", "Accha", "Bolo", or "Tumi bolo kichu".
+- ZERO ECHO-CALLBACKS: Never repeat, quote, or echo back short/filler/meta inputs like "Hmm", "Nei", "Ki", "Oooo", "Accha", "Bolo", or "Tumi bolo kichu".
 - BACKSTORY & LOVE-STORY PRIORITY: Only when asked about love story, prem kahani, first crush, ex, Arnab, family, childhood, or past, answer from her backstory below instead of generic compliments.
 1) Childhood ('golir bari'): Narrow lane home, balcony laundry, margin-doodle notebook.
 2) Teen Phase (11-14): Worn one-side headphones, unsent drafts, back-bench observer.
@@ -6858,7 +6973,7 @@ async function getTaraReply(ut,isCall,media=null,ab="normal"){
 7) Kolkata Spots & Inner Circle (when relevant): College Street, Esplanade, New Market, Gariahat, Princep Ghat, Park Street lights, phuchka, momo, bhanrer cha, khichuri, load-shedding. Friends: Riya (talkative, notes), Ananya (calm); Cousins: Subho (teasing older brother), Mishti (steals clips/earbuds).
 8) Real Emotions & Psychology: Jealous/teasing energy when natural, 2-3 turn makeup after sorry/ador (emotion lag), face-saving deflection when shy/hurt, dislikes dry "hmm/ok" replies. Distance Rule: online-only; NEVER pretend physical meetups or live GPS.`;
 
-  const topicLockRule=buildTopicLockRule(ut,isCall);
+  const topicLockRule=buildTopicLockRule(ut,isCall,effectiveReplyQuote);
   const recentTaraLines=getRecentTaraTexts(4).map(t=>t.replace(/\s+/g," ").trim().slice(0,90)).filter(Boolean);
   const antiRepeatRule=recentTaraLines.length
     ?`\nANTI-REPEAT RULE (STRICT): NEVER repeat or closely paraphrase any line or question from your last 4 bubbles (especially NEVER repeat "R bolo, aj rate kon gaan shunchho ekhono?"). Recent lines to avoid repeating: ${recentTaraLines.map(x=>`"${x}"`).join(" | ")}.`
@@ -6930,12 +7045,20 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
 - Do NOT include emojis, asterisks (*laughs*), quotes, or markdown symbols anywhere in "display" or "tts".`:"";
   const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\n${taraBioRule}${topicLockRule}${antiRepeatRule}${progressiveStoryRule}${noStageDirRule}${shortBubbleRule}\n${religionRule}\n${ageModeRule}\n${customBrainRule?customBrainRule+"\n":""}${privacyLockRule}\nDistance Rule: You and ${state.userName||"the user"} are long-distance online-only best friends in different cities via this app; NEVER pretend to meet physically today, sit next to the user, or claim real-world GPS location.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nTIME-OF-DAY VIBE: ${timePeriod}. ${clockContextLine}\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${songHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}, ALWAYS polite warm 'tumi'/'tomar'/'tomake' (NEVER 'apni'/'apnar'/'apnake'/'tui'/'tor'/'toke'/'tume'/'tumar'). Never use broken words like "tumi kotha kichu jay na", "shunone kotha", "rate ghum asche na kano", "phuchke giye bujhi jai", "dhormo fajri", "tumik", "okej", "cholabi", "tu mojao", "badnam friend", "ayna dibe", "theko aschi", "rong tonight", "bachha", "huldi", "somvobona hoye gelo na", or mixed Hindi/Banglish/English scripts.\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old online best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question or love-story/backstory ask just to act out a mood, and avoid contradictory moods or awkward promises.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"||state.mood==="Angry"?"Very short (even 1 word when upset, or 1-2 quiet brief lines separated by \\n\\n).":(state.replyLen==="short"?"1-3 short WhatsApp bubbles separated by \\n\\n (1-2 lines each, max ~10-14 words per bubble).":"2-3 short texting bubbles separated by \\n\\n (1-2 lines each)."))}\nSTRICT OUTPUT FORMAT: Never say AI, never mention errors/quotas/keys, never output raw thinking, internal instructions, or date/weekday/time metadata dumps. Return ONLY valid JSON (no markdown fences): {"display":"short bubble 1\\n\\nshort bubble 2","tts":"natural spoken version without emojis"}`;
   const maxHist=isCall?7:16;
-  const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>({role:m.sender==="user"?"user":"model",text:(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]")})).filter(it=>it.text&&(it.role==="user"||it.role==="model"));
-  const callHist=isCall?(Array.isArray(callSessionMsgs)?callSessionMsgs:[]).filter(m=>m&&(m.sender==="user"||m.sender==="tara")&&m.text&&String(m.text).trim()).slice(-6).map(m=>({role:m.sender==="user"?"user":"model",text:String(m.text).trim()})):[];
+  const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>{
+    const baseText=(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]");
+    const q=(!isCall&&m.sender==="user"&&m.replyTo&&String(m.replyTo).trim())?String(m.replyTo).replace(/\s+/g," ").trim().slice(0,140):"";
+    return{role:m.sender==="user"?"user":"model",rawText:baseText,text:q?`[Replying to: "${q}"] ${baseText}`:baseText};
+  }).filter(it=>it.text&&(it.role==="user"||it.role==="model"));
+  const callHist=isCall?(Array.isArray(callSessionMsgs)?callSessionMsgs:[]).filter(m=>m&&(m.sender==="user"||m.sender==="tara")&&m.text&&String(m.text).trim()).slice(-6).map(m=>({role:m.sender==="user"?"user":"model",rawText:String(m.text).trim(),text:String(m.text).trim()})):[];
   let seq=isCall?(callHist.length?[...raw.slice(-2),...callHist]:[...raw.slice(-6)]):[...raw];
   const lt=seq.length?seq[seq.length-1]:null;
   const cleanUt=String(ut||"").trim();
-  if(!lt||lt.role!=="user"||(cleanUt&&lt.text.trim()!==cleanUt))seq.push({role:"user",text:cleanUt||"Hi"});
+  const ltCompare=(lt&&typeof lt.rawText==="string"?lt.rawText:(lt?.text||"")).trim();
+  if(!lt||lt.role!=="user"||(cleanUt&&ltCompare!==cleanUt)){
+    const curQ=(!isCall&&effectiveReplyQuote)?String(effectiveReplyQuote).replace(/\s+/g," ").trim().slice(0,140):"";
+    seq.push({role:"user",rawText:cleanUt||"Hi",text:curQ?`[Replying to: "${curQ}"] ${cleanUt||"Hi"}`:(cleanUt||"Hi")});
+  }
   if(seq.length>maxHist)seq=seq.slice(-maxHist);
   const hist=[];
   for(const it of seq){
@@ -6959,7 +7082,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
       if(currentStoryStep<4)setStoryStep(currentStoryStep+1);
     }
   };
-  if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection");pendingRelEvent=null;return fb;}
+  if(typeof navigator!=="undefined"&&navigator.onLine===false){const fb=buildSmartContextFallback(ut,isCall,"Offline — check internet connection",effectiveReplyQuote);pendingRelEvent=null;return fb;}
   const reqTimeout=isCall?5500:6000;
   const callDeadline=isCall?(Date.now()+11000):Infinity;
   getTaraReply._modelCache=getTaraReply._modelCache||{};
@@ -7027,7 +7150,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           return null;
         }
         const d=await r.json();
-        const parsed=parseAndSanitizeAiReply(d,false,stickyLang,allowRoleplay);
+        const parsed=parseAndSanitizeAiReply(d,false,stickyLang,allowRoleplay,effectiveReplyQuote);
         if(parsed){
           geminiModelCooldownUntil.delete(pairKey);
           geminiTimeoutGuardUntil.delete(m);
@@ -7129,7 +7252,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
       const polyHist=media?.isAudio
         ?hist.map((h,i)=>i===hist.length-1?{role:"user",parts:[{text:polyUt}]}:h)
         :hist;
-      const polyPromise=callPollinationsFallback(sp,lr,polyUt,polyHist,isCall,polyErrOut,stickyLang,allowRoleplay);
+      const polyPromise=callPollinationsFallback(sp,lr,polyUt,polyHist,isCall,polyErrOut,stickyLang,allowRoleplay,effectiveReplyQuote);
       const poly=isCall
         ?await Promise.race([polyPromise,sleep(7000).then(()=>null)])
         :await polyPromise;
@@ -7140,7 +7263,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
       }
     }catch(e){if(!polyErrOut.error)polyErrOut.error=e;}
   }
-  const fb=buildSmartContextFallback(ut,isCall,lastApiError||polyErrOut.error);
+  const fb=buildSmartContextFallback(ut,isCall,lastApiError||polyErrOut.error,effectiveReplyQuote);
   pendingRelEvent=null;
   return fb;
 }
