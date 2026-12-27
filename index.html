@@ -4122,6 +4122,36 @@ function splitIntoBubbles(txt,allowRoleplay=false,langHint=""){
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function userAskedForPhoto(t){const s=String(t||"").trim();if(!s||/^i just sent you a photo/i.test(s))return false;if(/\b(my|amar|mera|meri)\s+(photo|pic|picture|image|chobi|chhobi|tasveer|selfie)\b/i.test(s)&&!/\b(tor|tomar|tumhari|apni|your|ur|tara)\b/i.test(s))return false;if(/\b(photo|photos|pic|pics|picture|pictures|image|images|chobi|chhobi|tasveer|selfie|selfies)\b/i.test(s))return true;if(/\b(dekhao|dikhao|pathao|bhejo)\b/i.test(s))return true;if(/\b(send|show)\b/i.test(s)&&/\b(photo|pic|pics|picture|image|chobi|chhobi|tasveer|selfie|face|look|khabar|khacho|khacchi|bhaat|muri|cha|tea|maggie|food|khana|kha\s+rahi|lunch|dinner|breakfast|ghor|room|bari|home|bed|bichana|window|balcony|ghar|kamra|ma|maa|baba|papa|mummy|family|parents|poribar|boi|book|study|table|school|porashona|padhai|kitab)\b/i.test(s))return true;return false;}
+function isBadTaraPhotoCaption(cap){
+  const s=String(cap||"").trim();
+  if(!s)return true;
+  if(/(?:photo|pic|picture|chobi|chhobi|tasveer)\s+(?:tumi|tomar|apnar|you|your)?\s*(?:phone(?:-?e)?|mobile)?\s*(?:attach|attached|pathao|pathiyecho|dekhabe|dekhao|show)/i.test(s))return true;
+  if(/(?:attach\s+ache|attached\s+ache|ki\s+photo\s+dekhabe|kon\s+photo\s+dekhabe|photo\s+tumi\s+phone|kya\s+photo\s+dikhaoge|tumhare\s+phone\s+mein\s+attach|what\s+photo\s+(?:are\s+you|will\s+you)\s+show|cannot\s+send\s+(?:a\s+)?photo|can't\s+send\s+(?:a\s+)?photo|unable\s+to\s+send\s+(?:a\s+)?photo)/i.test(s))return true;
+  if(/(?:কোন\s*ছবি\s*দেখাবে|কী\s*ছবি\s*দেখাবে|ফোনে\s*অ্যাটাচ\s*আছে|कौन\s*सी\s*फ़ोटो\s*दिखाओगे|फ़ोन\s*में\s*अटैच)/i.test(s))return true;
+  return false;
+}
+function getSafeTaraPhotoCaption(effLang){
+  if(effLang==="Banglish")return"Ei nao, ekhoni tullam! 🌸";
+  if(effLang==="Bengali")return"এই নাও, এক্ষুনি তুললাম! 🌸";
+  if(effLang==="Hinglish")return"Yeh lo, abhi click ki! 🌸";
+  if(effLang==="Hindi")return"यह लो, अभी क्लिक की! 🌸";
+  return"Here's my pic for you! 🌸✨";
+}
+function hasKitchenTeaRoleFlip(text,currentUt=""){
+  const s=String(text||"").trim();
+  if(!s)return false;
+  const userText=String(currentUt||"").trim();
+  const userAskedKitchenTea=/\b(kitchen|rannaghor|cha\s*(?:baniye|niye|ano|dao)|chai\s*(?:bana|la|lao|do)|make\s+(?:me\s+)?tea|bring\s+(?:me\s+)?tea)\b/i.test(userText);
+  if(userAskedKitchenTea)return false;
+  if(/(?:rannaghor|kitchen)\s+(?:theke|se)\s+(?:cha|chai|tea)\s+(?:niye\s+ash|an|ban|la|bring|fetch)/i.test(s))return true;
+  if(/(?:tumi|tum)\s+(?:je\s+)?(?:bolle|bolechile|bolechho|kaha|bola).{0,25}(?:cha|chai|tea)/i.test(s))return true;
+  if(/(?:cha|chai|tea)(?:-?ta)?\s+(?:tumi|tum)\s+(?:niye\s+eshe|anle|banale|bolechile)/i.test(s))return true;
+  if(/(?:you\s+asked|told)\s+me\s+to\s+(?:bring|make).{0,25}(?:tea|cha|chai)/i.test(s))return true;
+  if(/(?:bring|bringing|fetch)\s+(?:you\s+)?tea\s+from\s+the\s+kitchen/i.test(s))return true;
+  const lastTara=[...(Array.isArray(state.messages)?state.messages:[])].reverse().find(m=>m&&m.sender==="tara"&&m.type!=="call")?.text||"";
+  if(/\b(cha[\s-]*ta\s+ami\s+banale|ami\s+cha\s+bana(?:bo|le|i)|chai\s+main\s+bana)\b/i.test(lastTara)&&/(?:kitchen|rannaghor|bring\s+tea|niye\s+ash|niye\s+ese|la\s+du)/i.test(s))return true;
+  return false;
+}
 function buildDynamicPhotoUrl(pt){const s=String(pt||"").trim(),pick=a=>a[Math.floor(Math.random()*a.length)];let prompt="";if(/\b(ma|maa|baba|papa|mummy|family|parents|poribar)\b/i.test(s)){prompt=pick(["warm candid smartphone selfie of a happy middle-aged Indian Bengali mother in a cotton saree with small bindi and father smiling together at home in cozy living room lighting","warm candid smartphone family selfie of happy Bengali mother and father smiling together at home, natural indoor lighting"]);}else if(/\b(khabar|khacho|khacchi|bhaat|muri|cha|tea|maggie|food|khana|kha\s+rahi|lunch|dinner|breakfast)\b/i.test(s)){prompt=pick(["realistic candid smartphone photo from above of a plate of Bengali steamed white rice bhaat, yellow moong dal, aloo bhaja and fish curry on a home dining table, warm indoor lighting","realistic candid smartphone photo of a steel bowl of Bengali muri puffed rice mixed with chanachur, chopped onion, green chili and mustard oil on a bedsheet, cozy evening lighting","realistic candid smartphone photo of a steaming ceramic cup of Indian milk tea with biscuits on a wooden table by a window, soft afternoon light","realistic candid smartphone photo of a bowl of hot masala maggie noodles with veggies and fork on a study desk, cozy indoor lighting","realistic candid smartphone photo of puffy golden Bengali luchi with spicy alur dom potato curry on a steel plate at home","realistic candid smartphone photo of fragrant Kolkata chicken biryani with potato and egg on a plate at home, warm natural light"]);}else if(/\b(boi|book|study|table|school|porashona|padhai|kitab)\b/i.test(s)){prompt=pick(["realistic candid smartphone photo of an Indian student study table with open handwritten notebooks, textbooks, pens and a warm desk lamp at night","realistic candid smartphone photo of a cozy Indian teenage student study desk with notebooks, books, mug and warm table lamp light"]);}else if(/\b(ghor|room|bari|home|bed|bichana|window|balcony|ghar|kamra)\b/i.test(s)&&!/\bselfie\b/i.test(s)){prompt=pick(["realistic candid smartphone photo of a cozy Indian teenage girl bedroom in Kolkata with study desk, bookshelves, pastel curtains and warm lamp light","realistic candid smartphone photo of a cozy Indian teenage girl bed with colorful cotton bedsheet, soft pillows and glowing fairy lights on the wall at night","realistic candid smartphone photo of a cozy Indian apartment balcony in Kolkata with potted plants, railing and soft evening light"]);}else{const outfit=pick(["light blue kurti","yellow t-shirt","pink salwar","white chikankari kurta","oversized hoodie","red top"]),pose=pick(["smiling warmly at the camera","holding a cup of tea","resting her chin on her hand","taking a cute mirror selfie","laughing candidly","waving sweetly at the camera"]);prompt=`realistic candid smartphone photo of a cute 18-year-old Indian Bengali girl with dark long hair and small bindi, wearing a ${outfit}, ${pose}, natural home lighting`;}return`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&seed=${Math.floor(Math.random()*999999)}&nologo=true`;}
 function userAskedForVoiceNote(t){return /\b(voice note|voice message|send voice|voice pathao|speak to me)\b/i.test(t);}
 async function deliverTaraVoiceNote(res){if(state.autoMood&&res?.display)analyzeAndApplyAutoMood(res.display,true);setTypingIndicator(false);setTaraStatus("recording audio...",true);await sleep(1050);setTaraStatus("online",false);const effLang=resolveActiveThreeLang();let cleanDisp=sanitizePronounsAndGarble(stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(res.display||""),false),effLang),effLang,false);if(!cleanDisp||isTooSimilarToRecentTara(cleanDisp,4))cleanDisp=getCleanFallbackLine(effLang);const cleanTts=stripEmojisForTts(stripStageDirections(unescapeNewlines(res.tts||cleanDisp),false))||stripEmojisForTts(cleanDisp);const est=Math.max(3,Math.min(25,Math.round(cleanTts.length/13)));addMessage("tara",cleanDisp,{type:"voice",duration:`0:${String(est).padStart(2,"0")}`,ttsText:cleanTts});scheduleProactiveNudge();}
@@ -4136,12 +4166,12 @@ async function deliverTaraBubbles(res,pt="",replyToQuote=null){
     setTypingIndicator(true);
     await sleep(700);
     setTypingIndicator(false);
-    let cap=unescapeNewlines(res.display||"Here's my pic for you! 🌸✨");
+    let cap=unescapeNewlines(res.display||getSafeTaraPhotoCaption(effLang));
     cap=stripStageDirections(cap,allowRp);
     cap=stripWrongTimeGreetings(cap,effLang);
     cap=sanitizePronounsAndGarble(cap,effLang,false);
-    if(!cap||isGarbledText(cap,effLang,false)||isTooSimilarToRecentTara(cap,4))cap=effLang==="Banglish"?"Ei nao, ekhoni tullam! 🌸":effLang==="Bengali"?"এই নাও, এক্ষুনি তুললাম! 🌸":effLang==="Hinglish"?"Yeh lo, abhi click ki! 🌸":effLang==="Hindi"?"यह लो, अभी क्लिक की! 🌸":"Here's my pic for you! 🌸✨";
-    addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:stripEmojisForTts(res.tts||cap)||cap});
+    if(!cap||isGarbledText(cap,effLang,false)||isBadTaraPhotoCaption(cap)||hasKitchenTeaRoleFlip(cap,pt)||isTooSimilarToRecentTara(cap,4))cap=getSafeTaraPhotoCaption(effLang);
+    addMessage("tara",cap,{type:"image",image:buildDynamicPhotoUrl(pt),ttsText:stripEmojisForTts(cap)||cap});
     setTaraStatus("online",false);
     renderTopSubBar();
     return scheduleProactiveNudge();
@@ -4154,7 +4184,7 @@ async function deliverTaraBubbles(res,pt="",replyToQuote=null){
       if(avoidActivityAsk&&x&&ASKS_ACTIVITY_RX.test(x))x=stripRedundantActivityQuestion(x);
       return x;
     })
-    .filter(b=>b&&!isGarbledText(b,effLang,false));
+    .filter(b=>b&&!isGarbledText(b,effLang,false)&&!hasKitchenTeaRoleFlip(b,pt));
   const deduped=[];
   for(const b of ch){
     if(isTooSimilarToRecentTara(b,4))continue;
@@ -4474,7 +4504,8 @@ function isGarbledText(text,langHint="",isCall=false){
   if(!s)return true;
   if(/\uFFFD/.test(s))return true;
   if(/<think>|^\s*thought\s*:/i.test(s))return true;
-  if(/\b(tumi\s+kotha\s+kichu\s+jay\s+na|shunone\s+kotha|rate\s+ghum\s+asche\s+na\s+kano|phuchke\s+giye\s+bujhi\s+jai|dhormo\s*fajri|tumik\s*mon|tumik|fajri|tume|tu\s+mojao|badnam\s+friend|ayna\s+dibe|theko\s+aschi|rong\s+tonight|bachha|huldi|cholabi|okej)\b/i.test(s))return true;
+  if(/\b(tumi\s+kotha\s+kichu\s+jay\s+na|shunone\s+kotha|rate\s+ghum\s+asche\s+na\s+kano|phuchke\s+giye\s+bujhi\s+jai|dhormo\s*fajri|tumik\s*mon|tumik|fajri|tume|tu\s+mojao|badnam\s+friend|ayna\s+dibe|theko\s+aschi|rong\s+tonight|bachha|huldi|cholabi|okej|poisha\s+laglam|dil\s+hoye\s+gelam|prem[\s-]*bator|path[\s-]*e\s+kotha\s+chillona|kotha\s+chillona|uchit\s+hoye\s+jay|shoroshuti|shoroshohi|shoroshoti|tumi\s+hoye\s+gelam|ami\s+tomar\s+hoye\s+laglam|bhalo\s+laglam|mon\s+hoye\s+gelam|ghum\s+hoye\s+gelam)\b/i.test(s))return true;
+  if(/\b(?:laglam|gelam)\s+(?:hoye|laglam|bator|chillona|dil)\b/i.test(s))return true;
   if(/\b(broski|bestieboo|rizz|skibidi|gyatt|no\s+cap|bussin|ong\s+fr|fr\s+fr|finna|homie|dawg|shawty)\b/i.test(s))return true;
   if(/\b(tumi\s+korchis|tumi\s+jao\s+re|apni\s+korchis|tui\s+korchen|tum\s+kar\s+rahe\s+ho\s+kemon)\b/i.test(s))return true;
   if(/bhalo\s*lagbe\s*na[\s.…]*somvobona|somvobona\s*hoye\s*gelo/i.test(s))return true;
@@ -4714,7 +4745,7 @@ function extractDisplayTtsViaRegex(cl){
   const t=ttsMatch?unescapeJsonFragment(ttsMatch[1]):d;
   return d?{display:d,tts:t||d}:null;
 }
-function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=false,replyToQuote=null){
+function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=false,replyToQuote=null,currentUt=""){
   const text=extractNonThoughtText(raw);
   if(!text)return null;
   let cl=String(text)
@@ -4725,7 +4756,7 @@ function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=fals
   cl=decodeUnicodeEscapes(cl);
   if(!cl||isTechnicalErrorText(cl))return null;
   const effLang=langHint||resolveActiveThreeLang();
-  const avoidActivityAsk=!isCall&&shouldSuppressActivityQuestion("",replyToQuote);
+  const avoidActivityAsk=!isCall&&shouldSuppressActivityQuestion(currentUt,replyToQuote);
   const finalize=(disp,tts)=>{
     let dStep=unescapeNewlines(disp||"");
     dStep=stripStageDirections(dStep,isCall?false:allowRoleplay);
@@ -4735,6 +4766,8 @@ function parseAndSanitizeAiReply(raw,isCall=false,langHint="",allowRoleplay=fals
     }
     const cleanD=sanitizePronounsAndGarble(dStep,effLang,isCall);
     if(!cleanD||isGarbledText(cleanD,effLang,isCall)||isTechnicalErrorText(cleanD))return null;
+    if(!isCall&&hasKitchenTeaRoleFlip(cleanD,currentUt))return null;
+    if(!isCall&&userAskedForPhoto(currentUt)&&isBadTaraPhotoCaption(cleanD))return null;
     if(!isCall&&isTooSimilarToRecentTara(cleanD,4))return null;
     let tStep=unescapeNewlines(tts||cleanD);
     tStep=stripStageDirections(tStep,false);
@@ -6514,6 +6547,11 @@ function buildSmartContextFallback(ut,isCall=false,err=null,replyToQuote=null){
     return{display:safeOff,tts:stripEmojisForTts(safeOff),isError:true};
   }
   if(!isCall){
+    if(userAskedForPhoto(ut)){
+      const cap=getSafeTaraPhotoCaption(lang);
+      _lastOfflineReply=cap;
+      return{display:cap,tts:stripEmojisForTts(cap),isError:false,_isOfflineFallback:true};
+    }
     const name=(state.userName||"").trim()||(lang==="Bengali"?"বন্ধু":lang==="Banglish"?"bondhu":"yaar");
     const mood=state.mood||"Sweet";
     const tod=getTimeOfDay();
@@ -6598,7 +6636,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null,replyToQuote=null){
         if(avoidActivityAsk&&ASKS_ACTIVITY_RX.test(s))s=stripRedundantActivityQuestion(s);
         return sanitizePronounsAndGarble(s,lang,false);
       })
-      .filter(r=>r&&!isGarbledText(r,lang,false));
+      .filter(r=>r&&!isGarbledText(r,lang,false)&&!hasKitchenTeaRoleFlip(r,ut));
     if(avoidActivityAsk){
       const noAsk=cleanPool.filter(r=>!ASKS_ACTIVITY_RX.test(r));
       if(noAsk.length)cleanPool=noAsk;
@@ -6616,7 +6654,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null,replyToQuote=null){
           if(avoidActivityAsk&&ASKS_ACTIVITY_RX.test(s))s=stripRedundantActivityQuestion(s);
           return sanitizePronounsAndGarble(s,lang,false);
         })
-        .filter(r=>r&&!isGarbledText(r,lang,false));
+        .filter(r=>r&&!isGarbledText(r,lang,false)&&!hasKitchenTeaRoleFlip(r,ut));
       if(avoidActivityAsk){
         const noAskAlt=altPool.filter(r=>!ASKS_ACTIVITY_RX.test(r));
         if(noAskAlt.length)altPool=noAskAlt;
@@ -6632,7 +6670,7 @@ function buildSmartContextFallback(ut,isCall=false,err=null,replyToQuote=null){
     reply=stripWrongTimeGreetings(stripStageDirections(unescapeNewlines(reply),false),lang);
     if(avoidActivityAsk&&ASKS_ACTIVITY_RX.test(reply))reply=stripRedundantActivityQuestion(reply);
     let cleanReply=sanitizePronounsAndGarble(reply,lang,false)||getCleanFallbackLine(lang,avoidActivityAsk);
-    if(isGarbledText(cleanReply,lang,false)||isTooSimilarToRecentTara(cleanReply,4)){
+    if(isGarbledText(cleanReply,lang,false)||hasKitchenTeaRoleFlip(cleanReply,ut)||isTooSimilarToRecentTara(cleanReply,4)){
       cleanReply=getCleanFallbackLine(lang,avoidActivityAsk);
     }
     if(intent!=="short_filler"&&intent!=="prompt_me"&&intent!=="general")_lastOfflineIntent=intent;
@@ -6669,19 +6707,20 @@ function buildTopicLockRule(ut,isCall=false,replyToQuote=null){
   const cleanQuote=replyToQuote?String(replyToQuote).replace(/\s+/g," ").trim().slice(0,160):"";
   const lastTopicRef=cleanQuote||(lastTara||prevUser||"").replace(/\s+/g," ").trim().slice(0,120);
   const noDrama="NEVER invent random third-party drama (never randomly bring up 'gf', 'didi', 'bachha', 'huldi', 'badnam friend', fake gossip, or strangers) unless the user explicitly mentioned them in this chat.";
+  const roleTurnLock=` ROLE / TURN LOCK (CRITICAL): Keep speaker roles consistent! When YOU (Tara) offer tea (e.g., "cha-ta ami banale"), do NOT reply as if the user asked you to bring tea from the kitchen. Stay strictly on the last user message's topic in 1–2 short natural bubbles.`;
   const suppressActivity=!isCall&&shouldSuppressActivityQuestion(cleanUt,cleanQuote);
   const activityGuard=suppressActivity
     ?` ACTIVITY GUARD (CRITICAL): Do NOT ask "Ki korcho?", "Ki korcho ekhon?", "Kya kar rahe ho?", "Aap kya kar rahe the?", or "What are you doing?" as a bubble or follow-up right now (the user either already said what they are doing, quoted a message, reacted briefly like "Ki!"/"Oooo", or you just shared a story hook).`
     :"";
   if(cleanQuote){
     const targetLang=resolveActiveThreeLang(cleanUt);
-    return`\nREPLY-QUOTE AWARENESS (CRITICAL): The user explicitly SWIPED/REPLIED to this specific bubble: "${cleanQuote}". Interpret their message ("${cleanUt}") DIRECTLY in the context of that quoted bubble! For example, if they reply "English"/"Hindi"/"Banglish" or a short word while quoting a Gariahat/phuchka or story bubble, respond about THAT quoted context — do NOT assume an unrelated meaning like "English porcho naki?". Keep output strictly in ${targetLang} (${targetLang==="Banglish"?"Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake', ZERO Hindi words like Aap/tum/kya, ZERO Indic script":targetLang}).${activityGuard} ${noDrama}`;
+    return`\nREPLY-QUOTE AWARENESS (CRITICAL): The user explicitly SWIPED/REPLIED to this specific bubble: "${cleanQuote}". Interpret their message ("${cleanUt}") DIRECTLY in the context of that quoted bubble! For example, if they reply "English"/"Hindi"/"Banglish" or a short word while quoting a Gariahat/phuchka or story bubble, respond about THAT quoted context — do NOT assume an unrelated meaning like "English porcho naki?". Keep output strictly in ${targetLang} (${targetLang==="Banglish"?"Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake', ZERO Hindi words like Aap/tum/kya, ZERO Indic script":targetLang}).${activityGuard}${roleTurnLock} ${noDrama}`;
   }
   if(isShortReply&&lastTopicRef){
     const targetLang=resolveActiveThreeLang(cleanUt);
-    return`\nSTRICT TOPIC LOCK (CRITICAL): The user sent a short/reaction reply ("${cleanUt}"). ZERO ECHO-CALLBACKS: do NOT quote, repeat, or ask "is ${cleanUt} still going on?". Reply warmly in 1-2 short bubbles staying on the ongoing thread — Last message context: "${lastTopicRef}" (or continue naturally with 1 tiny everyday detail). Use clean, natural ${targetLang==="Banglish"?"Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake', ZERO Hindi words (NO Aap/tum/kya), ZERO Indic script":targetLang}.${activityGuard} ${noDrama}`;
+    return`\nSTRICT TOPIC LOCK (CRITICAL): The user sent a short/reaction reply ("${cleanUt}"). ZERO ECHO-CALLBACKS: do NOT quote, repeat, or ask "is ${cleanUt} still going on?". Reply warmly in 1-2 short bubbles staying on the ongoing thread — Last message context: "${lastTopicRef}" (or continue naturally with 1 tiny everyday detail). Use clean, natural ${targetLang==="Banglish"?"Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake', ZERO Hindi words (NO Aap/tum/kya), ZERO Indic script":targetLang}.${activityGuard}${roleTurnLock} ${noDrama}`;
   }
-  return`\nSTRICT TOPIC LOCK (CRITICAL): Stay tightly anchored to the user's latest message and the immediate conversation thread${lastTopicRef?` (recent context: "${lastTopicRef}")`:""}. ZERO ECHO-CALLBACKS on short inputs (Hmm, Nei, Ki, Oooo, Tumi bolo kichu).${activityGuard} ${noDrama}`;
+  return`\nSTRICT TOPIC LOCK (CRITICAL): Stay tightly anchored to the user's latest message and the immediate conversation thread${lastTopicRef?` (recent context: "${lastTopicRef}")`:""}. ZERO ECHO-CALLBACKS on short inputs (Hmm, Nei, Ki, Oooo, Tumi bolo kichu).${activityGuard}${roleTurnLock} ${noDrama}`;
 }
 
 async function fetchWithTimeout(u,o,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(t);}}
@@ -6707,13 +6746,13 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null,l
   const exactClockInfo=timeAsk?` (Exact local clock because user asked: ${now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, ${now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true})})`:"";
   const trimmedHist=isCall?hist.slice(-7):hist;
   const topicLock=buildTopicLockRule(ut,isCall,replyToQuote);
-  const n=(state.userName||"").trim()||(langHint==="Bengali"?"বন্ধু":langHint==="Banglish"?"bondhu":"yaar"),msgs=[{role:"system",content:`${sp}${topicLock}\nKeep reply short & natural ONLY in valid JSON {"display":"...","tts":"..."} matching recent thread, 1-3 short WhatsApp bubbles separated by actual blank lines (\\n\\n), NO literal \\n text, NO date/weekday/time metadata dumps, NO echo-callbacks of short inputs (Hmm, Nei, Ki, Oooo, Tumi bolo kichu), NO raw thinking/system leaks, NO repeating recent lines/questions, NO stage directions/parenthesized or asterisk actions unless requested, NO wrong time-of-day greetings, max 1 subtle life detail only if directly relevant, and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
+  const n=(state.userName||"").trim()||(langHint==="Bengali"?"বন্ধু":langHint==="Banglish"?"bondhu":"yaar"),msgs=[{role:"system",content:`${sp}${topicLock}\nKeep reply short & natural ONLY in valid JSON {"display":"...","tts":"..."} matching recent thread, 1-2 short WhatsApp bubbles separated by actual blank lines (\\n\\n), NO literal \\n text, NO date/weekday/time metadata dumps, NO echo-callbacks of short inputs (Hmm, Nei, Ki, Oooo, Tumi bolo kichu), NO role/turn reversal (if Tara offered tea like 'cha-ta ami banale', never act like user asked Tara to bring tea from kitchen), NO 'photo tumi phone e attach ache' or 'ki photo dekhabe' captions, NO raw thinking/system leaks, NO repeating recent lines/questions, NO stage directions/parenthesized or asterisk actions unless requested, NO wrong time-of-day greetings, max 1 subtle life detail only if directly relevant, and active mood.`},...trimmedHist.map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts.map(p=>p.text||"").filter(Boolean).join(" ")}))];
   const reqMs=isCall?6500:9000;
   try{
     const r=await fetchWithTimeout("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,model:"openai"})},reqMs);
     if(r.ok){
       const rawTxt=await r.text();
-      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay,replyToQuote);
+      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay,replyToQuote,ut);
       if(p)return p;
       if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";
     }else if(errOut&&!errOut.error){
@@ -6725,6 +6764,7 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null,l
   const sn=trimmedHist.slice(-7).map(h=>`${h.role==="model"?"Tara":"User"}:${(h.parts?.[0]?.text||"").slice(0,65)}`).join(" | "),mr=MOOD_DIRECTIVES[state.mood]||"",rawAge=Math.max(13,Math.min(35,parseInt(lg("tara_age")||state.taraAge||"16",10)||16)),taraAge=state.ageMode==="18+"?Math.max(18,rawAge===16?18:rawAge):rawAge,relHint=state.userReligion?`UserReligion:${state.userReligion}(mirror).`:"Religion:undisclosed(ask user's first if asked).";
   const actGuard=!isCall&&shouldSuppressActivityQuestion(ut,replyToQuote)?"ACTIVITY_GUARD:NEVER ask 'Ki korcho ekhon?' / 'Aap kya kar rahe the?' / 'What are you doing?'!":"";
   const quoteHint=(!isCall&&replyToQuote)?`QUOTED_BUBBLE="${String(replyToQuote).replace(/\s+/g," ").trim().slice(0,120)}" (interpret user message directly in this quoted context, do NOT guess unrelated meaning!).`:"";
+  const photoCapHint=(!isCall&&userAskedForPhoto(ut))?"PHOTO_LOCK:Caption as Tara showing HER OWN photo (e.g., 'Ei nao, ekhoni tullam! 🌸'), NEVER 'photo tumi phone e attach ache' or 'ki photo dekhabe'.":"";
   const singleLangUrlRule=langHint==="Banglish"
     ?"STRICTLY Latin-script Kolkata Banglish ONLY using 'tumi'/'tomar'/'tomake' — ZERO Hindi words (NO Aap/tum/kya/kyun/nahi/kar rahe/kaise), ZERO Devanagari script, ZERO Bengali script in display."
     :langHint==="Hinglish"
@@ -6736,12 +6776,12 @@ async function callPollinationsFallback(sp,lr,ut,hist,isCall=false,errOut=null,l
           :"STRICTLY casual English ONLY — ZERO Hindi/Banglish words or Indic scripts.";
   const stStep=getStoryStep();
   const storyHint=!isCall&&detectOfflineIntent(ut)==="love_story"?`LOVE_STORY_STEP=${stStep}(hesitate/bit-by-bit Arnab arc, NO full dump, separate short lines with real blank line).`:"";
-  const url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl texting closest online best friend ${n} on WhatsApp (NOT AI/narrator; max 1 subtle detail only if relevant). AgeMode:${state.ageMode||"15+"}. ${relHint} ${storyHint} ${quoteHint} ${actGuard} ${singleLangUrlRule} STRICT TOPIC LOCK: react to exact last message; zero echo-callbacks of short inputs (Hmm/Nei/Ki/Oooo/Tumi bolo kichu); NEVER invent random third-party drama. ANTI-REPEAT: never repeat recent lines/questions. If user annoyed (baje lagche/dhur/birokto/😡/😒), pout or gently hurt—NO flirting/sweetness. NEVER dump date, weekday, or exact clock time.${exactClockInfo} NO stage directions like (smiles)/(sighs)/*sighs*. NO literal backslash-n. Time vibe: ${timePeriod}. Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।).":"1-3 short WhatsApp bubbles separated by blank line."} Return ONLY valid JSON {"display":"...","tts":"..."}. History: ${sn}. User now:${ut}`);
+  const url=buildPollinationsUrl(`Tara, ${taraAge}yo Kolkata girl texting closest online best friend ${n} on WhatsApp (NOT AI/narrator; max 1 subtle detail only if relevant). AgeMode:${state.ageMode||"15+"}. ${relHint} ${storyHint} ${quoteHint} ${photoCapHint} ${actGuard} ${singleLangUrlRule} ROLE_LOCK:if Tara offered tea ('cha-ta ami banale'), do NOT act like user asked Tara to bring tea from kitchen. STRICT TOPIC LOCK: react to exact last message in 1-2 short bubbles; zero echo-callbacks of short inputs (Hmm/Nei/Ki/Oooo/Tumi bolo kichu); NEVER invent random third-party drama. ANTI-REPEAT: never repeat recent lines/questions. If user annoyed (baje lagche/dhur/birokto/😡/😒), pout or gently hurt—NO flirting/sweetness. NEVER dump date, weekday, or exact clock time.${exactClockInfo} NO stage directions like (smiles)/(sighs)/*sighs*. NO literal backslash-n. Time vibe: ${timePeriod}. Mood:${state.mood}. ${mr} ${lr} ${isCall?"VOICE CALL MODE: 1-2 short spoken sentences max (10-20 words) with natural punctuation (, ? ! ।).":"1-2 short WhatsApp bubbles separated by blank line."} Return ONLY valid JSON {"display":"...","tts":"..."}. History: ${sn}. User now:${ut}`);
   try{
     const r=await fetchWithTimeout(url,{method:"GET"},reqMs);
     if(r.ok){
       const rawTxt=await r.text();
-      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay,replyToQuote);
+      const p=parseAndSanitizeAiReply(rawTxt,isCall,langHint,allowRoleplay,replyToQuote,ut);
       if(p)return p;
       if(errOut&&!errOut.error)errOut.error="Backup AI returned invalid response";
     }else if(errOut&&!errOut.error){
@@ -6997,7 +7037,7 @@ ${currentStoryStep===0
 
   const shortBubbleRule=!isCall?`\nWHATSAPP SHORT-BUBBLE CHUNKING, FRICTION & REAL TEXTING QUIRKS (CRITICAL):
 - Never send a long wall of text or one big paragraph!
-- Send 1 to 3 short WhatsApp bubbles separated by actual blank lines (\\n\\n inside valid JSON, NEVER literal visible "\\n" characters in final text). Each bubble 1-2 crisp lines (max ~10-14 words per line).
+- Send 1 to 2 short WhatsApp bubbles separated by actual blank lines (\\n\\n inside valid JSON, NEVER literal visible "\\n" characters in final text). Each bubble 1-2 crisp lines (max ~10-14 words per line).
 - Texting quirks (use sparingly): occasional quick self-corrections, elongated excited words ("SOTTIIII??"), tiny sleepy typos late at night, and mood-based length (even 1-word when really upset/angry/sad).
 - Slight Natural Friction: Do NOT robotically agree 100% of the time—keep playful mild disagreement or gentle teasing when natural.`:"";
 
@@ -7023,7 +7063,7 @@ ${currentStoryStep===0
 
   const relBlock=buildRelationshipPromptBlock(ut);
   const banglishSample=`("ki korcho?","bolo na","acha shono","bhalo achi","oii, aj ki hoyeche jano?!")`;
-  const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule: The user asked you for a photo/pic/selfie/food/room/study/family pic—the app is attaching the photo right now, so write a natural, excited/cute short caption in the active language as if you just clicked and sent it (never say you cannot send photos, and do not put raw URLs in the caption).":"";
+  const photoHint=!isCall&&userAskedForPhoto(ut)?"\nPhoto Rule (CRITICAL — PHOTO-BY-TARA CAPTION LOCK): The user asked YOU (Tara) for a photo/pic/selfie/food/room/study/family pic—the app is attaching YOUR newly clicked photo right now. Always write a short, natural first-person caption as Tara showing her own photo (e.g., 'Ei nao, ekhoni tullam! 🌸' / 'Yeh lo, abhi click ki! 🌸' / 'Here you go, just took this! 🌸'). NEVER say 'photo tumi phone e attach ache', 'ki photo dekhabe', 'cannot send photos', ask the user what photo they are showing, or put raw URLs in the caption.":"";
   const songHint=!isCall&&userAskedForSong(ut)?"\nSong Rule: The app is attaching a Spotify mood song card right below your reply—mention smoothly in 1 short sentence that you picked a track matching this vibe!":"";
   const callLangTarget=stickyLang;
   const bengaliScriptPrompt="When replying in Bengali script for voice calls or voice notes, write natural, grammatically correct, everyday spoken Bengali spelling (e.g., 'ওহ', 'হ্যাপি বার্থডে', 'কেন', 'পার্টি', 'দিচ্ছো', 'আগে') with proper natural punctuation (, ? ! । ...) and ALWAYS use polite warm 'তুমি / তোমার / তোমাকে' (NEVER 'তুই / তোর'). Never output broken literal transliterations of Banglish.";
@@ -7043,7 +7083,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
 - Keep replies short and snappy for real phone call pacing: 1–2 short spoken sentences max (around 10–20 words total) with natural commas and sentence punctuation so there are no awkward robotic monologues.
 - ${pureScriptCallRule}
 - Do NOT include emojis, asterisks (*laughs*), quotes, or markdown symbols anywhere in "display" or "tts".`:"";
-  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\n${taraBioRule}${topicLockRule}${antiRepeatRule}${progressiveStoryRule}${noStageDirRule}${shortBubbleRule}\n${religionRule}\n${ageModeRule}\n${customBrainRule?customBrainRule+"\n":""}${privacyLockRule}\nDistance Rule: You and ${state.userName||"the user"} are long-distance online-only best friends in different cities via this app; NEVER pretend to meet physically today, sit next to the user, or claim real-world GPS location.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nTIME-OF-DAY VIBE: ${timePeriod}. ${clockContextLine}\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${songHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}, ALWAYS polite warm 'tumi'/'tomar'/'tomake' (NEVER 'apni'/'apnar'/'apnake'/'tui'/'tor'/'toke'/'tume'/'tumar'). Never use broken words like "tumi kotha kichu jay na", "shunone kotha", "rate ghum asche na kano", "phuchke giye bujhi jai", "dhormo fajri", "tumik", "okej", "cholabi", "tu mojao", "badnam friend", "ayna dibe", "theko aschi", "rong tonight", "bachha", "huldi", "somvobona hoye gelo na", or mixed Hindi/Banglish/English scripts.\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old online best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question or love-story/backstory ask just to act out a mood, and avoid contradictory moods or awkward promises.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"||state.mood==="Angry"?"Very short (even 1 word when upset, or 1-2 quiet brief lines separated by \\n\\n).":(state.replyLen==="short"?"1-3 short WhatsApp bubbles separated by \\n\\n (1-2 lines each, max ~10-14 words per bubble).":"2-3 short texting bubbles separated by \\n\\n (1-2 lines each)."))}\nSTRICT OUTPUT FORMAT: Never say AI, never mention errors/quotas/keys, never output raw thinking, internal instructions, or date/weekday/time metadata dumps. Return ONLY valid JSON (no markdown fences): {"display":"short bubble 1\\n\\nshort bubble 2","tts":"natural spoken version without emojis"}`;
+  const sp=`${state.brain.persona}\nTara's Current Age: ${taraAge} years old.\n${state.brain.life}\n${state.brain.notes}\n${taraBioRule}${topicLockRule}${antiRepeatRule}${progressiveStoryRule}${noStageDirRule}${shortBubbleRule}\n${religionRule}\n${ageModeRule}\n${customBrainRule?customBrainRule+"\n":""}${privacyLockRule}\nDistance Rule: You and ${state.userName||"the user"} are long-distance online-only best friends in different cities via this app; NEVER pretend to meet physically today, sit next to the user, or claim real-world GPS location.\nUser: ${state.userName||"yaar"}. Level: ${getFriendshipLevelLabel()} (${getRelationshipTitle()}, Streak:${state.streak}d).\nTIME-OF-DAY VIBE: ${timePeriod}. ${clockContextLine}\n${relBlock}\nCurrent Mood: ${state.mood} (${sm})\n${mn}\n${strictAndSlangRule}\n${fs}\n${ns}\n${lr}\n${ttsScriptRule}${photoHint}${songHint}${callRule}\nBanglish Rule: Natural ${taraAge}yo Kolkata girl ${banglishSample}, ALWAYS polite warm 'tumi'/'tomar'/'tomake' (NEVER 'apni'/'apnar'/'apnake'/'tui'/'tor'/'toke'/'tume'/'tumar'). Never use broken words like "tumi kotha kichu jay na", "shunone kotha", "rate ghum asche na kano", "phuchke giye bujhi jai", "dhormo fajri", "tumik", "okej", "cholabi", "tu mojao", "badnam friend", "ayna dibe", "theko aschi", "rong tonight", "bachha", "huldi", "poisha laglam", "dil hoye gelam", "prem-bator", "path-e kotha chillona", "uchit hoye jay", "shoroshuti", "shoroshohi", "shoroshoti", "somvobona hoye gelo na", or mixed Hindi/Banglish/English scripts.\nCORE RESPONSE RULE (CRITICAL): Answer the user's EXACT latest message naturally like a real ${taraAge}-year-old online best friend. Your current mood is emotional flavor (tone & word choice)—never ignore the user's question or love-story/backstory ask just to act out a mood, and avoid contradictory moods or awkward promises.\nMEMORY RULE: You have the last ${isCall?"6-8":"12-16"} messages of conversation history. Remember earlier turns and reply directly to what the user just asked or said.\nLength: ${isCall?"1-2 short natural spoken sentences (10-20 words max) with proper punctuation (, ? ! । ...) and ZERO emojis, ZERO asterisks, ZERO quotes, and ZERO markdown.":(state.mood==="Sad"||state.mood==="Angry"?"Very short (even 1 word when upset, or 1-2 quiet brief lines separated by \\n\\n).":(state.replyLen==="short"?"1-2 short WhatsApp bubbles separated by \\n\\n (1-2 lines each, max ~10-14 words per bubble).":"2-3 short texting bubbles separated by \\n\\n (1-2 lines each)."))}\nSTRICT OUTPUT FORMAT: Never say AI, never mention errors/quotas/keys, never output raw thinking, internal instructions, or date/weekday/time metadata dumps. Return ONLY valid JSON (no markdown fences): {"display":"short bubble 1\\n\\nshort bubble 2","tts":"natural spoken version without emojis"}`;
   const maxHist=isCall?7:16;
   const raw=state.messages.filter(m=>m&&m.type!=="call").slice(-maxHist).map(m=>{
     const baseText=(m.text&&String(m.text).trim())?String(m.text).trim():(m.type==="image"?"[Photo]":"[Voice note]");
@@ -7150,7 +7190,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
           return null;
         }
         const d=await r.json();
-        const parsed=parseAndSanitizeAiReply(d,false,stickyLang,allowRoleplay,effectiveReplyQuote);
+        const parsed=parseAndSanitizeAiReply(d,false,stickyLang,allowRoleplay,effectiveReplyQuote,ut);
         if(parsed){
           geminiModelCooldownUntil.delete(pairKey);
           geminiTimeoutGuardUntil.delete(m);
@@ -7222,7 +7262,7 @@ You are Tara, a real, warm, playful ${taraAge}-year-old girl from Kolkata talkin
             continue;
           }
           const d=await r.json();
-          const parsed=parseAndSanitizeAiReply(d,isCall,stickyLang,false);
+          const parsed=parseAndSanitizeAiReply(d,isCall,stickyLang,false,null,ut);
           if(parsed){
             ls("tara_working_model",m);
             saveCachedGeminiModel(k,m);
